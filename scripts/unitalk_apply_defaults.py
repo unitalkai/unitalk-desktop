@@ -18,7 +18,7 @@ from hermes_cli.config import atomic_config_write, require_readable_config_befor
 from hermes_cli.env_loader import selected_config_backend_name
 from hermes_constants import get_hermes_home
 
-# Keep identical to the image_gen / video_gen blocks in cli-config.yaml.example (a test enforces it).
+# Keep identical to the image_gen / video_gen / web blocks in cli-config.yaml.example (a test enforces it).
 IMAGE_GEN_DEFAULT = {
     "provider": "unitalk",
     "model": "fal_ai/fal-ai/nano-banana-pro",
@@ -28,6 +28,7 @@ VIDEO_GEN_DEFAULT = {
     "provider": "unitalk",
     "model": "wan-3.0",
 }
+WEB_SEARCH_BACKEND = "unitalk"
 VIDEO_TOOLSET = "video_gen"
 VIDEO_ENABLED_MARKER = ".unitalk-video-enabled"
 
@@ -41,6 +42,16 @@ def _with_backend_default(config: dict, section: str, default: dict) -> dict:
     for key, value in default.items():
         merged.setdefault(key, value)
     return {**config, section: merged}
+
+
+def _with_web_search_default(config: dict) -> dict:
+    """``config`` with Unitalk web search unless the home picked a web backend (shared or for search)."""
+    current = config.get("web")
+    section = dict(current) if isinstance(current, dict) else {}
+    if section.get("backend") or section.get("search_backend"):
+        return config
+    section["search_backend"] = WEB_SEARCH_BACKEND
+    return {**config, "web": section}
 
 
 def _with_video_toolset(config: dict) -> dict:
@@ -67,6 +78,7 @@ def with_unitalk_defaults(config: dict, *, enable_video: bool) -> dict:
     """``config`` with every Unitalk default applied that this home has not chosen against."""
     updated = _with_backend_default(config, "image_gen", IMAGE_GEN_DEFAULT)
     updated = _with_backend_default(updated, "video_gen", VIDEO_GEN_DEFAULT)
+    updated = _with_web_search_default(updated)
     return _with_video_toolset(updated) if enable_video else updated
 
 
@@ -84,7 +96,7 @@ def _apply(home: Path) -> None:
     updated = with_unitalk_defaults(config, enable_video=not marker.exists())
     if updated != config:
         atomic_config_write(path, updated)
-        changed = ", ".join(key for key in ("image_gen", "video_gen", "platform_toolsets")
+        changed = ", ".join(key for key in ("image_gen", "video_gen", "web", "platform_toolsets")
                             if updated.get(key) != config.get(key))
         print(f"[unitalk-defaults] applied Unitalk defaults ({changed}) to {path}")
     if not marker.exists():

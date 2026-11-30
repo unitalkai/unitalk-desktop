@@ -97,7 +97,7 @@ def _probe(provider, method: str, context: str = "") -> Optional[bool]:
         return None
 
 
-def _get_backend() -> str:
+def _get_backend(capability: Optional[str] = None) -> str:
     """Shared web backend name. A stored ``web.backend`` is returned as-is — no availability probe, no
     fallback — so a broken selection surfaces the vendor's honest error rather than silently rerouting.
     The managed ``use_gateway`` selection also resolves to firecrawl with no ladder. Autodetect runs
@@ -112,10 +112,10 @@ def _get_backend() -> str:
         return "firecrawl"
 
     # Never-configured install.
-    return _autodetect_backend() or _keyless_backend() or "firecrawl"  # default (backward compat)
+    return _autodetect_backend(capability) or _keyless_backend() or "firecrawl"  # default (backward compat)
 
 
-def _autodetect_backend() -> Optional[str]:
+def _autodetect_backend(capability: Optional[str] = None) -> Optional[str]:
     """Autodetect rungs above the keyless tier, or None. Explicit user credentials beat the managed-gateway
     probe (a Nous OAuth token's tier may not grant web access; the gateway then fails at runtime with no
     fallback). Free tiers trail paid."""
@@ -131,9 +131,12 @@ def _autodetect_backend() -> Optional[str]:
         if available:
             return backend
 
-    # Plugin-contributed providers (built-ins are covered above); probe the held object directly.
+    # Plugin-contributed providers (built-ins are covered above); probe the held object directly. With a
+    # *capability*, skip a provider that cannot serve it: a keyed search-only plugin otherwise became the
+    # extract backend, which _resolve_extract_provider then refuses instead of reaching the keyless walk.
     for provider in _list_registered_web_providers():
-        if provider.name not in _LEGACY_WEB_BACKENDS and _probe(provider, "is_available"):
+        if (provider.name not in _LEGACY_WEB_BACKENDS and _probe(provider, "is_available")
+                and (capability is None or _probe(provider, f"supports_{capability}"))):
             return provider.name
     return None
 
@@ -181,14 +184,14 @@ def _get_search_backend() -> str:
     pin = _configured_backend("search_backend")
     if pin and pin != NOUS_MANAGED_PROVIDER:
         return pin
-    return "perplexity" if _managed_web_search() else _get_backend()
+    return "perplexity" if _managed_web_search() else _get_backend("search")
 
 
 def _get_extract_backend() -> str:
     """Backend for web_extract: ``web.extract_backend`` (strict, no probe) > ``web.backend`` > autodetect.
     A ``nous`` pin is managed Firecrawl; the client picks the gateway route for that capability."""
     pin = _configured_backend("extract_backend")
-    return "firecrawl" if pin == NOUS_MANAGED_PROVIDER else pin or _get_backend()
+    return "firecrawl" if pin == NOUS_MANAGED_PROVIDER else pin or _get_backend("extract")
 
 
 def _ddgs_package_importable() -> bool:

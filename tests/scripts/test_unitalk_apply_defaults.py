@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import hermes_yaml as yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -170,3 +171,30 @@ def test_template_turns_video_on_with_the_boot_video_default() -> None:
     assert template["video_gen"] == _load_script_module().VIDEO_GEN_DEFAULT
     from hermes_cli.tools_config import _get_platform_tools
     assert "video_gen" in _get_platform_tools(template, "cli")
+
+
+def test_existing_home_gets_unitalk_web_search(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"web": {"cache_ttl_minutes": 5}}), encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _section(config, "web") == {"cache_ttl_minutes": 5, "search_backend": "unitalk"}
+
+
+@pytest.mark.parametrize("chosen", [{"backend": "tavily"}, {"search_backend": "exa"}])
+def test_home_that_chose_a_web_backend_keeps_it(tmp_path: Path, chosen: dict) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"web": chosen}), encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _section(config, "web") == chosen
+
+
+def test_template_web_search_matches_the_boot_default() -> None:
+    template = yaml.safe_load((REPO_ROOT / "cli-config.yaml.example").read_text(encoding="utf-8"))
+
+    assert template["web"] == {"search_backend": _load_script_module().WEB_SEARCH_BACKEND}
