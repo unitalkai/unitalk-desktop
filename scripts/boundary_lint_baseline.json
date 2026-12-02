@@ -670,6 +670,7 @@
     "plugins/teams_pipeline/pipeline.py tools.transcription_tools.transcribe_audio": 1,
     "plugins/teams_pipeline/subscriptions.py tools.microsoft_graph_auth.MicrosoftGraphTokenProvider": 1,
     "plugins/teams_pipeline/subscriptions.py tools.microsoft_graph_client.MicrosoftGraphClient": 1,
+    "plugins/transcription/unitalk/__init__.py tools.transcription_tools._transcribe_openai": 1,
     "plugins/video_gen/deepinfra/__init__.py hermes_cli.models._fetch_deepinfra_models_by_tag": 1,
     "plugins/video_gen/fal/__init__.py tools.fal_common._ManagedFalSyncClient": 1,
     "plugins/video_gen/fal/__init__.py tools.fal_common._extract_http_status": 1,

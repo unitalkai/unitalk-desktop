@@ -146,33 +146,45 @@ def _probe_terminal_backend(name: str, terminal_cfg: dict) -> tuple:
 
 # Toolsets whose backends carry a selectable model catalog, mapped to the
 # config.yaml section their `model` key lives in. Mirrors the CLI's
-# post-selection model pickers in tools_config.py.
-_MODEL_CATALOG_TOOLSETS = {"image_gen": "image_gen", "video_gen": "video_gen"}
+# post-selection model pickers in tools_config.py. STT keeps each provider's
+# model in that provider's own subsection (``stt.<provider>.model``), the key
+# the transcription dispatcher hands the backend.
+_MODEL_CATALOG_TOOLSETS = {"image_gen": "image_gen", "video_gen": "video_gen", "stt": "stt"}
+_PER_PROVIDER_MODEL_TOOLSETS = frozenset({"stt"})
 
 
 def _resolve_toolset_model_plugin(ts_key: str, provider_row: dict) -> Optional[str]:
     """Map a provider picker row to its model-catalog plugin name.
 
-    Plugin-backed rows carry ``image_gen_plugin_name`` / ``video_gen_plugin_name``;
-    a managed image row's ``imagegen_backend`` names its catalog plugin.
+    Plugin-backed rows carry ``image_gen_plugin_name`` / ``video_gen_plugin_name`` /
+    ``stt_plugin_name``; a managed image row's ``imagegen_backend`` names its catalog plugin.
     """
     if ts_key == "image_gen":
         return provider_row.get("image_gen_plugin_name") or provider_row.get("imagegen_backend")
-    if ts_key == "video_gen":
-        return provider_row.get("video_gen_plugin_name")
+    if ts_key in ("video_gen", "stt"):
+        return provider_row.get(f"{ts_key}_plugin_name")
     return None
+
+
+def _model_key_path(ts_key: str, plugin_name: str) -> tuple[str, ...]:
+    """Mapping path of the section whose ``model`` key records the toolset's model choice."""
+    section = _MODEL_CATALOG_TOOLSETS[ts_key]
+    return (section, plugin_name) if ts_key in _PER_PROVIDER_MODEL_TOOLSETS else (section,)
 
 
 def _toolset_model_catalog(ts_key: str, plugin_name: str, config: dict):
     """Return ``(catalog_dict, default_model)`` for a toolset's plugin backend or, for an image row's
     ``imagegen_backend`` (``fal``, the managed ``nous`` union), that backend's catalog."""
-    from hermes_cli.tools_config import IMAGEGEN_BACKENDS, _plugin_image_gen_catalog, _plugin_video_gen_catalog
+    from hermes_cli.tools_config import (
+        IMAGEGEN_BACKENDS, _plugin_image_gen_catalog, _plugin_stt_catalog, _plugin_video_gen_catalog)
 
     if ts_key == "image_gen":
         backend = IMAGEGEN_BACKENDS.get(plugin_name)
         if backend:
             return backend["catalog_fn"](config)
         return _plugin_image_gen_catalog(plugin_name)
+    if ts_key == "stt":
+        return _plugin_stt_catalog(plugin_name)
     return _plugin_video_gen_catalog(plugin_name)
 
 
@@ -425,7 +437,7 @@ async def get_toolset_config(name: str, profile: Optional[str] = None):
 @router.get("/api/tools/toolsets/{name}/models")
 async def get_toolset_models(
     name: str, provider: Optional[str] = None, profile: Optional[str] = None):
-    """Model catalog for a toolset backend (image/video gen) — the GUI
+    """Model catalog for a toolset backend (image/video gen, plugin STT) — the GUI
     counterpart of the CLI model picker.  ``provider`` names a picker row
     (default: the active provider); no catalog -> ``has_models: false``."""
     section = _MODEL_CATALOG_TOOLSETS.get(name)
@@ -441,7 +453,9 @@ async def get_toolset_models(
                 return None
 
             catalog, default_model = _toolset_model_catalog(name, plugin, config)
-            section_cfg = config.get(section)
+            section_cfg = config
+            for key in _model_key_path(name, plugin):
+                section_cfg = section_cfg.get(key) if isinstance(section_cfg, dict) else None
             current = None
             if isinstance(section_cfg, dict):
                 raw = section_cfg.get("model")
@@ -465,8 +479,8 @@ async def get_toolset_models(
 @router.put("/api/tools/toolsets/{name}/model")
 async def select_toolset_model(
     name: str, body: ToolsetModelSelect, profile: Optional[str] = None):
-    """Persist a backend model selection (``image_gen.model`` /
-    ``video_gen.model``), validated against the resolved backend's catalog."""
+    """Persist a backend model selection (``image_gen.model`` / ``video_gen.model`` /
+    ``stt.<provider>.model``), validated against the resolved backend's catalog."""
     section = _MODEL_CATALOG_TOOLSETS.get(name)
     if section is None:
         raise _bad_request(f"Toolset has no model catalog: {name}")
@@ -486,7 +500,10 @@ async def select_toolset_model(
             if model_id not in catalog:
                 raise _bad_request(f"Unknown model {model_id!r} for backend {plugin!r}")
 
-            _dict_section(config, section)["model"] = model_id
+            target = config
+            for key in _model_key_path(name, plugin):
+                target = _dict_section(target, key)
+            target["model"] = model_id
             save_config(config)
         return plugin
 
