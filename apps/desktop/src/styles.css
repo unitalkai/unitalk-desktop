@@ -3976,6 +3976,19 @@ html[data-hud-window] [data-slot='popover-content'] {
   display: none;
 }
 
+/* Mobile browser chrome (Safari's bottom tab bar, Chrome's toolbar) sits over
+   the LAYOUT viewport, so a 100vh shell hides its bottom row behind it. A
+   browser shell must size to the DYNAMIC viewport. Scoped to the browser host
+   so Electron is untouched; the keyboard visual-viewport override below still
+   wins when it applies (higher specificity via [data-browser-viewport]). */
+html[data-hermes-desktop-host='browser'],
+html[data-hermes-desktop-host='browser'] body,
+html[data-hermes-desktop-host='browser'] #root,
+html[data-hermes-desktop-host='browser'] [data-slot='sidebar-wrapper'] {
+  height: 100vh; /* fallback for browsers without dvh */
+  height: 100dvh;
+}
+
 /* CSS zoom scales viewport units too; browser shells must fit their parent. */
 html[data-hermes-desktop-host='browser'] #root[data-browser-viewport] {
   position: relative;
