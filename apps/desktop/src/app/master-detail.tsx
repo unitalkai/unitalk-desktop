@@ -151,9 +151,17 @@ export function MasterDetail({
   )
 }
 
-export function ListColumn({ children, header }: { children: ReactNode; header?: ReactNode }) {
+export function ListColumn({
+  children,
+  className,
+  header
+}: {
+  children: ReactNode
+  className?: string
+  header?: ReactNode
+}) {
   return (
-    <aside className="flex min-h-0 flex-col p-2">
+    <aside className={cn('flex min-h-0 flex-col p-2', className)}>
       {header}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">{children}</div>
     </aside>
@@ -166,14 +174,16 @@ export function ListColumn({ children, header }: { children: ReactNode; header?:
 export function DetailColumn({
   actionBar,
   children,
+  className,
   footer
 }: {
   actionBar?: ReactNode
   children: ReactNode
+  className?: string
   footer?: ReactNode
 }) {
   return (
-    <main className="flex min-h-0 flex-col overflow-hidden">
+    <main className={cn('flex min-h-0 flex-col overflow-hidden', className)}>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
         <div className="mx-auto max-w-2xl space-y-5 px-5 py-4">{children}</div>
       </div>

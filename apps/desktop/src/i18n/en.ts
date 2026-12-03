@@ -2573,6 +2573,7 @@ export const en: Translations = {
 
   messaging: {
     search: 'Search messaging...',
+    selectPlatform: 'Platform',
     statusFilter: {
       all: 'All',
       bad: 'Errors',

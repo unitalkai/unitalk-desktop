@@ -2336,6 +2336,7 @@ export interface Translations extends NoticeTranslations {
 
   messaging: {
     search: string
+    selectPlatform: string
     statusFilter: Record<'all' | 'bad' | 'good' | 'muted' | 'warn', string>
     loading: string
     loadFailed: string

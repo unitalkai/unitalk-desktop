@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { DisclosureCaret } from '@/components/ui/disclosure-caret'
 import { ErrorBanner } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Switch } from '@/components/ui/switch'
 import { ResponsiveTabs } from '@/components/ui/tab-dropdown'
 import { Tip } from '@/components/ui/tooltip'
@@ -578,9 +579,22 @@ export function MessagingView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
           {/* Which profile's gateway this page configures (hidden for
               single-profile users). */}
           <SettingsProfileScope className="border-b border-(--ui-stroke-secondary) px-3 py-2" />
+          {/* Narrow widths collapse the master rail into a dropdown so the
+              platform detail keeps the full height instead of splitting it
+              with a stacked list. */}
+          {selected ? (
+            <div className="shrink-0 px-3 pb-2 md:hidden">
+              <PlatformPicker
+                onSelect={setSelectedId}
+                pendingByPlatform={pendingByPlatform}
+                platforms={visiblePlatforms}
+                selected={selected}
+              />
+            </div>
+          ) : null}
           <div className="min-h-0 flex-1">
             <MasterDetail>
-              <ListColumn>
+              <ListColumn className="max-md:hidden">
                 <ul className="space-y-1">
                   {visiblePlatforms.map(platform => (
                     <li key={platform.id}>
@@ -607,6 +621,7 @@ export function MessagingView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
                     />
                   )
                 }
+                className="max-md:col-span-full"
               >
                 {restartNeeded && (
                   <Alert variant="warning">
@@ -670,6 +685,73 @@ export function MessagingView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
   )
 }
 
+/** The trailing status cluster shared by a rail row and a dropdown option:
+ *  how many people are waiting to pair, then the platform's health dot. */
+function PlatformTrailing({ pendingCount, platform }: { pendingCount: number; platform: MessagingPlatformInfo }) {
+  const { t } = useI18n()
+
+  return (
+    <span className="flex shrink-0 items-center gap-1.5">
+      {pendingCount > 0 && (
+        <span
+          aria-label={t.messaging.pendingAria(pendingCount)}
+          className={cn(
+            'inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[0.66rem] font-medium tabular-nums',
+            PILL_TONE.warn
+          )}
+        >
+          {pendingCount}
+        </span>
+      )}
+      <StatusDot tone={platformStatusTone(platform)} />
+    </span>
+  )
+}
+
+function PlatformOption({ pendingCount, platform }: { pendingCount: number; platform: MessagingPlatformInfo }) {
+  return (
+    <span className="flex w-full min-w-0 items-center gap-2">
+      <PlatformAvatar platformId={platform.id} platformName={platform.name} />
+      <span className="min-w-0 flex-1 truncate">{platform.name}</span>
+      <PlatformTrailing pendingCount={pendingCount} platform={platform} />
+    </span>
+  )
+}
+
+/** Narrow-width replacement for the master rail. Keeps the active platform in
+ *  the menu even when the search/status filter hides it, so the trigger never
+ *  falls back to an empty placeholder. */
+function PlatformPicker({
+  onSelect,
+  pendingByPlatform,
+  platforms,
+  selected
+}: {
+  onSelect: (id: string) => void
+  pendingByPlatform: Record<string, PairingUser[]>
+  platforms: MessagingPlatformInfo[]
+  selected: MessagingPlatformInfo
+}) {
+  const { t } = useI18n()
+  const m = t.messaging
+  const options = platforms.some(platform => platform.id === selected.id) ? platforms : [selected, ...platforms]
+
+  return (
+    <Select onValueChange={onSelect} value={selected.id}>
+      <SelectTrigger aria-label={m.selectPlatform} className="h-9 w-full">
+        <SelectValue placeholder={m.selectPlatform} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map(platform => (
+          <SelectItem key={platform.id} value={platform.id}>
+            <PlatformOption pendingCount={pendingByPlatform[platform.id]?.length ?? 0} platform={platform} />
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
+
 function PlatformRow({
   active,
   onSelect,
@@ -681,8 +763,6 @@ function PlatformRow({
   pendingCount: number
   platform: MessagingPlatformInfo
 }) {
-  const { t } = useI18n()
-
   return (
     <button
       className={cn(
@@ -695,22 +775,7 @@ function PlatformRow({
       <PlatformAvatar platformId={platform.id} platformName={platform.name} />
       <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
         <span className="truncate text-[length:var(--conversation-text-font-size)] font-normal">{platform.name}</span>
-        <span className="flex shrink-0 items-center gap-1.5">
-          {/* Someone is waiting to be let in — the only way this page tells
-              you so before you open the platform. */}
-          {pendingCount > 0 && (
-            <span
-              aria-label={t.messaging.pendingAria(pendingCount)}
-              className={cn(
-                'inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[0.66rem] font-medium tabular-nums',
-                PILL_TONE.warn
-              )}
-            >
-              {pendingCount}
-            </span>
-          )}
-          <StatusDot tone={platformStatusTone(platform)} />
-        </span>
+        <PlatformTrailing pendingCount={pendingCount} platform={platform} />
       </span>
     </button>
   )

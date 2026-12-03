@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $changeEventsAvailable, $pairingChangeTick, $platformsChangeTick } from '@/store/live-sync'
 import { $settingsScopeOverride } from '@/store/settings-scope'
+import { stubMenuDomApis } from '@/test/jsdom'
 import type { MessagingPlatformInfo } from '@/types/hermes'
 
 import { MessagingView } from './index'
@@ -163,6 +164,32 @@ describe('MessagingView status filter', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Needs attention' })[0])
 
     expect(rowNames(container)).toEqual(['Slack'])
+  })
+})
+
+describe('MessagingView narrow platform picker', () => {
+  it('keeps avatar, name and status in the dropdown that replaces the rail, and selects from it', async () => {
+    getMessagingPlatforms.mockResolvedValue({
+      platforms: [
+        platform({ enabled: true, id: 'telegram', name: 'Telegram', state: 'connected' }),
+        platform({ id: 'discord', name: 'Discord' })
+      ]
+    })
+
+    await renderMessaging()
+
+    // Radix Select calls layout APIs jsdom does not implement when it opens.
+    stubMenuDomApis()
+
+    const picker = await screen.findByRole('combobox', { name: 'Platform' })
+
+    // The trigger carries the selected platform's name instead of a blank value.
+    expect(picker.textContent).toContain('Telegram')
+
+    fireEvent.click(picker)
+    fireEvent.click(await screen.findByRole('option', { name: /Discord/ }))
+
+    expect(await screen.findByRole('heading', { name: 'Discord' })).toBeTruthy()
   })
 })
 
