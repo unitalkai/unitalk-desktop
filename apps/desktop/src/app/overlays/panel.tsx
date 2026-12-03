@@ -1,15 +1,32 @@
-import type { ReactNode } from 'react'
+import { createContext, type ReactNode, useContext, useRef, useState } from 'react'
 
 import { ActionsContextMenu, ActionsMenu, type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { RowButton } from '@/components/ui/row-button'
 import { SearchField } from '@/components/ui/search-field'
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Tip } from '@/components/ui/tooltip'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { translateNow } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { OVERLAY_TOP_CLEARANCE, OverlayView } from './overlay-view'
+
+// Narrow-window master/detail drawer. A Panel that opts into `mobileList` keeps
+// its list behind a header menu instead of stacking it above the detail; the
+// Panel owns the state so the header trigger and the list share it.
+interface PanelListDrawer {
+  /** The raised card element: the drawer portals here so it is bounded by the
+   *  card, not the viewport. */
+  container: HTMLElement | null
+  label: string
+  mobile: boolean
+  open: boolean
+  setOpen: (open: boolean) => void
+}
+
+const PanelListDrawerContext = createContext<PanelListDrawer | null>(null)
 
 // Overlay "panel" primitive — the centered, capped card + framed chrome lifted
 // straight from the trace / agents overlay so every non-settings overlay (cron,
@@ -34,6 +51,11 @@ interface PanelProps {
   className?: string
   closeLabel?: string
   contentClassName?: string
+  /** Narrow windows hide the master list behind a header menu that opens it in
+   *  a left drawer instead of stacking it above the detail. */
+  mobileList?: boolean
+  /** Title for the mobile list toggle and its drawer. */
+  mobileListLabel?: string
   onClose: () => void
 }
 
@@ -42,19 +64,38 @@ export function Panel({
   className,
   closeLabel = translateNow('common.close'),
   contentClassName,
+  mobileList = false,
+  mobileListLabel = '',
   onClose
 }: PanelProps) {
+  const isNarrow = useMediaQuery('(max-width: 47.5rem)')
+  const [listOpen, setListOpen] = useState(false)
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  const drawer = mobileList
+    ? {
+        container: cardRef.current,
+        label: mobileListLabel,
+        mobile: isNarrow,
+        open: listOpen,
+        setOpen: setListOpen
+      }
+    : null
+
   return (
-    <OverlayView
-      closeLabel={closeLabel}
-      // Header title rides up next to the floating close button — see
-      // OVERLAY_TOP_CLEARANCE, the shared clearance every overlay column uses.
-      contentClassName={cn('flex h-full min-h-0 flex-col px-4 pb-4 sm:px-5', OVERLAY_TOP_CLEARANCE, contentClassName)}
-      onClose={onClose}
-      rootClassName={cn('flex h-full w-full flex-col', className)}
-    >
-      {children}
-    </OverlayView>
+    <PanelListDrawerContext.Provider value={drawer}>
+      <OverlayView
+        cardRef={cardRef}
+        closeLabel={closeLabel}
+        // Header title rides up next to the floating close button — see
+        // OVERLAY_TOP_CLEARANCE, the shared clearance every overlay column uses.
+        contentClassName={cn('flex h-full min-h-0 flex-col px-4 pb-4 sm:px-5', OVERLAY_TOP_CLEARANCE, contentClassName)}
+        onClose={onClose}
+        rootClassName={cn('flex h-full w-full flex-col', className)}
+      >
+        {children}
+      </OverlayView>
+    </PanelListDrawerContext.Provider>
   )
 }
 
@@ -66,15 +107,30 @@ interface PanelHeaderProps {
 }
 
 export function PanelHeader({ actions, subtitle, title }: PanelHeaderProps) {
+  const drawer = useContext(PanelListDrawerContext)
+
   return (
     // The overlay's close (X) is absolutely positioned at right-3 and costs no
     // layout space, so header actions would otherwise slide right up against it.
     // Reserve clearance (button footprint from the card edge + a small gap) on
     // the right whenever actions are present.
     <header className={cn('mb-3 flex shrink-0 items-start justify-between gap-3', actions ? 'pr-8' : undefined)}>
-      <div className="min-w-0">
-        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-        {subtitle ? <p className="truncate text-xs text-muted-foreground/80">{subtitle}</p> : null}
+      <div className="flex min-w-0 items-center gap-2">
+        {drawer?.mobile ? (
+          <Button
+            aria-label={drawer.label}
+            className="shrink-0 text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground"
+            onClick={() => drawer.setOpen(true)}
+            size="icon-xs"
+            variant="ghost"
+          >
+            <Codicon name="three-bars" size="0.875rem" />
+          </Button>
+        ) : null}
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+          {subtitle ? <p className="truncate text-xs text-muted-foreground/80">{subtitle}</p> : null}
+        </div>
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-1.5">{actions}</div> : null}
     </header>
@@ -122,10 +178,10 @@ export function PanelList({
   searchHints,
   searchValue
 }: PanelListProps) {
-  return (
-    // Full-width and height-capped when stacked (narrow); a fixed 13rem rail
-    // beside the detail when wide.
-    <div className={cn('flex w-full shrink-0 flex-col max-[47.5rem]:max-h-[40%] min-[47.5rem]:w-52', className)}>
+  const drawer = useContext(PanelListDrawerContext)
+
+  const body = (
+    <>
       {onSearchChange ? (
         <SearchField
           aria-label={searchLabel ?? searchPlaceholder ?? ''}
@@ -137,6 +193,35 @@ export function PanelList({
         />
       ) : null}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">{children}</div>
+    </>
+  )
+
+  // Narrow opt-in panels: the list lives in a left drawer opened from the
+  // header, so the detail keeps the full width instead of sharing it with a
+  // stacked list. Tapping the overlay or Escape closes it (Radix default).
+  if (drawer?.mobile) {
+    return (
+      <Sheet onOpenChange={drawer.setOpen} open={drawer.open}>
+        <SheetContent
+          className="w-[85vw] max-w-[18rem] gap-0 bg-(--ui-sidebar-surface-background) p-0"
+          contained
+          container={drawer.container}
+          side="left"
+        >
+          <SheetHeader className="px-3 pb-1 pr-10 pt-3">
+            <SheetTitle className="text-sm font-semibold text-foreground">{drawer.label}</SheetTitle>
+          </SheetHeader>
+          <div className="flex min-h-0 flex-1 flex-col px-2 pb-3">{body}</div>
+        </SheetContent>
+      </Sheet>
+    )
+  }
+
+  return (
+    // Full-width and height-capped when stacked (narrow); a fixed 13rem rail
+    // beside the detail when wide.
+    <div className={cn('flex w-full shrink-0 flex-col max-[47.5rem]:max-h-[40%] min-[47.5rem]:w-52', className)}>
+      {body}
     </div>
   )
 }
@@ -180,6 +265,16 @@ export function PanelListRow({
   rowKey,
   title
 }: PanelListRowProps) {
+  const drawer = useContext(PanelListDrawerContext)
+
+  const select = () => {
+    if (drawer?.mobile) {
+      drawer.setOpen(false)
+    }
+
+    onSelect()
+  }
+
   const row = (
     <div
       className={cn(
@@ -190,7 +285,7 @@ export function PanelListRow({
     >
       <RowButton
         className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md pl-2 pr-1 text-left"
-        onClick={onSelect}
+        onClick={select}
       >
         {lead ??
           (dotClassName ? (
@@ -382,12 +477,20 @@ export function PanelAddButton({
   label: string
   onClick: () => void
 }) {
+  const drawer = useContext(PanelListDrawerContext)
+
   return (
     <Tip label={label}>
       <Button
         aria-label={label}
         className="h-7 w-full shrink-0 justify-center text-muted-foreground/70 hover:bg-(--ui-row-hover-background) hover:text-foreground"
-        onClick={onClick}
+        onClick={() => {
+          if (drawer?.mobile) {
+            drawer.setOpen(false)
+          }
+
+          onClick()
+        }}
         size="sm"
         variant="ghost"
       >

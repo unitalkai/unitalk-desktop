@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type * as Nanostores from 'nanostores'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -16,7 +16,10 @@ import { ProfilesView } from './index'
 // stranding it on a dead backend. The drift that motivated the fix got in
 // precisely because nothing rendered this view.
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 // Real i18n (useI18n falls back to English with no provider), so labels are the
 // actual strings — no brittle key snapshot to maintain here.
@@ -208,5 +211,40 @@ describe('ProfilesView', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull())
     expect(selectProfile).not.toHaveBeenCalled()
     expect(setActiveProfile).not.toHaveBeenCalled()
+  })
+
+  it('hides the profile list behind a header drawer on a narrow window and closes it on selection', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn((query: string) => ({
+        addEventListener: vi.fn(),
+        addListener: vi.fn(),
+        matches: true,
+        media: query,
+        removeEventListener: vi.fn(),
+        removeListener: vi.fn()
+      }))
+    )
+    vi.mocked(refreshProfiles).mockResolvedValue([makeProfile('default', true), makeProfile(NAMED_PROFILE)])
+
+    await renderProfilesView()
+
+    // Closed by default: the list's search field is not mounted.
+    expect(screen.queryByRole('textbox', { name: 'Search profiles...' })).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Profiles' }))
+
+    const drawer = await screen.findByRole('dialog')
+    expect(within(drawer).getByRole('textbox', { name: 'Search profiles...' })).toBeTruthy()
+    // The drawer is bounded by the modal card, not the viewport.
+    expect(drawer.closest('[data-glass-raised]')).not.toBeNull()
+
+    const row = within(drawer)
+      .getAllByRole('button', { name: NAMED_PROFILE })
+      .find(button => !button.hasAttribute('aria-haspopup'))!
+
+    fireEvent.click(row)
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 })

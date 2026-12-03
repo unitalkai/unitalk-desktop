@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect } from 'react'
+import { type CSSProperties, type ReactNode, type Ref, useEffect } from 'react'
 
 import { TITLEBAR_HEIGHT } from '@/app/shell/titlebar'
 import { TitlebarIcon } from '@/app/shell/titlebar-icon'
@@ -17,6 +17,9 @@ import { cn } from '@/lib/utils'
 export const OVERLAY_TOP_CLEARANCE = 'pt-[calc(var(--titlebar-height)/2-0.4375rem)]'
 
 interface OverlayViewProps {
+  /** The raised card element. Mount overlay-level portals (e.g. a narrow-panel
+   *  drawer) into it so they share the card's bounds instead of the viewport's. */
+  cardRef?: Ref<HTMLDivElement>
   children: ReactNode
   onClose: () => void
   closeLabel?: string
@@ -33,6 +36,7 @@ interface OverlayViewProps {
 }
 
 export function OverlayView({
+  cardRef,
   children,
   onClose,
   closeLabel = translateNow('common.close'),
@@ -113,6 +117,7 @@ export function OverlayView({
           // behind it thins to show the desktop, this card stays near-opaque
           // (see the [data-glass-raised] rules in styles.css). Inert otherwise.
           data-glass-raised=""
+          ref={cardRef}
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[calc(var(--titlebar-height)+0.1875rem)] [-webkit-app-region:drag]">
             {headerContent && (

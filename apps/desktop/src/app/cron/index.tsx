@@ -462,6 +462,9 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
   }, [selectedJob])
 
   const totalCount = jobs.length
+  // The master list only exists on the two non-empty branches below; the menu
+  // toggle must not appear on the loading / nothing-at-all screens.
+  const canBrowse = !(loading && jobs.length === 0) && !(totalCount === 0 && visibleBlueprints.length === 0)
   const selectedJobKey = selectedJob ? `${profile}:${selectedJob.id}` : ''
 
   const selectedRunLive = selectedJob ? jobRunLive(selectedJob, triggerStarts.get(selectedJobKey)) : false
@@ -711,7 +714,7 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
   }
 
   return (
-    <Panel closeLabel={c.close} onClose={onClose}>
+    <Panel closeLabel={c.close} mobileList={canBrowse} mobileListLabel={c.title} onClose={onClose}>
       <PanelHeader subtitle={c.count(totalCount)} title={c.title} />
 
       {loading && jobs.length === 0 ? (

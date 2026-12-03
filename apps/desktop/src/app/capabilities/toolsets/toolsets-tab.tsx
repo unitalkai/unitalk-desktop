@@ -4,10 +4,8 @@ import { useCallback, useMemo, useState } from 'react'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { type ProfileScope, setToolsetEnabled } from '@/hermes'
 import { useI18n } from '@/i18n'
-import { isDesktopToolsetVisible } from '@/lib/desktop-toolsets'
 import { queryClient } from '@/lib/query-client'
-import { invalidateSlashCompletions } from '@/lib/slash-completion-cache'
-import { notify, notifyError } from '@/store/notifications'
+import { notifyError } from '@/store/notifications'
 import type { ToolsetInfo } from '@/types/hermes'
 
 import { asText, toolNames, toolsetDisplayLabel } from '../../settings/helpers'
@@ -42,13 +40,12 @@ interface ToolsetsTabProps {
   hints?: string[]
 }
 
-/** THE Tools tab: toolsets as a catalog (feature row, themed lists, developer
- *  banner) with each toolset's settings in a dialog. */
+/** THE Tools tab: toolsets as a catalog (feature row, themed lists) with each
+ *  toolset's settings in a dialog. */
 export function ToolsetsTab({ hints, onQueryChange, profile, query, toolsets }: ToolsetsTabProps) {
   const { t } = useI18n()
   const ts = t.catalog.toolsets
   const toolCalls = useToolCalls(profile)
-  const [bulkBusy, setBulkBusy] = useState(false)
   const [selectedToolset, setSelectedToolset] = useState<string | null>(null)
 
   // Optimistic write-through against the scoped Tools key: toggles repaint
@@ -68,11 +65,6 @@ export function ToolsetsTab({ hints, onQueryChange, profile, query, toolsets }: 
     () => filteredToolsets(toolsets, query, toolCalls ?? {}, true),
     [query, toolCalls, toolsets]
   )
-
-  // Bulk actions and the master-switch state target the WHOLE tab, never the
-  // search-filtered view — a tab-wide control that silently scoped to the
-  // current query would be a lie.
-  const bulkToolsets = useMemo(() => toolsets.filter(ts => isDesktopToolsetVisible(ts.name)), [toolsets])
 
   // The dialog's toolset; null when closed or when search filters it out.
   const activeToolset = useMemo(
@@ -98,33 +90,6 @@ export function ToolsetsTab({ hints, onQueryChange, profile, query, toolsets }: 
           current
       )
       notifyError(err, t.skills.failedToUpdate(toolsetDisplayLabel(toolset)))
-    }
-  }
-
-  // Sequential on purpose: each toggle is a config read-modify-write on the
-  // backend; parallel calls would race the disabled-list save.
-  async function bulkApply(targets: ToolsetInfo[], enabled: boolean) {
-    if (bulkBusy || targets.length === 0) {
-      return
-    }
-
-    setBulkBusy(true)
-
-    let done = 0
-
-    try {
-      for (const row of targets) {
-        await setToolsetEnabled(row.name, enabled, profile)
-        setToolsets(cur => cur?.map(r => (r.name === row.name ? { ...r, enabled, available: enabled } : r)) ?? cur)
-        done += 1
-      }
-
-      notify({ kind: 'success', title: t.skills.bulkUpdated(done), message: '' })
-    } catch (err) {
-      notifyError(err, t.skills.failedToUpdate(t.skills.tabToolsets))
-    } finally {
-      invalidateSlashCompletions()
-      setBulkBusy(false)
     }
   }
 
@@ -162,7 +127,6 @@ export function ToolsetsTab({ hints, onQueryChange, profile, query, toolsets }: 
         <CatalogSwitch
           aria-label={t.skills.toggleToolset(label, !toolset.enabled)}
           checked={toolset.enabled}
-          disabled={bulkBusy}
           onCheckedChange={checked => void handleToggleToolset(toolset, checked)}
         />
       ),
@@ -197,18 +161,7 @@ export function ToolsetsTab({ hints, onQueryChange, profile, query, toolsets }: 
   return (
     <div className="@container flex h-full min-h-0 flex-col">
       {search}
-      <CatalogSurface
-        actions={
-          <CatalogSwitch
-            aria-label={t.skills.all}
-            checked={bulkToolsets.length > 0 && bulkToolsets.every(ts => ts.enabled)}
-            disabled={bulkBusy}
-            onCheckedChange={checked => void bulkApply(bulkToolsets.filter(row => row.enabled !== checked), checked)}
-          />
-        }
-        kind="plugins"
-        sections={sections}
-      />
+      <CatalogSurface sections={sections} />
       <Dialog onOpenChange={open => { if (!open) {setSelectedToolset(null)} }} open={selectedToolset !== null}>
         <DialogContent className="max-w-2xl">
           <DialogTitle className="sr-only">{activeToolset ? toolsetDisplayLabel(activeToolset) : t.skills.tabToolsets}</DialogTitle>

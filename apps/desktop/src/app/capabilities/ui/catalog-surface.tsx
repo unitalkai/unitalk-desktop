@@ -3,8 +3,7 @@ import '../catalog/catalog-discovery.css'
 import type { ReactNode } from 'react'
 
 import { CatalogCard, type CatalogCardVariant } from '../catalog/catalog-card'
-import type { CatalogEntry, CatalogKind } from '../catalog/catalog-data'
-import { CatalogDeveloper } from '../catalog/catalog-developer'
+import type { CatalogEntry } from '../catalog/catalog-data'
 
 export interface CatalogSurfaceItem {
   id: string
@@ -61,7 +60,7 @@ const noop = () => {}
 /** The catalog page for a capability that isn't a registry feed: the same
  *  headings, cards and developer banner, laid out as the board's feature row
  *  and small-banner lists. State and actions stay with the caller. */
-export function CatalogSurface({ sections, kind, actions }: { sections: CatalogSurfaceSection[]; kind: CatalogKind; actions?: ReactNode }) {
+export function CatalogSurface({ sections }: { sections: CatalogSurfaceSection[] }) {
   return (
     <div className="capabilities-scroll">
       <div className="catalog-discovery">
@@ -90,7 +89,6 @@ export function CatalogSurface({ sections, kind, actions }: { sections: CatalogS
             </div>
           </section>
         ))}
-        <CatalogDeveloper actions={actions} kind={kind} />
       </div>
     </div>
   )
