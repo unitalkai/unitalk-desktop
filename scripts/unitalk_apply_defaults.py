@@ -29,6 +29,7 @@ VIDEO_GEN_DEFAULT = {
     "model": "wan-3.0",
 }
 WEB_SEARCH_BACKEND = "unitalk"
+WEB_EXTRACT_BACKEND = "unitalk"
 VIDEO_TOOLSET = "video_gen"
 VIDEO_ENABLED_MARKER = ".unitalk-video-enabled"
 
@@ -44,14 +45,16 @@ def _with_backend_default(config: dict, section: str, default: dict) -> dict:
     return {**config, section: merged}
 
 
-def _with_web_search_default(config: dict) -> dict:
-    """``config`` with Unitalk web search unless the home picked a web backend (shared or for search)."""
+def _with_web_defaults(config: dict) -> dict:
+    """``config`` with Unitalk web search and page reading, each unless the home picked a backend for
+    it: a shared ``web.backend`` covers both, ``search_backend`` / ``extract_backend`` one each."""
     current = config.get("web")
     section = dict(current) if isinstance(current, dict) else {}
-    if section.get("backend") or section.get("search_backend"):
+    if section.get("backend"):
         return config
-    section["search_backend"] = WEB_SEARCH_BACKEND
-    return {**config, "web": section}
+    unset = {key: backend for key, backend in (("search_backend", WEB_SEARCH_BACKEND),
+                                               ("extract_backend", WEB_EXTRACT_BACKEND)) if not section.get(key)}
+    return {**config, "web": {**section, **unset}} if unset else config
 
 
 def _with_video_toolset(config: dict) -> dict:
@@ -78,7 +81,7 @@ def with_unitalk_defaults(config: dict, *, enable_video: bool) -> dict:
     """``config`` with every Unitalk default applied that this home has not chosen against."""
     updated = _with_backend_default(config, "image_gen", IMAGE_GEN_DEFAULT)
     updated = _with_backend_default(updated, "video_gen", VIDEO_GEN_DEFAULT)
-    updated = _with_web_search_default(updated)
+    updated = _with_web_defaults(updated)
     return _with_video_toolset(updated) if enable_video else updated
 
 

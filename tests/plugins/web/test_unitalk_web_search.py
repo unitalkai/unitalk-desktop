@@ -75,7 +75,7 @@ def test_availability_follows_the_unitalk_key(monkeypatch) -> None:
     assert not provider.is_available()
 
 
-def test_template_routes_search_to_unitalk_and_leaves_extract_to_another_backend(_isolation) -> None:
+def test_template_routes_search_and_page_reading_to_unitalk(_isolation) -> None:
     template = yaml.safe_load((REPO_ROOT / "cli-config.yaml.example").read_text(encoding="utf-8"))
     (_isolation / "config.yaml").write_text(yaml.safe_dump({"web": template["web"]}), encoding="utf-8")
     from hermes_cli.plugins import _ensure_plugins_discovered
@@ -84,5 +84,100 @@ def test_template_routes_search_to_unitalk_and_leaves_extract_to_another_backend
     _ensure_plugins_discovered(force=True)
 
     assert get_active_search_provider().name == "unitalk"
-    extract = get_active_extract_provider()
-    assert extract is None or extract.name != "unitalk"
+    assert get_active_extract_provider().name == "unitalk"
+
+
+# --- Page reading (extract) through the gateway search, keyless ring for the misses ---
+GATEWAY_PAGE = "# Lagos\n\nLagos is the largest city in Nigeria."
+RING_PAGE = "README text read by the keyless ring"
+
+
+def _fake_search_index(monkeypatch, pages: dict[str, list[dict]]) -> list[str]:
+    """Gateway whose search for a query (the URL) returns ``pages[query]``; records each query."""
+    queries: list[str] = []
+
+    def _post(url, json=None, headers=None, timeout=None):
+        assert headers["Authorization"] == "Bearer sk-test"
+        queries.append(json["query"])
+        return httpx.Response(200, json={"results": pages.get(json["query"], [])}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(unitalk_web.httpx, "post", _post)
+    return queries
+
+
+def _fake_ring(monkeypatch) -> list[list[str]]:
+    calls: list[list[str]] = []
+
+    def _ring(display, name, urls, logger):
+        calls.append(list(urls))
+        return [{"url": u, "title": "ring", "content": RING_PAGE, "raw_content": RING_PAGE} for u in urls]
+
+    monkeypatch.setattr(unitalk_web, "keyless_extract", _ring)
+    return calls
+
+
+def test_extract_serves_indexed_pages_from_the_gateway_and_only_misses_from_the_ring(monkeypatch) -> None:
+    wiki = "https://en.wikipedia.org/wiki/Lagos"
+    readme = "https://github.com/psf/requests/blob/main/README.md"
+    queries = _fake_search_index(monkeypatch, {
+        wiki: [{"title": "Lagos - Wikipedia", "url": "https://www.en.wikipedia.org/wiki/Lagos/", "snippet": GATEWAY_PAGE}],
+        readme: [{"title": "other repo", "url": "https://github.com/psf/requests/issues/1014", "snippet": "not it"}],
+    })
+    ring_calls = _fake_ring(monkeypatch)
+
+    results = unitalk_web.UnitalkWebSearchProvider().extract([wiki, readme])
+
+    assert sorted(queries) == sorted([wiki, readme])
+    assert ring_calls == [[readme]]
+    assert [r["url"] for r in results] == [wiki, readme]
+    assert results[0]["content"] == GATEWAY_PAGE and results[0]["title"] == "Lagos - Wikipedia"
+    assert "error" not in results[0]
+    assert results[1]["content"] == RING_PAGE
+
+
+def test_a_url_differing_in_its_query_string_is_not_the_page(monkeypatch) -> None:
+    thread = "https://news.ycombinator.com/item?id=1"
+    _fake_search_index(monkeypatch, {
+        thread: [{"title": "other thread", "url": "https://news.ycombinator.com/item?id=18442941", "snippet": "no"}]})
+    ring_calls = _fake_ring(monkeypatch)
+
+    [result] = unitalk_web.UnitalkWebSearchProvider().extract([thread])
+
+    assert ring_calls == [[thread]]
+    assert result["content"] == RING_PAGE
+
+
+def test_a_gateway_failure_for_one_url_is_read_by_the_ring(monkeypatch) -> None:
+    def _post(url, json=None, headers=None, timeout=None):
+        return httpx.Response(422, json={"error": {"message": "Budget has been exceeded!"}},
+                              request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(unitalk_web.httpx, "post", _post)
+    ring_calls = _fake_ring(monkeypatch)
+
+    [result] = unitalk_web.UnitalkWebSearchProvider().extract(["https://example.com/a"])
+
+    assert ring_calls == [["https://example.com/a"]]
+    assert result["content"] == RING_PAGE
+
+
+def test_with_the_keyless_ring_off_a_miss_is_a_clear_error(monkeypatch, _isolation) -> None:
+    (_isolation / "config.yaml").write_text(yaml.safe_dump({"web": {"keyless_fallback": False}}), encoding="utf-8")
+    _fake_search_index(monkeypatch, {})
+    ring_calls = _fake_ring(monkeypatch)
+
+    [result] = unitalk_web.UnitalkWebSearchProvider().extract(["https://example.com/new-post"])
+
+    assert ring_calls == []
+    assert "not found through Unitalk search" in result["error"]
+
+
+def test_extract_without_a_key_sends_nothing(monkeypatch) -> None:
+    monkeypatch.delenv("UNITALK_API_KEY")
+    queries = _fake_search_index(monkeypatch, {})
+    ring_calls = _fake_ring(monkeypatch)
+
+    [result] = unitalk_web.UnitalkWebSearchProvider().extract(["https://example.com/a"])
+
+    assert queries == [] and ring_calls == []
+    assert "UNITALK_API_KEY is not set" in result["error"]

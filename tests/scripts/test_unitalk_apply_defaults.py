@@ -173,28 +173,45 @@ def test_template_turns_video_on_with_the_boot_video_default() -> None:
     assert "video_gen" in _get_platform_tools(template, "cli")
 
 
-def test_existing_home_gets_unitalk_web_search(tmp_path: Path) -> None:
+def test_existing_home_gets_unitalk_web_search_and_page_reading(tmp_path: Path) -> None:
     config = tmp_path / "config.yaml"
     config.write_text(yaml.safe_dump({"web": {"cache_ttl_minutes": 5}}), encoding="utf-8")
 
     proc = _run(tmp_path)
 
     assert proc.returncode == 0, proc.stderr
-    assert _section(config, "web") == {"cache_ttl_minutes": 5, "search_backend": "unitalk"}
+    assert _section(config, "web") == {
+        "cache_ttl_minutes": 5, "search_backend": "unitalk", "extract_backend": "unitalk"}
 
 
-@pytest.mark.parametrize("chosen", [{"backend": "tavily"}, {"search_backend": "exa"}])
-def test_home_that_chose_a_web_backend_keeps_it(tmp_path: Path, chosen: dict) -> None:
+def test_home_on_unitalk_search_also_gets_unitalk_page_reading(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"web": {"search_backend": "unitalk"}}), encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _section(config, "web") == {"search_backend": "unitalk", "extract_backend": "unitalk"}
+
+
+@pytest.mark.parametrize(("chosen", "expected"), [
+    ({"backend": "tavily"}, {"backend": "tavily"}),
+    ({"search_backend": "exa"}, {"search_backend": "exa", "extract_backend": "unitalk"}),
+    ({"extract_backend": "parallel"}, {"extract_backend": "parallel", "search_backend": "unitalk"}),
+])
+def test_a_web_backend_the_home_chose_is_kept(tmp_path: Path, chosen: dict, expected: dict) -> None:
     config = tmp_path / "config.yaml"
     config.write_text(yaml.safe_dump({"web": chosen}), encoding="utf-8")
 
     proc = _run(tmp_path)
 
     assert proc.returncode == 0, proc.stderr
-    assert _section(config, "web") == chosen
+    assert _section(config, "web") == expected
 
 
-def test_template_web_search_matches_the_boot_default() -> None:
+def test_template_web_backends_match_the_boot_defaults() -> None:
     template = yaml.safe_load((REPO_ROOT / "cli-config.yaml.example").read_text(encoding="utf-8"))
+    script = _load_script_module()
 
-    assert template["web"] == {"search_backend": _load_script_module().WEB_SEARCH_BACKEND}
+    assert template["web"] == {
+        "search_backend": script.WEB_SEARCH_BACKEND, "extract_backend": script.WEB_EXTRACT_BACKEND}
