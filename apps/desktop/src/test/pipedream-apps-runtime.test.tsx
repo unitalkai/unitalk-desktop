@@ -92,6 +92,7 @@ afterEach(() => {
   cleanup()
   queryClient.clear()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   sdkMocks.addCustomMcpDialog.mockClear()
   sdkMocks.localMcpPanel.mockClear()
   sdkMocks.localMcpCount.value = 0
@@ -156,6 +157,42 @@ describe('pipedream apps runtime plugin', () => {
     fireEvent.click(screen.getByRole('button', { name: 'close-add' }))
 
     await waitFor(() => expect(screen.queryByTestId('custom-mcp-dialog')).toBeNull())
+  })
+
+  it('moves the category picker and Add your own under the search on a narrow viewport', async () => {
+    vi.stubGlobal(
+      'matchMedia',
+      vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    )
+
+    const api = {
+      config: vi.fn().mockResolvedValue({ configured: true, environment: 'production', mcpBaseUrl: null }),
+      categories: vi.fn().mockResolvedValue({ categories: [{ id: 'appcat_1', name: 'Chat' }] }),
+      apps: vi.fn().mockResolvedValue({
+        apps: [{ name_slug: 'slack', name: 'Slack' }],
+        nextCursor: null,
+        prevCursor: null,
+        totalCount: 1
+      }),
+      accounts: vi.fn().mockResolvedValue([]),
+      connect: vi.fn(),
+      disconnect: vi.fn(),
+      mcpEnable: vi.fn()
+    }
+
+    renderWithQuery(<plugin.PipedreamAppsTab api={api} copyText={vi.fn()} openExternal={vi.fn()} toast={toastSpy()} />)
+
+    const addButton = await screen.findByRole('button', { name: 'Add your own' })
+    const category = await screen.findByRole('combobox', { name: 'Category' })
+
+    // Both leave the search pill and share the right-aligned row under it.
+    expect(addButton.closest('.pd-search')).toBeNull()
+    expect(addButton.closest('.pd-search-actions-row')).toBeTruthy()
+    expect(category.closest('.pd-search')).toBeNull()
+    expect(category.closest('.pd-search-actions-row')).toBeTruthy()
+
+    // The scope badge gives way to the placeholder on the narrow header.
+    expect(screen.queryByText('Connectors')).toBeNull()
   })
 
   it('shows local MCP servers under All and On this device, not Available', async () => {

@@ -121,8 +121,9 @@ const CSS = `
 .pd-toolbar { display:flex; align-items:center; gap:0.5rem; }
 .pd-scope-row { display:flex; justify-content:flex-end; padding-top:0.25rem; }
 .pd-search-actions { display:flex; align-items:center; gap:0.375rem; flex:0 0 auto; }
+.pd-search-actions-row { width:100%; justify-content:flex-end; }
 .pd-search { flex:1 1 auto; min-width:0; }
-.pd-toolbar .pd-category-select { flex:0 0 12rem; width:12rem; }
+.pd-category-select { flex:0 0 12rem; width:12rem; }
 .pd-scroll { flex:1; min-height:0; overflow-y:auto; padding:0 0 0.5rem; }
 .pd-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:0.75rem; }
 @media (min-width: 1080px) { .pd-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
@@ -451,6 +452,36 @@ function StatusScreen({ children, scope }) {
   })
 }
 
+/** Mobile posture for the toolbar: below 768px the search drops its scope badge
+ *  and its category/add controls move to their own right-aligned line. Matches
+ *  the core `useIsMobile` breakpoint; guarded for hosts without matchMedia. */
+const NARROW_LAYOUT_QUERY = '(max-width: 767px)'
+
+function useNarrowLayout() {
+  const [narrow, setNarrow] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia(NARROW_LAYOUT_QUERY).matches
+  )
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return
+    }
+
+    const mql = window.matchMedia(NARROW_LAYOUT_QUERY)
+    const update = () => setNarrow(mql.matches)
+
+    update()
+    mql.addEventListener?.('change', update)
+
+    return () => mql.removeEventListener?.('change', update)
+  }, [])
+
+  return narrow
+}
+
 export function AppsDirectory({
   accounts,
   accountsError,
@@ -469,6 +500,7 @@ export function AppsDirectory({
   scope
 }) {
   const t = usePluginI18n(ID)
+  const narrow = useNarrowLayout()
   const [view, setView] = useState('all')
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
@@ -636,6 +668,46 @@ export function AppsDirectory({
     { id: 'available', label: `${t('available')} ${availableCount}` }
   ]
 
+  // On a narrow header the category picker and Add button leave the search pill
+  // and share one right-aligned line under it; on wide they sit inside the pill.
+  const searchActions =
+    (view !== 'onDevice' && categories.length > 0) || onAddYourOwn
+      ? jsxs('span', {
+          className: narrow ? 'pd-search-actions pd-search-actions-row' : 'pd-search-actions',
+          children: [
+            view !== 'onDevice' && categories.length > 0
+              ? jsxs(Select, {
+                  value: category || ALL_CATEGORIES,
+                  onValueChange: value => selectCategory(value === ALL_CATEGORIES ? '' : value),
+                  children: [
+                    jsx(SelectTrigger, {
+                      'aria-label': t('category'),
+                      className: 'pd-category-select',
+                      size: 'sm',
+                      children: jsx(SelectValue, { placeholder: t('allCategories') })
+                    }),
+                    jsxs(SelectContent, {
+                      children: [
+                        jsx(SelectItem, { value: ALL_CATEGORIES, children: t('allCategories') }),
+                        ...categories.map(item => jsx(SelectItem, { value: item.id, children: item.name }, item.id))
+                      ]
+                    })
+                  ]
+                })
+              : null,
+            onAddYourOwn
+              ? jsx(Button, {
+                  onClick: onAddYourOwn,
+                  size: 'xs',
+                  type: 'button',
+                  variant: 'outline',
+                  children: t('addYourOwn')
+                })
+              : null
+          ]
+        })
+      : null
+
   return jsxs('div', {
     className: 'pd-directory',
     children: [
@@ -645,46 +717,8 @@ export function AppsDirectory({
         children: [
           jsx(SearchField, {
             containerClassName: 'pd-search h-10 w-full min-w-0 rounded-2xl bg-(--dt-card) py-0',
-            leadingContent: jsx(Badge, { size: 'xs', variant: 'muted', children: t('title') }),
-            trailingAction:
-              (view !== 'onDevice' && categories.length > 0) || onAddYourOwn
-                ? jsxs('span', {
-                    className: 'pd-search-actions',
-                    children: [
-                      view !== 'onDevice' && categories.length > 0
-                        ? jsxs(Select, {
-                            value: category || ALL_CATEGORIES,
-                            onValueChange: value => selectCategory(value === ALL_CATEGORIES ? '' : value),
-                            children: [
-                              jsx(SelectTrigger, {
-                                'aria-label': t('category'),
-                                className: 'pd-category-select',
-                                size: 'sm',
-                                children: jsx(SelectValue, { placeholder: t('allCategories') })
-                              }),
-                              jsxs(SelectContent, {
-                                children: [
-                                  jsx(SelectItem, { value: ALL_CATEGORIES, children: t('allCategories') }),
-                                  ...categories.map(item =>
-                                    jsx(SelectItem, { value: item.id, children: item.name }, item.id)
-                                  )
-                                ]
-                              })
-                            ]
-                          })
-                        : null,
-                      onAddYourOwn
-                        ? jsx(Button, {
-                            onClick: onAddYourOwn,
-                            size: 'xs',
-                            type: 'button',
-                            variant: 'outline',
-                            children: t('addYourOwn')
-                          })
-                        : null
-                    ]
-                  })
-                : undefined,
+            leadingContent: narrow ? undefined : jsx(Badge, { size: 'xs', variant: 'muted', children: t('title') }),
+            trailingAction: narrow ? undefined : searchActions,
             loading: appsQuery.isFetching && Boolean(appsQuery.data),
             onChange: setSearch,
             placeholder: t('search'),
@@ -693,6 +727,7 @@ export function AppsDirectory({
           })
         ]
       }),
+      narrow ? searchActions : null,
       jsx(SegmentedControl, {
         onChange: setView,
         options: tabs,

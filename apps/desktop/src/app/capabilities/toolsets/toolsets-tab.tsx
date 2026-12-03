@@ -143,7 +143,7 @@ export function ToolsetsTab({ hints, onQueryChange, profile, query, toolsets }: 
   )
 
   if (visibleToolsets.length === 0) {
-    return <div className="flex h-full min-h-0 flex-col">{search}<CapabilityEmpty noun="tools" query={query} /></div>
+    return <div className="@container flex h-full min-h-0 flex-col">{search}<CapabilityEmpty noun="tools" query={query} /></div>
   }
 
   const item = (toolset: ToolsetInfo, layout: CatalogSurfaceSection['layout']): CatalogSurfaceItem => {
@@ -195,7 +195,7 @@ export function ToolsetsTab({ hints, onQueryChange, profile, query, toolsets }: 
   ]
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="@container flex h-full min-h-0 flex-col">
       {search}
       <CatalogSurface
         actions={
