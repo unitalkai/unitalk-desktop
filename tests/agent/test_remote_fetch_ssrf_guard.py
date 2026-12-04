@@ -1,7 +1,7 @@
 """Every remote-party-supplied URL fetch refuses internal targets before a socket opens.
 
 Provider response URLs, model-supplied image refs, manifest-derived pet URLs, and remote
-sitemap ``<loc>`` entries all route through ``tools.url_safety``: the URL is checked up
+sitemap ``<loc>`` entries all route through ``utils.url_safety``: the URL is checked up
 front and every redirect hop is re-validated at TCP connect. A loopback listener records
 hits — the invariant is that it sees none for the hostile target.
 """
@@ -85,8 +85,8 @@ SITES = {
         "agent.image_gen_provider").save_url_image(u, timeout=5),
     "provider_media.save_url(video)": lambda u, mp, tmp: importlib.import_module(
         "agent.video_gen_provider").save_url_video(u, timeout=5),
-    "image_gen/openai::_load_image_bytes": lambda u, mp, tmp: importlib.import_module(
-        "plugins.image_gen.openai")._load_image_bytes(u),
+    "image_gen/_common::load_image_bytes": lambda u, mp, tmp: importlib.import_module(
+        "plugins.image_gen._common").load_image_bytes(u),
     "image_gen/openai-codex::_remote_image_to_data_url": lambda u, mp, tmp: importlib.import_module(
         "plugins.image_gen.openai-codex")._remote_image_to_data_url(u),
     "pet/store::_http_get": lambda u, mp, tmp: importlib.import_module("agent.pet.store")._http_get(u, 5),
@@ -112,7 +112,7 @@ def _run(site, url, monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("site", list(SITES))
 def test_remote_fetch_sites_refuse_internal_targets_before_connect(site, listener, monkeypatch, tmp_path):
-    from tools import url_safety
+    from utils import url_safety
 
     base, hits = listener
     suffix = "/index.xml" if "sitemap" in site else ("/manifest.json" if "manifest" in site else "/img.png")

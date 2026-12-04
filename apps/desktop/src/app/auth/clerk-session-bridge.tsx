@@ -3,7 +3,7 @@ import { randomUuid } from '@hermes/shared'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { submitClerkToken } from '@/api/config'
-import { setClerkTokenGetter } from '@/lib/clerk-session'
+import { buildClerkSessionCredentials, setClerkCredentialsGetter, setClerkTokenGetter } from '@/lib/clerk-session'
 import {
   applyActiveOrganization,
   clerkErrorMessage,
@@ -63,10 +63,20 @@ export function ClerkSessionBridge({ instanceSession }: ClerkSessionBridgeProps)
   }, [instanceSession, isLoaded, isSignedIn, orgId, sessionId, userId])
 
   useEffect(() => {
-    setClerkTokenGetter(() => getToken())
+    setClerkTokenGetter(options => (options?.template ? getToken({ template: options.template }) : getToken()))
 
     return () => setClerkTokenGetter(null)
   }, [getToken])
+
+  useEffect(() => {
+    setClerkCredentialsGetter(async () =>
+      isSignedIn
+        ? buildClerkSessionCredentials({ frontendApi: clerk.frontendApi, organizationId: orgId, sessionId })
+        : null
+    )
+
+    return () => setClerkCredentialsGetter(null)
+  }, [clerk, isSignedIn, orgId, sessionId])
 
   // The browser's sign-in screen remains mounted while organization actions are off.
   useEffect(() => {
@@ -319,7 +329,17 @@ export function ClerkSessionBridge({ instanceSession }: ClerkSessionBridgeProps)
     }
 
     return registerClerkSessionActions(actions)
-  }, [activateOrganization, clerk, instanceSession, isSignedIn, refreshOrganizations, sessionId, sourceId, user, userId])
+  }, [
+    activateOrganization,
+    clerk,
+    instanceSession,
+    isSignedIn,
+    refreshOrganizations,
+    sessionId,
+    sourceId,
+    user,
+    userId
+  ])
 
   return null
 }
