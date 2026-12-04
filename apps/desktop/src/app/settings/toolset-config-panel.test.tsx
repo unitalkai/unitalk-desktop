@@ -342,6 +342,47 @@ describe('ToolsetConfigPanel', () => {
     await waitFor(() => expect(selectToolsetModel).toHaveBeenCalledWith('image_gen', 'flux-2-pro', 'FAL.ai'))
   })
 
+  it('shows a plugin speech-to-text backend model catalog and persists a pick', async () => {
+    getToolsetConfig.mockResolvedValue(
+      config({
+        name: 'stt',
+        active_provider: 'Unitalk',
+        providers: [
+          {
+            name: 'Unitalk',
+            badge: 'paid',
+            tag: 'Gateway transcription',
+            env_vars: [],
+            post_setup: null,
+            requires_nous_auth: false,
+            is_active: true,
+            stt_provider: 'unitalk'
+          }
+        ]
+      })
+    )
+    getToolsetModels.mockResolvedValue({
+      name: 'stt',
+      has_models: true,
+      provider: 'Unitalk',
+      plugin: 'unitalk',
+      models: [
+        { id: 'gpt-4o-transcribe', display: 'GPT-4o Transcribe', speed: '', strengths: 'accuracy', price: '' },
+        { id: 'deepgram/nova-3', display: 'Deepgram Nova 3', speed: '', strengths: 'low cost', price: '' }
+      ],
+      current: 'gpt-4o-transcribe',
+      default: 'gpt-4o-transcribe'
+    })
+
+    render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="stt" />)
+
+    expect(await screen.findByText('GPT-4o Transcribe')).toBeTruthy()
+    expect(getToolsetModels).toHaveBeenCalledWith('stt', 'Unitalk')
+
+    fireEvent.click(screen.getByRole('button', { name: /Deepgram Nova 3/ }))
+    await waitFor(() => expect(selectToolsetModel).toHaveBeenCalledWith('stt', 'deepgram/nova-3', 'Unitalk'))
+  })
+
   it('saves an API key for a provider env var', async () => {
     render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="tts" />)
 

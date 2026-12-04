@@ -5,6 +5,8 @@ The image seeds config.yaml from cli-config.yaml.example only on a volume's firs
 default added to the template never reaches an instance created earlier. This fills a default
 in only where the home has not made its own choice; a section already chosen is never touched.
 
+Speech-to-text moves to the Unitalk gateway backend, replacing Unitalk's own earlier default that
+could not authenticate (see ``_is_stamped_openai_stt``); any other provider choice stays.
 Video generation is default-off upstream; Unitalk turns it on for the CLI/desktop toolset list.
 The knowledge-base plugin is opt-in like every bundled plugin; Unitalk enables it. Both happen
 ONCE per home (a marker file records each): a saved list cannot tell "never enabled" from "turned
@@ -29,6 +31,9 @@ VIDEO_GEN_DEFAULT = {
     "provider": "unitalk",
     "model": "wan-3.0",
 }
+STT_PROVIDER = "unitalk"
+STT_MODEL = "gpt-4o-transcribe"
+GATEWAY_BASE_URL = "https://llmgateway.unitalk.ai/v1"
 VIDEO_TOOLSET = "video_gen"
 VIDEO_ENABLED_MARKER = ".unitalk-video-enabled"
 KB_PLUGIN = "knowledge-base"
@@ -45,6 +50,30 @@ def _with_backend_default(config: dict, section: str, default: dict) -> dict:
     for key, value in default.items():
         merged.setdefault(key, value)
     return {**config, section: merged}
+
+
+def _is_stamped_openai_stt(stt: dict) -> bool:
+    """Unitalk's first STT default: the ``openai`` provider aimed at the gateway with no key of its
+    own. It never worked (that provider sends only OpenAI keys, and an ``.env`` key always goes to
+    api.openai.com), so it records no choice of the home's and is replaced."""
+    openai = stt.get("openai")
+    return (stt.get("provider") == "openai" and isinstance(openai, dict) and not openai.get("api_key")
+            and str(openai.get("base_url") or "").rstrip("/") == GATEWAY_BASE_URL)
+
+
+def _with_stt_default(config: dict) -> dict:
+    """``config`` with speech-to-text on the Unitalk gateway unless the home chose a provider."""
+    current = config.get("stt")
+    stt = dict(current) if isinstance(current, dict) else {}
+    stamped = _is_stamped_openai_stt(stt)
+    if stt.get("provider") and not stamped:
+        return config
+    if stamped:  # cleared, not deleted: a later OpenAI key of the customer's must not reach the gateway
+        stt["openai"] = {**stt["openai"], "base_url": ""}
+    unitalk = stt.get(STT_PROVIDER)
+    stt[STT_PROVIDER] = {"model": STT_MODEL, **(unitalk if isinstance(unitalk, dict) else {})}
+    stt["provider"] = STT_PROVIDER
+    return {**config, "stt": stt}
 
 
 def _with_video_toolset(config: dict) -> dict:
@@ -97,6 +126,7 @@ def with_unitalk_defaults(config: dict, *, enable_video: bool, enable_kb: bool) 
     """``config`` with every Unitalk default applied that this home has not chosen against."""
     updated = _with_backend_default(config, "image_gen", IMAGE_GEN_DEFAULT)
     updated = _with_backend_default(updated, "video_gen", VIDEO_GEN_DEFAULT)
+    updated = _with_stt_default(updated)
     updated = _with_video_toolset(updated) if enable_video else updated
     return _with_knowledge_base_plugin(updated) if enable_kb else updated
 
@@ -117,7 +147,7 @@ def _apply(home: Path) -> None:
     updated = with_unitalk_defaults(config, enable_video=not marker.exists(), enable_kb=enable_kb)
     if updated != config:
         atomic_config_write(path, updated)
-        changed = ", ".join(key for key in ("image_gen", "video_gen", "platform_toolsets", "plugins")
+        changed = ", ".join(key for key in ("image_gen", "video_gen", "stt", "platform_toolsets", "plugins")
                             if updated.get(key) != config.get(key))
         print(f"[unitalk-defaults] applied Unitalk defaults ({changed}) to {path}")
     if not marker.exists():
