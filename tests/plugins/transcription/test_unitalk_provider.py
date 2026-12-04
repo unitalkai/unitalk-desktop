@@ -14,7 +14,7 @@ import pytest
 import hermes_yaml as yaml
 
 import plugins.transcription.unitalk as unitalk_plugin
-from tools.transcription_tools import transcribe_audio
+from speech.transcription.transcriber import transcribe_audio
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 

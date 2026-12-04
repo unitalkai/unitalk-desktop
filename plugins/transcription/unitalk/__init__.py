@@ -61,7 +61,7 @@ class UnitalkTranscriptionProvider(TranscriptionProvider):
     def transcribe(
         self, file_path: str, *, model: Optional[str] = None, language: Optional[str] = None, **extra: Any,
     ) -> dict[str, Any]:
-        from tools.transcription_tools import _transcribe_openai
+        from speech.transcription.cloud import _transcribe_openai
 
         api_key = _api_key()
         if not api_key:
