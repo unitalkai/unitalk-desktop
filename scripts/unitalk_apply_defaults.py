@@ -19,7 +19,7 @@ from hermes_cli.config import atomic_config_write, require_readable_config_befor
 from hermes_cli.env_loader import selected_config_backend_name
 from hermes_constants import get_hermes_home
 
-# Keep identical to the image_gen / video_gen blocks in cli-config.yaml.example (a test enforces it).
+# Keep identical to the image_gen / video_gen / web blocks in cli-config.yaml.example (a test enforces it).
 IMAGE_GEN_DEFAULT = {
     "provider": "unitalk",
     "model": "fal_ai/fal-ai/nano-banana-pro",
@@ -29,6 +29,8 @@ VIDEO_GEN_DEFAULT = {
     "provider": "unitalk",
     "model": "wan-3.0",
 }
+WEB_SEARCH_BACKEND = "unitalk"
+WEB_EXTRACT_BACKEND = "unitalk"
 VIDEO_TOOLSET = "video_gen"
 VIDEO_ENABLED_MARKER = ".unitalk-video-enabled"
 KB_PLUGIN = "knowledge-base"
@@ -45,6 +47,18 @@ def _with_backend_default(config: dict, section: str, default: dict) -> dict:
     for key, value in default.items():
         merged.setdefault(key, value)
     return {**config, section: merged}
+
+
+def _with_web_defaults(config: dict) -> dict:
+    """``config`` with Unitalk web search and page reading, each unless the home picked a backend for
+    it: a shared ``web.backend`` covers both, ``search_backend`` / ``extract_backend`` one each."""
+    current = config.get("web")
+    section = dict(current) if isinstance(current, dict) else {}
+    if section.get("backend"):
+        return config
+    unset = {key: backend for key, backend in (("search_backend", WEB_SEARCH_BACKEND),
+                                               ("extract_backend", WEB_EXTRACT_BACKEND)) if not section.get(key)}
+    return {**config, "web": {**section, **unset}} if unset else config
 
 
 def _with_video_toolset(config: dict) -> dict:
@@ -97,6 +111,7 @@ def with_unitalk_defaults(config: dict, *, enable_video: bool, enable_kb: bool) 
     """``config`` with every Unitalk default applied that this home has not chosen against."""
     updated = _with_backend_default(config, "image_gen", IMAGE_GEN_DEFAULT)
     updated = _with_backend_default(updated, "video_gen", VIDEO_GEN_DEFAULT)
+    updated = _with_web_defaults(updated)
     updated = _with_video_toolset(updated) if enable_video else updated
     return _with_knowledge_base_plugin(updated) if enable_kb else updated
 
@@ -117,7 +132,7 @@ def _apply(home: Path) -> None:
     updated = with_unitalk_defaults(config, enable_video=not marker.exists(), enable_kb=enable_kb)
     if updated != config:
         atomic_config_write(path, updated)
-        changed = ", ".join(key for key in ("image_gen", "video_gen", "platform_toolsets", "plugins")
+        changed = ", ".join(key for key in ("image_gen", "video_gen", "web", "platform_toolsets", "plugins")
                             if updated.get(key) != config.get(key))
         print(f"[unitalk-defaults] applied Unitalk defaults ({changed}) to {path}")
     if not marker.exists():

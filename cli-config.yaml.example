@@ -1932,6 +1932,14 @@ video_gen:
   provider: unitalk
   model: wan-3.0
 
+# Web search and page reading. The bundled "unitalk" backend (plugins/web/unitalk)
+# runs web_search and web_extract through the gateway's Firecrawl search on the
+# customer's credits. A page the search cannot find is read by the free keyless
+# ring instead. Existing homes get this on boot from scripts/unitalk_apply_defaults.py.
+web:
+  search_backend: unitalk
+  extract_backend: unitalk
+
 # =============================================================================
 # Response Pacing (Messaging Platforms)
 # =============================================================================
