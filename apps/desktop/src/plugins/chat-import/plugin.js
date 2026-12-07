@@ -23,7 +23,7 @@ export const LOCALES = {
   en: {
     title: 'Chat import',
     intro:
-      'Bring your conversations from other assistants into Hermes. Each one becomes a session you can search and continue.',
+      'Bring your conversations from other AI assistants into Unitalk. Each one becomes a session you can search and continue.',
     source: 'Source',
     sourceFile: 'Export file',
     sourceUnitalk: 'Unitalk',
@@ -73,7 +73,7 @@ export const LOCALES = {
   fr: {
     title: 'Import de conversations',
     intro:
-      'Importez vos conversations d’autres assistants dans Hermes. Chacune devient une session que vous pouvez rechercher et poursuivre.',
+      'Importez vos conversations d’autres assistants IA dans Unitalk. Chacune devient une session que vous pouvez rechercher et poursuivre.',
     source: 'Source',
     sourceFile: 'Fichier d’export',
     sourceUnitalk: 'Unitalk',
@@ -510,7 +510,7 @@ export function AgentChatImportPage({ getConvexToken, rest, ...props }) {
 export default {
   id: ID,
   name: 'Chat Import',
-  description: 'Import conversations from ChatGPT, Claude, Grok and Unitalk into Hermes sessions.',
+  description: 'Import conversations from ChatGPT, Claude, Grok and the Unitalk private assistant into Unitalk sessions.',
   register(ctx) {
     ctx.i18n.register(LOCALES)
 
