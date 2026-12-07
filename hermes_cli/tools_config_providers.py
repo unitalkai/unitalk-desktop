@@ -85,8 +85,9 @@ def _plugin_provider_rows(
 
 # Category -> (registry module, marker keys, _plugin_provider_rows kwargs). ``*_plugin_name`` markers route
 # config writes + model pickers through the registry; ``browser_provider`` is the legacy ``browser.cloud_provider``
-# key; TTS rows write ``tts.provider: <name>``.
+# key; TTS/STT rows write ``tts.provider`` / ``stt.provider: <name>``.
 _PLUGIN_PROVIDER_ROW_SPECS = {
+    "stt": ("agent.transcription_registry", ("stt_provider", "stt_plugin_name"), {"skip_builtin": True}),
     "image_gen": ("agent.image_gen_registry", ("image_gen_plugin_name",), {"require_name": False}),
     "video_gen": ("agent.video_gen_registry", ("video_gen_plugin_name",), {"require_name": False}),
     "web": ("agent.web_search_registry", ("web_backend", "web_search_plugin_name"), {"flatten_variants": True}),
@@ -101,8 +102,8 @@ def _plugin_rows_for(category: str) -> list[dict]:
 
 
 _plugin_image_gen_providers, _plugin_video_gen_providers, _plugin_web_search_providers, \
-    _plugin_browser_providers, _plugin_tts_providers = (
-        partial(_plugin_rows_for, cat) for cat in ("image_gen", "video_gen", "web", "browser", "tts"))
+    _plugin_browser_providers, _plugin_tts_providers, _plugin_stt_providers = (
+        partial(_plugin_rows_for, cat) for cat in ("image_gen", "video_gen", "web", "browser", "tts", "stt"))
 
 
 def web_provider_capabilities(backend: str) -> list:
@@ -128,6 +129,7 @@ _PLUGIN_ROW_BUILDERS = {
     "Web Search & Extract": _plugin_web_search_providers,
     "Browser Automation": _plugin_browser_providers,
     "Text-to-Speech": _plugin_tts_providers,
+    "Speech-to-Text": _plugin_stt_providers,
     "Computer Use (macOS/Windows/Linux)": lambda: _computer_use_provider_rows()}
 
 
@@ -549,6 +551,7 @@ def _plugin_model_catalog(registry_module: str, plugin_name: str):
 
 _plugin_image_gen_catalog = partial(_plugin_model_catalog, "agent.image_gen_registry")
 _plugin_video_gen_catalog = partial(_plugin_model_catalog, "agent.video_gen_registry")
+_plugin_stt_catalog = partial(_plugin_model_catalog, "agent.transcription_registry")
 
 
 def _pick_model_from_catalog(
@@ -664,13 +667,16 @@ _select_plugin_image_gen_provider = partial(_select_plugin_gen_provider, "image_
 _select_plugin_video_gen_provider = partial(_select_plugin_gen_provider, "video_gen")
 
 def _configure_stt_model(stt_provider: str, config: dict) -> None:
-    """Prompt for the STT model after a provider pick (static catalog, or DeepInfra's live one)."""
+    """Prompt for the STT model after a provider pick (static catalog, DeepInfra's live one, or a
+    plugin provider's ``list_models()``)."""
     from hermes_cli.tools_config import _cfg_section, _prompt_choice
 
     catalog = STT_MODEL_CATALOG.get(stt_provider)
     if catalog is None and stt_provider == "deepinfra":
         from hermes_cli.models import deepinfra_model_ids
         catalog = deepinfra_model_ids("stt")
+    if catalog is None:
+        catalog = list(_plugin_stt_catalog(stt_provider)[0])
     if not catalog:
         return
     prov_cfg = _cfg_section(_cfg_section(config, "stt"), stt_provider)

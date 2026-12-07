@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import hermes_yaml as yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -235,3 +236,59 @@ def test_home_awaiting_the_plugin_opt_in_migration_gets_knowledge_base_after_it(
 
     assert proc.returncode == 0, proc.stderr
     assert _plugins(config)["enabled"] == ["my-plugin", "knowledge-base"]
+
+
+# Unitalk's first template default: the openai STT provider aimed at the gateway with no key of its own.
+_STAMPED_OPENAI_STT = {"enabled": True, "provider": "openai", "language": "en",
+                       "openai": {"model": "gpt-4o-transcribe", "base_url": "https://llmgateway.unitalk.ai/v1",
+                                  "timeout": 60}}
+
+
+def test_the_earlier_stamped_stt_default_moves_to_the_unitalk_backend(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"stt": _STAMPED_OPENAI_STT}), encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    stt = _section(config, "stt")
+    module = _load_script_module()
+    assert stt["provider"] == module.STT_PROVIDER
+    assert stt[module.STT_PROVIDER] == {"model": module.STT_MODEL}
+    # A customer's own OpenAI key added later must reach OpenAI, never the gateway.
+    assert not stt["openai"]["base_url"]
+    assert (stt["enabled"], stt["language"], stt["openai"]["timeout"]) == (True, "en", 60)
+
+
+def test_existing_home_without_stt_settings_gets_the_unitalk_backend(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text("agent:\n  max_turns: 42\n", encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _section(config, "stt")["provider"] == _load_script_module().STT_PROVIDER
+
+
+@pytest.mark.parametrize("chosen", [
+    {"provider": "groq", "groq": {"model": "whisper-large-v3-turbo"}},
+    {"provider": "openai", "openai": {"api_key": "sk-own", "base_url": "https://llmgateway.unitalk.ai/v1"}},
+    {"provider": "local", "local": {"model": "base"}},
+])
+def test_home_that_chose_an_stt_provider_keeps_it(tmp_path: Path, chosen: dict) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"stt": chosen}), encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _section(config, "stt") == chosen
+
+
+def test_template_seeds_the_boot_stt_default() -> None:
+    template = yaml.safe_load((REPO_ROOT / "cli-config.yaml.example").read_text(encoding="utf-8"))
+    module = _load_script_module()
+
+    assert template["stt"]["provider"] == module.STT_PROVIDER
+    assert template["stt"][module.STT_PROVIDER]["model"] == module.STT_MODEL
+    assert not template["stt"]["openai"].get("base_url")

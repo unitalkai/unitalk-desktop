@@ -1,0 +1,7 @@
+name: unitalk
+version: 1.0.0
+description: "Unitalk speech-to-text — GPT-4o Transcribe and Deepgram Nova through the Unitalk LiteLLM gateway, billed to the customer's Unitalk credits"
+author: Unitalk
+kind: backend
+requires_env:
+  - UNITALK_API_KEY

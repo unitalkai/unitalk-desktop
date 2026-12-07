@@ -543,6 +543,7 @@
     "plugins/platforms/whatsapp_cloud/gateway_env.py gateway.platform_env.EnvCred": 1,
     "plugins/platforms/whatsapp_cloud/gateway_env.py gateway.platform_env.INT": 1,
     "plugins/platforms/whatsapp_cloud/gateway_env.py gateway.platform_env.home_step": 1,
+    "plugins/transcription/unitalk/__init__.py tools.transcription_cloud._transcribe_openai": 1,
     "plugins/video_gen/deepinfra/__init__.py hermes_cli.models._fetch_deepinfra_models_by_tag": 1,
     "plugins/video_gen/fal/__init__.py tools.fal_common._ManagedFalSyncClient": 1,
     "plugins/video_gen/fal/__init__.py tools.fal_common._extract_http_status": 1,
