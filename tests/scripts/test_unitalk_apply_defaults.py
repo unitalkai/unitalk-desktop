@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import hermes_yaml as yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -235,3 +236,47 @@ def test_home_awaiting_the_plugin_opt_in_migration_gets_knowledge_base_after_it(
 
     assert proc.returncode == 0, proc.stderr
     assert _plugins(config)["enabled"] == ["my-plugin", "knowledge-base"]
+
+
+def test_existing_home_gets_unitalk_web_search_and_page_reading(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"web": {"cache_ttl_minutes": 5}}), encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _section(config, "web") == {
+        "cache_ttl_minutes": 5, "search_backend": "unitalk", "extract_backend": "unitalk"}
+
+
+def test_home_on_unitalk_search_also_gets_unitalk_page_reading(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"web": {"search_backend": "unitalk"}}), encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _section(config, "web") == {"search_backend": "unitalk", "extract_backend": "unitalk"}
+
+
+@pytest.mark.parametrize(("chosen", "expected"), [
+    ({"backend": "tavily"}, {"backend": "tavily"}),
+    ({"search_backend": "exa"}, {"search_backend": "exa", "extract_backend": "unitalk"}),
+    ({"extract_backend": "parallel"}, {"extract_backend": "parallel", "search_backend": "unitalk"}),
+])
+def test_a_web_backend_the_home_chose_is_kept(tmp_path: Path, chosen: dict, expected: dict) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"web": chosen}), encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _section(config, "web") == expected
+
+
+def test_template_web_backends_match_the_boot_defaults() -> None:
+    template = yaml.safe_load((REPO_ROOT / "cli-config.yaml.example").read_text(encoding="utf-8"))
+    script = _load_script_module()
+
+    assert template["web"] == {
+        "search_backend": script.WEB_SEARCH_BACKEND, "extract_backend": script.WEB_EXTRACT_BACKEND}
