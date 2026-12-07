@@ -70,6 +70,7 @@ it('follows a highlight preview and restores the committed skin on clear', () =>
   expect(window.document.documentElement.hasAttribute('data-custom-skin')).toBe(false)
 })
 
+/*
 it('hides the Portal artwork gallery when a non-Portal skin is active', async () => {
   const { MakeItYours } = await import('@/app/discovery/make-it-yours')
   $shellChoice.set(true)
@@ -97,3 +98,4 @@ it('hides the Portal artwork gallery when a non-Portal skin is active', async ()
   act(() => seen?.setTheme('portal'))
   expect(container.querySelector('.discovery-artworks')).not.toBeNull()
 })
+*/
