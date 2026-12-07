@@ -173,6 +173,32 @@ describe('the catalog read', () => {
   })
 })
 
+describe('provider ordering', () => {
+  it('puts Unitalk first without disturbing the rest of the catalog order', async () => {
+    hostMock.requestProfile.mockResolvedValue({
+      providers: [
+        { models: ['m1'], name: 'Nous', slug: 'nous' },
+        { models: ['m1'], name: 'Unitalk', slug: 'unitalk' },
+        { models: ['m1'], name: 'OpenAI', slug: 'openai' }
+      ]
+    })
+
+    const { container } = mount(remoteBot)
+
+    await waitFor(() => expect(screen.getByText('Unitalk (unitalk)')).toBeTruthy())
+
+    const text = container.textContent || ''
+    const unitalk = text.indexOf('Unitalk (unitalk)')
+    const nous = text.indexOf('Nous (nous)')
+    const openai = text.indexOf('OpenAI (openai)')
+
+    expect(unitalk).toBeGreaterThanOrEqual(0)
+    expect(unitalk).toBeLessThan(nous)
+    // Stable sort: providers other than Unitalk keep their backend order.
+    expect(nous).toBeLessThan(openai)
+  })
+})
+
 describe('the manual-entry form vs the dropdowns (#121875)', () => {
   it('shows the dropdowns on the FIRST open once the async catalog resolves', async () => {
     // The saved provider is known to the catalog, but the read is still in
