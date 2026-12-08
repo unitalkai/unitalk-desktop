@@ -9,9 +9,9 @@ import { Codicon } from '@/components/ui/codicon'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
 import { $firstTimeSplashReopenable, reopenFirstTimeSplash } from '@/store/first-time-splash'
-import { $globalNavCollapsed } from '@/store/global-nav'
 import { $renameSplashReopenable, reopenRenameSplash } from '@/store/rename-splash'
 
+import { $globalNavCollapsedEffective } from '../redesign/breakpoints'
 import { useRailMenuCollisionPadding } from '../redesign/portal-status-menu'
 import { NEW_CHAT_ROUTE } from '../routes'
 
@@ -34,7 +34,7 @@ export function NotificationBell() {
   const unseen = useStore(notificationTray.$unseen)
   const renameReopenable = useStore($renameSplashReopenable)
   const firstTimeReopenable = useStore($firstTimeSplashReopenable)
-  const collapsed = useStore($globalNavCollapsed)
+  const collapsed = useStore($globalNavCollapsedEffective)
   const [open, setOpen] = useState(false)
   const [newOnOpen, setNewOnOpen] = useState(NOTHING_UNSEEN)
   const collisionPadding = useRailMenuCollisionPadding()

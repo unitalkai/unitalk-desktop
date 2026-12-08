@@ -50,7 +50,7 @@ import { applySidebarNavPrefs, SIDEBAR_NAV_PREFS_AREA } from '@/store/sidebar-na
 // import { useConnectionsCopy } from '../../capabilities/connectors/redesign/connections-copy'
 import { $pageHasSidebar, togglePageSidebar } from '../../overlays/page-sidebar'
 import { preloadRailPage } from '../../page-views'
-import { $widthClass } from '../../redesign/breakpoints'
+import { $globalNavCollapsedEffective, $widthClass } from '../../redesign/breakpoints'
 import { PortalSettingsMenu } from '../../redesign/portal-settings-menu'
 import {
   appViewForPath,
@@ -302,7 +302,7 @@ function useGlobalNavResize() {
   const widthClass = useStore($widthClass)
   const compact = widthClass === 'compact'
   const storedCollapsed = useStore($globalNavCollapsed)
-  const collapsed = compact || storedCollapsed
+  const collapsed = useStore($globalNavCollapsedEffective)
   const dragWidth = useStore($globalNavDragWidth)
   const storedEffectiveWidth = useStore($globalNavEffectiveWidth)
   const effectiveWidth = compact ? GLOBAL_NAV_COLLAPSED_WIDTH : storedEffectiveWidth

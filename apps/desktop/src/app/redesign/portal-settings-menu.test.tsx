@@ -10,9 +10,10 @@ import {
   publishClerkSession,
   registerClerkOrganizationProfileAction
 } from '@/store/clerk-session'
-import { $globalSettingsMenuOpen } from '@/store/global-nav'
+import { $globalNavCollapsed, $globalSettingsMenuOpen } from '@/store/global-nav'
 import { stubMenuDomApis } from '@/test/jsdom'
 
+import { $widthClass } from './breakpoints'
 import { PortalSettingsMenu } from './portal-settings-menu'
 
 stubMenuDomApis()
@@ -41,7 +42,19 @@ afterEach(() => {
   publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT })
   setClerkTokenGetter(null)
   $globalSettingsMenuOpen.set(false)
+  $globalNavCollapsed.set(false)
+  $widthClass.set('wide')
   vi.unstubAllGlobals()
+})
+
+it('renders the Settings trigger icon-only in a compact window even when it was never folded', () => {
+  $widthClass.set('compact')
+  $globalNavCollapsed.set(false)
+  mount()
+
+  const trigger = screen.getByRole('button', { name: 'Settings' })
+  expect(trigger.getAttribute('data-size')).toBe('icon')
+  expect(trigger.querySelector('.portal-nav-row-label')).toBeNull()
 })
 
 it('keeps the profile deep link and only offers organization actions for an active organization', () => {
