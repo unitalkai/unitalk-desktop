@@ -36,9 +36,7 @@ const CREDITS_PURPLE = '#7c3aed'
 */
 
 const LINK_URLS = {
-  aiCredits: 'https://agent.unitalk.ai/spend',
-  bookDemo: 'https://cal.com/severine/unitalk-demo',
-  pricing: 'https://unitalk.ai/home/tarifs'
+  aiCredits: 'https://agent.unitalk.ai/spend'
 }
 
 // Hermes Web owns the LiteLLM gateway key, so the Desktop asks it for the
@@ -104,16 +102,11 @@ function MenuActionRow({ icon, label, onSelect, trailing }) {
   })
 }
 
-function PublicMenuRows({ credits, onBuyCredits, onOpenSettings, openLink }) {
+function PublicMenuRows({ credits, leading, onBuyCredits, openLink }) {
   return jsxs('div', {
     className: 'flex flex-col gap-1',
     children: [
-      jsx(MenuActionRow, {
-        icon: jsx(Codicon, { className: ICON, name: 'settings', size: '0.875rem' }),
-        key: 'settings',
-        label: 'Settings',
-        onSelect: onOpenSettings
-      }),
+      leading || null,
       jsxs(MenuActionRow, {
         icon: jsx(Codicon, { className: ICON, name: 'zap', size: '0.875rem' }),
         key: 'ai-credits',
@@ -126,18 +119,6 @@ function PublicMenuRows({ credits, onBuyCredits, onOpenSettings, openLink }) {
         key: 'buy-credits',
         label: 'Buy credits',
         onSelect: onBuyCredits
-      }),
-      jsx(MenuActionRow, {
-        icon: jsx(Codicon, { className: ICON, name: 'credit-card', size: '0.875rem' }),
-        key: 'pricing',
-        label: 'Pricing',
-        onSelect: () => openLink(LINK_URLS.pricing)
-      }),
-      jsx(MenuActionRow, {
-        icon: jsx(Codicon, { className: ICON, name: 'comment-discussion', size: '0.875rem' }),
-        key: 'book-demo',
-        label: 'Book a demo',
-        onSelect: () => openLink(LINK_URLS.bookDemo)
       })
     ]
   })
@@ -364,11 +345,6 @@ function UserPanelContent({ onOpenUrl, trigger }) {
     onOpenUrl(url)
   }
 
-  const openSettings = () => {
-    setMenuOpen(false)
-    host.navigate('/settings?tab=profile')
-  }
-
   const signedIn = snapshot.enabled && snapshot.status === 'signed-in' && Boolean(snapshot.user)
   const organizationId = signedIn ? (snapshot.activeOrganization?.id ?? null) : null
   const teamCredits = useTeamCredits({ menuOpen, organizationId, signedIn })
@@ -424,7 +400,6 @@ function UserPanelContent({ onOpenUrl, trigger }) {
                 setMenuOpen(false)
                 setBuyOpen(true)
               },
-              onOpenSettings: openSettings,
               openLink
             })
           ]
@@ -515,132 +490,101 @@ function UserPanelContent({ onOpenUrl, trigger }) {
         sideOffset: 6,
         style: { width: '260px' },
         children: [
-          jsxs(DropdownMenuSub, {
+          jsxs('div', {
+            className: 'flex min-w-0 items-center gap-2 px-2 py-1 text-sm font-medium',
+            'data-slot': 'user-panel-profile',
             children: [
-              jsx(DropdownMenuSubTrigger, {
-                hideChevron: true,
-                children: [
-                  jsx(AccountAvatar, {
-                    className: 'size-5',
-                    imageUrl: currentImage,
-                    label: currentLabel
-                  }),
-                  jsx('span', { className: 'min-w-0 flex-1 truncate', children: currentLabel }),
-                  jsx(Codicon, {
-                    className: 'ml-auto shrink-0 text-(--ui-text-tertiary)',
-                    name: 'chevron-down',
-                    size: '0.75rem'
-                  })
-                ]
+              jsx(AccountAvatar, {
+                className: 'size-5',
+                imageUrl: currentImage,
+                label: currentLabel
               }),
-              jsxs(DropdownMenuSubContent, {
-                className: 'min-w-48 max-w-72',
-                sideOffset: 8,
-                children: [
-                  organizationError
-                    ? jsx('div', {
-                        className: 'mx-1 mb-1 rounded-md bg-destructive/10 px-2 py-1.5 text-xs text-destructive',
-                        children: organizationError
-                      })
-                    : null,
-                  jsxs('div', {
-                    className: 'flex flex-col gap-1',
-                    children: [
-                      jsxs(
-                        DropdownMenuItem,
-                        {
-                          className: 'min-w-0',
-                          disabled: pending,
-                          onSelect: event => {
-                            event.preventDefault()
-                            void switchTo(null)
-                          },
-                          children: [
-                            jsx(AccountAvatar, {
-                              className: 'size-5',
-                              imageUrl: user.imageUrl,
-                              label: user.fullName || user.email || user.username || 'Personal'
-                            }),
-                            jsx('span', {
-                              className: 'min-w-0 flex-1 truncate',
-                              children: 'Personal account'
-                            }),
-                            pendingOrganizationId === PERSONAL_ORGANIZATION_ID
-                              ? jsx(GlyphSpinner, { className: 'ml-auto shrink-0' })
-                              : !activeOrganization
-                                ? jsx(Codicon, {
-                                    className: 'ml-auto shrink-0 text-foreground',
-                                    name: 'check',
-                                    size: '0.75rem'
-                                  })
-                                : null
-                          ]
-                        },
-                        'personal'
-                      ),
-                      ...snapshot.organizations.map(organization => {
-                        const active = activeOrganization?.id === organization.id
-
-                        return jsxs(
-                          DropdownMenuItem,
-                          {
-                            className: 'min-w-0',
-                            disabled: pending,
-                            onSelect: event => {
-                              event.preventDefault()
-                              void switchTo(organization.id)
-                            },
-                            children: [
-                              jsx(AccountAvatar, {
-                                className: 'size-5',
-                                imageUrl: organizationImage(organization),
-                                label: organization.name
-                              }),
-                              jsx('span', {
-                                className: 'min-w-0 flex-1 truncate',
-                                children: organization.name
-                              }),
-                              pendingOrganizationId === organization.id
-                                ? jsx(GlyphSpinner, { className: 'ml-auto shrink-0' })
-                                : active
-                                  ? jsx(Codicon, {
-                                      className: 'ml-auto shrink-0 text-foreground',
-                                      name: 'check',
-                                      size: '0.75rem'
-                                    })
-                                  : null
-                            ]
-                          },
-                          organization.id
-                        )
-                      })
-                    ]
-                  }),
-                  jsx(DropdownMenuSeparator, {}),
-                  jsxs(DropdownMenuItem, {
-                    className: 'min-w-0',
-                    disabled: pending,
-                    onSelect: () => {
-                      setMenuOpen(false)
-                      setCreateOpen(true)
-                    },
-                    children: [
-                      jsx(Codicon, { className: ICON, name: 'add', size: '0.875rem' }),
-                      jsx('span', { className: 'min-w-0 flex-1 truncate', children: 'Create organization' })
-                    ]
-                  })
-                ]
-              })
+              jsx('span', { className: 'min-w-0 flex-1 truncate', children: currentLabel })
             ]
           }),
           jsx(DropdownMenuSeparator, {}),
           jsx(PublicMenuRows, {
             credits: teamCredits,
+            leading: jsxs(DropdownMenuSub, {
+              children: [
+                jsx(DropdownMenuSubTrigger, {
+                  children: [
+                    jsx(Codicon, { className: ICON, name: 'arrow-swap', size: '0.875rem' }),
+                    jsx('span', { className: 'min-w-0 flex-1 truncate', children: 'Switch profile' })
+                  ]
+                }),
+                jsxs(DropdownMenuSubContent, {
+                  className: 'min-w-48 max-w-72',
+                  sideOffset: 8,
+                  children: [
+                    organizationError
+                      ? jsx('div', {
+                          className: 'mx-1 mb-1 rounded-md bg-destructive/10 px-2 py-1.5 text-xs text-destructive',
+                          children: organizationError
+                        })
+                      : null,
+                    jsxs('div', {
+                      className: 'flex flex-col gap-1',
+                      children: [
+                        ...snapshot.organizations.map(organization => {
+                          const active = activeOrganization?.id === organization.id
+
+                          return jsxs(
+                            DropdownMenuItem,
+                            {
+                              className: 'min-w-0',
+                              disabled: pending,
+                              onSelect: event => {
+                                event.preventDefault()
+                                void switchTo(organization.id)
+                              },
+                              children: [
+                                jsx(AccountAvatar, {
+                                  className: 'size-5',
+                                  imageUrl: organizationImage(organization),
+                                  label: organization.name
+                                }),
+                                jsx('span', {
+                                  className: 'min-w-0 flex-1 truncate',
+                                  children: organization.name
+                                }),
+                                pendingOrganizationId === organization.id
+                                  ? jsx(GlyphSpinner, { className: 'ml-auto shrink-0' })
+                                  : active
+                                    ? jsx(Codicon, {
+                                        className: 'ml-auto shrink-0 text-foreground',
+                                        name: 'check',
+                                        size: '0.75rem'
+                                      })
+                                    : null
+                              ]
+                            },
+                            organization.id
+                          )
+                        })
+                      ]
+                    }),
+                    jsx(DropdownMenuSeparator, {}),
+                    jsxs(DropdownMenuItem, {
+                      className: 'min-w-0',
+                      disabled: pending,
+                      onSelect: () => {
+                        setMenuOpen(false)
+                        setCreateOpen(true)
+                      },
+                      children: [
+                        jsx(Codicon, { className: ICON, name: 'add', size: '0.875rem' }),
+                        jsx('span', { className: 'min-w-0 flex-1 truncate', children: 'Create organization' })
+                      ]
+                    })
+                  ]
+                })
+              ]
+            }),
             onBuyCredits: () => {
               setMenuOpen(false)
               setBuyOpen(true)
             },
-            onOpenSettings: openSettings,
             openLink
           }),
           snapshot.tokenSyncError
