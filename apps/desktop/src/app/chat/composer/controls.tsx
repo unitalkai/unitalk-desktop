@@ -17,11 +17,12 @@ import { $wakeWord, toggleWakeWord } from '@/store/wake-word'
 import { ComposerSignUpLink } from '../../discovery/sign-up-link'
 
 import { ACTIVE_ICON_BTN, GHOST_ICON_BTN, PRIMARY_ICON_BTN } from './control-classes'
+import { DictateButton } from './dictate-button'
 import type { ConversationStatus } from './hooks/use-voice-conversation'
 import { ModelPill } from './model-pill'
 import { sendButtonDisabled } from './paused-reply'
 import { ReasoningPill } from './reasoning-pill'
-import { StartVoiceButton } from './start-voice-button'
+import { StartVoiceButton, StartVoiceIconButton } from './start-voice-button'
 import type { ChatBarState, VoiceStatus } from './types'
 import { VoiceFan } from './voice-fan'
 import { VoiceMenu } from './voice-menu'
@@ -115,16 +116,30 @@ export function ComposerControls({
   // else, which is the one thing that must survive every width.
   const foldedVoice = redesigned || hudMode || foldVoice
 
+  // The redesign gives dictation and voice conversation their own one-click
+  // controls beside the mic menu, so neither costs "open the menu, pick the
+  // row". The HUD is a Spotlight-width bar and those narrow tiles fold for
+  // space, so they keep the menu-only path.
+  const showDirectVoiceControls = redesigned && !hudMode
+
   const voiceControls = foldedVoice ? (
-    <VoiceMenu
-      autoSpeak={autoSpeak}
-      disabled={disabled}
-      onDictate={onDictate}
-      onStartConversation={conversation.onStart}
-      onToggleAutoSpeak={onToggleAutoSpeak}
-      state={state}
-      voiceStatus={voiceStatus}
-    />
+    <>
+      <VoiceMenu
+        autoSpeak={autoSpeak}
+        disabled={disabled}
+        onDictate={onDictate}
+        onStartConversation={conversation.onStart}
+        onToggleAutoSpeak={onToggleAutoSpeak}
+        state={state}
+        voiceStatus={voiceStatus}
+      />
+      {showDirectVoiceControls ? (
+        <>
+          <DictateButton disabled={disabled} onDictate={onDictate} state={state} voiceStatus={voiceStatus} />
+          <StartVoiceIconButton disabled={disabled} label={c.startVoice} onStart={conversation.onStart} />
+        </>
+      ) : null}
+    </>
   ) : (
     // One mic in the row; hovering it fans the other voice toggles out of it.
     <VoiceFan
