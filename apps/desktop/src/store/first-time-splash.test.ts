@@ -60,10 +60,12 @@ afterEach(() => {
 })
 
 describe('who gets which splash', () => {
-  it('a new install gets the first-time splash, never the rename splash', () => {
+  it('a new install is offered the first-time splash from the tray, never auto-opened, and never the rename splash', () => {
     settle('fresh')
 
-    expect($firstTimeSplash.get()).toBe('shown')
+    expect($firstTimeSplash.get()).toBeNull()
+    expect($firstTimeSplashReopenable.get()).toBe(true)
+    expect($guidanceLedger.get().firstTimeSplash).toBe('seen')
     expect($renameSplash.get()).toBeNull()
     expect($newcomer.get()).toBe(true)
   })
@@ -84,12 +86,12 @@ describe('who gets which splash', () => {
     expect($guidanceLedger.get()).toEqual({})
   })
 
-  it('a newcomer who left without closing it still gets it after their first chat exists', () => {
+  it('stays offered from the tray once a newcomer’s first chat exists', () => {
     settle('fresh')
-    $firstTimeSplash.set(null) // the page unloads; nothing was acknowledged
 
     settle('existing')
-    expect($firstTimeSplash.get()).toBe('shown')
+    expect($firstTimeSplash.get()).toBeNull()
+    expect($firstTimeSplashReopenable.get()).toBe(true)
     expect($renameSplash.get()).toBeNull()
   })
 })
@@ -99,7 +101,8 @@ describe('the first-time splash', () => {
     expect(FIRST_TIME_PLACES).toEqual(['chats', 'agents', 'connections', 'routines'])
 
     settle('fresh')
-    expect($firstTimeSplash.get()).toBe('shown')
+    reopenFirstTimeSplash()
+    expect($firstTimeSplash.get()).toBe('reopened')
     expect($firstTimeSplashPlace.get()).toBeNull()
 
     noteFirstTimeSplashRow('chats')
@@ -115,6 +118,7 @@ describe('the first-time splash', () => {
 
   it('lights the row reached and clears back to rest when it steps away', () => {
     settle('fresh')
+    reopenFirstTimeSplash()
 
     noteFirstTimeSplashRow('connections')
     expect($firstTimeSplashPlace.get()).toBe('connections')
@@ -128,10 +132,12 @@ describe('the first-time splash', () => {
     expect($firstTimeSplashPlace.get()).toBeNull()
   })
 
-  it('shows once: any close marks it seen, and the next visit does not show it', () => {
+  it('stays closed after a close: it is not auto-shown again', () => {
     for (const how of ['close', 'escape', 'nav', 'signup'] as const) {
       $guidanceLedger.set({})
+      $firstTimeSplash.set(null)
       settle('fresh')
+      reopenFirstTimeSplash()
       closeFirstTimeSplash(how)
 
       expect($firstTimeSplash.get()).toBeNull()
@@ -142,12 +148,11 @@ describe('the first-time splash', () => {
     }
   })
 
-  it('reopens from the tray only once seen', () => {
+  it('reopens from the tray once the newcomer was offered it', () => {
     reopenFirstTimeSplash()
     expect($firstTimeSplash.get()).toBeNull()
 
     settle('fresh')
-    closeFirstTimeSplash('close')
     expect($firstTimeSplashReopenable.get()).toBe(true)
 
     reopenFirstTimeSplash()

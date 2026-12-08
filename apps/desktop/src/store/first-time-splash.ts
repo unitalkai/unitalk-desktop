@@ -1,14 +1,16 @@
 /**
- * The first-time splash ("Welcome to Hermes", Figma Onboarding 18695:17147): shown once to someone new
- * to Hermes, reopened from the notifications tray ("Meet Hermes") at will.
+ * The first-time splash ("Welcome to Hermes", Figma Onboarding 18695:17147): offered from the
+ * notifications tray ("Meet Unitalk") to someone new to Hermes. It no longer opens itself on first
+ * run; the tray's row is the only way in.
  *
  * - Newcomer: the existing-user verdict said `fresh` on its first settled look. That look is
  *   recorded once by the rename splash (`renameSplash: not_applicable`), so someone who was new
  *   stays a newcomer after their first chats; anyone else is marked `not_applicable` here and never
  *   gets this splash.
- * - Shown: the first time a newcomer's verdict settles and the ledger has no mark for it.
- * - Seen: any close (a nav click, Escape, its own buttons, or sign up) marks it `seen` for good.
- *   Leaving the page while it is up is not a close: the next visit shows it again.
+ * - Offered: the first time a newcomer's verdict settles, it is marked `seen` (never opened), so the
+ *   tray lists it as a way back. Leaving the page while it is up is not a close: the next visit
+ *   offers it again.
+ * - Seen: any close (a nav click, Escape, its own buttons, or sign up) keeps it `seen` for good.
  * - The navigation stays as it is while the splash is up, as it does under the rename splash: the
  *   place a row last pointed at has its rail button lit where it sits. The card opens at rest
  *   (Figma 18695:17147) with nothing lit until a pointer, focus or tap reaches a row.
@@ -69,7 +71,9 @@ export function considerFirstTimeSplash(verdict: ExistingUserVerdict): void {
   }
 
   if (verdict === 'fresh' || $newcomer.get()) {
-    open('shown')
+    // The tray is now the only way in: marking it `seen` (without opening) lists "Meet Unitalk"
+    // there, so it is reachable but never pops up on its own.
+    markGuidance('firstTimeSplash', 'seen')
   } else {
     markGuidance('firstTimeSplash', 'not_applicable')
   }

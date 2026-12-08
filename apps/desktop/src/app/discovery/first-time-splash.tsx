@@ -73,8 +73,10 @@ interface PlacesProps extends StepProps {
  * the place. The chat section keeps its rail button: pointing at it never opens the sidebar
  * (18924:28898). Each row's name stays its place; the line and example are its description.
  */
-function Places({ nextRef, onNext, subtitleId, titleId }: PlacesProps) {
-  const { t } = useI18n()
+function Places({ subtitleId, titleId }: PlacesProps) {
+  // The "Select your style" block below the card is hidden for now, so this step has no way on:
+  // `nextRef`/`onNext` and the translator (`t`) it needed are commented out too.
+  // const { t } = useI18n()
   const copy = useFirstTimeCopy().splash
   const names = useRenamedNames()
   const place = useStore($firstTimeSplashPlace)
@@ -158,6 +160,7 @@ function Places({ nextRef, onNext, subtitleId, titleId }: PlacesProps) {
           )
         })}
       </ul>
+      {/*
       <div className="discovery-welcome-lead">
         <h2 className="discovery-welcome-lead-title">{copy.style.title}</h2>
         <p className="discovery-welcome-lead-line">{copy.style.line}</p>
@@ -179,6 +182,7 @@ function Places({ nextRef, onNext, subtitleId, titleId }: PlacesProps) {
           </Button>
         )}
       </div>
+      */}
       {place && (
         <NavSpotlight
           anchor={activeRowRef}
