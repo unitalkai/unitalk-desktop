@@ -7,7 +7,12 @@ import { $artifactRegistry, upsertArtifact } from '@/store/artifacts'
 import { $cronJobs } from '@/store/cron'
 import { bindDesktopMetrics, resetDesktopMetricsForTests } from '@/store/desktop-metrics'
 import { $developerViewOfferOpen } from '@/store/developer-view-offer'
-import { $firstTimeSplash, $firstTimeSplashPlace } from '@/store/first-time-splash'
+import {
+  $firstTimeSplash,
+  $firstTimeSplashPlace,
+  $firstTimeSplashReopenable,
+  reopenFirstTimeSplash
+} from '@/store/first-time-splash'
 import { $guidanceLedger } from '@/store/guidance-ledger'
 import { holdPrompt, takeHeldPrompt } from '@/store/held-prompt'
 import { $interfaceMode, setInterfaceMode } from '@/store/interface-mode'
@@ -23,7 +28,7 @@ import type { SessionInfo } from '@/types/hermes'
 
 import { ComposerModelRow } from '../chat/composer/controls'
 import type { ChatBarState } from '../chat/composer/types'
-import { $artworkChoice, installArtworkAttributes } from '../redesign/artwork'
+import { $artworkChoice } from '../redesign/artwork'
 
 import { DeveloperViewOffer } from './developer-view-offer'
 import { discoveryCopy } from './discovery-copy'
@@ -78,6 +83,11 @@ function settle(sessions: SessionInfo[]) {
   })
 }
 
+/** The splash no longer opens itself on first run; the tray reopens it from the bell. */
+function openSplash() {
+  act(() => reopenFirstTimeSplash())
+}
+
 const splash = () => screen.queryByRole('region', { name: copy.splash.title })
 const firstTime = () => window.document.querySelector<HTMLElement>('[data-splash="first-time"]')
 const spotlight = () => window.document.querySelector<HTMLElement>('[data-slot="nav-spotlight"]')
@@ -123,13 +133,15 @@ afterEach(() => {
 })
 
 describe('the first-time splash in the shell', () => {
-  it('appears over an inert chat for a new install, and not for someone who used Hermes before', () => {
+  it('does not open itself for a new install, but the tray offers it; someone who used Unitalk before gets the rename splash instead', () => {
     renderShell()
     expect(splash()).toBeNull()
 
     settle([])
-    expect(splash()).not.toBeNull()
-    expect(screen.getByLabelText('Message').closest('[inert]')).not.toBeNull()
+    // It never pops up on its own now; the bell's tray is the only way in.
+    expect(splash()).toBeNull()
+    expect(screen.getByLabelText('Message').closest('[inert]')).toBeNull()
+    expect($firstTimeSplashReopenable.get()).toBe(true)
     cleanup()
 
     $guidanceLedger.set({})
@@ -144,6 +156,7 @@ describe('the first-time splash in the shell', () => {
   it('shows all four places with their line and example together, at rest with nothing lit', () => {
     renderShell()
     settle([])
+    openSplash()
 
     const list = screen.getByRole('list', { name: copy.splash.listLabel })
     expect(within(list).getAllByRole('button')).toHaveLength(4)
@@ -179,6 +192,7 @@ describe('the first-time splash in the shell', () => {
   it('lights one row under the pointer, dims the rest by a fifth, and returns to rest as the pointer leaves', async () => {
     renderShell()
     settle([])
+    openSplash()
     const list = screen.getByRole('list', { name: copy.splash.listLabel })
 
     fireEvent.pointerEnter(list)
@@ -212,10 +226,12 @@ describe('the first-time splash in the shell', () => {
   it('keeps a keyboard-focused row lit when the pointer leaves, and clears it when focus leaves the list', () => {
     renderShell()
     settle([])
+    openSplash()
     const list = screen.getByRole('list', { name: copy.splash.listLabel })
     const connections = placeRow('connections')
     // jsdom never reports :focus-visible, so say this focus arrived by keyboard.
     const native = Element.prototype.matches
+
     const matches = vi
       .spyOn(Element.prototype, 'matches')
       .mockImplementation(function (this: Element, selector: string) {
@@ -243,10 +259,12 @@ describe('the first-time splash in the shell', () => {
   it('points Chats at its rail button alone, never the sidebar’s agent group, and Connections at Capabilities', async () => {
     renderShell()
     settle([])
+    openSplash()
     const rail = (area: string) => window.document.querySelector<HTMLElement>(`[data-nav-spot="${area}"]`)!
     const chat = rail('chat')
     const capabilities = rail('capabilities')
     const agentGroup = window.document.querySelector<HTMLElement>('[data-slot="agent-group"]')!
+
     const box = (left: number) =>
       ({
         left,
@@ -259,6 +277,7 @@ describe('the first-time splash in the shell', () => {
         y: 100,
         toJSON: () => ({})
       }) as DOMRect
+
     chat.getBoundingClientRect = () => box(10)
     capabilities.getBoundingClientRect = () => box(10)
     agentGroup.getBoundingClientRect = () => box(200)
@@ -279,6 +298,7 @@ describe('the first-time splash in the shell', () => {
       })
     )
     const nativeFromPoint = window.document.elementFromPoint
+
     const restoreFromPoint = () => {
       if (nativeFromPoint) {
         window.document.elementFromPoint = nativeFromPoint
@@ -286,6 +306,7 @@ describe('the first-time splash in the shell', () => {
         Reflect.deleteProperty(window.document, 'elementFromPoint')
       }
     }
+
     window.document.elementFromPoint = (x: number) => (x >= 200 ? agentGroup : chat)
 
     try {
@@ -310,71 +331,13 @@ describe('the first-time splash in the shell', () => {
     }
   })
 
-  it('moves to Make it yours and back, with focus on each step', async () => {
-    renderShell()
-    settle([])
-
-    fireEvent.click(screen.getByRole('button', { name: copy.splash.style.action }))
-    const title = screen.getByRole('heading', { level: 1, name: copy.splash.theme.title })
-    await vi.waitFor(() => expect(title.ownerDocument.activeElement).toBe(title))
-    expect(screen.getByRole('region', { name: copy.splash.theme.title })).toBeTruthy()
-
-    fireEvent.click(screen.getByRole('button', { name: copy.splash.theme.back }))
-    const next = screen.getByRole('button', { name: copy.splash.style.action })
-    await vi.waitFor(() => expect(next.ownerDocument.activeElement).toBe(next))
-  })
-
-  it('makes it yours: eight colours, light or dark and spacing, as radio groups that change the app at once', () => {
-    window.localStorage.setItem('hermes-boot-color-scheme', 'dark')
-    const disposeArtwork = installArtworkAttributes(window.document.createElement('html'))
-    renderShell()
-    settle([])
-    fireEvent.click(screen.getByRole('button', { name: copy.splash.style.action }))
-
-    const colors = screen.getByRole('group', { name: copy.splash.theme.color })
-    expect(
-      within(colors)
-        .getAllByRole('radio')
-        .map(radio => radio.getAttribute('aria-label'))
-    ).toEqual(Object.values(copy.splash.theme.colors))
-    fireEvent.click(within(colors).getByRole('radio', { name: copy.splash.theme.colors.cyan }))
-    expect($portalAccent.get()).toBe('cyan')
-
-    const mode = screen.getByRole('group', { name: copy.splash.theme.mode })
-    fireEvent.click(within(mode).getByRole('radio', { name: copy.splash.theme.dark }))
-    expect(window.document.documentElement.classList.contains('dark')).toBe(true)
-
-    const spacing = screen.getByRole('group', { name: 'Spacing' })
-    fireEvent.click(within(spacing).getByRole('radio', { name: 'Compact' }))
-    expect(window.localStorage.getItem('hermes.desktop.portalDensity.v1')).toBe('compact')
-    fireEvent.click(within(spacing).getByRole('radio', { name: 'Comfortable' }))
-
-    /*
-    const artworks = screen.getByRole('group', { name: copy.splash.theme.artwork.title })
-    expect(within(artworks).getAllByRole('radio')).toHaveLength(11)
-    fireEvent.click(within(artworks).getByRole('radio', { name: 'No background' }))
-    expect($artworkChoice.get()).toBe('none')
-
-    fireEvent.click(within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.karborn }))
-    expect($artworkChoice.get()).toBe('karborn')
-    expect(
-      (within(artworks).getByRole('radio', { name: copy.splash.theme.artwork.names.karborn }) as HTMLInputElement)
-        .checked
-    ).toBe(true)
-    expect(within(artworks).getByText(copy.splash.theme.artwork.selected)).toBeTruthy()
-
-    // Light offers only what it draws (+ No background).
-    fireEvent.click(within(mode).getByRole('radio', { name: copy.splash.theme.light }))
-    expect(
-      within(screen.getByRole('group', { name: copy.splash.theme.artwork.title })).getAllByRole('radio')
-    ).toHaveLength(3)
-    */
-    disposeArtwork()
-  })
+  // The "Make it yours" second step is unreachable while the "Select your style" block is hidden
+  // (first-time-splash.tsx), so its step-navigation and theme-picker tests are parked with it.
 
   it('has no ×: Escape and any nav click close it, and it stays closed', () => {
     renderShell()
     settle([])
+    openSplash()
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull()
 
     fireEvent.keyDown(window, { key: 'Escape' })
@@ -387,37 +350,8 @@ describe('the first-time splash in the shell', () => {
     expect(screen.getByLabelText('Message').closest('[inert]')).toBeNull()
   })
 
-  it('ends with one way in where nothing needs a sign up, and with Sign up or Look around where it does', () => {
-    renderShell()
-    settle([])
-    fireEvent.click(screen.getByRole('button', { name: copy.splash.style.action }))
-    expect(screen.getByRole('button', { name: copy.splash.start })).toBeTruthy()
-    expect(screen.queryByRole('button', { name: copy.splash.signUp })).toBeNull()
-    expect(screen.queryByRole('button', { name: copy.splash.lookAround })).toBeNull()
-    cleanup()
-
-    $guidanceLedger.set({})
-    $firstTimeSplash.set(null)
-    $sessionsLoading.set(true)
-    $visitorAccess.set(SIGN_UP)
-    const assign = vi.fn()
-    vi.stubGlobal('location', { href: 'https://hermes.example/#/', assign })
-    renderShell()
-    settle([])
-    fireEvent.click(screen.getByRole('button', { name: copy.splash.style.action }))
-    expect(screen.queryByRole('button', { name: copy.splash.start })).toBeNull()
-
-    fireEvent.click(screen.getByRole('button', { name: copy.splash.lookAround }))
-    expect(firstTime()).toBeNull()
-    expect(assign).not.toHaveBeenCalled()
-
-    act(() => $firstTimeSplash.set('reopened'))
-    fireEvent.click(screen.getByRole('button', { name: copy.splash.style.action }))
-    fireEvent.click(screen.getByRole('button', { name: copy.splash.signUp }))
-    expect(firstTime()).toBeNull()
-    expect($guidanceLedger.get().firstTimeSplash).toBe('seen')
-    expect(assign).toHaveBeenCalledTimes(1)
-  })
+  // "One way in / Sign up or Look around" lives on the hidden "Make it yours" step, so it is parked
+  // with the style block too.
 })
 
 describe('the tray for a first-timer', () => {

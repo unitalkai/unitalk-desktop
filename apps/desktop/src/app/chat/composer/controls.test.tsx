@@ -197,29 +197,78 @@ describe('ComposerControls shortcut tooltips', () => {
 })
 
 describe('redesigned composer footer', () => {
-  it('keeps an empty Send disabled and voice conversation available through the mic menu', () => {
+  const voiceConversation = (onStart: () => void) => ({
+    active: false,
+    levelStore: atom(0),
+    muted: false,
+    onEnd: vi.fn(),
+    onStart,
+    onStopTurn: vi.fn(),
+    onToggleMute: vi.fn(),
+    status: 'idle' as const
+  })
+
+  it('starts a voice conversation in one press from the wave icon beside the mic', () => {
     const onStart = vi.fn()
     renderControls({
       canSubmit: false,
       hasComposerPayload: false,
       minimal: true,
       redesigned: true,
-      conversation: {
-        active: false,
-        levelStore: atom(0),
-        muted: false,
-        onEnd: vi.fn(),
-        onStart,
-        onStopTurn: vi.fn(),
-        onToggleMute: vi.fn(),
-        status: 'idle'
-      }
+      conversation: voiceConversation(onStart)
     })
 
     expect((screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true)
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Voice' }), { button: 0, ctrlKey: false })
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Start voice conversation' }))
+
+    // A single press starts talking, without opening the voice menu.
+    fireEvent.click(screen.getByRole('button', { name: 'Start voice conversation' }))
     expect(onStart).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides the mic menu trigger in the redesigned footer, keeping the direct controls', () => {
+    renderControls({
+      canSubmit: false,
+      hasComposerPayload: false,
+      redesigned: true,
+      conversation: voiceConversation(vi.fn())
+    })
+
+    expect(screen.queryByRole('button', { name: 'Voice' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Voice dictation' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Start voice conversation' })).toBeTruthy()
+  })
+
+  it('toggles voice dictation in one press from the mic icon beside the menu', () => {
+    const onDictate = vi.fn()
+    renderControls({
+      canSubmit: false,
+      hasComposerPayload: false,
+      onDictate,
+      redesigned: true,
+      state: { ...state, voice: { active: false, enabled: true } },
+      conversation: voiceConversation(vi.fn())
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Voice dictation' }))
+    expect(onDictate).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the direct voice controls out of the width-constrained HUD', () => {
+    $hudMode.set(true)
+    renderControls({
+      canSubmit: false,
+      hasComposerPayload: false,
+      redesigned: true,
+      state: { ...state, voice: { active: false, enabled: true } },
+      conversation: voiceConversation(vi.fn())
+    })
+
+    expect(screen.queryByRole('button', { name: 'Start voice conversation' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Voice dictation' })).toBeNull()
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Voice' }), { button: 0, ctrlKey: false })
+    expect(screen.getByRole('menuitem', { name: 'Start voice conversation' })).toBeTruthy()
+    // The dropdown keeps the dictation row for the folded layouts.
+    expect(screen.getByRole('menuitemcheckbox', { name: 'Voice dictation' })).toBeTruthy()
   })
 
   it('keeps queue separate from submit and exposes Stop when the draft empties', () => {

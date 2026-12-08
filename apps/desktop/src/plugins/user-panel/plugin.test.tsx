@@ -144,7 +144,7 @@ const menuLabels = () =>
 const aiCreditsRow = () => screen.getByRole('menuitem', { name: /AI Credits/ })
 const aiCreditsValue = () => aiCreditsRow().querySelector('span.ml-auto')?.textContent ?? null
 
-const PUBLIC_ROWS = ['Settings', 'AI Credits', 'Buy credits', 'Pricing', 'Book a demo']
+const PUBLIC_ROWS = ['AI Credits', 'Buy credits']
 
 describe('user panel menu', () => {
   it('shows the menu while Clerk is still loading', () => {
@@ -178,7 +178,7 @@ describe('user panel menu', () => {
     await waitFor(() => expect(mocks.signIn).toHaveBeenCalledTimes(1))
   })
 
-  it('shows the organization switcher and logs out from the bottom of the menu', async () => {
+  it('shows the active profile header and the organization switcher, and logs out from the bottom of the menu', async () => {
     setSnapshot({
       activeOrganization: organization,
       organizations: [organization],
@@ -189,11 +189,34 @@ describe('user panel menu', () => {
     render(mount())
     openMenu(/Open account menu for Acme/)
 
-    expect(menuLabels()).toEqual(['Acme', ...PUBLIC_ROWS, 'Log out'])
+    expect(menuLabels()).toEqual(['Switch profile', ...PUBLIC_ROWS, 'Log out'])
+    // The top row is a plain header: the active profile's name, not a menu item.
+    expect(screen.getByText('Acme').closest('[data-slot="user-panel-profile"]')).not.toBeNull()
 
     selectRow('Log out')
 
     await waitFor(() => expect(mocks.signOut).toHaveBeenCalledTimes(1))
+  })
+
+  it('lists only organizations in Switch profile, never the personal account', async () => {
+    const secondOrganization = { ...organization, id: 'org_2', name: 'Globex', slug: 'globex' }
+    setSnapshot({
+      activeOrganization: organization,
+      organizations: [organization, secondOrganization],
+      status: 'signed-in',
+      user
+    })
+
+    render(mount())
+    openMenu(/Open account menu for Acme/)
+
+    const trigger = screen.getByRole('menuitem', { name: 'Switch profile' })
+    trigger.focus()
+    fireEvent.keyDown(trigger, { key: 'ArrowRight' })
+
+    await waitFor(() => expect(screen.getByRole('menuitem', { name: /Globex/ })).toBeTruthy())
+    expect(screen.getAllByRole('menuitem').filter(item => /Acme|Globex/.test(item.textContent ?? ''))).toHaveLength(2)
+    expect(screen.queryByText('Personal account')).toBeNull()
   })
 
   it('uses the organization logo, or its initials when it has none, as the brand trigger face', () => {
