@@ -13,7 +13,7 @@ import { openExternalLink } from '@/lib/external-link'
 import { cn } from '@/lib/utils'
 import { $clerkSession, clerkSessionHost } from '@/store/clerk-session'
 import { $activeConnectionId } from '@/store/connections'
-import { $globalNavCollapsed, $globalSettingsMenuOpen } from '@/store/global-nav'
+import { $globalSettingsMenuOpen } from '@/store/global-nav'
 import { $activeGatewayProfile } from '@/store/profile'
 
 import { agentPageHref } from '../agent-settings/landing'
@@ -24,6 +24,7 @@ import { ORGANIZATION_MEMBERS_PATH } from '../settings/organization-nav'
 import { REDESIGN_SETTINGS_SECTIONS, redesignSettingsLabels } from '../settings/redesign-navigation'
 import { redesignNavigationCopy } from '../settings/redesign-navigation-copy'
 
+import { $globalNavCollapsedEffective } from './breakpoints'
 import { useRailMenuCollisionPadding } from './portal-status-menu'
 
 interface PortalSettingsMenuProps {
@@ -41,7 +42,7 @@ export function PortalSettingsMenu({ active, renderStatus }: PortalSettingsMenuP
   const { locale, t } = useI18n()
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
-  const collapsed = useStore($globalNavCollapsed)
+  const collapsed = useStore($globalNavCollapsedEffective)
   const open = useStore($globalSettingsMenuOpen)
   const clerk = useStore($clerkSession)
   const activeConnectionId = useStore($activeConnectionId)

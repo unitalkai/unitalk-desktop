@@ -4,8 +4,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { $routineSelection } from '@/app/routines/routines-store'
 import { $cronJobs } from '@/store/cron'
+import { $globalNavCollapsed } from '@/store/global-nav'
 import { $trayCleared, $traySeen } from '@/store/notification-tray'
 import type { CronJob } from '@/types/cron'
+
+import { $widthClass } from '../redesign/breakpoints'
 
 import { discoveryCopy } from './discovery-copy'
 import { NotificationBell } from './notification-tray'
@@ -52,7 +55,23 @@ beforeEach(() => {
   $routineSelection.set(null)
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  $globalNavCollapsed.set(false)
+  $widthClass.set('wide')
+})
+
+describe('the rail bell layout', () => {
+  it('renders the bell icon-only in a compact window even when the rail was never folded', () => {
+    $widthClass.set('compact')
+    $globalNavCollapsed.set(false)
+    renderShell()
+
+    const button = bell()
+    expect(button.className).toContain('portal-chrome-button')
+    expect(button.querySelector('.portal-nav-row-label')).toBeNull()
+  })
+})
 
 describe('the routine result in the notifications tray', () => {
   it('announces a finished, non-silent run and opens that routine, run history included', () => {

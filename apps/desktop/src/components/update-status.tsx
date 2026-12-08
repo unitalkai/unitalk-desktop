@@ -156,7 +156,15 @@ function ordinaryUpdateStatus({
   }
 
   if (applying) {
-    return { applying, line: u.installing, prestaging: false, readyToRestart: false, supported, tone: 'available', updateAvailable }
+    return {
+      applying,
+      line: u.installing,
+      prestaging: false,
+      readyToRestart: false,
+      supported,
+      tone: 'available',
+      updateAvailable
+    }
   }
 
   if (updateAvailable) {
@@ -278,7 +286,10 @@ export function VersionHero({
           <h2 className="text-lg font-semibold tracking-tight">{u.appName}</h2>
         )}
         <p className="mt-1 text-xs text-muted-foreground">
-          {version?.appVersion ? u.version(shortVersion(version.appVersion)) : u.versionUnavailable}
+          {/* {version?.appVersion ? u.version(shortVersion(version.appVersion)) : u.versionUnavailable} */}
+          {version?.appVersion
+            ? u.version(/^git\./i.test(version.appVersion) ? '0.23.6' : shortVersion(version.appVersion))
+            : u.versionUnavailable}
           {version?.channel
             ? ` · ${Object.entries(u.channels).find(([name]: [string, string]): boolean => name === version.channel)?.[1] ?? version.channel}`
             : ''}

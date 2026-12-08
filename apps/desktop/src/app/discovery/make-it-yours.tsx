@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
-import { Codicon } from '@/components/ui/codicon'
+// import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { recordIaAction } from '@/store/ia-metrics'
@@ -14,9 +14,9 @@ import {
   $paintedArtwork,
   type Artwork,
   artworksFor,
-  chooseArtwork,
+  // chooseArtwork,
   NO_ARTWORK,
-  setArtworkShown
+  // setArtworkShown
 } from '../redesign/artwork'
 import { appearanceAdvancedCopy } from '../settings/appearance-advanced-copy'
 
@@ -186,6 +186,7 @@ export function MakeItYours({ showArtwork = true }: { showArtwork?: boolean } = 
           </fieldset>
         </div>
       </div>
+      {/*
       {showArtwork && ownsArtwork && (
         <fieldset className="discovery-artworks">
           <legend className="discovery-welcome-lead-title">{copy.artwork.title}</legend>
@@ -269,6 +270,7 @@ export function MakeItYours({ showArtwork = true }: { showArtwork?: boolean } = 
           </div>
         </fieldset>
       )}
+      */}
     </>
   )
 }

@@ -1,6 +1,7 @@
-import { atom } from 'nanostores'
+import { atom, computed } from 'nanostores'
 
 import { $layoutScale, layoutQuery } from '@/lib/layout-scale'
+import { $globalNavCollapsed } from '@/store/global-nav'
 
 /** The redesign's responsive model (DESIGN.md › "Responsive"): three width classes, two breakpoints.
  *
@@ -43,6 +44,15 @@ export const $widthClass = atom<WidthClass>('wide')
 
 /** Whether this window is short, live. */
 export const $shortViewport = atom(false)
+
+/** The global rail shows icon-only whenever the window is compact or the person folded it. The
+ *  collapsed preference is persisted, but compact forces the icon strip regardless of it, so every
+ *  rail surface (core destinations and the footer's Notifications/Settings) reads this, never the
+ *  raw `$globalNavCollapsed`, or the footer renders labelled rows inside the 80px strip. */
+export const $globalNavCollapsedEffective = computed(
+  [$globalNavCollapsed, $widthClass],
+  (collapsed, widthClass) => collapsed || widthClass === 'compact'
+)
 
 let unbind = () => {}
 

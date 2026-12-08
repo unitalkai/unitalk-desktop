@@ -324,7 +324,7 @@ describe('the first-time splash in the shell', () => {
     await vi.waitFor(() => expect(next.ownerDocument.activeElement).toBe(next))
   })
 
-  it('makes it yours: eight colours, light or dark and the artworks, as radio groups that change the app at once', () => {
+  it('makes it yours: eight colours, light or dark and spacing, as radio groups that change the app at once', () => {
     window.localStorage.setItem('hermes-boot-color-scheme', 'dark')
     const disposeArtwork = installArtworkAttributes(window.document.createElement('html'))
     renderShell()
@@ -349,6 +349,7 @@ describe('the first-time splash in the shell', () => {
     expect(window.localStorage.getItem('hermes.desktop.portalDensity.v1')).toBe('compact')
     fireEvent.click(within(spacing).getByRole('radio', { name: 'Comfortable' }))
 
+    /*
     const artworks = screen.getByRole('group', { name: copy.splash.theme.artwork.title })
     expect(within(artworks).getAllByRole('radio')).toHaveLength(11)
     fireEvent.click(within(artworks).getByRole('radio', { name: 'No background' }))
@@ -367,6 +368,7 @@ describe('the first-time splash in the shell', () => {
     expect(
       within(screen.getByRole('group', { name: copy.splash.theme.artwork.title })).getAllByRole('radio')
     ).toHaveLength(3)
+    */
     disposeArtwork()
   })
 

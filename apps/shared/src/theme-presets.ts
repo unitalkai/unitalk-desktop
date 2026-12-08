@@ -589,13 +589,13 @@ export const THEME_PRESET_PALETTES = {
     }
   },
 
-  /** Unitalk — the canonical brand theme. Light: warm paper (#F3EFE6) with
+  /** Unitalk — the canonical brand theme. Light: soft paper (#F8F6F5) with
    *  magenta accents (#D10E63). Dark: deep ink (#1C1A17) with the same
    *  accent colour lifted for readability. Both modes share the Unitalk
    *  identity: warm, professional, readable. */
   unitalk: {
     colors: {
-      background: '#F3EFE6',
+      background: '#f8f7f4',
       foreground: '#1C1A17',
       card: '#FFFFFF',
       cardForeground: '#1C1A17',
