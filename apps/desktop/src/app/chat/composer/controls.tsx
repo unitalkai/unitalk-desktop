@@ -117,13 +117,18 @@ export function ComposerControls({
   const foldedVoice = redesigned || hudMode || foldVoice
 
   // The redesign gives dictation and voice conversation their own one-click
-  // controls beside the mic menu, so neither costs "open the menu, pick the
-  // row". The HUD is a Spotlight-width bar and those narrow tiles fold for
-  // space, so they keep the menu-only path.
+  // controls, so neither costs "open the menu, pick the row". The mic menu is
+  // temporarily hidden in the redesigned footer; the HUD is a Spotlight-width
+  // bar and those narrow tiles fold for space, so they keep the menu-only path.
   const showDirectVoiceControls = redesigned && !hudMode
 
   const voiceControls = foldedVoice ? (
-    <>
+    showDirectVoiceControls ? (
+      <>
+        <DictateButton disabled={disabled} onDictate={onDictate} state={state} voiceStatus={voiceStatus} />
+        <StartVoiceIconButton disabled={disabled} label={c.startVoice} onStart={conversation.onStart} />
+      </>
+    ) : (
       <VoiceMenu
         autoSpeak={autoSpeak}
         disabled={disabled}
@@ -133,13 +138,7 @@ export function ComposerControls({
         state={state}
         voiceStatus={voiceStatus}
       />
-      {showDirectVoiceControls ? (
-        <>
-          <DictateButton disabled={disabled} onDictate={onDictate} state={state} voiceStatus={voiceStatus} />
-          <StartVoiceIconButton disabled={disabled} label={c.startVoice} onStart={conversation.onStart} />
-        </>
-      ) : null}
-    </>
+    )
   ) : (
     // One mic in the row; hovering it fans the other voice toggles out of it.
     <VoiceFan

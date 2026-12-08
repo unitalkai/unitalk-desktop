@@ -225,7 +225,7 @@ describe('redesigned composer footer', () => {
     expect(onStart).toHaveBeenCalledTimes(1)
   })
 
-  it('still offers the start row inside the mic menu', () => {
+  it('hides the mic menu trigger in the redesigned footer, keeping the direct controls', () => {
     renderControls({
       canSubmit: false,
       hasComposerPayload: false,
@@ -233,8 +233,9 @@ describe('redesigned composer footer', () => {
       conversation: voiceConversation(vi.fn())
     })
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Voice' }), { button: 0, ctrlKey: false })
-    expect(screen.getByRole('menuitem', { name: 'Start voice conversation' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Voice' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Voice dictation' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Start voice conversation' })).toBeTruthy()
   })
 
   it('toggles voice dictation in one press from the mic icon beside the menu', () => {
