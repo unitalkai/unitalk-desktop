@@ -218,6 +218,11 @@ function agentPageShowsField(sectionId: string, key: string): boolean {
   return sectionId !== 'advanced' || AGENT_LIMIT_PAGES.has(configSubpageForField('advanced', key) ?? '')
 }
 
+/** The agent Voice page locks the STT/TTS provider pickers; global Settings keeps them editable. */
+function agentVoiceProviderLocked(agentLayout: boolean | undefined, key: string) {
+  return agentLayout && (key === 'stt.provider' || key === 'tts.provider')
+}
+
 /** The hidden rail's sibling subpages, one click apart on redesigned global config pages. */
 function ConfigSubpageTabs({
   activeSectionId,
@@ -906,6 +911,7 @@ function ConfigSettingsInner({
                 ? agentRows[key]?.[1]
                 : undefined
           }
+          disabled={agentVoiceProviderLocked(agentLayout, key)}
           enumOptions={
             key === 'tts.elevenlabs.voice_id'
               ? enumOptionsFor(key, getNested(config, key), config, elevenLabsVoiceOptions ?? undefined)

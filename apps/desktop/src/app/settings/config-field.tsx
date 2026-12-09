@@ -183,6 +183,7 @@ export function ConfigField({
   if (selectOptions) {
     return row(
       <EnumControl
+        disabled={disabled}
         disabledOptions={disabledOptions}
         onChange={onChange}
         optionLabels={optionLabels}
@@ -307,6 +308,7 @@ interface EnumControlProps {
   schemaKey: string
   value: unknown
   options: string[]
+  disabled?: boolean
   disabledOptions?: readonly string[]
   optionLabels?: Record<string, string>
   onChange: (value: unknown) => void
@@ -317,6 +319,7 @@ function EnumControl({
   schemaKey,
   value,
   options,
+  disabled,
   disabledOptions,
   optionLabels,
   onChange,
@@ -348,7 +351,7 @@ function EnumControl({
   }
 
   return (
-    <Select onValueChange={change} value={selected}>
+    <Select disabled={disabled} onValueChange={change} value={selected}>
       <SelectTrigger className={CONTROL_TEXT}>
         <SelectValue />
       </SelectTrigger>

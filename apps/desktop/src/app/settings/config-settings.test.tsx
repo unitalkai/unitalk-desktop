@@ -471,6 +471,43 @@ describe.each([false, true])('ConfigSettings autosave, simplified mode %s', simp
   })
 })
 
+it('disables the STT and TTS provider dropdowns on the agent Voice page', async () => {
+  $shellChoice.set(true)
+  getHermesConfigRecord.mockResolvedValue({
+    stt: { enabled: true, provider: 'openai' },
+    tts: { provider: 'edge', edge: { voice: 'en-US-AriaNeural' } }
+  })
+  getHermesConfigSchema.mockResolvedValue({
+    fields: {
+      'stt.enabled': { type: 'boolean' },
+      'stt.provider': { type: 'select', options: ['local', 'openai'] },
+      'tts.provider': { type: 'select', options: ['edge', 'openai'] },
+      'tts.edge.voice': { type: 'select', options: ['en-US-AriaNeural'] }
+    }
+  })
+
+  render(
+    <MemoryRouter>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ConfigSettings activeSectionId="voice" agentLayout importInputRef={createRef<HTMLInputElement>()} />
+      </QueryClientProvider>
+    </MemoryRouter>
+  )
+
+  const trigger = (key: string) =>
+    globalThis.document.querySelector<HTMLButtonElement>(`[data-tour="field-${key}"] button[role="combobox"]`)
+
+  await waitFor(() => expect(trigger('stt.provider')).toBeTruthy())
+
+  expect(trigger('stt.provider')?.disabled).toBe(true)
+  expect(trigger('tts.provider')?.disabled).toBe(true)
+  // Only the provider pickers lock; the other rows stay editable.
+  const speechToText = globalThis.document.querySelector<HTMLButtonElement>(
+    '[data-tour="field-stt.enabled"] [role="switch"]'
+  )
+  expect(speechToText?.disabled).toBe(false)
+})
+
 const voiceProviderRow = () =>
   globalThis.document.querySelector('[data-tour="field-tts.provider"]')?.textContent ?? ''
 
