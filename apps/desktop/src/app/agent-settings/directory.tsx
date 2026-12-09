@@ -443,23 +443,23 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
               <AgentDirectoryGrid agents={visible} isDefault={isDefault} />
             )}
           </PageSection>
-          <PageSection title="All agents">
+          {/* <PageSection title="All agents">
             <PageCard>
               <div className="agent-directory-shared-row">
                 <div className="agent-directory-card-copy">
                   <span className="agent-directory-card-name">AI accounts &amp; keys</span>
                   <span className="agent-directory-card-meta">Shared by all your agents. Managed in Settings.</span>
                 </div>
-                {/* <button
+                <button
                   className="agent-directory-settings-link"
                   onClick={() => navigate(`${SETTINGS_ROUTE}?tab=billing`)}
                   type="button"
                 >
                   Open in Settings
-                </button> */}
+                </button>
               </div>
             </PageCard>
-          </PageSection>
+          </PageSection> */}
         </div>
       </div>
     </Panel>
