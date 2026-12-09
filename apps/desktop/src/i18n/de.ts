@@ -797,7 +797,7 @@ export const deOverrides = {
       uninstall: 'Deinstallieren',
       billingOverview: 'Übersicht',
       billingPlans: 'Tarife',
-      billingAiUsage: 'KI-Nutzung',
+      billingAiUsage: 'Credit-Nutzung',
       billingBuyCredits: 'Credits kaufen',
       billingMySubscription: 'Mein Abonnement'
     },

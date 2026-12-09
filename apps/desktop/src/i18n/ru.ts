@@ -511,7 +511,7 @@ export const ruOverrides = {
       uninstall: 'Удаление',
       billingOverview: 'Обзор',
       billingPlans: 'Тарифы',
-      billingAiUsage: 'Использование ИИ',
+      billingAiUsage: 'Использование кредитов',
       billingBuyCredits: 'Купить кредиты',
       billingMySubscription: 'Моя подписка'
     },

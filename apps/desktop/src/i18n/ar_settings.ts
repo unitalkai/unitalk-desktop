@@ -130,7 +130,7 @@ export const arSettings = {
       uninstall: 'إلغاء التثبيت',
       billingOverview: 'نظرة عامة',
       billingPlans: 'الخطط',
-      billingAiUsage: 'استخدام الذكاء الاصطناعي',
+      billingAiUsage: 'استخدام الأرصدة',
       billingBuyCredits: 'شراء الأرصدة',
       billingMySubscription: 'اشتراكي'
     },

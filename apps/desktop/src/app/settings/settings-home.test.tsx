@@ -102,7 +102,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
   it('keeps Unitalk collaborator and billing actions on the Settings page', () => {
     renderSettings('/settings')
 
-    for (const name of ['AI Collaborator', 'AI Collaborator settings', 'AI usage', 'Buy credits', 'Payment & Invoices', 'Plans']) {
+    for (const name of ['AI Collaborator', 'AI Collaborator settings', 'Credit usage', 'Buy credits', 'Payment & Invoices', 'Plans']) {
       expect(within(home()).getByRole('button', { name })).toBeTruthy()
     }
     expect(within(home()).queryByRole('button', { name: 'Organization' })).toBeNull()
@@ -126,9 +126,9 @@ describe('the full-page Settings home (HADESK-440)', () => {
     expect(location().params.get('connection')).toBe('studio-mac')
   })
 
-  it('opens AI usage on the spending view', () => {
+  it('opens Credit usage on the spending view', () => {
     renderSettings('/settings')
-    fireEvent.click(within(home()).getByRole('button', { name: 'AI usage' }))
+    fireEvent.click(within(home()).getByRole('button', { name: 'Credit usage' }))
 
     expect(location().params.get('tab')).toBe('billing')
     expect(location().params.get('bview')).toBe('spending')
@@ -174,7 +174,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
     expect(rows).toEqual([
       'AI Collaborator',
       'AI Collaborator settings',
-      'AI usage',
+      'Credit usage',
       'Buy credits',
       'Payment & Invoices',
       'Plans',

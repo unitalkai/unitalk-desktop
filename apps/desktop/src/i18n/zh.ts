@@ -573,7 +573,7 @@ export const zhOverrides = {
       uninstall: '卸载',
       billingOverview: '概览',
       billingPlans: '套餐',
-      billingAiUsage: 'AI 用量',
+      billingAiUsage: '额度用量',
       billingBuyCredits: '购买额度',
       billingMySubscription: '我的订阅'
     },

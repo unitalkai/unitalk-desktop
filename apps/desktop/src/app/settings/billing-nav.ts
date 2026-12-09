@@ -25,7 +25,7 @@ interface BillingNavChildrenOptions {
 }
 
 /**
- * Billing submenu: AI usage (opens the spend page), Buy credits (opens the
+ * Billing submenu: Credit usage (opens the spend page), Buy credits (opens the
  * Unitalk checkout popup — the same dialog the titlebar user panel uses),
  * My subscription (opens the Stripe customer portal), Plans (opens the
  * external pricing page). Overview is hidden.
