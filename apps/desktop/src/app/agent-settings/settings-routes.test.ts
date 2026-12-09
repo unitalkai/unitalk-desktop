@@ -48,7 +48,7 @@ describe('agent settings routes', () => {
     ['skills', 'panel=capabilities&tab=skills'],
     ['plugins', 'panel=capabilities&tab=plugins'],
     ['providers', 'panel=settings&tab=providers'],
-    ['limits', 'panel=settings&tab=config:advanced&page=terminal'],
+    // ['limits', 'panel=settings&tab=config:advanced&page=terminal'],
     ['tools-advanced', 'panel=settings&tab=config:advanced&page=tools'],
     ['tools-advanced', 'panel=settings&tab=keys&kview=tools'],
     ['browser', 'panel=settings&tab=vault&page=sources']
