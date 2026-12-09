@@ -114,7 +114,7 @@ beforeEach(() => {
   $firstTimeSplash.set(null)
   $firstTimeSplashPlace.set(null)
   $newVersionReady.set(false)
-  $portalAccent.set('blue')
+  $portalAccent.set('magenta')
   $artworkChoice.set(null)
   $visitorAccess.set({ kind: 'open' })
   $signInFailed.set(false)

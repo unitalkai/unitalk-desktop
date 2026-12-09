@@ -686,6 +686,10 @@
   --discovery-swatch: var(--portal-raw-cyan);
 }
 
+:root[data-shell='portal'] .discovery-theme-color[data-accent='magenta'] {
+  --discovery-swatch: var(--portal-raw-magenta);
+}
+
 :root[data-shell='portal'] .discovery-theme-swatch {
   inline-size: 2rem;
   block-size: 2rem;

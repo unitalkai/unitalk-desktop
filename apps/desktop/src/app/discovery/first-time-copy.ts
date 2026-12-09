@@ -177,7 +177,8 @@ const en: FirstTimeCopy = {
         orange: 'Orange',
         yellow: 'Yellow',
         green: 'Green',
-        cyan: 'Cyan'
+        cyan: 'Cyan',
+        magenta: 'Magenta'
       },
       artwork: {
         title: 'Make it beautiful',
@@ -341,7 +342,8 @@ const fr: FirstTimeCopy = {
         orange: 'Orange',
         yellow: 'Jaune',
         green: 'Vert',
-        cyan: 'Cyan'
+        cyan: 'Cyan',
+        magenta: 'Magenta'
       },
       artwork: {
         title: 'Rendez-le beau',
@@ -505,7 +507,8 @@ const de: FirstTimeCopy = {
         orange: 'Orange',
         yellow: 'Gelb',
         green: 'Grün',
-        cyan: 'Cyan'
+        cyan: 'Cyan',
+        magenta: 'Magenta'
       },
       artwork: {
         title: 'Mach es schön',
@@ -670,7 +673,8 @@ const es: FirstTimeCopy = {
         orange: 'Naranja',
         yellow: 'Amarillo',
         green: 'Verde',
-        cyan: 'Cian'
+        cyan: 'Cian',
+        magenta: 'Magenta'
       },
       artwork: {
         title: 'Hazlo bonito',
@@ -834,7 +838,8 @@ const ja: FirstTimeCopy = {
         orange: 'オレンジ',
         yellow: 'イエロー',
         green: 'グリーン',
-        cyan: 'シアン'
+        cyan: 'シアン',
+        magenta: 'マゼンタ'
       },
       artwork: {
         title: '美しく彩る',
@@ -998,7 +1003,8 @@ const zh: FirstTimeCopy = {
         orange: '橙色',
         yellow: '黄色',
         green: '绿色',
-        cyan: '青色'
+        cyan: '青色',
+        magenta: '品红'
       },
       artwork: {
         title: '让它更美',
@@ -1162,7 +1168,8 @@ const zhHant: FirstTimeCopy = {
         orange: '橘色',
         yellow: '黃色',
         green: '綠色',
-        cyan: '青色'
+        cyan: '青色',
+        magenta: '洋紅'
       },
       artwork: {
         title: '讓它更美',
@@ -1326,7 +1333,8 @@ const ru: FirstTimeCopy = {
         orange: 'Оранжевый',
         yellow: 'Жёлтый',
         green: 'Зелёный',
-        cyan: 'Голубой'
+        cyan: 'Голубой',
+        magenta: 'Маджента'
       },
       artwork: {
         title: 'Сделайте красиво',
@@ -1490,7 +1498,8 @@ const ar: FirstTimeCopy = {
         orange: 'برتقالي',
         yellow: 'أصفر',
         green: 'أخضر',
-        cyan: 'سماوي'
+        cyan: 'سماوي',
+        magenta: 'ماجنتا'
       },
       artwork: {
         title: 'اجعله جميلًا',

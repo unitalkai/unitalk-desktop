@@ -709,7 +709,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 |---|---|---|---|
 | `--portal-raw-blue` | `#0000f2` | ″ | Figma primary/blue: fills of primary actions, toggles, checked states, the active tab underline. |
 | `--portal-raw-blue-ink-dark` | `#8585ff` | ″ | The blue lightened to AA for thin marks (rings, links, counts) on navy. |
-| `--portal-raw-violet` | `#6d28d9` | ″ | "Make it yours" (Onboarding 18695:18059): the seven other colours the brand gesture can wear, in the swatches' order. Each is a fill, the ink on it, the brand ink on light and the brand ink on navy. Deep fills (violet, pink, red, orange) take white ink and are their own light ink; bright ones (yellow, green, cyan: Figma's secondary colours as drawn) take the navy ink and a darkened light ink. Every set keeps the blue's contrast duties: 4.5:1 for the on-brand ink, the brand ink on every light and dark panel, and the text on a brand selection (portal-accent-contrast.test.ts). |
+| `--portal-raw-violet` | `#6d28d9` | ″ | "Make it yours" (Onboarding 18695:18059): the eight other colours the brand gesture can wear, in the swatches' order. Each is a fill, the ink on it, the brand ink on light and the brand ink on navy. Deep fills (violet, pink, red, orange, magenta) take white ink and are their own light ink; bright ones (yellow, green, cyan: Figma's secondary colours as drawn) take the navy ink and a darkened light ink. Every set keeps the blue's contrast duties: 4.5:1 for the on-brand ink, the brand ink on every light and dark panel, and the text on a brand selection (portal-accent-contrast.test.ts). |
 | `--portal-raw-violet-ink-dark` | `#b79cff` | ″ |  |
 | `--portal-raw-pink` | `#b0124f` | ″ |  |
 | `--portal-raw-pink-ink-dark` | `#ff80b0` | ″ |  |
@@ -725,11 +725,13 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-raw-green-ink-dark` | `#3fd68a` | ″ |  |
 | `--portal-raw-cyan` | `#00f2f2` | ″ |  |
 | `--portal-raw-cyan-ink-light` | `#00696b` | ″ |  |
+| `--portal-raw-magenta` | `#c2185b` | ″ |  |
+| `--portal-raw-magenta-ink-dark` | `#ff8fc0` | ″ |  |
 | `--portal-raw-navy` | `#0b0b24` | ″ | The ink on a bright fill: the dark canvas navy (--portal-raw-navy-channels). |
-| `--portal-raw-accent` | `var(--portal-raw-blue)` | ″ | The accent the brand gesture wears: the blue, or the person's pick (data-portal-accent, below). The navy family (veils, panels, the composer card) stays on the blue whatever the accent. |
+| `--portal-raw-accent` | `var(--portal-raw-magenta)` | ″ | The accent the brand gesture wears: the magenta default, or the person's pick (data-portal-accent, below). The navy family (veils, panels, the composer card) stays on the blue whatever the accent. |
 | `--portal-raw-accent-on` | `var(--portal-raw-white)` | ″ |  |
-| `--portal-raw-accent-ink-light` | `var(--portal-raw-blue)` | ″ |  |
-| `--portal-raw-accent-ink-dark` | `var(--portal-raw-blue-ink-dark)` | ″ |  |
+| `--portal-raw-accent-ink-light` | `var(--portal-raw-magenta)` | ″ |  |
+| `--portal-raw-accent-ink-dark` | `var(--portal-raw-magenta-ink-dark)` | ″ |  |
 | `--portal-raw-white` | `#f2f2f2` | ″ | Figma primary/white: ink on the brand fill. |
 | `--portal-raw-pure-white` | `#fff` | ″ |  |
 | `--portal-raw-black` | `#000` | ″ |  |
@@ -1524,7 +1526,7 @@ sidebar's agent group (Figma 18924:28898: a highlighted chat section must not re
 sidebar). Connections is the redesign's word for the rail's Capabilities destination. Leaving the
 list with the pointer clears the place; keyboard focus keeps it until focus leaves the list. The open
 destination's selection stands down in the rail while a splash is up; the glow sits on the button
-itself, so it holds at any UI scale. "Make it yours" leads to step 2: the accent's eight swatches
+itself, so it holds at any UI scale. "Make it yours" leads to step 2: the accent's nine swatches
 and Light / Dark in one card, "Make it beautiful" (the artworks the mode draws, as cards that run
 the stage's width and fade off both sides), and the way in: Sign up and Look around where sign up is
 required, one button elsewhere. A quiet Back on the eyebrow's line returns to step 1. Every control
