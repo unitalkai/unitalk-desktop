@@ -661,67 +661,6 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   inset-inline-start: calc(var(--global-nav-width, var(--portal-rail-width)) + var(--portal-space-tight));
 }
 
-/* Unitalk keeps the rail Settings menu even though upstream moved those links to a page. */
-:root[data-shell='portal'] .portal-settings-menu-popover {
-  width: 15rem;
-  max-width: min(calc(100vw - 1rem), var(--radix-popover-content-available-width, 100vw));
-  max-height: min(calc(100dvh - 1rem), var(--radix-popover-content-available-height, 100dvh));
-  overflow-x: hidden;
-  overflow-y: auto;
-  padding: 0.25rem;
-  border-radius: var(--portal-radius-floating);
-}
-
-:root[data-shell='portal'] .portal-settings-menu-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-:root[data-shell='portal'] .portal-settings-menu-item {
-  display: flex;
-  width: 100%;
-  min-height: 2rem;
-  align-items: center;
-  gap: 0.5rem;
-  padding-inline: 0.625rem;
-  border-radius: var(--portal-radius-control);
-  color: var(--portal-nav-ink);
-  font-family: var(--portal-font-body);
-  font-size: var(--portal-type-body-size);
-  font-weight: var(--portal-weight-regular);
-  text-align: start;
-  cursor: pointer;
-}
-
-:root[data-shell='portal'] .portal-settings-menu-item:hover,
-:root[data-shell='portal'] .portal-settings-menu-item:focus-visible {
-  background-color: var(--portal-nav-fill-hover);
-  color: var(--portal-nav-ink-active);
-}
-
-:root[data-shell='portal'] .portal-settings-menu-item:focus-visible {
-  outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
-  outline-offset: var(--portal-focus-ring-offset);
-}
-
-:root[data-shell='portal'] .portal-settings-menu-item[data-active='true'] {
-  background-color: var(--portal-nav-fill-selected);
-  color: var(--portal-nav-brand-ink);
-  font-weight: var(--portal-weight-semibold);
-}
-
-:root[data-shell='portal'] .portal-settings-menu-divider {
-  height: 1px;
-  margin: 0.25rem 0.5rem;
-  background-color: var(--portal-stroke-divider);
-}
-
-:root[data-shell='portal'] .portal-settings-status-back {
-  padding: 0.5rem 0.5rem 0;
-  border-bottom: 1px solid var(--portal-stroke-divider);
-}
-
 :root[data-shell='portal'] [data-slot='global-nav'] .portal-chrome-button {
   inline-size: var(--portal-rail-button);
   block-size: var(--portal-rail-button);

@@ -162,6 +162,10 @@ function showsSettingsHome(simplified: boolean, requestedTab: string | null): bo
   return simplified && (requestedTab === null || requestedTab === 'home')
 }
 
+function shouldPrefetchBillingPortal(home: boolean, view: SettingsViewId): boolean {
+  return home || view === 'billing'
+}
+
 /** Home draws no hero band; every detail page keeps the one it had. */
 function settingsSurfaceHero(
   home: boolean,
@@ -178,8 +182,18 @@ function recordSettingsUse(home: boolean, view: SettingsViewId) {
 }
 
 /** The home replaces the detail shell on the same route; classic never takes this branch. */
-function SettingsSurface({ children, home }: { children: ReactNode; home: boolean }) {
-  return home ? <SettingsHome /> : <>{children}</>
+function SettingsSurface({
+  children,
+  home,
+  onOpenBillingPortal,
+  onOpenBuyCredits
+}: {
+  children: ReactNode
+  home: boolean
+  onOpenBillingPortal: () => void
+  onOpenBuyCredits: () => void
+}) {
+  return home ? <SettingsHome onOpenBillingPortal={onOpenBillingPortal} onOpenBuyCredits={onOpenBuyCredits} /> : <>{children}</>
 }
 
 /** The column, and with a band the band's containing block before the content that paints over it. */
@@ -461,7 +475,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
   const [providerView, setProviderView] = useRouteEnumParam<ProviderView>('pview', PROVIDER_VIEWS, 'accounts')
   const [keysView] = useRouteEnumParam<KeysView>('kview', KEYS_VIEWS, 'tools')
   const [billingView] = useRouteEnumParam<BillingSubView>('bview', BILLING_VIEWS, 'overview')
-  const { openPortal: openBillingPortal } = useBillingPortal(activeView === 'billing')
+  const { openPortal: openBillingPortal } = useBillingPortal(shouldPrefetchBillingPortal(showsHome, activeView))
   const [buyCreditsOpen, setBuyCreditsOpen] = useState(false)
 
   // Jump to a section + its sub-view in one navigate. Two sequential setters
@@ -889,7 +903,11 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
         )}
         <SettingsMain hero={settingsSurfaceHero(showsHome, simplified, activeView)}>
           <ClassicCommandCenterTabRedirect simplified={simplified} view={activeView} />
-          <SettingsSurface home={showsHome}>
+          <SettingsSurface
+            home={showsHome}
+            onOpenBillingPortal={openBillingPortal}
+            onOpenBuyCredits={() => setBuyCreditsOpen(true)}
+          >
             <SettingsBreadcrumbContext.Provider value>
               <SystemStatusItemsContext.Provider value={statusItems}>
                 {headerGroup && (

@@ -6,8 +6,7 @@ import { SECTIONS } from './constants'
 import type { RedesignNavigationCopy } from './redesign-navigation-copy'
 import type { SettingsView } from './types'
 
-/** The redesigned global Settings destinations, in the Figma rail's order (856:1834). The page's
- *  column and the global rail's Settings menu both list exactly these, under the same names. */
+/** The redesigned global Settings destinations, in the Figma rail's order (856:1834). */
 export const REDESIGN_SETTINGS_SECTIONS = [
   'billing',
   'usage',
@@ -30,7 +29,7 @@ const RELATED_DESTINATIONS: Partial<Record<RedesignSettingsSection, string[]>> =
 const configSectionLabel = (t: Translations, id: string) =>
   t.settings.sections[id] ?? SECTIONS.find(section => section.id === id)?.label ?? id
 
-/** The destinations' names, one set for the column and the menu. */
+/** The destinations' names, shared by the Settings page and navigation. */
 export function redesignSettingsLabels(
   t: Translations,
   copy: RedesignNavigationCopy

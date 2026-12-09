@@ -86,9 +86,6 @@ export const $globalNavCollapsed = persistentAtom<boolean>(
 /** Live width during a pointer drag or a release snap, or null when idle. */
 export const $globalNavDragWidth = atom<null | number>(null)
 
-/** The Unitalk settings popover is shared with other navigation surfaces. */
-export const $globalSettingsMenuOpen = atom(false)
-
 /** Effective painted width of the sidebar right now. */
 export const $globalNavEffectiveWidth = computed(
   [$globalNavWidth, $globalNavCollapsed, $globalNavDragWidth],

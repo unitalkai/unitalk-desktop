@@ -26,21 +26,25 @@ import {
 import type { IconComponent } from '@/lib/icons'
 import { IS_MAC } from '@/lib/keybinds/combo'
 import { Codecs, persistentAtom } from '@/lib/persisted'
+import { $clerkSession, clerkSessionHost } from '@/store/clerk-session'
 import { openCommandPalettePage } from '@/store/command-palette'
 import { $activeConnectionId } from '@/store/connections'
 import { $activeGatewayProfile } from '@/store/profile'
 
+import { agentPageHref } from '../agent-settings/landing'
 import { useAgentSettingsEditorCopy } from '../agent-settings/settings-copy'
 import { agentSettingsHref } from '../agent-settings/settings-routes'
 import { PageHeader } from '../redesign/page-header'
 import { PageCard } from '../redesign/page-section'
 import { PROFILES_ROUTE, SETTINGS_ROUTE } from '../routes'
 
+import { billingNavChildren, UNITALK_PRICING_URL } from './billing-nav'
+import { ORGANIZATION_MEMBERS_PATH } from './organization-nav'
 import { SettingsContent } from './primitives'
 import { redesignSettingsLabels } from './redesign-navigation'
 import { redesignNavigationCopy } from './redesign-navigation-copy'
 import { SettingsGroup } from './settings-card'
-import { type SettingsHomeRowId, useSettingsHomeCopy } from './settings-home-copy'
+import { useSettingsHomeCopy } from './settings-home-copy'
 
 /** The one-time "these settings apply to every agent" note stays dismissed across launches. */
 export const $settingsHomeBannerDismissed = persistentAtom(
@@ -52,9 +56,9 @@ export const $settingsHomeBannerDismissed = persistentAtom(
 type Edge = 'first' | 'last' | 'only'
 
 interface HomeRow {
-  id: SettingsHomeRowId
+  id: string
   label: string
-  description: string
+  description?: string
   icon: IconComponent
   onSelect: () => void
   external?: boolean
@@ -90,7 +94,7 @@ function SettingsHomeRow({ description, edge, external, icon: Icon, label, onSel
       <Icon aria-hidden className="settings-home-row-icon" />
       <span className="global-settings-link-row-text">
         <span className="global-settings-link-row-title">{label}</span>
-        <span className="global-settings-link-row-description">{description}</span>
+        {description && <span className="global-settings-link-row-description">{description}</span>}
       </span>
       {external ? (
         <ExternalLink aria-hidden className="settings-home-row-trailing" />
@@ -125,14 +129,21 @@ function SettingsHomeSearch() {
  * list, grouped by what the user is changing, each with one accurate line about where it goes.
  * Detail pages keep their existing routes, layouts and controls; this page is only the entrance.
  */
-export function SettingsHome() {
+interface SettingsHomeProps {
+  onOpenBillingPortal: () => void
+  onOpenBuyCredits: () => void
+}
+
+export function SettingsHome({ onOpenBillingPortal, onOpenBuyCredits }: SettingsHomeProps) {
   const { t, locale } = useI18n()
   const copy = useSettingsHomeCopy()
-  const labels = redesignSettingsLabels(t, redesignNavigationCopy(locale))
+  const navigationCopy = redesignNavigationCopy(locale)
+  const labels = redesignSettingsLabels(t, navigationCopy)
   const editorCopy = useAgentSettingsEditorCopy()
   const dismissed = useStore($settingsHomeBannerDismissed)
   const activeConnectionId = useStore($activeConnectionId)
   const activeProfile = useStore($activeGatewayProfile)
+  const clerk = useStore($clerkSession)
   const navigate = useNavigate()
 
   const openTab = (tab: string) => void navigate(`${SETTINGS_ROUTE}?tab=${tab}`)
@@ -146,6 +157,20 @@ export function SettingsHome() {
         'providers'
       )
     )
+  const billingActions = billingNavChildren({
+    billingView: 'overview',
+    copy: {
+      aiUsage: t.settings.subpages.billingAiUsage,
+      buyCredits: t.settings.subpages.billingBuyCredits,
+      mySubscription: navigationCopy.paymentInvoices,
+      plans: t.settings.subpages.billingPlans
+    },
+    isBillingActive: false,
+    onOpenAiUsage: () => void navigate(`${SETTINGS_ROUTE}?tab=billing&bview=spending`),
+    onOpenBuyCredits,
+    onOpenPlans: () => void openExternalLink(UNITALK_PRICING_URL),
+    onOpenSubscription: onOpenBillingPortal
+  })
 
   const sections: HomeSection[] = [
     {
@@ -153,6 +178,42 @@ export function SettingsHome() {
       title: copy.sections.account.title,
       description: copy.sections.account.description,
       rows: [
+        {
+          id: 'unitalk-profile',
+          label: t.settings.identity.aiCollaborator,
+          icon: Users,
+          onSelect: () => openTab('profile')
+        },
+        {
+          id: 'unitalk-agent-settings',
+          label: navigationCopy.agentSettings,
+          icon: Settings2,
+          onSelect: () =>
+            void navigate(agentPageHref({ connectionId: activeConnectionId || 'local', profile: activeProfile || 'default' }))
+        },
+        ...(clerk.activeOrganization
+          ? [
+              {
+                id: 'unitalk-organization',
+                label: t.settings.nav.organization,
+                icon: Users,
+                onSelect: () => clerkSessionHost.openOrganizationProfile()
+              },
+              {
+                id: 'unitalk-members',
+                label: t.settings.nav.organizationMembers,
+                icon: Users,
+                onSelect: () => clerkSessionHost.openOrganizationProfile(ORGANIZATION_MEMBERS_PATH)
+              }
+            ]
+          : []),
+        ...billingActions.map(action => ({
+          id: action.id,
+          label: action.label,
+          icon: action.icon,
+          onSelect: action.onSelect,
+          external: action.id === 'billing:plans' || action.id === 'billing:subscription'
+        })),
         {
           id: 'billing',
           label: labels.billing,

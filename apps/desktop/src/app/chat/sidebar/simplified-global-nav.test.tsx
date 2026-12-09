@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
-import { MemoryRouter, useNavigate } from 'react-router'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 // import { connectionsCopy } from '@/app/capabilities/connectors/redesign/connections-copy'
@@ -252,25 +252,26 @@ it.each([
   expect(screen.getByRole('button', { current: 'page' }).getAttribute('aria-label')).toBe(label)
 })
 
-it('opens the 240px Settings popover menu with sections, AI Collaborator settings, System status, and Documentation (HADESK-265)', () => {
+it('opens the Settings page from the rail', () => {
+  function Location() {
+    const { pathname } = useLocation()
+
+    return <output>{pathname}</output>
+  }
+
   render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={['/']}>
         <RootTooltipProvider>
-          <SimplifiedGlobalNav onNavigate={vi.fn()} renderStatus={() => <div>System status body</div>} />
+          <SimplifiedGlobalNav onNavigate={vi.fn()} />
+          <Location />
         </RootTooltipProvider>
       </MemoryRouter>
     </QueryClientProvider>
   )
   fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
-  const menu = screen.getByRole('menu', { name: 'Settings' })
-  // Account & Plan menu entry hidden for now
-  // expect(within(menu).getByRole('menuitem', { name: /Account & Plan/i })).toBeTruthy()
-  expect(within(menu).getByRole('menuitem', { name: /AI Collaborator settings/i })).toBeTruthy()
-  expect(within(menu).getByRole('menuitem', { name: /System/i })).toBeTruthy()
-  expect(within(menu).getByRole('menuitem', { name: /Documentation/i })).toBeTruthy()
-  fireEvent.click(within(menu).getByRole('menuitem', { name: /System/i }))
-  expect(screen.getByText('System status body')).toBeTruthy()
+  expect(screen.getByRole('status').textContent).toBe('/settings')
+  expect(screen.queryByRole('menu')).toBeNull()
 })
 
 it('collapses to 80px and expands back to remembered width via `[` shortcut (HADESK-265)', () => {

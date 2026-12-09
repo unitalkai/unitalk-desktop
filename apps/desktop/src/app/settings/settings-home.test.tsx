@@ -1,13 +1,19 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { HermesConnection } from '@/global'
 import { en } from '@/i18n/en'
+import { setClerkTokenGetter } from '@/lib/clerk-session'
 import { DOCS_URL } from '@/lib/docs'
 import type * as ExternalLinkModule from '@/lib/external-link'
 import { openExternalLink } from '@/lib/external-link'
+import {
+  DISABLED_CLERK_SNAPSHOT,
+  publishClerkSession,
+  registerClerkOrganizationProfileAction
+} from '@/store/clerk-session'
 import { $commandPaletteOpen, $commandPalettePage, $commandPaletteSeed } from '@/store/command-palette'
 import { previewInterfaceMode } from '@/store/interface-mode'
 import { $activeGatewayProfile } from '@/store/profile'
@@ -87,9 +93,77 @@ afterEach(() => {
   $commandPaletteOpen.set(false)
   $commandPalettePage.set(null)
   $commandPaletteSeed.set(null)
+  publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT })
+  setClerkTokenGetter(null)
+  vi.unstubAllGlobals()
 })
 
 describe('the full-page Settings home (HADESK-440)', () => {
+  it('keeps Unitalk collaborator and billing actions on the Settings page', () => {
+    renderSettings('/settings')
+
+    for (const name of ['AI Collaborator', 'AI Collaborator settings', 'AI usage', 'Buy credits', 'Payment & Invoices', 'Plans']) {
+      expect(within(home()).getByRole('button', { name })).toBeTruthy()
+    }
+    expect(within(home()).queryByRole('button', { name: 'Organization' })).toBeNull()
+    expect(within(home()).queryByRole('button', { name: 'Members' })).toBeNull()
+  })
+
+  it('opens the collaborator profile', () => {
+    renderSettings('/settings')
+    fireEvent.click(within(home()).getByRole('button', { name: 'AI Collaborator' }))
+
+    expect(location().params.get('tab')).toBe('profile')
+  })
+
+  it('opens collaborator settings for the active agent and connection', () => {
+    $activeGatewayProfile.set('research')
+    $connection.set({ connectionId: 'studio-mac' } as HermesConnection)
+    renderSettings('/settings')
+    fireEvent.click(within(home()).getByRole('button', { name: 'AI Collaborator settings' }))
+
+    expect(location().params.get('agentProfile')).toBe('research')
+    expect(location().params.get('connection')).toBe('studio-mac')
+  })
+
+  it('opens AI usage on the spending view', () => {
+    renderSettings('/settings')
+    fireEvent.click(within(home()).getByRole('button', { name: 'AI usage' }))
+
+    expect(location().params.get('tab')).toBe('billing')
+    expect(location().params.get('bview')).toBe('spending')
+  })
+
+  it('opens organization, member, and billing actions from the Settings page', async () => {
+    const org = { id: 'org_1', imageUrl: null, membersCount: 1, name: 'Acme', role: 'org:admin', slug: 'acme' }
+    publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT, enabled: true, status: 'signed-in', activeOrganization: org })
+    setClerkTokenGetter(async () => 'test-token')
+    const openOrganization = vi.fn()
+    const unregister = registerClerkOrganizationProfileAction(openOrganization)
+    const fetchPortal = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ portalUrl: 'https://billing.example.test/portal' })
+    })
+    vi.stubGlobal('fetch', fetchPortal)
+
+    try {
+      renderSettings('/settings')
+      fireEvent.click(within(home()).getByRole('button', { name: 'Organization' }))
+      expect(openOrganization).toHaveBeenCalledWith(undefined)
+      fireEvent.click(within(home()).getByRole('button', { name: 'Members' }))
+      expect(openOrganization).toHaveBeenLastCalledWith('/organization-members')
+      fireEvent.click(within(home()).getByRole('button', { name: 'Plans' }))
+      expect(openExternalLink).toHaveBeenCalledWith('https://unitalk.ai/home/tarifs')
+      await waitFor(() => expect(fetchPortal).toHaveBeenCalled())
+      fireEvent.click(within(home()).getByRole('button', { name: 'Payment & Invoices' }))
+      await waitFor(() => expect(openExternalLink).toHaveBeenCalledWith('https://billing.example.test/portal'))
+      fireEvent.click(within(home()).getByRole('button', { name: 'Buy credits' }))
+      expect(await screen.findByRole('dialog', { name: 'Buy AI credits' })).toBeTruthy()
+    } finally {
+      unregister()
+    }
+  })
+
   it('renders at /settings with no tab and lists every destination the popover held, in order', () => {
     renderSettings('/settings')
 
@@ -98,6 +172,12 @@ describe('the full-page Settings home (HADESK-440)', () => {
 
     const rows = [...home().querySelectorAll('.global-settings-link-row')].map(row => row.textContent)
     expect(rows).toEqual([
+      'AI Collaborator',
+      'AI Collaborator settings',
+      'AI usage',
+      'Buy credits',
+      'Payment & Invoices',
+      'Plans',
       `${labels.billing}${copy.rows.billing}`,
       `${labels.usage}${copy.rows.usage}`,
       `${labels.sessions}${copy.rows.sessions}`,

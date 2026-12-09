@@ -97,7 +97,6 @@ import { useSimplifiedPluginPages } from './use-simplified-plugin-pages'
 interface SimplifiedGlobalNavProps {
   onNavigate: (item: SidebarNavItem) => void
   footer?: ReactNode
-  renderStatus?: (close: () => void) => ReactNode
 }
 
 /** Only Chats keeps a list panel beside the stage (HADESK-265 §6). */
@@ -853,7 +852,7 @@ function useGlobalNavResize() {
 /** The redesign's global nav sidebar (HADESK-265 / Figma 2660:22050, HADESK-326): a 200px default
  *  labelled sidebar that resizes 200–240px and collapses to an 80px icon strip, one row tree at
  *  every width so the glyphs and their labels interpolate instead of swapping. */
-export function SimplifiedGlobalNav({ onNavigate, footer, renderStatus }: SimplifiedGlobalNavProps) {
+export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavProps) {
   const { t } = useI18n()
   const activeOrganization = useStore($clerkSession).activeOrganization
   const { pathname, search } = useLocation()
@@ -1138,7 +1137,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer, renderStatus }: Simpli
       <div className="portal-rail-group portal-rail-foot">
         {footer}
         <PortalUpdateRow />
-        <PortalSettingsMenu active={view === 'settings'} renderStatus={renderStatus} />
+        <PortalSettingsMenu active={view === 'settings'} />
       </div>
       {collapsingPreview && (
         <>
