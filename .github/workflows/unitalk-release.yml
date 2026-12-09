@@ -41,7 +41,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="$(python3 -m scripts.releases.unitalk_version "$GITHUB_RUN_NUMBER")"
+          context="$(mktemp -d "$RUNNER_TEMP/unitalk-image-XXXXXXXX")"
+          auth="$(mktemp -d "$RUNNER_TEMP/unitalk-acr-XXXXXXXX")"
+          export DOCKER_CONFIG="$auth"
+          trap 'docker logout "$ACR_LOGIN_SERVER" >/dev/null 2>&1 || true; rm -rf -- "$context" "$auth"' EXIT
+          git archive "$GITHUB_SHA" | tar -x -C "$context"
+          version="$(python3 -S "$context/scripts/releases/unitalk_version.py" "$GITHUB_RUN_NUMBER")"
           tag="v$version"
           registry="${ACR_LOGIN_SERVER%%.*}"
           image_ref="$IMAGE:$tag"
@@ -49,11 +54,6 @@ jobs:
             test "$(git cat-file -t "refs/tags/$tag")" = tag
             test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
           fi
-          context="$(mktemp -d "$RUNNER_TEMP/unitalk-image-XXXXXXXX")"
-          auth="$(mktemp -d "$RUNNER_TEMP/unitalk-acr-XXXXXXXX")"
-          export DOCKER_CONFIG="$auth"
-          trap 'docker logout "$ACR_LOGIN_SERVER" >/dev/null 2>&1 || true; rm -rf -- "$context" "$auth"' EXIT
-          git archive "$GITHUB_SHA" | tar -x -C "$context"
           python3 "$context/scripts/ci/check_profile_archive_boundary.py" --root "$context"
           commit_date="$(git show -s --format=%ct "$GITHUB_SHA")"
           python3 "$context/scripts/write_install_stamp.py" --output "$context/install-stamp.json" \
@@ -245,11 +245,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          notes="$(mktemp "$RUNNER_TEMP/unitalk-notes-XXXXXXXX")"
-          trap 'rm -f "$notes"' EXIT
+          context="$(mktemp -d "$RUNNER_TEMP/unitalk-link-XXXXXXXX")"
+          trap 'rm -rf -- "$context"' EXIT
+          git archive "$RELEASE_COMMIT" | tar -x -C "$context"
+          notes="$context/release-notes.md"
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$notes"
-          python3 -m scripts.releases.unitalk_assets --tag "$RELEASE_TAG" --commit "$RELEASE_COMMIT" \
-            --arch "$TARGET_ARCH" --base "$PUBLIC_BASE" --notes "$notes"
+          (cd "$context" && PYTHONPATH= python3 -S -m scripts.releases.unitalk_assets \
+            --tag "$RELEASE_TAG" --commit "$RELEASE_COMMIT" --arch "$TARGET_ARCH" --base "$PUBLIC_BASE" --notes "$notes")
           gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
 
   link-windows-arm64:
