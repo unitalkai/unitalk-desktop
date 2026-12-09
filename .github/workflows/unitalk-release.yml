@@ -1,0 +1,271 @@
+name: Unitalk Release
+run-name: Unitalk release from ${{ github.sha }}
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Build image and publish release
+    runs-on: [self-hosted, Linux, X64, unitalk-azure]
+    environment: container-publish
+    timeout-minutes: 180
+    permissions:
+      contents: write
+      id-token: write
+    outputs:
+      tag: ${{ steps.publish.outputs.tag }}
+      tag-object: ${{ steps.publish.outputs.tag-object }}
+      commit: ${{ github.sha }}
+    env:
+      IMAGE: ${{ vars.CONTAINER_IMAGE }}
+      ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Log in to Azure
+        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
+        with:
+          client-id: ${{ vars.AZURE_ACR_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Build, push, and release
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(python3 -m scripts.releases.unitalk_version "$GITHUB_RUN_NUMBER")"
+          tag="v$version"
+          registry="${ACR_LOGIN_SERVER%%.*}"
+          image_ref="$IMAGE:$tag"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git cat-file -t "refs/tags/$tag")" = tag
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
+          fi
+          context="$(mktemp -d "$RUNNER_TEMP/unitalk-image-XXXXXXXX")"
+          auth="$(mktemp -d "$RUNNER_TEMP/unitalk-acr-XXXXXXXX")"
+          export DOCKER_CONFIG="$auth"
+          trap 'docker logout "$ACR_LOGIN_SERVER" >/dev/null 2>&1 || true; rm -rf -- "$context" "$auth"' EXIT
+          git archive "$GITHUB_SHA" | tar -x -C "$context"
+          python3 "$context/scripts/ci/check_profile_archive_boundary.py" --root "$context"
+          commit_date="$(git show -s --format=%ct "$GITHUB_SHA")"
+          python3 "$context/scripts/write_install_stamp.py" --output "$context/install-stamp.json" \
+            --distribution docker --update-mechanism external --source ci --commit "$GITHUB_SHA" \
+            --branch main --commit-date "$commit_date" --base-version "$version" --distance 0
+          az acr login --name "$registry"
+
+          # A retry must reuse the already published bytes, never overwrite a version.
+          if digest="$(az acr repository show --name "$registry" --image "${IMAGE#*/}:$tag" --query digest -o tsv 2>"$RUNNER_TEMP/acr-error")"; then
+            test -n "$digest"
+            docker pull "$IMAGE@$digest"
+            verify_ref="$IMAGE@$digest"
+          else
+            if ! grep -q 'the specified tag does not exist' "$RUNNER_TEMP/acr-error"; then
+              cat "$RUNNER_TEMP/acr-error" >&2
+              exit 1
+            fi
+            docker build --platform linux/amd64 --build-arg HERMES_DOCKER_IMAGE="$IMAGE" \
+              --tag "$image_ref" "$context"
+            verify_ref="$image_ref"
+          fi
+          docker run --rm --network none --entrypoint /opt/hermes/.venv/bin/python "$verify_ref" \
+            -c 'import json,sys; from hermes_cli.version_info import get_version_info; s=json.load(open("/opt/hermes/install-stamp.json")); assert s["commit"] == sys.argv[1] and get_version_info().display_version == sys.argv[2]' \
+            "$GITHUB_SHA" "$version"
+          if [ "$verify_ref" = "$image_ref" ]; then
+            docker push "$image_ref" | tee "$RUNNER_TEMP/unitalk-push.log"
+            digest="$(sed -n 's/.*digest: \(sha256:[0-9a-f]*\).*/\1/p' "$RUNNER_TEMP/unitalk-push.log" | tail -n 1)"
+            test -n "$digest"
+            test "$digest" = "$(az acr repository show --name "$registry" --image "${IMAGE#*/}:$tag" --query digest -o tsv)"
+          fi
+
+          # Annotated tags bind both native architectures to one immutable timestamp.
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            test "$(git cat-file -t "refs/tags/$tag")" = tag
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$GITHUB_SHA"
+          else
+            git -c user.name='Unitalk Release' -c user.email='actions@unitalk.ai' \
+              -c tag.gpgSign=false tag -a "$tag" "$GITHUB_SHA" -m "Unitalk $tag"
+            git push origin "refs/tags/$tag"
+          fi
+          tag_object="$(git rev-parse "refs/tags/$tag")"
+          remote_refs="$(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}")"
+          grep -Fxq "$(printf '%s\trefs/tags/%s' "$tag_object" "$tag")" <<< "$remote_refs"
+          grep -Fxq "$(printf '%s\trefs/tags/%s^{}' "$GITHUB_SHA" "$tag")" <<< "$remote_refs"
+
+          notes="$(printf 'Container: `%s`\nDigest: `%s`\nCommit: `%s`\n\nSigned Windows installer links appear below after their builds finish.' "$image_ref" "$digest" "$GITHUB_SHA")"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body,isDraft > "$RUNNER_TEMP/unitalk-release.json"; then
+            python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert not r["isDraft"] and sys.argv[2] in r["body"]' "$RUNNER_TEMP/unitalk-release.json" "$digest"
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "Unitalk $tag" --notes "$notes"
+          fi
+          printf 'tag=%s\ntag-object=%s\n' "$tag" "$tag_object" >> "$GITHUB_OUTPUT"
+
+  windows-x64:
+    name: Signed Windows x64
+    needs: image
+    runs-on: blacksmith-32vcpu-windows-2025
+    environment: release-signing
+    timeout-minutes: 900
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ needs.image.outputs.tag }}
+      RELEASE_TAG_OBJECT: ${{ needs.image.outputs.tag-object }}
+      RELEASE_COMMIT: ${{ needs.image.outputs.commit }}
+      TARGET_ARCH: x64
+      AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
+      AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
+      AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
+      AZURE_SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_TOKEN_CREDENTIALS: prod
+      CLOUDFLARE_R2_PUBLIC_URL: ''
+      PYTHONUTF8: '1'
+    steps: &windows-steps
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ needs.image.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require signing configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(python -c 'from pm.store import current_target; print(current_target())')" = "win32-$TARGET_ARCH"
+          for name in AZURE_SIGN_ENDPOINT AZURE_SIGN_ACCOUNT AZURE_SIGN_PROFILE AZURE_SIGN_PUBLISHER AZURE_CLIENT_ID AZURE_TENANT_ID; do
+            if [ -z "${!name:-}" ]; then echo "::error::Missing release-signing variable $name"; exit 1; fi
+          done
+      - name: Log in to Azure for signing
+        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+      - name: Refresh signing token
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="$RUNNER_TEMP/azure-federated-token"
+          mint() {
+            curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange" \
+              | python -c 'import json,sys; print(json.load(sys.stdin)["value"])' > "$file.tmp"
+            mv -f "$file.tmp" "$file"
+          }
+          mint
+          ( while sleep 240; do mint || true; done ) &
+          echo "AZURE_FEDERATED_TOKEN_FILE=$file" >> "$GITHUB_ENV"
+      - name: Build signed installer
+        shell: powershell
+        run: |
+          python scripts/bundles/desktop.py --tag $env:RELEASE_TAG --release-commit $env:RELEASE_COMMIT `
+            --published-tag-object $env:RELEASE_TAG_OBJECT --variant bundled
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify signed installer
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem apps/desktop/release -Filter '*.msix' -File)
+          if ($files.Count -ne 1) { throw "Expected one MSIX, found $($files.Count)" }
+          $file = $files[0]
+          if ($file.Name -notlike "*-win-$($env:TARGET_ARCH).msix") { throw "Installer architecture does not match $env:TARGET_ARCH" }
+          if ((Get-AuthenticodeSignature $file.FullName).Status -ne 'Valid') { throw "MSIX signature is not valid" }
+          $attempt = "apps/desktop/release/attempt-$env:GITHUB_RUN_ATTEMPT"
+          New-Item -ItemType Directory -Path $attempt -Force | Out-Null
+          Move-Item $file.FullName $attempt
+      - name: Stage installer and receipt
+        shell: bash
+        env:
+          CLOUDFLARE_R2_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_R2_ACCOUNT_ID }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_R2_BUCKET: ${{ vars.CLOUDFLARE_R2_BUCKET }}
+        run: |
+          set -euo pipefail
+          python -m scripts.releases.handoff stage --tag "$RELEASE_TAG" --commit "$RELEASE_COMMIT" \
+            --name "win32-$TARGET_ARCH" --root apps/desktop/release --include "attempt-$GITHUB_RUN_ATTEMPT/*.msix"
+
+  windows-arm64:
+    name: Signed Windows ARM64
+    needs: image
+    runs-on: windows-latest-32-arm-core
+    environment: release-signing
+    timeout-minutes: 900
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RELEASE_TAG: ${{ needs.image.outputs.tag }}
+      RELEASE_TAG_OBJECT: ${{ needs.image.outputs.tag-object }}
+      RELEASE_COMMIT: ${{ needs.image.outputs.commit }}
+      TARGET_ARCH: arm64
+      AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
+      AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
+      AZURE_SIGN_PROFILE: ${{ vars.AZURE_SIGN_PROFILE }}
+      AZURE_SIGN_PUBLISHER: ${{ vars.AZURE_SIGN_PUBLISHER }}
+      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      AZURE_TOKEN_CREDENTIALS: prod
+      CLOUDFLARE_R2_PUBLIC_URL: ''
+      PYTHONUTF8: '1'
+    steps: *windows-steps
+
+  link-windows-x64:
+    name: Publish Windows x64 link
+    needs: [image, windows-x64]
+    runs-on: [self-hosted, Linux, X64, unitalk-azure]
+    environment: release-signing
+    concurrency:
+      group: unitalk-release-notes-${{ needs.image.outputs.tag }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ needs.image.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.image.outputs.commit }}
+      TARGET_ARCH: x64
+      PUBLIC_BASE: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps: &link-steps
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ needs.image.outputs.commit }}
+          persist-credentials: false
+      - name: Add verified installer link
+        shell: bash
+        run: |
+          set -euo pipefail
+          notes="$(mktemp "$RUNNER_TEMP/unitalk-notes-XXXXXXXX")"
+          trap 'rm -f "$notes"' EXIT
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$notes"
+          python3 -m scripts.releases.unitalk_assets --tag "$RELEASE_TAG" --commit "$RELEASE_COMMIT" \
+            --arch "$TARGET_ARCH" --base "$PUBLIC_BASE" --notes "$notes"
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$notes"
+
+  link-windows-arm64:
+    name: Publish Windows ARM64 link
+    needs: [image, windows-arm64]
+    runs-on: [self-hosted, Linux, X64, unitalk-azure]
+    environment: release-signing
+    concurrency:
+      group: unitalk-release-notes-${{ needs.image.outputs.tag }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ needs.image.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.image.outputs.commit }}
+      TARGET_ARCH: arm64
+      PUBLIC_BASE: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
+      GH_TOKEN: ${{ github.token }}
+    steps: *link-steps

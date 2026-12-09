@@ -95,6 +95,30 @@ def test_stable_build_rejects_a_claim_tag_for_another_version(tmp_path, monkeypa
         )
 
 
+def test_published_release_build_pins_the_tag_object_and_commit(tmp_path):
+    from scripts.bundles.desktop_prepare import BuildRequest
+
+    source, commit = _project(tmp_path)
+    subprocess.run([
+        "git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test",
+        "-c", "tag.gpgSign=false", "tag", "-a", "v2.0.0", "-m", "release",
+    ], cwd=source, check=True, env={**os.environ, "GIT_COMMITTER_DATE": "2026-08-29T01:02:03Z"})
+    tag_object = subprocess.check_output(["git", "rev-parse", "refs/tags/v2.0.0"], cwd=source, text=True).strip()
+    kwargs = dict(source=source, tag="v2.0.0", commit=None, release_commit=commit, variant="bundled",
+                  work=tmp_path / "work", cache=tmp_path / "cache", bundle_env={})
+
+    request = BuildRequest.create(**kwargs, published_tag_object=tag_object)
+    assert (request.commit, request.version, request.release_epoch) == (commit, "2.0.0", 1787965323)
+    with pytest.raises(ValueError, match="published tag"):
+        BuildRequest.create(**kwargs, published_tag_object="f" * 40)
+    subprocess.run(["git", "commit", "--allow-empty", "-m", "later"], cwd=source, check=True, capture_output=True,
+                   env={**os.environ, "GIT_AUTHOR_NAME": "Fixture", "GIT_AUTHOR_EMAIL": "fixture@example.test",
+                        "GIT_COMMITTER_NAME": "Fixture", "GIT_COMMITTER_EMAIL": "fixture@example.test"})
+    later = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=source, text=True).strip()
+    with pytest.raises(ValueError, match="published tag"):
+        BuildRequest.create(**{**kwargs, "release_commit": later}, published_tag_object=tag_object)
+
+
 def test_prepared_input_roundtrip_rejects_mutation_and_foreign_source(tmp_path):
     from scripts.bundles.desktop_prepare import BuildRequest, PreparedDesktop
 

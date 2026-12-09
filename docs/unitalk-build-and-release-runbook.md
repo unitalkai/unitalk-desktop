@@ -1,5 +1,32 @@
 # Unitalk build, signing, and release runbook
 
+## Unitalk versioned releases
+
+`.github/workflows/unitalk-release.yml` is the single entry point for the temporary Unitalk
+release policy. Each push to `main` builds the standard Linux/amd64 image, verifies its version
+stamp and ACR digest, and publishes a GitHub release. The image and release use the same version:
+the new workflow's first run is `v2.0.0`, followed by `v2.0.1`, and so on. The patch number is
+the workflow run number minus one. Rerun a failed run to retain its version; failed or skipped
+runs can leave gaps. Renaming or replacing the workflow can reset the run counter and cause tag
+collisions, which must be resolved before releasing.
+
+After the image and release are published, independent signed Windows x64 and ARM64 jobs stage
+their MSIX files and immutable receipts in the existing R2 release bucket. Each successful job
+adds its download link and SHA-256 to the GitHub release. A Windows failure does not retract
+the already published image or release. These are manual downloads: this policy does not update
+the Windows App Installer feed or publish to the Microsoft Store. It does not build macOS.
+Existing installations will display their installed client version until they are updated.
+
+The workflow uses the existing `unitalk-azure`, `blacksmith-32vcpu-windows-2025`, and
+`windows-latest-32-arm-core` runner labels, the `container-publish` and `release-signing`
+environments, the existing Azure OIDC registry and signing configuration, and the R2 credentials
+and public URL in `release-signing`. The Windows jobs require native runners of their respective
+architectures. Verify runner availability and signing permissions before activation. Other GitHub workflows can be disabled in the Actions
+settings without deleting their files; disabling CI also disables its test and security checks.
+
+This workflow must be present on `main` before GitHub can run it. Deploying its definition or
+disabling older workflows is a separate operational step; local changes alone do neither.
+
 Based on the build session of **13 November 2026**. Commands run from the repository root unless noted. This report records observed results and reusable procedures; a successful build or valid signature does not prove installation, login, or application behavior.
 
 ## 1. Choose the artifact

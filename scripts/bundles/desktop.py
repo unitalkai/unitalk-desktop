@@ -153,6 +153,7 @@ def main() -> None:
                         help="Commit-only build: exact full 40-char SHA the checkout is at; "
                              "version comes from the target pyproject, no tag is referenced")
     parser.add_argument("--release-commit", help="Admitted commit for a stable tag not created until green")
+    parser.add_argument("--published-tag-object", help="Exact annotated tag object for an already published stable release")
     parser.add_argument("--channel-request", type=Path, help="Immutable admitted channel request JSON")
     parser.add_argument("--variant", choices=["bundled", "store", "light"])
     parser.add_argument("--repo", type=Path, default=ROOT)
@@ -167,7 +168,7 @@ def main() -> None:
     builder_args = [v for v in args.builder_args if v != "--"]
     try:
         if args.prepared:
-            if (args.tag or args.commit_build or args.release_commit or args.channel_request
+            if (args.tag or args.commit_build or args.release_commit or args.published_tag_object or args.channel_request
                     or args.prepare_only or args.work or args.cache or args.clean):
                 parser.error("--prepared supplies the complete build request")
             build_prepared(args.prepared, builder_args, args.variant)
@@ -181,7 +182,7 @@ def main() -> None:
                                           bundle_env=decode(os.environ.get("HERMES_BUNDLE_ENV_JSON", "")),
                                           channel_request=json.loads(args.channel_request.read_text(encoding="utf-8-sig"))
                                           if args.channel_request else None,
-                                          release_commit=args.release_commit)
+                                           release_commit=args.release_commit, published_tag_object=args.published_tag_object)
             if args.prepare_only and builder_args:
                 parser.error("builder arguments belong to the build phase")
             result = prepare(request, clean=args.clean)

@@ -437,6 +437,12 @@ describe('VersionHero bundle banners', () => {
     return relaunchApp
   }
 
+  it.each(['git.7680f8b', '2.0.0'])('shows the actual version %s', appVersion => {
+    render(<VersionHero version={version({ appVersion })} />)
+
+    expect(screen.getByText(en.updates.version(appVersion))).toBeTruthy()
+  })
+
   it('shows an R2 channel name that is not a built-in translated label', (): void => {
     render(<VersionHero version={version({ channel: 'pm-preview' })} />)
 

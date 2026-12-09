@@ -125,6 +125,19 @@ test('buildStampPayload keeps schemaVersion + provenance in the staged shape', (
   assert.equal(payload.tag, null)
 })
 
+test('a published Windows release stamps its exact version and source commit', () => {
+  const payload = buildStampPayload(baseStamp, {
+    HERMES_DESKTOP_VARIANT: 'bundled',
+    HERMES_PAYLOAD_TAG: 'v2.0.0',
+    HERMES_PAYLOAD_VERSION: '2.0.0'
+  }, 'win32', { runtime })
+
+  assert.equal(payload.commit, baseStamp.commit)
+  assert.equal(payload.tag, 'v2.0.0')
+  assert.equal(payload.baseVersion, '2.0.0')
+  assert.equal(payload.displayVersion, '2.0.0')
+})
+
 test('commit builds retain exact provenance without entering an update channel', () => {
   for (const platform of ['win32', 'darwin', 'linux']) {
     const env = { HERMES_DESKTOP_VARIANT: 'bundled', HERMES_BUILD_COMMIT: baseStamp.commit }

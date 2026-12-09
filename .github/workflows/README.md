@@ -1,5 +1,10 @@
 # GitHub Actions workflows
 
+Unitalk's temporary release policy uses `unitalk-release.yml` as its only active entry point.
+The older workflows described below are retained for later re-enablement, not deleted. See
+`docs/unitalk-build-and-release-runbook.md` for version allocation, required runners and the
+GitHub Actions activation step. Workflow files alone do not disable GitHub Actions workflows.
+
 This directory has 47 workflow files. Most of them are **reusable workflows**
 (`on: workflow_call`). They never start on their own; an entry-point workflow
 calls them. This README covers what starts each workflow, which jobs it skips

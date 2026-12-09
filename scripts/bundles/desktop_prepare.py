@@ -86,6 +86,47 @@ def validate_channel_request(value: dict) -> dict:
     return deepcopy(value)
 
 
+def published_tag_epoch(source: Path, tag: str, tag_object: str, commit: str) -> int:
+    """Pin a published release's annotated tag, commit and native package timestamp."""
+    if not re.fullmatch(r"[a-f0-9]{40}", tag_object):
+        raise ValueError("published tag object must be a full SHA")
+    if (git(source, "rev-parse", f"refs/tags/{tag}") != tag_object
+            or git(source, "cat-file", "-t", tag_object) != "tag"
+            or git(source, "rev-parse", f"refs/tags/{tag}^{{commit}}") != commit):
+        raise ValueError("published tag object or commit differs from the selected release")
+    metadata = git(source, "cat-file", "-p", tag_object)
+    tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
+    if tagger is None:
+        raise ValueError("published tag has no immutable tagger timestamp")
+    return int(tagger.group(1))
+
+
+def release_epoch_for(source: Path, tag: str, version: str, commit: str,
+                      published_tag_object: str | None) -> int:
+    from hermes_cli.update_channel import canary_timestamp, commit_timestamp
+
+    canary = canary_timestamp(tag) or commit_timestamp(tag)
+    if canary:
+        if published_tag_object:
+            raise ValueError("published tag builds require a stable release")
+        return int(datetime.strptime(canary, "%Y%m%dT%H%M%SZ").replace(tzinfo=UTC).timestamp())
+    if published_tag_object:
+        return published_tag_epoch(source, tag, published_tag_object, commit)
+    claim_tag = os.environ.get("RELEASE_CLAIM_TAG", "")
+    parsed = parse_attempt_ref(claim_tag)
+    if parsed is None or parsed[0] != version:
+        raise ValueError("stable preparation requires its exact claim tag")
+    claim_object = os.environ.get("RELEASE_CLAIM_OBJECT", "")
+    if not re.fullmatch(r"[a-f0-9]{40}", claim_object) or \
+            git(source, "rev-parse", f"refs/tags/{claim_tag}") != claim_object:
+        raise ValueError("stable preparation requires its exact claim tag object")
+    metadata = git(source, "cat-file", "-p", claim_object)
+    tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
+    if tagger is None:
+        raise ValueError("stable claim has no immutable tagger timestamp")
+    return int(tagger.group(1))
+
+
 @dataclass(frozen=True)
 class BuildRequest:
     source: Path
@@ -103,7 +144,8 @@ class BuildRequest:
     @classmethod
     def create(cls, source: Path, *, tag: str | None, commit: str | None, variant: str,
                work: Path, cache: Path, bundle_env: dict[str, str | None],
-               channel_request: dict | None = None, release_commit: str | None = None) -> BuildRequest:
+               channel_request: dict | None = None, release_commit: str | None = None,
+               published_tag_object: str | None = None) -> BuildRequest:
         from pm.store import current_target
         from scripts.bundles.desktop import release_version
         from scripts.releases.bundle_env import validate
@@ -127,6 +169,8 @@ class BuildRequest:
             raise ValueError("invalid desktop variant")
         if bool(tag) == bool(commit):
             raise ValueError("exactly one of --tag or --commit is required")
+        if published_tag_object and (not tag or not release_commit or channel_request is not None):
+            raise ValueError("published tag builds require a tag and exact release commit")
         bundle_env = validate(bundle_env)
         from hermes_cli.update_channel import is_commit_tag
 
@@ -150,31 +194,7 @@ class BuildRequest:
             version = release_version(source, tag)
             commit = require_commit(release_commit) if release_commit else \
                 git(source, "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")
-        release_epoch = None
-        if tag:
-            from hermes_cli.update_channel import canary_timestamp, commit_timestamp
-
-            # A canary's or commit build's claim carries its build time.
-            canary = canary_timestamp(tag) or commit_timestamp(tag)
-            if canary:
-                release_epoch = int(datetime.strptime(canary, "%Y%m%dT%H%M%SZ")
-                                    .replace(tzinfo=UTC).timestamp())
-            else:
-                claim_tag = os.environ.get("RELEASE_CLAIM_TAG", "")
-                # The payload version stays plain; the claim must name the same
-                # version as an attempt ref, never the checkout.
-                parsed = parse_attempt_ref(claim_tag)
-                if parsed is None or parsed[0] != version:
-                    raise ValueError("stable preparation requires its exact claim tag")
-                claim_object = os.environ.get("RELEASE_CLAIM_OBJECT", "")
-                if not re.fullmatch(r"[a-f0-9]{40}", claim_object) or \
-                        git(source, "rev-parse", f"refs/tags/{claim_tag}") != claim_object:
-                    raise ValueError("stable preparation requires its exact claim tag object")
-                metadata = git(source, "cat-file", "-p", claim_object)
-                tagger = re.search(r"^tagger .* (\d+) [+-]\d{4}$", metadata, re.MULTILINE)
-                if tagger is None:
-                    raise ValueError("stable claim has no immutable tagger timestamp")
-                release_epoch = int(tagger.group(1))
+        release_epoch = release_epoch_for(source, tag, version, commit, published_tag_object) if tag else None
         require_source(source, commit)
         if channel_request is not None:
             if version != channel_request["sourceVersion"]:
