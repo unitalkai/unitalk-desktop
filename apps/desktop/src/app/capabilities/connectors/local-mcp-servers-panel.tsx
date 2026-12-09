@@ -40,7 +40,6 @@ export function LocalMcpServersPanel({
 
   const local = useMemo(() => {
     const servers = joinLocalServers({
-      catalog: mcp.catalog,
       servers: mcp.servers,
       status: mcp.statuses,
       toolCounts: mcp.toolCounts,
@@ -50,9 +49,9 @@ export function LocalMcpServersPanel({
     return excludePrefixes && excludePrefixes.length > 0
       ? servers.filter(server => !excludePrefixes.some(prefix => server.name.startsWith(prefix)))
       : servers
-  }, [excludePrefixes, mcp.catalog, mcp.servers, mcp.statuses, mcp.toolCounts, mcp.usageByServer])
+  }, [excludePrefixes, mcp.servers, mcp.statuses, mcp.toolCounts, mcp.usageByServer])
 
-  const cards = useMemo(() => deriveCards({ bundled: [], hosted: [], local }), [local])
+  const cards = useMemo(() => deriveCards({ hosted: [], local }), [local])
   const visible = useMemo(() => cards.filter(card => cardMatchesQuery(card, query)), [cards, query])
   const count = visible.length
 
@@ -99,11 +98,7 @@ export function LocalMcpServersPanel({
         <LocalConnectorDialog
           card={openCard}
           controller={mcp}
-          installing={false}
           onClose={() => setOpenKey(null)}
-          onConnect={() => undefined}
-          onInstall={() => undefined}
-          onReconnect={() => undefined}
           onRemoveServer={() => setRemoveServer(openCard)}
           profile={profile}
         />

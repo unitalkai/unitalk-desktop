@@ -1,6 +1,8 @@
-import collapseBold from '@nous-research/ui/fonts/Collapse-Bold.woff2?url'
+// @vitest-environment jsdom
 import { within } from '@testing-library/dom'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+import collapseBold from '@/fonts/Oswald.ttf?url'
 
 import { showBootFailure } from './boot-failure'
 import { bootRenderer } from './ui-preferences/boot'

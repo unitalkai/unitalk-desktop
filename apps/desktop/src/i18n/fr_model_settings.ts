@@ -66,6 +66,8 @@ export const frModelSettings: TranslationOverride<ModelSettingsTranslations> = {
   moaAggregator: 'Agrégateur',
   moaAggregatorBilled: "modèle actif · facturé pour l'exécution",
   moaReferenceHint: 'Donne un avis à chaque message',
+  moaNotConnected: 'Non connecté',
+  moaOpenProviders: 'Ouvrir les fournisseurs',
   tasks: frAuxTasks,
   subagents: {
     inherit: "Hériter de l'agent principal",

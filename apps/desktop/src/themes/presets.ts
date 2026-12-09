@@ -9,6 +9,8 @@ import { SYSTEM_MONO, SYSTEM_SANS } from './fonts'
 import { portalTheme } from './portal'
 import type { DesktopTheme, DesktopThemeTypography } from './types'
 
+export { EMOJI_FALLBACK, THAI_SANS_FALLBACK } from './font-stacks'
+
 export const DEFAULT_TYPOGRAPHY: DesktopThemeTypography = { fontSans: SYSTEM_SANS, fontMono: SYSTEM_MONO }
 
 // ---------------------------------------------------------------------------
@@ -176,6 +178,7 @@ export const noirTheme: DesktopTheme = {
   `
 }
 
+/** Cool slate blue for developers. Matches the CLI slate skin. */
 export const slateTheme: DesktopTheme = {
   name: 'slate',
   label: 'Slate',

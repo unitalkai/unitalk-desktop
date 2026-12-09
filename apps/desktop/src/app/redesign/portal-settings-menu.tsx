@@ -32,12 +32,6 @@ interface PortalSettingsMenuProps {
   renderStatus?: (close: () => void) => ReactNode
 }
 
-/**
- * The sidebar foot's Settings popover menu (HADESK-265 §5 / Figma 2663:16689):
- * 240px wide, 4px padding, 32px rows, radius 10, opening to the right of the sidebar bottom-aligned
- * with the Settings row. Houses all 8 Settings sections, then a divider, then Agent settings,
- * System status (moved from the rail), and Documentation.
- */
 export function PortalSettingsMenu({ active, renderStatus }: PortalSettingsMenuProps) {
   const { locale, t } = useI18n()
   const navigate = useNavigate()
@@ -57,7 +51,6 @@ export function PortalSettingsMenu({ active, renderStatus }: PortalSettingsMenuP
 
   const currentTab =
     pathname === SETTINGS_ROUTE ? (new URLSearchParams(search).get('tab') ?? REDESIGN_SETTINGS_SECTIONS[0]) : null
-
   useEffect(() => {
     $globalSettingsMenuOpen.set(false)
     setStatusOpen(false)
@@ -66,7 +59,6 @@ export function PortalSettingsMenu({ active, renderStatus }: PortalSettingsMenuP
   useEffect(() => () => $globalSettingsMenuOpen.set(false), [])
   const setOpen = (next: boolean) => {
     $globalSettingsMenuOpen.set(next)
-
     if (!next) {
       setStatusOpen(false)
     }
@@ -74,13 +66,10 @@ export function PortalSettingsMenu({ active, renderStatus }: PortalSettingsMenuP
 
   const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const items = [...(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])]
-
-    if (items.length === 0) {
+    if (!items.length) {
       return
     }
-
     const index = items.findIndex(item => item === document.activeElement)
-
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       items[(index + 1) % items.length]?.focus()
@@ -210,7 +199,9 @@ export function PortalSettingsMenu({ active, renderStatus }: PortalSettingsMenuP
                 <span className="truncate">{navCopy.agentSettings}</span>
               </button>
               {/* Account & Plan hidden for now */}
-              {REDESIGN_SETTINGS_SECTIONS.filter(section => section !== 'billing').map(section => {
+              {REDESIGN_SETTINGS_SECTIONS.filter(
+                section => section !== 'billing' && (section !== 'system' || !renderStatus)
+              ).map(section => {
                 const selected = currentTab === section
 
                 return (

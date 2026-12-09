@@ -74,7 +74,7 @@ it('puts AI Collaborator settings directly under AI Collaborator', () => {
     .getAllByRole('menuitem')
     .map(item => item.textContent)
 
-  expect(items.slice(0, 3)).toEqual(['AI Collaborator', 'AI Collaborator settings', 'Appearance'])
+  expect(items.slice(0, 2)).toEqual(['AI Collaborator', 'AI Collaborator settings'])
 })
 
 // Account & Plan menu entry hidden for now

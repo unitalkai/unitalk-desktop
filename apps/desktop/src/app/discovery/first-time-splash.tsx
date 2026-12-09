@@ -23,6 +23,7 @@ import { MakeItYours } from './make-it-yours'
 import { NavSpotlight } from './nav-spotlight'
 import { useRenamedNames } from './renamed-names'
 import { useSplashFrame } from './splash-surface'
+import { WebAppNudge } from './web-app-nudge'
 
 /** Closed by its own controls, focus goes where the person was headed: back to the bell that
  *  reopened it, else into the composer to get to work. A nav click already put focus where it went;
@@ -183,6 +184,7 @@ function Places({ subtitleId, titleId }: PlacesProps) {
         )}
       </div>
       */}
+      <WebAppNudge />
       {place && (
         <NavSpotlight
           anchor={activeRowRef}

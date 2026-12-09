@@ -36,7 +36,6 @@ const plugin: HermesPlugin = {
               fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
             }}>
               <button
-                type="button"
                 onClick={() => host.navigate('/')}
                 style={{
                   position: 'fixed', top: 16, right: 16, zIndex: 200,
@@ -46,6 +45,7 @@ const plugin: HermesPlugin = {
                   fontWeight: 500, cursor: 'pointer', fontFamily: 'inherit',
                   backdropFilter: 'blur(4px)',
                 }}
+                type="button"
               >
                 ← Quitter le Bureau
               </button>
@@ -75,7 +75,9 @@ const plugin: HermesPlugin = {
         id: 'statusbar',
         area: STATUSBAR_AREAS.right,
         render() {
-          if (typeof window === 'undefined' || window.location.pathname !== '/focus') return null
+          if (typeof window === 'undefined' || window.location.pathname !== '/focus') {
+            return null
+          }
           return <span style={{ fontSize: '0.69rem', color: '#D10E63', fontWeight: 500 }}>🎯 Bureau</span>
         },
       },

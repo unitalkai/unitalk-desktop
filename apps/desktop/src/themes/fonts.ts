@@ -4,10 +4,13 @@
 // Color-emoji fonts to append to every stack as a last resort. None of the UI text/mono fonts carry
 // emoji glyphs, so without this emoji render as tofu boxes on platforms whose default text font lacks
 // them (e.g. Linux/#40364). Covers macOS, Windows, Linux, plus the `emoji` generic for anything else.
-export const EMOJI_FALLBACK = '"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", emoji'
+import { EMOJI_FALLBACK, THAI_SANS_FALLBACK } from './font-stacks'
+
+export { EMOJI_FALLBACK } from './font-stacks'
 
 export const SYSTEM_SANS =
-  '"Segoe WPC", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif, ' + EMOJI_FALLBACK
+  '"Segoe WPC", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", ' +
+  `${THAI_SANS_FALLBACK}, system-ui, sans-serif, ` + EMOJI_FALLBACK
 
 // Keep the bundled JetBrains Mono first in every mono fallback chain. Several theme display fonts
 // (Courier Prime, IBM Plex Mono) do not cover Vietnamese / Latin Extended glyphs; falling directly to

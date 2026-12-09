@@ -85,15 +85,14 @@ def merge_mac_feeds(legs: dict[str, str], tag: str, light: bool = False,
     version identity."""
     import hermes_yaml as yaml  # lazy
 
-    from hermes_cli.update_channel import release_version
+    from hermes_cli.update_channel import artifact_version, is_commit_tag, release_version
 
     version = release_version(tag) or ""
     if not is_release_version(version):
         raise ValueError("Invalid macOS release tag")
-    from hermes_cli.update_channel import is_commit_tag
-
     if is_commit_tag(tag):
         raise ValueError("Commit builds have no macOS feed")
+    file_version = artifact_version(version)
     selection = _darwin_feed("canary" if is_canary_tag(tag) else "stable", light)
     expected = [f"{arch}-{selection['fileName']}" for arch in ARCHES]
     if sorted(legs.keys()) != sorted(expected):
@@ -105,7 +104,7 @@ def merge_mac_feeds(legs: dict[str, str], tag: str, light: bool = False,
         if str(leg.get("version")) != version:
             raise ValueError(f"Feed version does not match {tag}")
         products = ("HermesLight", "UnitalkLight") if light else ("HermesBundled", "Unitalk")
-        prefixes = [f"{product}-{version}-mac-{ARCHES[index]}" for product in products]
+        prefixes = [f"{product}-{file_version}-mac-{ARCHES[index]}" for product in products]
         matches = [prefix for prefix in prefixes if any(f.get("url") == f"{prefix}.zip" for f in leg["files"])]
         if len(matches) != 1:
             raise ValueError(f"Missing native ZIP for {ARCHES[index]}")
