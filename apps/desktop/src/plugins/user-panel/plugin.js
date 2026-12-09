@@ -36,7 +36,7 @@ const CREDITS_PURPLE = '#7c3aed'
 */
 
 const LINK_URLS = {
-  aiCredits: 'https://agent.unitalk.ai/spend'
+  aiCredits: '/settings?tab=billing&bview=spending'
 }
 
 // Hermes Web owns the LiteLLM gateway key, so the Desktop asks it for the
@@ -127,7 +127,7 @@ function PublicMenuRows({ credits, leading, onBuyCredits, openLink }) {
 function AiCreditsValue({ credits }) {
   return jsx('span', {
     className: 'ml-auto shrink-0 text-xs font-semibold tabular-nums text-(--ui-purple)',
-    children: TEAM_CREDITS_FORMAT.format(credits)
+    children: TEAM_CREDITS_FORMAT.format(credits).replace(/\u202f/g, ' ')
   })
 }
 
@@ -342,7 +342,12 @@ function UserPanelContent({ onOpenUrl, trigger }) {
 
   const openLink = url => {
     setMenuOpen(false)
-    onOpenUrl(url)
+
+    if (url.startsWith('/')) {
+      host.navigate(url)
+    } else {
+      onOpenUrl(url)
+    }
   }
 
   const signedIn = snapshot.enabled && snapshot.status === 'signed-in' && Boolean(snapshot.user)
@@ -510,7 +515,7 @@ function UserPanelContent({ onOpenUrl, trigger }) {
                 jsx(DropdownMenuSubTrigger, {
                   children: [
                     jsx(Codicon, { className: ICON, name: 'arrow-swap', size: '0.875rem' }),
-                    jsx('span', { className: 'min-w-0 flex-1 truncate', children: 'Switch profile' })
+                    jsx('span', { className: 'min-w-0 flex-1 truncate', children: 'Switch organization' })
                   ]
                 }),
                 jsxs(DropdownMenuSubContent, {

@@ -767,7 +767,7 @@ export const en: Translations = {
       uninstall: 'Uninstall',
       billingOverview: 'Overview',
       billingPlans: 'Plans',
-      billingAiUsage: 'AI usage',
+      billingAiUsage: 'Credit usage',
       billingBuyCredits: 'Buy credits',
       billingMySubscription: 'My subscription'
     },

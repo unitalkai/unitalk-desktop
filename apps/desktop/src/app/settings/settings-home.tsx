@@ -214,13 +214,13 @@ export function SettingsHome({ onOpenBillingPortal, onOpenBuyCredits }: Settings
           onSelect: action.onSelect,
           external: action.id === 'billing:plans' || action.id === 'billing:subscription'
         })),
-        {
-          id: 'billing',
-          label: labels.billing,
-          description: copy.rows.billing,
-          icon: Users,
-          onSelect: () => openTab('billing')
-        },
+        // {
+        //   id: 'billing',
+        //   label: labels.billing,
+        //   description: copy.rows.billing,
+        //   icon: Users,
+        //   onSelect: () => openTab('billing')
+        // },
         {
           id: 'usage',
           label: labels.usage,

@@ -797,7 +797,7 @@ export const frOverrides = {
       uninstall: 'Désinstaller',
       billingOverview: "Vue d'ensemble",
       billingPlans: 'Forfaits',
-      billingAiUsage: "Utilisation de l'IA",
+      billingAiUsage: 'Utilisation des crédits',
       billingBuyCredits: 'Acheter des crédits',
       billingMySubscription: 'Mon abonnement'
     },

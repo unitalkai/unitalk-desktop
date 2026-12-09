@@ -86,7 +86,7 @@ const CONFIG_SUBPAGE_DEFINITIONS: Record<string, ConfigSubpageDefinition[]> = {
       fields: ['agent.max_turns', 'agent.api_max_retries', 'agent.service_tier']
     },
     { id: 'tools', labelKey: 'advancedTools', fields: ['toolsets', 'agent.tool_use_enforcement'] },
-    { id: 'terminal', labelKey: 'advancedTerminal', prefixes: ['terminal.'] },
+    // { id: 'terminal', labelKey: 'advancedTerminal', prefixes: ['terminal.'] },
     { id: 'output', labelKey: 'advancedOutput', prefixes: ['tool_output.', 'checkpoints.'] }
   ]
 }

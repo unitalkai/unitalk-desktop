@@ -12,13 +12,16 @@ import { AlertCircle, Check, Globe, Loader2, Mail, ShieldCheck, Upload, User } f
 import { $clerkSession } from '@/store/clerk-session'
 import { notifyError } from '@/store/notifications'
 import { profileLabel } from '@/store/profile'
+import { usePortalShell } from '@/store/shell-variant'
 
-import { SettingsContent } from './primitives'
+import { ListRow, SettingsContent } from './primitives'
 import { readProfileAvatarFile, uploadProfileAvatar, useDefaultProfile, useProfileAvatar } from './profile-identity'
+import { SettingsCard, SettingsGroup, SettingsOverview } from './settings-card'
 
 export function ProfileSettings() {
   const { t } = useI18n()
   const copy = t.settings.identity
+  const redesign = usePortalShell()
   const clerk = useStore($clerkSession)
   const profile = useDefaultProfile()
   const profileName = profile?.name ?? 'default'
@@ -63,6 +66,125 @@ export function ProfileSettings() {
   const userEmail = user?.email ?? '—'
   const userOrganization = clerk.activeOrganization?.name ?? '—'
   const emailVerified = user?.emailVerified === true
+
+  const emailStatus = emailVerified ? (
+    <span className="flex items-center gap-1 text-[0.6875rem] font-medium text-emerald-600 dark:text-emerald-300">
+      <Check className="size-3" /> {copy.verified}
+    </span>
+  ) : (
+    <span className="flex items-center gap-1 text-[0.6875rem] font-medium text-amber-600 dark:text-amber-300">
+      <AlertCircle className="size-3" /> {copy.unverified}
+    </span>
+  )
+
+  const ownershipBadge = emailVerified ? (
+    <Badge className="gap-1.5" variant="success">
+      <ShieldCheck />
+      {copy.verifiedOwner}
+    </Badge>
+  ) : (
+    <Badge className="gap-1.5" variant="warn">
+      <AlertCircle />
+      {copy.unverifiedEmail}
+    </Badge>
+  )
+
+  if (redesign) {
+    return (
+      <SettingsContent>
+        <SettingsOverview>
+          <SettingsCard>
+            <div data-slot="settings-row">
+              <div className="grid">
+                <div className="flex items-center gap-3.5">
+                  <button
+                    aria-busy={uploading}
+                    aria-label={copy.avatarAlt}
+                    className="group relative size-14 shrink-0 overflow-hidden rounded-2xl border border-(--ui-stroke-tertiary) bg-(--ui-bg-quaternary)"
+                    disabled={uploading}
+                    onClick={handleAvatarClick}
+                    type="button"
+                  >
+                    {avatar ? (
+                      <img alt="" className="size-full object-cover" src={avatar} />
+                    ) : (
+                      <BrandMark className="size-14" />
+                    )}
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-focus-visible:opacity-100 group-hover:opacity-100">
+                      {uploading ? (
+                        <Loader2 className="size-5 animate-spin text-white" />
+                      ) : (
+                        <Upload className="size-5 text-white" />
+                      )}
+                    </span>
+                  </button>
+                  <input
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    disabled={uploading}
+                    onChange={handleFileChange}
+                    ref={fileInputRef}
+                    type="file"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <Field htmlFor="settings-profile-name" label={copy.nameLabel}>
+                      <Input
+                        id="settings-profile-name"
+                        readOnly
+                        size="lg"
+                        type="text"
+                        value={displayedName}
+                      />
+                    </Field>
+                    {uploading && (
+                      <p className="mt-1.5 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                        {copy.uploading}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </SettingsCard>
+
+          <SettingsGroup
+            description={copy.ownershipDesc}
+            meta={ownershipBadge}
+            title={copy.ownershipTitle}
+          >
+            <SettingsCard>
+              <ListRow
+                action={<Input disabled type="text" value={userFullName} />}
+                title={
+                  <span className="flex items-center gap-1.5">
+                    <User className="size-3.5" /> {copy.creatorName}
+                  </span>
+                }
+              />
+
+              <ListRow
+                action={<Input disabled suffix={emailStatus} type="email" value={userEmail} />}
+                title={
+                  <span className="flex items-center gap-1.5">
+                    <Mail className="size-3.5" /> {copy.creatorEmail}
+                  </span>
+                }
+              />
+
+              <ListRow
+                action={<Input disabled type="text" value={userOrganization} />}
+                title={
+                  <span className="flex items-center gap-1.5">
+                    <Globe className="size-3.5" /> {copy.owner}
+                  </span>
+                }
+              />
+            </SettingsCard>
+          </SettingsGroup>
+        </SettingsOverview>
+      </SettingsContent>
+    )
+  }
 
   return (
     <SettingsContent>
@@ -128,17 +250,7 @@ export function ProfileSettings() {
                 {copy.ownershipDesc}
               </p>
             </div>
-            {emailVerified ? (
-              <Badge className="gap-1.5" variant="success">
-                <ShieldCheck />
-                {copy.verifiedOwner}
-              </Badge>
-            ) : (
-              <Badge className="gap-1.5" variant="warn">
-                <AlertCircle />
-                {copy.unverifiedEmail}
-              </Badge>
-            )}
+            {ownershipBadge}
           </div>
 
           <div className="mt-4 grid grid-cols-1 gap-4 border-t border-(--ui-stroke-tertiary) pt-4 md:grid-cols-2">
@@ -159,22 +271,7 @@ export function ProfileSettings() {
                 </span>
               }
             >
-              <Input
-                disabled
-                suffix={
-                  emailVerified ? (
-                    <span className="flex items-center gap-1 text-[0.6875rem] font-medium text-emerald-600 dark:text-emerald-300">
-                      <Check className="size-3" /> {copy.verified}
-                    </span>
-                  ) : (
-                    <span className="flex items-center gap-1 text-[0.6875rem] font-medium text-amber-600 dark:text-amber-300">
-                      <AlertCircle className="size-3" /> {copy.unverified}
-                    </span>
-                  )
-                }
-                type="email"
-                value={userEmail}
-              />
+              <Input disabled suffix={emailStatus} type="email" value={userEmail} />
             </Field>
 
             <div className="md:col-span-2">

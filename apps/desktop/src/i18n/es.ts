@@ -800,7 +800,7 @@ export const esOverrides = {
       uninstall: 'Desinstalar',
       billingOverview: 'Resumen',
       billingPlans: 'Planes',
-      billingAiUsage: 'Uso de IA',
+      billingAiUsage: 'Uso de créditos',
       billingBuyCredits: 'Comprar créditos',
       billingMySubscription: 'Mi suscripción'
     },

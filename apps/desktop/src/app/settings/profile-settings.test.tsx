@@ -7,6 +7,7 @@ import { $clerkSession, DISABLED_CLERK_SNAPSHOT } from '@/store/clerk-session'
 import type * as GatewayStore from '@/store/gateway'
 import { $profiles } from '@/store/profile'
 import type * as ProfileStore from '@/store/profile'
+import { $shellChoice } from '@/store/shell-variant'
 import { resetUnitalkAgent } from '@/store/unitalk-agent'
 
 import type * as ProfileIdentity from './profile-identity'
@@ -82,6 +83,7 @@ function signIn({ emailVerified = true }: { emailVerified?: boolean } = {}): voi
 }
 
 beforeEach(() => {
+  $shellChoice.set(true)
   mocks.getAgentName.mockReset().mockResolvedValue(null)
   mocks.getClerkToken.mockReset().mockResolvedValue('clerk-token')
   mocks.readProfileAvatarFile.mockReset().mockResolvedValue('data:image/png;base64,AAAA')
@@ -96,6 +98,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  $shellChoice.set(null)
   $clerkSession.set({ ...DISABLED_CLERK_SNAPSHOT })
   $profiles.set([])
   resetUnitalkAgent()
@@ -171,5 +174,14 @@ describe('ProfileSettings', () => {
 
     expect(screen.getByText(en.settings.identity.unverifiedEmail)).toBeTruthy()
     expect(screen.getByText(en.settings.identity.unverified)).toBeTruthy()
+  })
+
+  it('keeps the classic layout when the redesign shell is disabled', () => {
+    $shellChoice.set(false)
+    render(<ProfileSettings />)
+
+    expect((screen.getByLabelText(en.settings.identity.nameLabel) as HTMLInputElement).value).toBe('Lumi')
+    expect(screen.getByText(en.settings.identity.ownershipTitle)).toBeTruthy()
+    expect(screen.getByDisplayValue('Ada Lovelace')).toBeTruthy()
   })
 })

@@ -454,7 +454,7 @@ export const jaOverrides = {
       uninstall: 'アンインストール',
       billingOverview: '概要',
       billingPlans: 'プラン',
-      billingAiUsage: 'AI利用状況',
+      billingAiUsage: 'クレジット利用状況',
       billingBuyCredits: 'クレジットを購入',
       billingMySubscription: 'マイサブスクリプション'
     },

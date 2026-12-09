@@ -75,7 +75,7 @@ export const zhHantSettings = {
       uninstall: '解除安裝',
       billingOverview: '概覽',
       billingPlans: '方案',
-      billingAiUsage: 'AI 用量',
+      billingAiUsage: '額度用量',
       billingBuyCredits: '購買額度',
       billingMySubscription: '我的訂閱'
     },
