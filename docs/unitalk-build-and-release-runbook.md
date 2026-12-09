@@ -10,6 +10,11 @@ the workflow run number minus one. Rerun a failed run to retain its version; fai
 runs can leave gaps. Renaming or replacing the workflow can reset the run counter and cause tag
 collisions, which must be resolved before releasing.
 
+Each release description lists every commit since the preceding published Unitalk release,
+with links to the commits. The first release lists its own commit. If releases finish out of
+order, publishing an older release updates the commit sections of later releases. Release-note
+and installer-link updates share a queue so they do not overwrite one another.
+
 After the image and release are published, independent signed Windows x64 and ARM64 jobs stage
 their MSIX files and immutable receipts in the existing R2 release bucket. Each successful job
 adds its download link and SHA-256 to the GitHub release. A Windows failure does not retract

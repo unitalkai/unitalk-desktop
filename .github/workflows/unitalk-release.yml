@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   image:
-    name: Build image and publish release
+    name: Build image
     runs-on: [self-hosted, Linux, X64, unitalk-azure]
     environment: container-publish
     timeout-minutes: 180
@@ -21,6 +21,8 @@ jobs:
       tag: ${{ steps.publish.outputs.tag }}
       tag-object: ${{ steps.publish.outputs.tag-object }}
       commit: ${{ github.sha }}
+      image: ${{ steps.publish.outputs.image }}
+      digest: ${{ steps.publish.outputs.digest }}
     env:
       IMAGE: ${{ vars.CONTAINER_IMAGE }}
       ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
@@ -36,7 +38,7 @@ jobs:
           client-id: ${{ vars.AZURE_ACR_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - name: Build, push, and release
+      - name: Build and push image
         id: publish
         shell: bash
         run: |
@@ -101,18 +103,55 @@ jobs:
           grep -Fxq "$(printf '%s\trefs/tags/%s' "$tag_object" "$tag")" <<< "$remote_refs"
           grep -Fxq "$(printf '%s\trefs/tags/%s^{}' "$GITHUB_SHA" "$tag")" <<< "$remote_refs"
 
-          notes="$(printf 'Container: `%s`\nDigest: `%s`\nCommit: `%s`\n\nSigned Windows installer links appear below after their builds finish.' "$image_ref" "$digest" "$GITHUB_SHA")"
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body,isDraft > "$RUNNER_TEMP/unitalk-release.json"; then
-            python3 -c 'import json,sys; r=json.load(open(sys.argv[1])); assert not r["isDraft"] and sys.argv[2] in r["body"]' "$RUNNER_TEMP/unitalk-release.json" "$digest"
-          else
-            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
-              --title "Unitalk $tag" --notes "$notes"
-          fi
-          printf 'tag=%s\ntag-object=%s\n' "$tag" "$tag_object" >> "$GITHUB_OUTPUT"
+          printf 'tag=%s\ntag-object=%s\nimage=%s\ndigest=%s\n' \
+            "$tag" "$tag_object" "$image_ref" "$digest" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Publish release
+    needs: image
+    runs-on: [self-hosted, Linux, X64, unitalk-azure]
+    timeout-minutes: 30
+    concurrency:
+      group: unitalk-release-notes
+      queue: max
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ needs.image.outputs.tag }}
+      tag-object: ${{ needs.image.outputs.tag-object }}
+      commit: ${{ needs.image.outputs.commit }}
+    env:
+      RELEASE_TAG: ${{ needs.image.outputs.tag }}
+      RELEASE_TAG_OBJECT: ${{ needs.image.outputs.tag-object }}
+      RELEASE_COMMIT: ${{ needs.image.outputs.commit }}
+      IMAGE_REF: ${{ needs.image.outputs.image }}
+      IMAGE_DIGEST: ${{ needs.image.outputs.digest }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ needs.image.outputs.commit }}
+          fetch-depth: 0
+      - name: Publish release and commit history
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG")" = "$RELEASE_TAG_OBJECT"
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$RELEASE_COMMIT"
+          remote_refs="$(git ls-remote --tags origin "refs/tags/$RELEASE_TAG" "refs/tags/$RELEASE_TAG^{}")"
+          grep -Fxq "$(printf '%s\trefs/tags/%s' "$RELEASE_TAG_OBJECT" "$RELEASE_TAG")" <<< "$remote_refs"
+          grep -Fxq "$(printf '%s\trefs/tags/%s^{}' "$RELEASE_COMMIT" "$RELEASE_TAG")" <<< "$remote_refs"
+          context="$(mktemp -d "$RUNNER_TEMP/unitalk-notes-XXXXXXXX")"
+          trap 'rm -rf -- "$context"' EXIT
+          git archive "$RELEASE_COMMIT" | tar -x -C "$context"
+          python3 -S "$context/scripts/releases/unitalk_release_notes.py" \
+            --repo "$GITHUB_REPOSITORY" --repo-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --tag "$RELEASE_TAG" --commit "$RELEASE_COMMIT" \
+            --image "$IMAGE_REF" --digest "$IMAGE_DIGEST"
 
   windows-x64:
     name: Signed Windows x64
-    needs: image
+    needs: release
     runs-on: [self-hosted, Windows, X64, unitalk-win-x64]
     environment: release-signing
     timeout-minutes: 900
@@ -120,9 +159,9 @@ jobs:
       contents: read
       id-token: write
     env:
-      RELEASE_TAG: ${{ needs.image.outputs.tag }}
-      RELEASE_TAG_OBJECT: ${{ needs.image.outputs.tag-object }}
-      RELEASE_COMMIT: ${{ needs.image.outputs.commit }}
+      RELEASE_TAG: ${{ needs.release.outputs.tag }}
+      RELEASE_TAG_OBJECT: ${{ needs.release.outputs.tag-object }}
+      RELEASE_COMMIT: ${{ needs.release.outputs.commit }}
       TARGET_ARCH: x64
       AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
       AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
@@ -136,7 +175,7 @@ jobs:
     steps: &windows-steps
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
-          ref: ${{ needs.image.outputs.commit }}
+          ref: ${{ needs.release.outputs.commit }}
           fetch-depth: 0
           persist-credentials: false
       - name: Require signing configuration
@@ -199,7 +238,7 @@ jobs:
 
   windows-arm64:
     name: Signed Windows ARM64
-    needs: image
+    needs: release
     runs-on: [self-hosted, Windows, ARM64, unitalk-win-arm64]
     environment: release-signing
     timeout-minutes: 900
@@ -207,9 +246,9 @@ jobs:
       contents: read
       id-token: write
     env:
-      RELEASE_TAG: ${{ needs.image.outputs.tag }}
-      RELEASE_TAG_OBJECT: ${{ needs.image.outputs.tag-object }}
-      RELEASE_COMMIT: ${{ needs.image.outputs.commit }}
+      RELEASE_TAG: ${{ needs.release.outputs.tag }}
+      RELEASE_TAG_OBJECT: ${{ needs.release.outputs.tag-object }}
+      RELEASE_COMMIT: ${{ needs.release.outputs.commit }}
       TARGET_ARCH: arm64
       AZURE_SIGN_ENDPOINT: ${{ vars.AZURE_SIGN_ENDPOINT }}
       AZURE_SIGN_ACCOUNT: ${{ vars.AZURE_SIGN_ACCOUNT }}
@@ -224,24 +263,24 @@ jobs:
 
   link-windows-x64:
     name: Publish Windows x64 link
-    needs: [image, windows-x64]
+    needs: [release, windows-x64]
     runs-on: [self-hosted, Linux, X64, unitalk-azure]
     environment: release-signing
     concurrency:
-      group: unitalk-release-notes-${{ needs.image.outputs.tag }}
-      cancel-in-progress: false
+      group: unitalk-release-notes
+      queue: max
     permissions:
       contents: write
     env:
-      RELEASE_TAG: ${{ needs.image.outputs.tag }}
-      RELEASE_COMMIT: ${{ needs.image.outputs.commit }}
+      RELEASE_TAG: ${{ needs.release.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.release.outputs.commit }}
       TARGET_ARCH: x64
       PUBLIC_BASE: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
       GH_TOKEN: ${{ github.token }}
     steps: &link-steps
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
-          ref: ${{ needs.image.outputs.commit }}
+          ref: ${{ needs.release.outputs.commit }}
           persist-credentials: false
       - name: Add verified installer link
         shell: bash
@@ -258,17 +297,17 @@ jobs:
 
   link-windows-arm64:
     name: Publish Windows ARM64 link
-    needs: [image, windows-arm64]
+    needs: [release, windows-arm64]
     runs-on: [self-hosted, Linux, X64, unitalk-azure]
     environment: release-signing
     concurrency:
-      group: unitalk-release-notes-${{ needs.image.outputs.tag }}
-      cancel-in-progress: false
+      group: unitalk-release-notes
+      queue: max
     permissions:
       contents: write
     env:
-      RELEASE_TAG: ${{ needs.image.outputs.tag }}
-      RELEASE_COMMIT: ${{ needs.image.outputs.commit }}
+      RELEASE_TAG: ${{ needs.release.outputs.tag }}
+      RELEASE_COMMIT: ${{ needs.release.outputs.commit }}
       TARGET_ARCH: arm64
       PUBLIC_BASE: ${{ vars.CLOUDFLARE_R2_PUBLIC_URL }}
       GH_TOKEN: ${{ github.token }}
