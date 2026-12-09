@@ -16,7 +16,8 @@
   overflow: hidden;
   /* Translucent shell token: the window's artwork shows through (Panel 16292:18203). The zone clips the
      outer corner, so the seam with the stage stays square. */
-  background: var(--artwork-panel-noise), var(--portal-sidebar-panel-background);
+  background:
+    var(--artwork-panel-noise), var(--portal-sidebar-panel-background);
   color: var(--ui-text-primary);
   font-size: var(--portal-type-ui-size);
   line-height: 1.4;
@@ -35,8 +36,8 @@
 }
 
 /* Blocks that are neither rows nor the New chat slab sit on the text inset. */
-.portal-sidebar-content > :is(.portal-sidebar-empty, p, [role='alert']),
-.portal-sidebar [data-slot='pinned-empty'] {
+.portal-sidebar-content > :is(.portal-sidebar-empty, p, [role="alert"]),
+.portal-sidebar [data-slot="pinned-empty"] {
   margin-inline: var(--portal-sidebar-bleed);
 }
 
@@ -52,7 +53,8 @@
      "Chats" row (and the 30px of top padding above it) move the window instead of dead-clicking.
      The inline padding restores the visual 30px/28px insets the old margins gave the content. */
   margin-inline: calc(-1 * var(--portal-sidebar-gutter));
-  padding-inline: var(--portal-sidebar-head-start) var(--portal-sidebar-head-end);
+  padding-inline: var(--portal-sidebar-head-start)
+    var(--portal-sidebar-head-end);
   /* The column's gap supplies 16 of the 20px under the header. */
   padding-block: var(--portal-sidebar-head-top)
     calc(var(--portal-sidebar-head-bottom) - var(--portal-sidebar-actions-gap));
@@ -61,7 +63,8 @@
 /* Desktop only: the sidebar becomes a sheet drawer below 640px, where the band above it already
    carries the window controls and a drag region inside the sheet would be wrong. */
 @media (min-width: 640px) {
-  :root[data-shell='portal']:not([data-portal-sheet='sessions']) .portal-sidebar-head {
+  :root[data-shell="portal"]:not([data-portal-sheet="sessions"])
+    .portal-sidebar-head {
     -webkit-app-region: drag;
   }
 }
@@ -115,7 +118,11 @@
   color: var(--ui-text-primary);
 }
 
-.portal-sidebar .portal-sidebar-search-toggle:is([aria-expanded='true'], [data-active='true']) {
+.portal-sidebar
+  .portal-sidebar-search-toggle:is(
+    [aria-expanded="true"],
+    [data-active="true"]
+  ) {
   background: var(--portal-sidebar-press);
   color: var(--ui-text-primary);
 }
@@ -167,7 +174,13 @@
 }
 
 /* The shared ring (portal-controls.css) for the sidebar's own rows; Buttons get it from there. */
-.portal-sidebar :is(button, [data-slot='row-button'], input, [data-slot='session-source-badge']):focus-visible {
+.portal-sidebar
+  :is(
+    button,
+    [data-slot="row-button"],
+    input,
+    [data-slot="session-source-badge"]
+  ):focus-visible {
   outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
   outline-offset: var(--portal-focus-ring-offset);
   box-shadow: none;
@@ -201,7 +214,7 @@
 }
 
 .portal-sidebar .portal-new-session > button:active,
-.portal-sidebar .portal-new-session > button[data-state='open'] {
+.portal-sidebar .portal-new-session > button[data-state="open"] {
   background: var(--portal-sidebar-press);
 }
 
@@ -230,7 +243,7 @@
   gap: 0.25rem;
 }
 
-.portal-sidebar .portal-kbd [data-slot='kbd'] {
+.portal-sidebar .portal-kbd [data-slot="kbd"] {
   min-width: 1.25rem;
   height: 1.25rem;
   padding-inline: 0.25rem;
@@ -252,6 +265,7 @@
 }
 
 .portal-sidebar .portal-new-session-picker {
+  min-width: 6rem;
   gap: 0.25rem;
   padding-inline: 0.625rem var(--portal-sidebar-action-pad);
   border-inline-start: 1px solid var(--portal-sidebar-action-rim);
@@ -261,7 +275,7 @@
   color: var(--ui-text-tertiary);
 }
 
-.portal-new-session-picker[data-state='open'] .portal-section-chevron {
+.portal-new-session-picker[data-state="open"] .portal-section-chevron {
   transform: rotate(180deg);
 }
 
@@ -282,11 +296,11 @@
 }
 
 /* Picker rows; the floating surface itself belongs to the shared menu styling. */
-:root[data-shell='portal'] .new-session-picker {
+:root[data-shell="portal"] .new-session-picker {
   min-width: 15rem;
 }
 
-:root[data-shell='portal'] .new-session-picker-label {
+:root[data-shell="portal"] .new-session-picker-label {
   padding-inline: 0.5rem;
   color: var(--portal-text-brand);
   font-size: var(--portal-type-caption-size);
@@ -295,7 +309,7 @@
   text-transform: uppercase;
 }
 
-:root[data-shell='portal'] .new-session-option {
+:root[data-shell="portal"] .new-session-option {
   min-height: 2.625rem;
   /* Clears the checked indicator pinned to the item's end. */
   padding-inline-end: 1.75rem;
@@ -303,7 +317,7 @@
   font-size: var(--portal-type-meta-size);
 }
 
-:root[data-shell='portal'] .new-session-option > span:last-child {
+:root[data-shell="portal"] .new-session-option > span:last-child {
   display: flex;
   flex: 1;
   min-width: 0;
@@ -404,7 +418,8 @@
 }
 
 .portal-sidebar .portal-sidebar-search:has(input:focus-visible) {
-  box-shadow: inset 0 0 0 var(--portal-focus-ring-width) var(--portal-focus-ring-color);
+  box-shadow: inset 0 0 0 var(--portal-focus-ring-width)
+    var(--portal-focus-ring-color);
 }
 
 /* ── Sections (Centre 16292:15509) ────────────────────────────────────────────────────────────
@@ -418,7 +433,7 @@
   flex-direction: column;
 }
 
-.portal-sidebar [data-slot='pinned-section'][data-open='true'] {
+.portal-sidebar [data-slot="pinned-section"][data-open="true"] {
   flex: 0 1 auto;
   max-height: 45%;
 }
@@ -452,14 +467,14 @@
   min-height: 0;
 }
 
-.portal-sidebar [data-slot='agent-section'][data-open='true'] {
+.portal-sidebar [data-slot="agent-section"][data-open="true"] {
   flex: 1 1 0%;
   min-height: 6rem;
 }
 
 /* A chat held over Pinned (session-pin-drag.ts): the section wears the focus ring, inset so the
    sidebar's own clip keeps it whole. */
-.portal-sidebar .portal-section[data-session-drop-hover='true'] {
+.portal-sidebar .portal-section[data-session-drop-hover="true"] {
   border-radius: var(--portal-radius-control);
   outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
   outline-offset: var(--portal-focus-ring-inset);
@@ -483,7 +498,8 @@
   flex-shrink: 0;
   align-items: center;
   gap: 0.25rem;
-  padding-block: var(--portal-sidebar-label-top) var(--portal-sidebar-label-bottom);
+  padding-block: var(--portal-sidebar-label-top)
+    var(--portal-sidebar-label-bottom);
   padding-inline: var(--portal-sidebar-bleed) 0.25rem;
 }
 
@@ -540,11 +556,11 @@ button.portal-section-title:hover {
   height: var(--portal-sidebar-label-glyph);
 }
 
-.portal-section-title[aria-expanded='false'] .portal-section-chevron {
+.portal-section-title[aria-expanded="false"] .portal-section-chevron {
   transform: rotate(-90deg);
 }
 
-.portal-section-title[aria-expanded='false']:dir(rtl) .portal-section-chevron {
+.portal-section-title[aria-expanded="false"]:dir(rtl) .portal-section-chevron {
   transform: rotate(90deg);
 }
 
@@ -553,7 +569,9 @@ button.portal-section-title:hover {
   height: var(--portal-target-min);
   /* The 24px target (HADESK-322) overhangs the caption's 16px line into its padding, so the row keeps
      Figma's rhythm. */
-  margin-block: calc((var(--portal-sidebar-label-line) - var(--portal-target-min)) / 2);
+  margin-block: calc(
+    (var(--portal-sidebar-label-line) - var(--portal-target-min)) / 2
+  );
   border-radius: var(--portal-radius-control);
   color: var(--portal-sidebar-label);
 }
@@ -569,7 +587,7 @@ button.portal-section-title:hover {
 }
 
 /* An action that waits (a machine that cannot take an agent yet) stays in place, stepped back. */
-.portal-sidebar .portal-section-action[aria-disabled='true'] {
+.portal-sidebar .portal-section-action[aria-disabled="true"] {
   background: none;
   color: var(--portal-sidebar-label);
   opacity: var(--portal-text-quiet-opacity);
@@ -583,7 +601,7 @@ button.portal-section-title:hover {
   flex: 0 1 auto;
 }
 
-.portal-sidebar [data-slot='agent-section'] .portal-section-scroll {
+.portal-sidebar [data-slot="agent-section"] .portal-section-scroll {
   flex: 1 1 auto;
   /* An open machine's card is wider than the rows by its pad on each side: the scroller takes that
      pad itself, so the card is neither clipped nor scrollable sideways. Hiding the scrollbar keeps
@@ -592,18 +610,25 @@ button.portal-section-title:hover {
   margin-inline: calc(-1 * var(--portal-sidebar-machine-pad));
   padding-inline: var(--portal-sidebar-machine-pad);
   padding-bottom: 1.25rem;
-  border-radius: var(--portal-sidebar-machine-radius) var(--portal-sidebar-machine-radius) 0 0;
+  border-radius: var(--portal-sidebar-machine-radius)
+    var(--portal-sidebar-machine-radius) 0 0;
   scrollbar-width: none;
   /* Only the bottom edge fades: an open machine's header sticks to the top edge and must stay
      legible over the agents scrolling under it. */
   mask-image: linear-gradient(
     to bottom,
-    var(--portal-raw-black) calc(100% - (var(--scroll-fade-pad) + var(--scroll-fade-size)) * var(--scroll-fade-bottom)),
+    var(--portal-raw-black)
+      calc(
+        100% - (var(--scroll-fade-pad) + var(--scroll-fade-size)) *
+          var(--scroll-fade-bottom)
+      ),
     transparent calc(100% - var(--scroll-fade-pad) * var(--scroll-fade-bottom))
   );
 }
 
-.portal-sidebar [data-slot='agent-section'] .portal-section-scroll::-webkit-scrollbar {
+.portal-sidebar
+  [data-slot="agent-section"]
+  .portal-section-scroll::-webkit-scrollbar {
   display: none;
 }
 
@@ -716,7 +741,8 @@ button.portal-section-title:hover {
   outline-offset: var(--portal-focus-ring-offset);
 }
 
-.portal-session-item[data-search-context-parent='true'] > .portal-session-row:not([aria-current='page']) {
+.portal-session-item[data-search-context-parent="true"]
+  > .portal-session-row:not([aria-current="page"]) {
   color: var(--portal-sidebar-meta);
 }
 
@@ -736,7 +762,7 @@ button.portal-section-title:hover {
   text-align: start;
 }
 
-.portal-sidebar [data-slot='group-chats-section'] .portal-section-scroll {
+.portal-sidebar [data-slot="group-chats-section"] .portal-section-scroll {
   display: flex;
   flex-direction: column;
   gap: var(--portal-sidebar-row-gap);
@@ -744,14 +770,14 @@ button.portal-section-title:hover {
 
 /* The list scrolls past its cap; a row never gives up height to fit it (a gateway room's row clips
    its own overflow, so it would be the one squeezed). */
-.portal-sidebar [data-slot='group-chats-section'] .portal-section-scroll > * {
+.portal-sidebar [data-slot="group-chats-section"] .portal-section-scroll > * {
   flex: none;
 }
 
 /* Keep Group chat rows on the exact same title and age typography as Pinned & Agent chat rows. */
 .portal-sidebar
-  [data-slot='group-chats-section']
-  :is([data-slot='row-button'], [data-slot='canonical-group-row'])
+  [data-slot="group-chats-section"]
+  :is([data-slot="row-button"], [data-slot="canonical-group-row"])
   > span:last-child
   > span:first-child
   > span:first-child {
@@ -760,8 +786,8 @@ button.portal-section-title:hover {
 }
 
 .portal-sidebar
-  [data-slot='group-chats-section']
-  :is([data-slot='row-button'], [data-slot='canonical-group-row'])
+  [data-slot="group-chats-section"]
+  :is([data-slot="row-button"], [data-slot="canonical-group-row"])
   > span:last-child
   > span:first-child
   > span:last-child {
@@ -784,17 +810,25 @@ button.portal-section-title:hover {
    >=4.5:1 AA ink in both modes) in italics, then brightens like a chat row on
    hover, press and selection. Scoped under the agent-session list so the agent
    card's own chat ink cannot repaint it brighter. */
-.portal-agent-sessions .portal-session-row[data-provisional='true'] {
+.portal-agent-sessions .portal-session-row[data-provisional="true"] {
   color: var(--portal-sidebar-chat-ink);
   font-style: italic;
 }
 
-.portal-agent-sessions .portal-session-row[data-provisional='true'] .portal-session-title {
+.portal-agent-sessions
+  .portal-session-row[data-provisional="true"]
+  .portal-session-title {
   color: inherit;
 }
 
-.portal-agent-sessions .portal-session-row[data-provisional='true']:is(:hover, :active, :focus-visible),
-.portal-agent-sessions .portal-session-row[data-provisional='true'][aria-current='page'] {
+.portal-agent-sessions
+  .portal-session-row[data-provisional="true"]:is(
+    :hover,
+    :active,
+    :focus-visible
+  ),
+.portal-agent-sessions
+  .portal-session-row[data-provisional="true"][aria-current="page"] {
   color: var(--portal-sidebar-row-selected-ink);
 }
 
@@ -802,7 +836,7 @@ button.portal-section-title:hover {
    box moves while the fill fades in or out. */
 .portal-session-row::before,
 .portal-session-row::after {
-  content: '';
+  content: "";
   position: absolute;
   z-index: -1;
   inset: calc(var(--portal-sidebar-chat-fill-gap) / 2) 0;
@@ -820,15 +854,17 @@ button.portal-section-title:hover {
   background: var(--portal-sidebar-row-selected);
 }
 
-.portal-session-item:hover > .portal-session-row:not([aria-current='page'])::before,
-.portal-session-item[data-state='open'] > .portal-session-row:not([aria-current='page'])::before,
-.portal-session-item:has(.portal-row-action[data-state='open'])
-  > .portal-session-row:not([aria-current='page'])::before,
-.portal-session-row:not([aria-current='page']):hover::before {
+.portal-session-item:hover
+  > .portal-session-row:not([aria-current="page"])::before,
+.portal-session-item[data-state="open"]
+  > .portal-session-row:not([aria-current="page"])::before,
+.portal-session-item:has(.portal-row-action[data-state="open"])
+  > .portal-session-row:not([aria-current="page"])::before,
+.portal-session-row:not([aria-current="page"]):hover::before {
   opacity: 1;
 }
 
-.portal-session-row[aria-current='page']::after {
+.portal-session-row[aria-current="page"]::after {
   opacity: 1;
 }
 
@@ -845,29 +881,36 @@ button.portal-section-title:hover {
 /* The rule traces the fill, not the taller row box under it. */
 .portal-session-item[data-dragging] > .portal-session-row::before,
 .portal-session-item[data-dragging] > .portal-session-row::after {
-  box-shadow: inset 0 0 0 var(--portal-sidebar-row-hover-rule-width) var(--portal-sidebar-row-hover-rule);
+  box-shadow: inset 0 0 0 var(--portal-sidebar-row-hover-rule-width)
+    var(--portal-sidebar-row-hover-rule);
 }
 
-.portal-session-item[data-dragging] > .portal-session-row:not([aria-current='page'])::before {
+.portal-session-item[data-dragging]
+  > .portal-session-row:not([aria-current="page"])::before {
   opacity: 1;
 }
 
-.portal-session-row[aria-current='page'] {
+.portal-session-row[aria-current="page"] {
   background: transparent;
 }
 
 /* Open chat name stays SemiBold (600); idle/unread chat names rest at Medium (500) (HADESK-332). */
-.portal-session-row[aria-current='page'] .portal-session-title,
+.portal-session-row[aria-current="page"] .portal-session-title,
 .portal-sidebar
-  [data-slot='group-chats-section']
-  :is([data-slot='row-button'], [data-slot='canonical-group-row'])[aria-current='page']
+  [data-slot="group-chats-section"]
+  :is(
+    [data-slot="row-button"],
+    [data-slot="canonical-group-row"]
+  )[aria-current="page"]
   > span:last-child
   > span:first-child
   > span:first-child {
   font-weight: var(--portal-weight-semibold);
 }
 
-[data-slot='gateway-heading']:has(> :is(.portal-machine-row, .portal-machine-status):active) {
+[data-slot="gateway-heading"]:has(
+  > :is(.portal-machine-row, .portal-machine-status):active
+) {
   background: var(--portal-sidebar-press);
 }
 
@@ -954,7 +997,7 @@ button.portal-section-title:hover {
   color: var(--portal-sidebar-meta);
 }
 
-.portal-session-source-badge:is(:hover, :focus-visible, [data-state='open']) {
+.portal-session-source-badge:is(:hover, :focus-visible, [data-state="open"]) {
   color: var(--ui-text-primary);
 }
 
@@ -979,7 +1022,8 @@ button.portal-section-title:hover {
   line-height: 1;
 }
 
-.portal-session-source-badge:is(:hover, :focus-visible, [data-state='open']) .portal-session-source-monogram {
+.portal-session-source-badge:is(:hover, :focus-visible, [data-state="open"])
+  .portal-session-source-monogram {
   background: var(--ui-text-primary);
 }
 
@@ -1035,26 +1079,26 @@ button.portal-section-title:hover {
   border-radius: 50%;
 }
 
-.portal-row-mark[data-state='idle'] > span > span {
+.portal-row-mark[data-state="idle"] > span > span {
   background: var(--portal-sidebar-dot-ink);
 }
 
-.portal-row-mark[data-state='draft'] > span > span {
+.portal-row-mark[data-state="draft"] > span > span {
   border: 1px solid var(--portal-sidebar-dot-ink);
   background: transparent;
 }
 
-[aria-current='page'] > .portal-row-mark[data-state='idle'] > span > span {
+[aria-current="page"] > .portal-row-mark[data-state="idle"] > span > span {
   background: var(--portal-sidebar-row-selected-ink);
 }
 
 /* Agent Screen uses data-state="working" for an agent-held live screen (DESIGN.md: green) and
    "needs-input" when a person holds it (amber). */
-.portal-agent-screen .portal-row-mark[data-state='working'] > span > span {
+.portal-agent-screen .portal-row-mark[data-state="working"] > span > span {
   background: var(--portal-sidebar-green);
 }
 
-.portal-agent-screen .portal-row-mark[data-state='needs-input'] > span > span {
+.portal-agent-screen .portal-row-mark[data-state="needs-input"] > span > span {
   background: var(--portal-sidebar-amber);
 }
 
@@ -1079,19 +1123,32 @@ button.portal-section-title:hover {
 }
 
 .portal-sidebar .portal-row-action:hover,
-.portal-sidebar .portal-row-action[data-state='open'] {
+.portal-sidebar .portal-row-action[data-state="open"] {
   background: var(--portal-sidebar-press);
   color: var(--ui-text-primary);
 }
 
-.portal-session-item:is(:hover, :has(:focus-visible), [data-state='open'], :has(.portal-row-action[data-state='open'])):not(
-    :has(.portal-session-source-badge:is(:hover, :focus-visible, [data-state='open']))
+.portal-session-item:is(
+    :hover,
+    :has(:focus-visible),
+    [data-state="open"],
+    :has(.portal-row-action[data-state="open"])
+  ):not(
+    :has(
+      .portal-session-source-badge:is(
+        :hover,
+        :focus-visible,
+        [data-state="open"]
+      )
+    )
   )
   > .portal-row-action {
   opacity: 1;
 }
 
-.portal-session-item:has(.portal-session-source-badge:is(:hover, :focus-visible, [data-state='open']))
+.portal-session-item:has(
+    .portal-session-source-badge:is(:hover, :focus-visible, [data-state="open"])
+  )
   > .portal-row-action {
   opacity: 0;
   pointer-events: none;
@@ -1100,10 +1157,21 @@ button.portal-section-title:hover {
 .portal-session-item[data-actions]:is(
     :hover,
     :has(:focus-visible),
-    [data-state='open'],
-    :has(.portal-row-action[data-state='open'])
-  ):not(:has(.portal-session-source-badge:is(:hover, :focus-visible, [data-state='open'])))
-  :is(.portal-session-meta > :not(.portal-session-source-badge), [data-slot='canonical-group-meta']) {
+    [data-state="open"],
+    :has(.portal-row-action[data-state="open"])
+  ):not(
+    :has(
+      .portal-session-source-badge:is(
+        :hover,
+        :focus-visible,
+        [data-state="open"]
+      )
+    )
+  )
+  :is(
+    .portal-session-meta > :not(.portal-session-source-badge),
+    [data-slot="canonical-group-meta"]
+  ) {
   opacity: 0;
 }
 
@@ -1112,40 +1180,42 @@ button.portal-section-title:hover {
     opacity: 1;
   }
 
-  .portal-session-item[data-actions] :is(.portal-session-row, [data-slot='canonical-group-row']) {
+  .portal-session-item[data-actions]
+    :is(.portal-session-row, [data-slot="canonical-group-row"]) {
     /* 2.5rem clears the always-shown 1.75rem `.portal-row-action` plus its 0.375rem end inset
        (2.125rem) so it never overlaps `.portal-session-meta` or canonical group timestamps. */
     padding-inline-end: 2.5rem;
   }
 
-  .portal-session-item[data-actions] :is(.portal-session-meta, [data-slot='canonical-group-meta']) {
+  .portal-session-item[data-actions]
+    :is(.portal-session-meta, [data-slot="canonical-group-meta"]) {
     opacity: 1;
   }
 }
 
 /* ── Machines: each is one card (set 16292:15581); closing it folds the card down to its header ── */
 
-.portal-sidebar [data-slot='gateway-group'] {
+.portal-sidebar [data-slot="gateway-group"] {
   --portal-machine-tone: var(--portal-sidebar-meta);
 
   position: relative;
 }
 
-.portal-sidebar [data-slot='gateway-group'] + [data-slot='gateway-group'] {
+.portal-sidebar [data-slot="gateway-group"] + [data-slot="gateway-group"] {
   margin-top: var(--portal-sidebar-section-gap);
 }
 
-.portal-sidebar [data-slot='gateway-group']:has(> [data-tone='online']) {
+.portal-sidebar [data-slot="gateway-group"]:has(> [data-tone="online"]) {
   --portal-machine-tone: var(--portal-sidebar-green);
 }
 
-.portal-sidebar [data-slot='gateway-group']:has(> [data-tone='pending']) {
+.portal-sidebar [data-slot="gateway-group"]:has(> [data-tone="pending"]) {
   --portal-machine-tone: var(--portal-sidebar-orange);
 }
 
 /* A machine row is two hit targets on one bar: the disclosure (dot, name, tag) and, at its end, the
    status, which opens the machine's health popover. The bar paints the row's states for both. */
-.portal-sidebar [data-slot='gateway-heading'] {
+.portal-sidebar [data-slot="gateway-heading"] {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -1166,7 +1236,7 @@ button.portal-section-title:hover {
 
 /* The machine's leading dot (16292:15573) wears its status tone; the status label at the end says it. */
 .portal-machine-row::before {
-  content: '';
+  content: "";
   width: var(--portal-device-dot);
   height: var(--portal-device-dot);
   flex-shrink: 0;
@@ -1175,12 +1245,16 @@ button.portal-section-title:hover {
 }
 
 .portal-sidebar
-  [data-slot='gateway-heading']:is(:hover, :has(:focus-visible), :has(.portal-machine-status[data-state='open'])) {
+  [data-slot="gateway-heading"]:is(
+    :hover,
+    :has(:focus-visible),
+    :has(.portal-machine-status[data-state="open"])
+  ) {
   background: var(--portal-sidebar-hover);
 }
 
 /* An offline machine recedes (Lab Box, 16292:15657). */
-[data-tone='offline'] > .portal-machine-row {
+[data-tone="offline"] > .portal-machine-row {
   color: var(--portal-sidebar-meta);
 }
 
@@ -1214,7 +1288,7 @@ button.portal-section-title:hover {
 }
 
 /* New agent keeps its own hit target on the row's end, before the disclosure. */
-[data-slot='gateway-heading'] > .portal-section-action {
+[data-slot="gateway-heading"] > .portal-section-action {
   margin-inline-end: 0;
 }
 
@@ -1269,7 +1343,7 @@ button.portal-section-title:hover {
   color: var(--ui-text-primary);
 }
 
-.portal-device-caret[aria-disabled='true'] {
+.portal-device-caret[aria-disabled="true"] {
   opacity: var(--portal-text-quiet-opacity);
   cursor: default;
 }
@@ -1300,11 +1374,11 @@ button.portal-section-title:hover {
 
 /* Folded rows show the agent count alongside the leading status dot, so the status slot yields its
    extra width to the machine name while keeping the 28px ellipsis target in place (HADESK-435). */
-[data-slot='gateway-heading'][data-collapsed='true'] .portal-machine-status {
+[data-slot="gateway-heading"][data-collapsed="true"] .portal-machine-status {
   width: 1.75rem;
 }
 
-[data-slot='gateway-heading'][data-collapsed='true'] .portal-status-value {
+[data-slot="gateway-heading"][data-collapsed="true"] .portal-status-value {
   opacity: 0;
   pointer-events: none;
 }
@@ -1325,11 +1399,11 @@ button.portal-section-title:hover {
   color: var(--portal-machine-tone);
 }
 
-[data-tone='pending'] .portal-status-value {
+[data-tone="pending"] .portal-status-value {
   color: var(--portal-status-pending);
 }
 
-[data-tone='offline'] .portal-status-value {
+[data-tone="offline"] .portal-status-value {
   color: var(--portal-sidebar-meta);
 }
 
@@ -1349,18 +1423,26 @@ button.portal-section-title:hover {
   height: 1rem;
 }
 
-.portal-machine-status[data-state='open'] .portal-status-more {
+.portal-machine-status[data-state="open"] .portal-status-more {
   background: var(--portal-raw-ink-10);
   color: var(--ui-text-primary);
 }
 
 /* Focus-visible, not focus: a mouse click's leftover focus must not pin the ellipsis (HADESK-209). */
-[data-slot='gateway-heading']:is(:hover, :has(:focus-visible), :has(.portal-machine-status[data-state='open']))
+[data-slot="gateway-heading"]:is(
+    :hover,
+    :has(:focus-visible),
+    :has(.portal-machine-status[data-state="open"])
+  )
   .portal-status-value {
   opacity: 0;
 }
 
-[data-slot='gateway-heading']:is(:hover, :has(:focus-visible), :has(.portal-machine-status[data-state='open']))
+[data-slot="gateway-heading"]:is(
+    :hover,
+    :has(:focus-visible),
+    :has(.portal-machine-status[data-state="open"])
+  )
   .portal-status-more {
   opacity: 1;
 }
@@ -1398,13 +1480,13 @@ button.portal-section-title:hover {
   background: currentColor;
 }
 
-[data-tone='offline'] .portal-machine-status {
+[data-tone="offline"] .portal-machine-status {
   color: var(--portal-sidebar-meta);
 }
 
 /* The card: 5px wider than the rows on each side, its own padding putting the header's dot back on
    the inset. Open or closed it is the same card, the same width and header; only its agents go. */
-.portal-sidebar [data-slot='gateway-group'] {
+.portal-sidebar [data-slot="gateway-group"] {
   margin-inline: calc(-1 * var(--portal-sidebar-machine-pad));
   padding-inline: var(--portal-sidebar-machine-pad);
   border-radius: var(--portal-sidebar-machine-radius);
@@ -1413,7 +1495,7 @@ button.portal-section-title:hover {
 
 /* The header is the card's own top: it bleeds over the card's pad to both edges, so its hover and
    press fill the card flush with its sides. A closed card is all header, and takes every corner. */
-.portal-sidebar [data-slot='gateway-group'] > [data-slot='gateway-heading'] {
+.portal-sidebar [data-slot="gateway-group"] > [data-slot="gateway-heading"] {
   margin-inline: calc(-1 * var(--portal-sidebar-machine-pad));
   padding-inline: var(--portal-sidebar-machine-pad);
   border-radius: var(--portal-sidebar-machine-radius);
@@ -1427,29 +1509,48 @@ button.portal-section-title:hover {
    and the folded row's translucent state faded through the opaque fill: a dark (unfold: bright) flash
    on every toggle. The colour underneath carries the same state as a folded heading's (rest, hover,
    press) and the opaque layers cover it, so opening and closing never move background-color. */
-.portal-sidebar [data-slot='gateway-group'][data-open='true'] > [data-slot='gateway-heading'] {
+.portal-sidebar
+  [data-slot="gateway-group"][data-open="true"]
+  > [data-slot="gateway-heading"] {
   --portal-machine-head-state: transparent;
 
   position: sticky;
   top: 0;
   z-index: 1;
-  border-radius: var(--portal-sidebar-machine-radius) var(--portal-sidebar-machine-radius) 0 0;
+  border-radius: var(--portal-sidebar-machine-radius)
+    var(--portal-sidebar-machine-radius) 0 0;
   background:
-    linear-gradient(var(--portal-machine-head-state), var(--portal-machine-head-state)),
-    linear-gradient(var(--portal-sidebar-machine-fill), var(--portal-sidebar-machine-fill)), var(--artwork-panel-noise),
-    linear-gradient(var(--portal-sidebar-background), var(--portal-sidebar-background));
+    linear-gradient(
+      var(--portal-machine-head-state),
+      var(--portal-machine-head-state)
+    ),
+    linear-gradient(
+      var(--portal-sidebar-machine-fill),
+      var(--portal-sidebar-machine-fill)
+    ),
+    var(--artwork-panel-noise),
+    linear-gradient(
+      var(--portal-sidebar-background),
+      var(--portal-sidebar-background)
+    );
   background-color: var(--portal-machine-head-state);
 }
 
 .portal-sidebar
-  [data-slot='gateway-group'][data-open='true']
-  > [data-slot='gateway-heading']:is(:hover, :has(:focus-visible), :has(.portal-machine-status[data-state='open'])) {
+  [data-slot="gateway-group"][data-open="true"]
+  > [data-slot="gateway-heading"]:is(
+    :hover,
+    :has(:focus-visible),
+    :has(.portal-machine-status[data-state="open"])
+  ) {
   --portal-machine-head-state: var(--portal-sidebar-hover);
 }
 
 .portal-sidebar
-  [data-slot='gateway-group'][data-open='true']
-  > [data-slot='gateway-heading']:has(> :is(.portal-machine-row, .portal-machine-status):active) {
+  [data-slot="gateway-group"][data-open="true"]
+  > [data-slot="gateway-heading"]:has(
+    > :is(.portal-machine-row, .portal-machine-status):active
+  ) {
   --portal-machine-head-state: var(--portal-sidebar-press);
 }
 
@@ -1498,7 +1599,7 @@ button.portal-section-title:hover {
 }
 
 /* The SVG rule replaces the card's own rule while it is painted: one 1px border, never two. */
-.portal-sidebar [data-slot='agent-heading'][data-outline-visible] {
+.portal-sidebar [data-slot="agent-heading"][data-outline-visible] {
   outline-color: transparent;
 }
 
@@ -1510,7 +1611,7 @@ button.portal-section-title:hover {
 
 /* ── Agent cards (item 16292:15592): the colour tile, name over a mono second line, the caret ──── */
 
-.portal-sidebar [data-slot='agent-heading'] {
+.portal-sidebar [data-slot="agent-heading"] {
   --portal-agent-card-fill: var(--portal-sidebar-agent-fill);
   --portal-agent-card-rule: var(--portal-sidebar-agent-rule);
   --portal-agent-card-hover: transparent;
@@ -1519,8 +1620,15 @@ button.portal-section-title:hover {
      see-through, so the sidebar's opaque colour stays the dodge's floor: a dodge over a see-through
      backdrop leaves the raw texture showing (grey metal in light). */
   --portal-agent-card-ground:
-    linear-gradient(var(--portal-agent-card-hover), var(--portal-agent-card-hover)),
-    linear-gradient(var(--portal-agent-card-fill), var(--portal-agent-card-fill)), var(--portal-sidebar-background);
+    linear-gradient(
+      var(--portal-agent-card-hover),
+      var(--portal-agent-card-hover)
+    ),
+    linear-gradient(
+      var(--portal-agent-card-fill),
+      var(--portal-agent-card-fill)
+    ),
+    var(--portal-sidebar-background);
 
   position: relative;
   display: flex;
@@ -1528,7 +1636,8 @@ button.portal-section-title:hover {
   overflow: hidden;
   align-items: center;
   gap: 0.125rem;
-  padding: var(--portal-sidebar-agent-pad-block) calc(var(--portal-sidebar-agent-pad-end) - 0.5rem)
+  padding: var(--portal-sidebar-agent-pad-block)
+    calc(var(--portal-sidebar-agent-pad-end) - 0.5rem)
     var(--portal-sidebar-agent-pad-block) var(--portal-sidebar-agent-pad-start);
   border-radius: var(--portal-sidebar-agent-radius);
   background: var(--portal-agent-card-ground);
@@ -1546,47 +1655,51 @@ button.portal-section-title:hover {
    caret, its WAAPI outline and height) the backdrop can drop for a frame — that frame paints the raw
    texture, the dark brushed-metal flash seen on the agent card in light mode. Both sides of a
    `background-blend-mode` live in one paint, so no frame can lose its ground. */
-.portal-sidebar [data-slot='agent-heading']::before {
-  content: '';
+.portal-sidebar [data-slot="agent-heading"]::before {
+  content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   background:
-    url('../../../../assets/sidebar-agent-crt.avif') center / 19.125rem auto no-repeat,
+    url("../../../../assets/sidebar-agent-crt.avif") center / 19.125rem auto
+      no-repeat,
     var(--portal-agent-card-ground);
   background-blend-mode: color-dodge, normal, normal, normal;
   opacity: var(--portal-sidebar-agent-texture-opacity);
   pointer-events: none;
 }
 
-.portal-sidebar [data-slot='agent-heading'][data-active-agent] {
+.portal-sidebar [data-slot="agent-heading"][data-active-agent] {
   --portal-agent-card-fill: var(--portal-sidebar-agent-fill-open);
   --portal-agent-card-rule: var(--portal-sidebar-agent-rule-open);
 }
 
-.portal-sidebar [data-slot='agent-heading']:hover {
+.portal-sidebar [data-slot="agent-heading"]:hover {
   --portal-agent-card-hover: var(--portal-sidebar-agent-hover);
 }
 
-.portal-sidebar [data-slot='agent-heading']:has(.portal-agent-chat:focus-visible) {
+.portal-sidebar
+  [data-slot="agent-heading"]:has(.portal-agent-chat:focus-visible) {
   outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
   outline-offset: var(--portal-focus-ring-offset);
 }
 
-.portal-sidebar [data-slot='agent-heading'] .portal-agent-chat:focus-visible {
+.portal-sidebar [data-slot="agent-heading"] .portal-agent-chat:focus-visible {
   outline: none;
 }
 
 /* Two cards with nothing between them keep 6px apart, as a card keeps from its chats. */
-.portal-sidebar [data-slot='agent-group'] + [data-slot='agent-group'] {
+.portal-sidebar [data-slot="agent-group"] + [data-slot="agent-group"] {
   margin-top: var(--portal-sidebar-chats-pad);
 }
 
 .portal-sidebar
-  [data-slot='agent-group']:has(
-    > .portal-agent-body-clip > .portal-agent-sessions :is([data-session-key], [data-slot='portal-project-group'])
+  [data-slot="agent-group"]:has(
+    > .portal-agent-body-clip
+      > .portal-agent-sessions
+      :is([data-session-key], [data-slot="portal-project-group"])
   )
-  + [data-slot='agent-group'] {
+  + [data-slot="agent-group"] {
   margin-top: 0;
 }
 
@@ -1600,7 +1713,7 @@ button.portal-section-title:hover {
   text-align: start;
 }
 
-[data-slot='agent-heading'] .portal-agent-chat {
+[data-slot="agent-heading"] .portal-agent-chat {
   gap: var(--portal-sidebar-agent-gap);
 }
 
@@ -1612,7 +1725,7 @@ button.portal-section-title:hover {
 }
 
 /* On a card the circular artwork orb fills Figma's 32px avatar slot (2326:21212). */
-[data-slot='agent-heading'] .portal-agent-avatar {
+[data-slot="agent-heading"] .portal-agent-avatar {
   width: var(--portal-sidebar-agent-avatar);
   height: var(--portal-sidebar-agent-avatar);
   border-radius: var(--portal-sidebar-agent-avatar-radius);
@@ -1627,7 +1740,7 @@ button.portal-section-title:hover {
   line-height: 1.2;
 }
 
-[data-slot='agent-heading'] .portal-agent-text {
+[data-slot="agent-heading"] .portal-agent-text {
   gap: 0.25rem;
 }
 
@@ -1648,19 +1761,20 @@ button.portal-section-title:hover {
 }
 
 /* The card's second line ("3 chats", "No chats yet"): sentence case in body meta face. */
-[data-slot='agent-heading'] .portal-agent-subtitle {
+[data-slot="agent-heading"] .portal-agent-subtitle {
   color: var(--portal-sidebar-agent-subtitle);
   font-family: var(--portal-sidebar-meta-font);
   letter-spacing: var(--portal-tracking-ui);
 }
 
-[data-slot='agent-heading'][data-active-agent] .portal-agent-subtitle {
+[data-slot="agent-heading"][data-active-agent] .portal-agent-subtitle {
   color: var(--portal-sidebar-agent-subtitle-open);
 }
 
 /* The card's end (1250:37611): the menu, a new chat with the agent, then the disclosure. The caret
    stays at rest; the menu and the plus appear on hover or focus. */
-.portal-sidebar :is(.portal-agent-collapse, .portal-agent-new, .portal-agent-menu-trigger) {
+.portal-sidebar
+  :is(.portal-agent-collapse, .portal-agent-new, .portal-agent-menu-trigger) {
   width: var(--portal-target-min);
   height: var(--portal-target-min);
   flex-shrink: 0;
@@ -1671,25 +1785,37 @@ button.portal-section-title:hover {
 }
 
 .portal-sidebar
-  [data-slot='agent-heading']:is(:hover, :has(:focus-visible), :has(.portal-agent-menu-trigger[data-state='open']))
+  [data-slot="agent-heading"]:is(
+    :hover,
+    :has(:focus-visible),
+    :has(.portal-agent-menu-trigger[data-state="open"])
+  )
   :is(.portal-agent-new, .portal-agent-menu-trigger),
 .portal-sidebar .portal-agent-collapse {
   opacity: 1;
 }
 
 .portal-sidebar
-  :is(.portal-agent-collapse, .portal-agent-new, .portal-agent-menu-trigger):is(:hover, [data-state='open']) {
+  :is(.portal-agent-collapse, .portal-agent-new, .portal-agent-menu-trigger):is(
+    :hover,
+    [data-state="open"]
+  ) {
   background: transparent;
   color: var(--ui-text-primary);
 }
 
-.portal-sidebar [data-active-agent] :is(.portal-agent-collapse, .portal-agent-new, .portal-agent-menu-trigger) {
+.portal-sidebar
+  [data-active-agent]
+  :is(.portal-agent-collapse, .portal-agent-new, .portal-agent-menu-trigger) {
   color: var(--portal-sidebar-agent-subtitle-open);
 }
 
 .portal-sidebar
   [data-active-agent]
-  :is(.portal-agent-collapse, .portal-agent-new, .portal-agent-menu-trigger):is(:hover, [data-state='open']) {
+  :is(.portal-agent-collapse, .portal-agent-new, .portal-agent-menu-trigger):is(
+    :hover,
+    [data-state="open"]
+  ) {
   color: var(--ui-text-primary);
 }
 
@@ -1716,7 +1842,8 @@ button.portal-section-title:hover {
   flex-direction: column;
   gap: var(--portal-sidebar-row-gap);
   padding-block: 0.25rem;
-  padding-inline: var(--portal-sidebar-chat-title) var(--portal-sidebar-chat-end);
+  padding-inline: var(--portal-sidebar-chat-title)
+    var(--portal-sidebar-chat-end);
 }
 
 /* An agent's chats (list 1250:37633): 40px rows as wide as the agent's card, the dot 24px in, the
@@ -1726,7 +1853,9 @@ button.portal-section-title:hover {
   padding-block: var(--portal-sidebar-chats-pad);
 }
 
-.portal-agent-sessions:not(:has([data-session-key], [data-slot='portal-project-group'])) {
+.portal-agent-sessions:not(
+  :has([data-session-key], [data-slot="portal-project-group"])
+) {
   display: none;
 }
 
@@ -1750,7 +1879,10 @@ button.portal-section-title:hover {
   padding: 0;
 }
 
-.portal-agent-screen:has(+ .portal-agent-sessions :is([data-session-key], [data-slot='portal-project-group'])) {
+.portal-agent-screen:has(
+  + .portal-agent-sessions
+    :is([data-session-key], [data-slot="portal-project-group"])
+) {
   padding-block-end: 0;
 }
 
@@ -1765,7 +1897,8 @@ button.portal-section-title:hover {
 .portal-agent-sessions .portal-session-row {
   min-height: var(--portal-sidebar-chat-row);
   gap: var(--portal-sidebar-chat-dot-gap);
-  padding-inline: var(--portal-sidebar-chat-start) var(--portal-sidebar-chat-end);
+  padding-inline: var(--portal-sidebar-chat-start)
+    var(--portal-sidebar-chat-end);
   color: var(--portal-sidebar-chat-ink);
 }
 
@@ -1773,22 +1906,22 @@ button.portal-section-title:hover {
   .portal-session-item:is(
     :hover,
     :has(:focus-visible),
-    [data-state='open'],
-    :has(.portal-row-action[data-state='open'])
+    [data-state="open"],
+    :has(.portal-row-action[data-state="open"])
   )
   > .portal-session-row,
 .portal-agent-sessions
   .portal-session-row:is(
-    [aria-current='page'],
+    [aria-current="page"],
     :has(
       > .portal-row-mark:is(
-        [data-state='unread'],
-        [data-state='working'],
-        [data-state='stalled'],
-        [data-state='delegating'],
-        [data-state='background'],
-        [data-state='needs-input']
-      )
+          [data-state="unread"],
+          [data-state="working"],
+          [data-state="stalled"],
+          [data-state="delegating"],
+          [data-state="background"],
+          [data-state="needs-input"]
+        )
     )
   ) {
   color: var(--portal-sidebar-row-selected-ink);
@@ -1804,7 +1937,7 @@ button.portal-section-title:hover {
   gap: 0.25rem;
 }
 
-.portal-session-more-row[data-expanded='true'] {
+.portal-session-more-row[data-expanded="true"] {
   border-top: 1px solid var(--portal-sidebar-agent-rule);
 }
 
@@ -1816,7 +1949,8 @@ button.portal-section-title:hover {
   min-width: 0;
   min-height: var(--portal-sidebar-chat-row);
   align-items: center;
-  padding-inline: var(--portal-sidebar-chat-title) var(--portal-sidebar-chat-end);
+  padding-inline: var(--portal-sidebar-chat-title)
+    var(--portal-sidebar-chat-end);
   border-radius: var(--portal-sidebar-row-radius);
   color: var(--portal-sidebar-meta);
   font-size: var(--portal-type-meta-size);
@@ -1837,7 +1971,8 @@ button.portal-section-title:hover {
 
 .portal-session-more-row > .portal-session-less:only-child {
   flex: 1;
-  padding-inline: var(--portal-sidebar-chat-title) var(--portal-sidebar-chat-end);
+  padding-inline: var(--portal-sidebar-chat-title)
+    var(--portal-sidebar-chat-end);
 }
 
 .portal-session-more:hover {
@@ -1854,7 +1989,9 @@ button.portal-section-title:hover {
 }
 
 @media (hover: none), (pointer: coarse) {
-  .portal-agent-sessions .portal-session-item[data-actions] .portal-session-row {
+  .portal-agent-sessions
+    .portal-session-item[data-actions]
+    .portal-session-row {
     /* Same clearance as the top-level rule: the widened action plus its end inset (2.125rem). */
     padding-inline-end: 2.5rem;
   }
@@ -1863,7 +2000,7 @@ button.portal-section-title:hover {
 @media (prefers-reduced-motion: no-preference) {
   .portal-sidebar
     :is(
-      [data-slot='gateway-heading'],
+      [data-slot="gateway-heading"],
       .portal-machine-status,
       .portal-row-action,
       .portal-session-meta,
@@ -1884,7 +2021,7 @@ button.portal-section-title:hover {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .portal-sidebar :is(.portal-session-row, [data-slot='agent-heading']) {
+  .portal-sidebar :is(.portal-session-row, [data-slot="agent-heading"]) {
     transition:
       background-color var(--portal-motion-fast) var(--portal-ease),
       box-shadow var(--portal-motion-fast) var(--portal-ease),
@@ -1894,7 +2031,9 @@ button.portal-section-title:hover {
 }
 
 /* The renderer pause flag settles the same chrome without racing Web Animations. */
-:root[data-renderer-animations-paused] .portal-sidebar :is(.portal-session-row, [data-slot='agent-heading']) {
+:root[data-renderer-animations-paused]
+  .portal-sidebar
+  :is(.portal-session-row, [data-slot="agent-heading"]) {
   transition: none;
 }
 
@@ -1907,7 +2046,7 @@ button.portal-section-title:hover {
   background: var(--ui-text-tertiary);
 }
 
-.portal-machine-state[data-connected='true'] {
+.portal-machine-state[data-connected="true"] {
   background: var(--portal-status-online);
 }
 
@@ -1919,7 +2058,7 @@ button.portal-section-title:hover {
 }
 
 .portal-agent-menu-icon,
-.portal-agent-menu [data-slot='dropdown-menu-item'] > svg {
+.portal-agent-menu [data-slot="dropdown-menu-item"] > svg {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
@@ -1932,14 +2071,16 @@ button.portal-section-title:hover {
 
 /* A setting among the agent menu's actions: no icon of its own, its text starting where theirs
    does (a menu row's inset, a 1rem icon and the row's gap: portal-floating.css). */
-:root[data-shell='portal'] [data-slot='dropdown-menu-checkbox-item'].portal-agent-menu-setting {
+:root[data-shell="portal"]
+  [data-slot="dropdown-menu-checkbox-item"].portal-agent-menu-setting {
   padding-inline-start: calc(0.625rem + 1rem + 0.625rem);
 }
 
 /* Off, it keeps the room its check takes when on, so the label is as wide either way: the row's
    own end inset, then what the indicator adds (the row's gap, the indicator's 0.5rem lead and its
    0.75rem glyph: dropdown-menu.tsx). */
-:root[data-shell='portal'] [data-slot='dropdown-menu-checkbox-item'].portal-agent-menu-setting[data-state='unchecked'] {
+:root[data-shell="portal"]
+  [data-slot="dropdown-menu-checkbox-item"].portal-agent-menu-setting[data-state="unchecked"] {
   padding-inline-end: calc(0.625rem + 0.625rem + 0.5rem + 0.75rem);
 }
 
@@ -1947,7 +2088,9 @@ button.portal-section-title:hover {
   opacity: 0;
 }
 
-.portal-agent-menu [data-slot='dropdown-menu-item']:is(:hover, :focus) .portal-hide-info {
+.portal-agent-menu
+  [data-slot="dropdown-menu-item"]:is(:hover, :focus)
+  .portal-hide-info {
   opacity: 1;
 }
 
@@ -1964,7 +2107,7 @@ button.portal-section-title:hover {
   line-height: 1.5;
 }
 
-.tooltip-bubble.portal-hidden-help [data-slot='tooltip-arrow'] {
+.tooltip-bubble.portal-hidden-help [data-slot="tooltip-arrow"] {
   fill: var(--ui-bg-elevated);
 }
 
@@ -2026,7 +2169,7 @@ button.portal-section-title:hover {
 }
 
 .portal-hidden-heading:hover,
-.portal-hidden-heading[aria-expanded='true'] {
+.portal-hidden-heading[aria-expanded="true"] {
   color: var(--ui-text-secondary);
 }
 
@@ -2054,7 +2197,8 @@ button.portal-section-title:hover {
   min-height: var(--portal-sidebar-chat-row);
   align-items: center;
   gap: 0.5rem;
-  padding-inline: calc(var(--portal-sidebar-bleed) + 0.6875rem) var(--portal-sidebar-bleed);
+  padding-inline: calc(var(--portal-sidebar-bleed) + 0.6875rem)
+    var(--portal-sidebar-bleed);
   border-radius: var(--portal-radius-surface);
 }
 
@@ -2071,19 +2215,20 @@ button.portal-section-title:hover {
   color: var(--ui-text-primary);
 }
 
-.portal-hidden-row:is([data-attention='approval'], [data-attention='input']) {
+.portal-hidden-row:is([data-attention="approval"], [data-attention="input"]) {
   background: color-mix(in srgb, var(--portal-sidebar-amber) 9%, transparent);
 }
 
-.portal-hidden-row:is([data-attention='approval'], [data-attention='input']) .portal-agent-subtitle {
+.portal-hidden-row:is([data-attention="approval"], [data-attention="input"])
+  .portal-agent-subtitle {
   color: var(--portal-sidebar-amber);
 }
 
-.portal-hidden-row[data-attention='failed'] {
+.portal-hidden-row[data-attention="failed"] {
   background: color-mix(in srgb, var(--portal-sidebar-orange) 9%, transparent);
 }
 
-.portal-hidden-row[data-attention='failed'] .portal-agent-subtitle {
+.portal-hidden-row[data-attention="failed"] .portal-agent-subtitle {
   color: var(--portal-sidebar-orange);
 }
 
@@ -2109,15 +2254,15 @@ button.portal-section-title:hover {
   background: var(--portal-sidebar-orange);
 }
 
-.portal-hidden-dot:is([data-attention='approval'], [data-attention='input']) {
+.portal-hidden-dot:is([data-attention="approval"], [data-attention="input"]) {
   background: var(--portal-sidebar-amber);
 }
 
-.portal-hidden-dot[data-attention='running'] {
+.portal-hidden-dot[data-attention="running"] {
   background: var(--portal-sidebar-green);
 }
 
-.portal-hidden-dot[data-attention='unread'] {
+.portal-hidden-dot[data-attention="unread"] {
   background: var(--portal-text-brand);
 }
 
@@ -2141,12 +2286,14 @@ button.portal-section-title:hover {
   pointer-events: none;
 }
 
-.portal-hidden-row[data-attention]:is(:hover, :has(:focus-visible)) .portal-hidden-show {
+.portal-hidden-row[data-attention]:is(:hover, :has(:focus-visible))
+  .portal-hidden-show {
   opacity: 1;
   pointer-events: auto;
 }
 
-.portal-hidden-row[data-attention]:is(:hover, :has(:focus-visible)) > .portal-hidden-dot {
+.portal-hidden-row[data-attention]:is(:hover, :has(:focus-visible))
+  > .portal-hidden-dot {
   opacity: 0;
 }
 
@@ -2188,7 +2335,8 @@ button.portal-section-title:hover {
    the end actions (already shown, above) become 44px squares at the row's end; section headings
    and the agent disclosure grow to the target too. Native Desktop keeps Figma's density. */
 @media (hover: none), (pointer: coarse) {
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar {
+  html[data-hermes-desktop-host="browser"][data-shell="portal"]
+    .portal-sidebar {
     --portal-sidebar-row: var(--portal-touch-target);
     --portal-sidebar-pin-row: var(--portal-touch-target);
     --portal-sidebar-chat-row: var(--portal-touch-target);
@@ -2197,39 +2345,48 @@ button.portal-section-title:hover {
 
   /* The field's text is 16px on touch (no iOS zoom), and a shortcut is rarely typed there: the
      placeholder keeps the row. */
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-sidebar-search .portal-kbd {
+  html[data-hermes-desktop-host="browser"][data-shell="portal"]
+    .portal-sidebar
+    .portal-sidebar-search
+    .portal-kbd {
     display: none;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-row-action {
+  html[data-hermes-desktop-host="browser"][data-shell="portal"]
+    .portal-sidebar
+    .portal-row-action {
     inset-inline-end: 0;
     width: var(--portal-touch-target);
     height: var(--portal-touch-target);
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-hermes-desktop-host="browser"][data-shell="portal"]
     .portal-sidebar
     .portal-session-item[data-actions]
     .portal-session-row {
     padding-inline-end: var(--portal-touch-target);
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-hermes-desktop-host="browser"][data-shell="portal"]
     .portal-sidebar
-    :is(.portal-agent-collapse, .portal-agent-menu-trigger, .portal-section-action) {
+    :is(
+      .portal-agent-collapse,
+      .portal-agent-menu-trigger,
+      .portal-section-action
+    ) {
     width: var(--portal-touch-target);
     min-width: var(--portal-touch-target);
     height: var(--portal-touch-target);
     margin-block: 0;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal']
+  html[data-hermes-desktop-host="browser"][data-shell="portal"]
     .portal-sidebar
     :is(
       .portal-section-title,
       .portal-new-session > button,
-      [data-slot='gateway-heading'],
-      [data-slot='agent-heading'],
+      [data-slot="gateway-heading"],
+      [data-slot="agent-heading"],
       .portal-machine-status
     ) {
     min-height: var(--portal-touch-target);
@@ -2246,7 +2403,7 @@ button.portal-section-title:hover {
     row-gap: var(--portal-space-tight);
   }
 
-  .portal-sidebar-head [data-slot='portal-sidebar-head-actions'] {
+  .portal-sidebar-head [data-slot="portal-sidebar-head-actions"] {
     max-width: 100%;
     flex-wrap: wrap;
     justify-content: flex-end;
@@ -2271,7 +2428,8 @@ button.portal-section-title:hover {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  margin: 0.125rem var(--portal-sidebar-chat-end) 0.25rem var(--portal-sidebar-chat-start);
+  margin: 0.125rem var(--portal-sidebar-chat-end) 0.25rem
+    var(--portal-sidebar-chat-start);
   padding: 0.5rem 0.625rem;
   border: 1px solid var(--portal-stroke-control);
   border-radius: var(--portal-sidebar-row-radius);
@@ -2300,7 +2458,8 @@ button.portal-section-title:hover {
   min-height: var(--portal-sidebar-chat-row);
   align-items: center;
   gap: 0.5rem;
-  padding-inline: var(--portal-sidebar-chat-start) var(--portal-sidebar-chat-end);
+  padding-inline: var(--portal-sidebar-chat-start)
+    var(--portal-sidebar-chat-end);
   border: 0;
   border-radius: var(--portal-sidebar-row-radius);
   background: transparent;
@@ -2312,7 +2471,8 @@ button.portal-section-title:hover {
   text-align: start;
 }
 
-.portal-project-item:is(:hover, [data-state='open'], :has([data-state='open'])) > .portal-project-row,
+.portal-project-item:is(:hover, [data-state="open"], :has([data-state="open"]))
+  > .portal-project-row,
 .portal-project-row:focus-visible {
   background: var(--portal-sidebar-hover);
 }
@@ -2353,13 +2513,18 @@ button.portal-section-title:hover {
   transition: transform var(--portal-motion-fast) var(--portal-ease);
 }
 
-.portal-project-group[data-open='true'] > .portal-project-item .portal-project-chevron {
+.portal-project-group[data-open="true"]
+  > .portal-project-item
+  .portal-project-chevron {
   transform: rotate(90deg);
 }
 
-.portal-project-item:is(:hover, :focus-within, :has([data-state='open'])) .portal-collapsed-rollup,
-.portal-project-item:is(:hover, :focus-within, :has([data-state='open'])) .portal-project-count,
-.portal-project-item:is(:hover, :focus-within, :has([data-state='open'])) .portal-project-chevron {
+.portal-project-item:is(:hover, :focus-within, :has([data-state="open"]))
+  .portal-collapsed-rollup,
+.portal-project-item:is(:hover, :focus-within, :has([data-state="open"]))
+  .portal-project-count,
+.portal-project-item:is(:hover, :focus-within, :has([data-state="open"]))
+  .portal-project-chevron {
   opacity: 0;
 }
 
@@ -2380,7 +2545,8 @@ button.portal-section-title:hover {
   color: var(--portal-text-primary);
 }
 
-.portal-project-item:is(:hover, :focus-within, :has([data-state='open'])) .portal-project-actions {
+.portal-project-item:is(:hover, :focus-within, :has([data-state="open"]))
+  .portal-project-actions {
   opacity: 1;
 }
 
@@ -2395,9 +2561,12 @@ button.portal-section-title:hover {
     display: none;
   }
 
-  .portal-project-item:is(:hover, :focus-within, :has([data-state='open'])) .portal-collapsed-rollup,
-  .portal-project-item:is(:hover, :focus-within, :has([data-state='open'])) .portal-project-count,
-  .portal-project-item:is(:hover, :focus-within, :has([data-state='open'])) .portal-project-chevron {
+  .portal-project-item:is(:hover, :focus-within, :has([data-state="open"]))
+    .portal-collapsed-rollup,
+  .portal-project-item:is(:hover, :focus-within, :has([data-state="open"]))
+    .portal-project-count,
+  .portal-project-item:is(:hover, :focus-within, :has([data-state="open"]))
+    .portal-project-chevron {
     opacity: 1;
   }
 
@@ -2405,17 +2574,23 @@ button.portal-section-title:hover {
     padding-inline-end: 2.5rem;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-project-actions {
+  html[data-hermes-desktop-host="browser"][data-shell="portal"]
+    .portal-sidebar
+    .portal-project-actions {
     inset-inline-end: 0;
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-project-menu-trigger {
+  html[data-hermes-desktop-host="browser"][data-shell="portal"]
+    .portal-sidebar
+    .portal-project-menu-trigger {
     width: var(--portal-touch-target);
     min-width: var(--portal-touch-target);
     height: var(--portal-touch-target);
   }
 
-  html[data-hermes-desktop-host='browser'][data-shell='portal'] .portal-sidebar .portal-project-row {
+  html[data-hermes-desktop-host="browser"][data-shell="portal"]
+    .portal-sidebar
+    .portal-project-row {
     padding-inline-end: var(--portal-touch-target);
   }
 }
@@ -2436,7 +2611,8 @@ button.portal-section-title:hover {
   min-height: var(--portal-sidebar-chat-row);
   align-items: center;
   gap: 0.5rem;
-  padding-inline: var(--portal-sidebar-chat-start) var(--portal-sidebar-chat-end);
+  padding-inline: var(--portal-sidebar-chat-start)
+    var(--portal-sidebar-chat-end);
   border: 0;
   border-radius: var(--portal-sidebar-row-radius);
   background: transparent;
@@ -2461,7 +2637,8 @@ button.portal-section-title:hover {
   display: flex;
   min-height: var(--portal-sidebar-chat-row);
   align-items: center;
-  padding-inline: var(--portal-sidebar-chat-start) var(--portal-sidebar-chat-end);
+  padding-inline: var(--portal-sidebar-chat-start)
+    var(--portal-sidebar-chat-end);
   color: var(--portal-sidebar-meta);
   font-family: var(--portal-font-body);
   font-size: var(--portal-type-meta-size);
@@ -2479,64 +2656,64 @@ button.portal-section-title:hover {
   outline: none;
 }
 
-:root[data-shell='portal'] .portal-project-submenu-heading {
+:root[data-shell="portal"] .portal-project-submenu-heading {
   padding: 0.375rem 0.625rem 0.25rem;
   color: var(--portal-text-tertiary);
   font-family: var(--portal-font-body);
   font-size: var(--portal-type-meta-size);
 }
 
-:root[data-shell='portal'] .portal-create-project-form {
+:root[data-shell="portal"] .portal-create-project-form {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
 }
 
-:root[data-shell='portal'] .portal-create-project-field {
+:root[data-shell="portal"] .portal-create-project-field {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-:root[data-shell='portal'] .portal-create-project-label-row {
+:root[data-shell="portal"] .portal-create-project-label-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
-:root[data-shell='portal'] .portal-create-project-label {
+:root[data-shell="portal"] .portal-create-project-label {
   color: var(--portal-text-primary);
   font-family: var(--portal-font-body);
   font-size: var(--portal-type-ui-size);
   font-weight: var(--portal-weight-medium);
 }
 
-:root[data-shell='portal'] .portal-create-project-counter {
+:root[data-shell="portal"] .portal-create-project-counter {
   color: var(--portal-text-tertiary);
   font-family: var(--portal-font-body);
   font-size: var(--portal-type-meta-size);
   font-variant-numeric: tabular-nums;
 }
 
-:root[data-shell='portal'] .portal-create-project-counter.is-error,
-:root[data-shell='portal'] .portal-create-project-error {
+:root[data-shell="portal"] .portal-create-project-counter.is-error,
+:root[data-shell="portal"] .portal-create-project-error {
   margin: 0;
   color: var(--portal-status-error-ink);
   font-size: var(--portal-type-meta-size);
 }
 
-:root[data-shell='portal'] .portal-create-project-input.is-error {
+:root[data-shell="portal"] .portal-create-project-input.is-error {
   border-color: var(--portal-status-error-ink);
 }
 
-:root[data-shell='portal'] .portal-create-project-folder {
+:root[data-shell="portal"] .portal-create-project-folder {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
-:root[data-shell='portal'] .portal-create-project-folder-chip {
+:root[data-shell="portal"] .portal-create-project-folder-chip {
   display: flex;
   min-height: 2rem;
   align-items: center;
@@ -2551,7 +2728,7 @@ button.portal-section-title:hover {
   font-weight: var(--portal-weight-display);
 }
 
-:root[data-shell='portal'] .portal-create-project-hint {
+:root[data-shell="portal"] .portal-create-project-hint {
   margin: 0;
   color: var(--portal-text-tertiary);
   font-size: var(--portal-type-meta-size);
@@ -2559,9 +2736,12 @@ button.portal-section-title:hover {
 
 /* ── Device dropdown (HADESK-435): one non-modal panel, 300 wide, 16px inset, 36px rows ─────────── */
 
-:root[data-shell='portal'] .portal-device-menu-popover {
+:root[data-shell="portal"] .portal-device-menu-popover {
   width: var(--portal-device-menu-width);
-  max-height: var(--radix-popover-content-available-height, calc(100dvh - 2rem));
+  max-height: var(
+    --radix-popover-content-available-height,
+    calc(100dvh - 2rem)
+  );
   overflow-y: auto;
   padding: 0;
   border-radius: var(--portal-device-menu-radius);
@@ -2659,11 +2839,11 @@ button.portal-section-title:hover {
   text-align: end;
 }
 
-.portal-device-detail-value[data-tone='online'] {
+.portal-device-detail-value[data-tone="online"] {
   color: var(--portal-status-online);
 }
 
-.portal-device-detail-value[data-tone='pending'] {
+.portal-device-detail-value[data-tone="pending"] {
   color: var(--portal-status-pending);
 }
 
@@ -2739,7 +2919,7 @@ button.portal-section-title:hover {
   cursor: default;
 }
 
-.portal-device-action[data-danger='true'] {
+.portal-device-action[data-danger="true"] {
   color: var(--portal-text-danger);
 }
 
@@ -2753,7 +2933,7 @@ button.portal-section-title:hover {
   color: var(--portal-text-secondary);
 }
 
-.portal-device-action[data-danger='true'] .portal-device-action-icon {
+.portal-device-action[data-danger="true"] .portal-device-action-icon {
   color: inherit;
 }
 

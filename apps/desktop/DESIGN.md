@@ -709,7 +709,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 |---|---|---|---|
 | `--portal-raw-blue` | `#0000f2` | ″ | Figma primary/blue: fills of primary actions, toggles, checked states, the active tab underline. |
 | `--portal-raw-blue-ink-dark` | `#8585ff` | ″ | The blue lightened to AA for thin marks (rings, links, counts) on navy. |
-| `--portal-raw-violet` | `#6d28d9` | ″ | "Make it yours" (Onboarding 18695:18059): the seven other colours the brand gesture can wear, in the swatches' order. Each is a fill, the ink on it, the brand ink on light and the brand ink on navy. Deep fills (violet, pink, red, orange) take white ink and are their own light ink; bright ones (yellow, green, cyan: Figma's secondary colours as drawn) take the navy ink and a darkened light ink. Every set keeps the blue's contrast duties: 4.5:1 for the on-brand ink, the brand ink on every light and dark panel, and the text on a brand selection (portal-accent-contrast.test.ts). |
+| `--portal-raw-violet` | `#6d28d9` | ″ | "Make it yours" (Onboarding 18695:18059): the eight other colours the brand gesture can wear, in the swatches' order. Each is a fill, the ink on it, the brand ink on light and the brand ink on navy. Deep fills (violet, pink, red, orange, magenta) take white ink and are their own light ink; bright ones (yellow, green, cyan: Figma's secondary colours as drawn) take the navy ink and a darkened light ink. Every set keeps the blue's contrast duties: 4.5:1 for the on-brand ink, the brand ink on every light and dark panel, and the text on a brand selection (portal-accent-contrast.test.ts). |
 | `--portal-raw-violet-ink-dark` | `#b79cff` | ″ |  |
 | `--portal-raw-pink` | `#b0124f` | ″ |  |
 | `--portal-raw-pink-ink-dark` | `#ff80b0` | ″ |  |
@@ -725,11 +725,13 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-raw-green-ink-dark` | `#3fd68a` | ″ |  |
 | `--portal-raw-cyan` | `#00f2f2` | ″ |  |
 | `--portal-raw-cyan-ink-light` | `#00696b` | ″ |  |
+| `--portal-raw-magenta` | `#c2185b` | ″ |  |
+| `--portal-raw-magenta-ink-dark` | `#ff8fc0` | ″ |  |
 | `--portal-raw-navy` | `#0b0b24` | ″ | The ink on a bright fill: the dark canvas navy (--portal-raw-navy-channels). |
-| `--portal-raw-accent` | `var(--portal-raw-blue)` | ″ | The accent the brand gesture wears: the blue, or the person's pick (data-portal-accent, below). The navy family (veils, panels, the composer card) stays on the blue whatever the accent. |
+| `--portal-raw-accent` | `var(--portal-raw-magenta)` | ″ | The accent the brand gesture wears: the magenta default, or the person's pick (data-portal-accent, below). The navy family (veils, panels, the composer card) stays on the blue whatever the accent. |
 | `--portal-raw-accent-on` | `var(--portal-raw-white)` | ″ |  |
-| `--portal-raw-accent-ink-light` | `var(--portal-raw-blue)` | ″ |  |
-| `--portal-raw-accent-ink-dark` | `var(--portal-raw-blue-ink-dark)` | ″ |  |
+| `--portal-raw-accent-ink-light` | `var(--portal-raw-magenta)` | ″ |  |
+| `--portal-raw-accent-ink-dark` | `var(--portal-raw-magenta-ink-dark)` | ″ |  |
 | `--portal-raw-white` | `#f2f2f2` | ″ | Figma primary/white: ink on the brand fill. |
 | `--portal-raw-pure-white` | `#fff` | ″ |  |
 | `--portal-raw-black` | `#000` | ″ |  |
@@ -1370,38 +1372,6 @@ inset; its sides keep `--page-content-inset` at least (16 on compact); the heade
 scroller ends `--portal-page-end-space` above the floor. Global Settings keeps its own frame
 (`--portal-settings-*`), and a conversation keeps the chat column.
 
-### Page hero (`app/redesign/page-hero.tsx`)
-
-A band of artwork behind the top of a page's stage that fades into the page. Three pages carry one:
-the agent page (`tide`, 18563:12658), Account & Plan (`stream`, 18563:12067) and Machines (`veil`,
-18563:12326); no other Settings page does. `<PageHero art="…" />` takes the art as a variant
-(`PageHeroArt`) and renders one decorative, `aria-hidden`, pointer-transparent box. Mount it as a
-child of the stage, after any page sidebar panel and before the header; the stage must be its
-containing block (`position: relative`: the agent page's `.agent-management`, Settings'
-`[data-slot='overlay-main']`, which takes `relative` only while it shows a band). The box sits at the
-stage's top from `--page-stage-nav` (0 where the page has none) at Figma's own geometry per art
-(`--page-hero-min-width`, the panel width Figma draws it on, and `--page-hero-height`). The band keeps
-that height on every stage (scaled in proportion it covered the whole page on a wide window) and a
-narrower stage crops it at the far side. On a wider one `stream`, a band across the top, stretches
-sideways; `tide` and `veil`, whose light is in the far top corner, stay Figma's size in that corner,
-clear of the page's column (`tide` fades its top line in over 6rem where its box starts). Its following siblings become `position: relative` so they paint over it. The page frame
-placeholder carries it too (`PageFrame.hero`), so it does not pop in when the page's code lands.
-
-Each art is two baked images in `src/assets/` (`page-hero-<art>-dark.avif`, `-light.avif`) with
-Figma's fade already in them, painted with one blend mode and nothing else: dark `screen`s a
-navy-on-black image (black is a no-op), light `multiply`s a tinted-on-white one (white is a no-op), so
-the band fades into whatever veil the stage paints. No mask, filter, gradient or fixed attachment at
-paint time; it sits still while the page scrolls, and scrolling over it measured no cost against the
-same page without it. `tide` is baked from the source image and Figma's mask (light: the art
-excluded from the panel, then lightened with the brand blue, divided back out of the light ground);
-`stream` and `veil` from Figma's own 2x renders of the panel's mask group with the panel's ground
-taken back out (inverse screen for dark, a divide for light, the light grain floor lifted), cropped
-where the art ends with a 48px fade. Keep each under ~150KB (tide 101/35KB, stream 50/16KB, veil
-42/52KB, dark/light). A new art is a new `PageHeroArt` value plus its geometry and two
-`--page-hero-art` rules in `page-hero.css`. A control drawn over the band needs a solid fill of its
-own: a translucent ink fill vanishes over the art's brightest part (the agent header's overflow
-button takes `--portal-surface-elevated`).
-
 A page whose header opens with an eyebrow line (the agent page) starts its stage at
 `--portal-page-eyebrow-top`, one eyebrow above `--portal-settings-top`, so its H1 lands where a
 Settings page title does; below wide both are the page top.
@@ -1524,7 +1494,7 @@ sidebar's agent group (Figma 18924:28898: a highlighted chat section must not re
 sidebar). Connections is the redesign's word for the rail's Capabilities destination. Leaving the
 list with the pointer clears the place; keyboard focus keeps it until focus leaves the list. The open
 destination's selection stands down in the rail while a splash is up; the glow sits on the button
-itself, so it holds at any UI scale. "Make it yours" leads to step 2: the accent's eight swatches
+itself, so it holds at any UI scale. "Make it yours" leads to step 2: the accent's nine swatches
 and Light / Dark in one card, "Make it beautiful" (the artworks the mode draws, as cards that run
 the stage's width and fade off both sides), and the way in: Sign up and Look around where sign up is
 required, one button elsewhere. A quiet Back on the eyebrow's line returns to step 1. Every control

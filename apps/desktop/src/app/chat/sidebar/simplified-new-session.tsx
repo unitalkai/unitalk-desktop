@@ -5,7 +5,6 @@ import { type ReactElement, useCallback, useEffect, useEffectEvent, useRef, useS
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
-import { KbdCombo } from '@/components/ui/kbd'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator } from '@/components/ui/select'
 import { Tip } from '@/components/ui/tooltip'
 import type { SessionInfo } from '@/hermes'
@@ -16,7 +15,6 @@ import { agentSidebarKey } from '@/store/agent-sidebar-preferences'
 import { $defaultProfileRoute } from '@/store/default-profile'
 import { recordAction } from '@/store/desktop-metrics'
 import { recordIaAction } from '@/store/ia-metrics'
-import { $bindings, bindingsFor } from '@/store/keybinds'
 import { $activeGatewayProfile, $newChatRoute, $profiles } from '@/store/profile'
 import { knownSessionOwner } from '@/store/session'
 import { $focusedStoredSessionId } from '@/store/session-focus'
@@ -130,8 +128,6 @@ export function SimplifiedNewSession({
 
   const viewedProfile = viewedRoute?.profile ?? profile
   const viewedConnection = viewedRoute?.connectionId ?? owner
-  const bindings = useStore($bindings)
-  const shortcut = bindingsFor('session.new', bindings)[0]
   const [open, setOpen] = useState(false)
   const splitButton = useRef<HTMLDivElement>(null)
   const [pickerWidth, setPickerWidth] = useState<number>()
@@ -250,7 +246,6 @@ export function SimplifiedNewSession({
     >
       <IconMessage aria-hidden className="portal-new-session-icon" />
       <span className="portal-new-session-label">{t.sidebar.nav['new-session']}</span>
-      {shortcut && <KbdCombo aria-hidden className="portal-kbd" combo={shortcut} data-slot="new-session-shortcut" />}
     </Button>
   )
 

@@ -49,7 +49,7 @@ DESKTOP_IA_ACTIONS = {
     "sign_up": ('splash', 'tray', 'chat', 'sidebar', 'recovery'),
     "theme_pick": ('mode_auto', 'mode_light', 'mode_dark', 'art_default', 'art_custom', 'art_none',
                    'color_blue', 'color_violet', 'color_green', 'color_orange',
-                   'color_pink', 'color_red', 'color_yellow', 'color_cyan'),
+                   'color_pink', 'color_red', 'color_yellow', 'color_cyan', 'color_magenta'),
     "interface_mode": ('simple', 'advanced'),
     "messaging_filter": ('hidden', 'shown', 'tooltip_shown'),
     "check_in": ('going_well', 'could_be_better', 'dismissed', 'reopened', 'try_video', 'try_weekly',

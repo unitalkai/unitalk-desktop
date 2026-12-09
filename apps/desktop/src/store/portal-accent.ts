@@ -7,7 +7,7 @@
  * Saved where the mode is saved: a machine-level UI preference (`lib/ui-preferences/keys.ts`), which
  * is this browser until a visitor has a machine, then shared by every window of it; it moves to the
  * account with the other appearance preferences. Painted by one attribute on `<html>`
- * (`data-portal-accent`, absent for the default blue) that only the redesign's tokens read
+ * (`data-portal-accent`, absent for the default magenta) that only the redesign's tokens read
  * (`app/redesign/tokens/raw.css`), so classic never changes colour.
  */
 
@@ -15,8 +15,18 @@ import { persistentAtom } from '@/lib/persisted'
 
 import { recordIaAction } from './ia-metrics'
 
-/** In the order the swatches show. Blue is the redesign's own brand. */
-export const PORTAL_ACCENTS = ['blue', 'violet', 'pink', 'red', 'orange', 'yellow', 'green', 'cyan'] as const
+/** In the order the swatches show. Magenta is the redesign's default brand. */
+export const PORTAL_ACCENTS = [
+  'magenta',
+  'blue',
+  'violet',
+  'pink',
+  'red',
+  'orange',
+  'yellow',
+  'green',
+  'cyan'
+] as const
 
 export type PortalAccent = (typeof PORTAL_ACCENTS)[number]
 
@@ -24,9 +34,9 @@ export const PORTAL_ACCENT_KEY = 'hermes.desktop.portalAccent.v1'
 
 const isAccent = (value: string): value is PortalAccent => (PORTAL_ACCENTS as readonly string[]).includes(value)
 
-export const $portalAccent = persistentAtom<PortalAccent>(PORTAL_ACCENT_KEY, 'blue', {
-  decode: raw => (isAccent(raw) ? raw : 'blue'),
-  encode: value => (value === 'blue' ? null : value)
+export const $portalAccent = persistentAtom<PortalAccent>(PORTAL_ACCENT_KEY, 'magenta', {
+  decode: raw => (isAccent(raw) ? raw : 'magenta'),
+  encode: value => (value === 'magenta' ? null : value)
 })
 
 export function pickPortalAccent(accent: PortalAccent): void {
@@ -41,7 +51,7 @@ export function pickPortalAccent(accent: PortalAccent): void {
 /** main.tsx, before first render: mirror the accent onto `<html>` and follow every change. */
 export function installPortalAccentAttribute(root: HTMLElement = document.documentElement): () => void {
   return $portalAccent.subscribe(accent => {
-    if (accent === 'blue') {
+    if (accent === 'magenta') {
       delete root.dataset.portalAccent
     } else {
       root.dataset.portalAccent = accent

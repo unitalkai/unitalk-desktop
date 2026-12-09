@@ -26,7 +26,7 @@ import { useFirstTimeCopy } from './first-time-copy'
 const MODES = ['system', 'light', 'dark'] as const
 
 /**
- * "Make it yours" (Figma 18695:18059): eight colours, automatic / light / dark, comfortable or
+ * "Make it yours" (Figma 18695:18059): nine colours, automatic / light / dark, comfortable or
  * compact spacing, and the artworks (including a plain no-background option). Shared across
  * first-time onboarding, returning-user splash, and Settings › Appearance.
  */

@@ -3,8 +3,8 @@
 /* The column is the page stage contract's (portal-pages.css). No bottom padding: the scrollers run
    to the stage's edge and keep their own end space. */
 [data-page-surface] .management-panel.agent-management {
-  /* The page hero's containing block (page-hero.css). The breadcrumb always opens this page, so the
-     stage starts at the top of its band; the H1 below it lands at --portal-page-top (HADESK-387). */
+  /* The breadcrumb always opens this page, so the stage starts at the top of its band; the H1 below
+     it lands at --portal-page-top (HADESK-387). */
   position: relative;
   padding-block: var(--portal-page-top-breadcrumb) 0;
   font-family: var(--portal-font-body);
@@ -35,8 +35,6 @@
 }
 
 .agent-page-scroll {
-  /* The page hero's containing block (page-hero.css): it is the first thing in this scroller, so it
-     scrolls away with the title rather than staying behind it. */
   position: relative;
   display: block;
   flex: 1;
@@ -125,7 +123,7 @@
   gap: 0.5rem;
 }
 
-/* The overflow sits on the hero's brightest corner: it takes the solid floating fill (page-hero.css). */
+/* The page header's overflow action takes the solid floating fill. */
 :root[data-shell='portal'] .agent-management .portal-page-header .portal-page-header-actions button[data-variant='secondary'] {
   background-color: var(--portal-surface-elevated);
 }

@@ -55,7 +55,6 @@ import { useRouteEnumParam } from '../hooks/use-route-enum-param'
 import { OverlayIconButton } from '../overlays/overlay-chrome'
 import { OverlayMain, OverlayNav, type OverlayNavGroup, OverlaySplitLayout } from '../overlays/overlay-split-layout'
 import { OverlayView } from '../overlays/overlay-view'
-import { PageHero, type PageHeroArt } from '../redesign/page-hero'
 import { COMMAND_CENTER_ROUTE, SETTINGS_ROUTE } from '../routes'
 
 import { AboutSettings } from './about-settings'
@@ -143,20 +142,6 @@ const REDESIGN_SETTINGS_PAGES: Partial<Record<SettingsViewId, ComponentType>> = 
   usage: UsageSettings
 }
 
-/** The Settings pages that carry the page hero band (Account & Plan's overview 18563:12067, Machines
- *  18563:12326); the redesign only. */
-function settingsHeroArt(redesign: boolean, view: SettingsViewId): PageHeroArt | undefined {
-  if (!redesign) {
-    return undefined
-  }
-
-  if (view === 'gateway' || view === 'connections') {
-    return 'veil'
-  }
-
-  return view === 'billing' ? 'stream' : undefined
-}
-
 /** The rail's Settings destination is the home: /settings with no tab, or an explicit `tab=home`. */
 function showsSettingsHome(simplified: boolean, requestedTab: string | null): boolean {
   return simplified && (requestedTab === null || requestedTab === 'home')
@@ -164,15 +149,6 @@ function showsSettingsHome(simplified: boolean, requestedTab: string | null): bo
 
 function shouldPrefetchBillingPortal(home: boolean, view: SettingsViewId): boolean {
   return home || view === 'billing'
-}
-
-/** Home draws no hero band; every detail page keeps the one it had. */
-function settingsSurfaceHero(
-  home: boolean,
-  simplified: boolean,
-  view: SettingsViewId
-): PageHeroArt | undefined {
-  return home ? undefined : settingsHeroArt(simplified, view)
 }
 
 function recordSettingsUse(home: boolean, view: SettingsViewId) {
@@ -196,11 +172,10 @@ function SettingsSurface({
   return home ? <SettingsHome onOpenBillingPortal={onOpenBillingPortal} onOpenBuyCredits={onOpenBuyCredits} /> : <>{children}</>
 }
 
-/** The column, and with a band the band's containing block before the content that paints over it. */
-function SettingsMain({ children, hero }: { children: ReactNode; hero?: PageHeroArt }) {
+/** The Settings column. */
+function SettingsMain({ children }: { children: ReactNode }) {
   return (
-    <OverlayMain className={cn('px-0 pb-0', hero && 'relative')}>
-      {hero && <PageHero art={hero} />}
+    <OverlayMain className="px-0 pb-0">
       {children}
     </OverlayMain>
   )
@@ -901,7 +876,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
             titleAction={<SettingsSearchButton />}
           />
         )}
-        <SettingsMain hero={settingsSurfaceHero(showsHome, simplified, activeView)}>
+        <SettingsMain>
           <ClassicCommandCenterTabRedirect simplified={simplified} view={activeView} />
           <SettingsSurface
             home={showsHome}

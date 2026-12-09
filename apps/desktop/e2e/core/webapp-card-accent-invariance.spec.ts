@@ -1,5 +1,5 @@
 /**
- * HADESK-293: Picking a non-blue accent in Settings -> Appearance must recolour
+ * HADESK-293: Picking a non-default accent in Settings -> Appearance must recolour
  * brand gestures (switches, active accents) while keeping dark card surfaces and
  * sidebar agent slabs in the blue-navy family.
  */
@@ -36,7 +36,7 @@ async function readPaintedColors(page: Page) {
     const checkedSwitch = document.querySelector<HTMLElement>('[role="switch"][aria-checked="true"]')
 
     const result = {
-      accentAttr: document.documentElement.dataset.portalAccent ?? 'blue',
+      accentAttr: document.documentElement.dataset.portalAccent ?? 'magenta',
       brandFill: resolveColor('--portal-surface-brand'),
       checkedSwitchBg: checkedSwitch ? getComputedStyle(checkedSwitch).backgroundColor : null,
       settingsCardBg: settingsCard ? getComputedStyle(settingsCard).backgroundColor : null,
@@ -89,7 +89,7 @@ test('Portal cards and sidebar agent slabs stay navy across all Appearance accen
     await expect(page.locator('.global-settings-card').first()).toBeVisible({ timeout: 30_000 })
 
     await page.locator('.discovery-artwork[data-artwork="none"]').click()
-    await expect(page.locator('.discovery-theme-color[data-accent="blue"] input')).toBeChecked()
+    await expect(page.locator('.discovery-theme-color[data-accent="magenta"] input')).toBeChecked()
 
     const baselineDark = await readPaintedColors(page)
 

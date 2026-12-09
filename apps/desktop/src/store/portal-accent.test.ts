@@ -47,9 +47,10 @@ afterEach(() => {
 })
 
 describe('the redesign’s accent', () => {
-  it('starts on the blue, paints a pick on <html> at once, and keeps it for the next visit', async () => {
+  it('starts on the magenta, paints a pick on <html> at once, and keeps it for the next visit', async () => {
     const first = await load()
     const stop = first.installPortalAccentAttribute()
+    expect(first.$portalAccent.get()).toBe('magenta')
     expect(document.documentElement.dataset.portalAccent).toBeUndefined()
 
     first.pickPortalAccent('violet')
@@ -61,6 +62,9 @@ describe('the redesign’s accent', () => {
     expect(second.$portalAccent.get()).toBe('violet')
 
     second.pickPortalAccent('blue')
+    expect(document.documentElement.dataset.portalAccent).toBe('blue')
+
+    second.pickPortalAccent('magenta')
     expect(document.documentElement.dataset.portalAccent).toBeUndefined()
   })
 
@@ -71,10 +75,10 @@ describe('the redesign’s accent', () => {
     expect(isSharedPreferenceKey('hermes-desktop-mode-v1')).toBe(true)
   })
 
-  it('reads a damaged stored value as the blue', async () => {
+  it('reads a damaged stored value as the magenta', async () => {
     window.localStorage.setItem('hermes.desktop.portalAccent.v1', 'chartreuse')
 
-    expect((await load()).$portalAccent.get()).toBe('blue')
+    expect((await load()).$portalAccent.get()).toBe('magenta')
   })
 
   it('counts a pick by its colour’s code, behind consent', async () => {
@@ -88,10 +92,10 @@ describe('the redesign’s accent', () => {
     expect(recorded()).toContain('"ia.theme_pick.color_orange|click":1')
   })
 
-  it('counts every one of the eight colours, the bright ones included', async () => {
+  it('counts every one of the non-default colours, the bright ones included', async () => {
     await setMetricsGate(captureDesktopMetricsGate, 'on')
 
-    for (const accent of PORTAL_ACCENTS.filter(accent => accent !== 'blue')) {
+    for (const accent of PORTAL_ACCENTS.filter(accent => accent !== 'magenta')) {
       pickPortalAccent(accent)
       expect(recorded()).toContain(`"ia.theme_pick.color_${accent}|click":1`)
     }

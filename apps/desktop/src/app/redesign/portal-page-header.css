@@ -523,12 +523,6 @@
   content: '';
 }
 
-/* The page hero's "content paints above the artwork" rule (page-hero.css) gives every following
-   sibling `position: relative` at the same specificity as the bar's own. The bar must stay sticky. */
-:where(:root[data-shell='portal']) .portal-page-hero ~ .portal-page-sticky-bar {
-  position: sticky;
-}
-
 :where(:root[data-shell='portal']) .portal-page-sticky-row {
   display: flex;
   min-width: 0;
