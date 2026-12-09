@@ -75,7 +75,7 @@ function signIn({ emailVerified = true }: { emailVerified?: boolean } = {}): voi
 }
 
 beforeEach(() => {
-  mocks.getAgentIdentity.mockReset().mockResolvedValue({ avatar: null, name: null })
+  mocks.getAgentIdentity.mockReset().mockResolvedValue({ avatar: null, language: null, name: null })
   mocks.getClerkToken.mockReset().mockResolvedValue('clerk-token')
   mocks.refreshProfiles.mockReset().mockResolvedValue([])
   mocks.request
@@ -102,7 +102,7 @@ describe('ProfileSettings', () => {
   })
 
   it('shows the Unitalk agent name in the sidebar header when the account has one', async () => {
-    mocks.getAgentIdentity.mockResolvedValue({ avatar: null, name: 'med-inc' })
+    mocks.getAgentIdentity.mockResolvedValue({ avatar: null, language: null, name: 'med-inc' })
     render(<SettingsIdentityHeader />)
 
     await waitFor(() => expect(screen.getByText('med-inc')).toBeTruthy())
@@ -124,7 +124,7 @@ describe('ProfileSettings', () => {
   })
 
   it('shows the Unitalk agent name in a read-only name field', async () => {
-    mocks.getAgentIdentity.mockResolvedValue({ avatar: null, name: 'med-inc' })
+    mocks.getAgentIdentity.mockResolvedValue({ avatar: null, language: null, name: 'med-inc' })
     render(<ProfileSettings />)
 
     const input = screen.getByLabelText(en.settings.identity.nameLabel) as HTMLInputElement
@@ -142,7 +142,7 @@ describe('ProfileSettings', () => {
 
   it('shows the Unitalk agent avatar in the profile avatar slot', async () => {
     const avatar = 'https://cdn.unitalk.ai/avatars/med-inc.png'
-    mocks.getAgentIdentity.mockResolvedValue({ avatar, name: 'med-inc' })
+    mocks.getAgentIdentity.mockResolvedValue({ avatar, language: null, name: 'med-inc' })
     const { container } = render(<ProfileSettings />)
 
     await waitFor(() => {

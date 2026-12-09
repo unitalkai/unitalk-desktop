@@ -15,13 +15,18 @@ function jsonFetcher(body: unknown, status = 200) {
 const asFetch = (fetcher: ReturnType<typeof jsonFetcher>) => fetcher as unknown as typeof fetch
 
 describe('getUnitalkAgentIdentity', () => {
-  it('reads the agent name and avatar with a Bearer session token, never cookies', async () => {
+  it('reads the agent name, avatar and language with a Bearer session token, never cookies', async () => {
     const fetcher = jsonFetcher({
-      instance: { agentAvatar: 'https://cdn.unitalk.ai/avatars/med-inc.png', agentName: '  med-inc  ' }
+      instance: {
+        agentAvatar: 'https://cdn.unitalk.ai/avatars/med-inc.png',
+        agentLanguage: '  fr-FR  ',
+        agentName: '  med-inc  '
+      }
     })
 
     await expect(getUnitalkAgentIdentity(asFetch(fetcher), 'token-1')).resolves.toEqual({
       avatar: 'https://cdn.unitalk.ai/avatars/med-inc.png',
+      language: 'fr-FR',
       name: 'med-inc'
     })
 
@@ -38,18 +43,26 @@ describe('getUnitalkAgentIdentity', () => {
   it('returns nulls without a token', async () => {
     const fetcher = jsonFetcher({ instance: { agentAvatar: 'https://cdn.unitalk.ai/a.png', agentName: 'med-inc' } })
 
-    await expect(getUnitalkAgentIdentity(asFetch(fetcher), null)).resolves.toEqual({ avatar: null, name: null })
+    await expect(getUnitalkAgentIdentity(asFetch(fetcher), null)).resolves.toEqual({
+      avatar: null,
+      language: null,
+      name: null
+    })
     expect(fetcher).not.toHaveBeenCalled()
   })
 
   it('returns null when the account has no instance or no agent identity', async () => {
     await expect(getUnitalkAgentIdentity(asFetch(jsonFetcher({ instance: null })), 'token-1')).resolves.toEqual({
       avatar: null,
+      language: null,
       name: null
     })
     await expect(
-      getUnitalkAgentIdentity(asFetch(jsonFetcher({ instance: { agentAvatar: null, agentName: null } })), 'token-1')
-    ).resolves.toEqual({ avatar: null, name: null })
+      getUnitalkAgentIdentity(
+        asFetch(jsonFetcher({ instance: { agentAvatar: null, agentLanguage: null, agentName: null } })),
+        'token-1'
+      )
+    ).resolves.toEqual({ avatar: null, language: null, name: null })
   })
 
   it('ignores a non-absolute or non-http avatar URL', async () => {
@@ -58,13 +71,13 @@ describe('getUnitalkAgentIdentity', () => {
         asFetch(jsonFetcher({ instance: { agentAvatar: '/uploads/avatar.png', agentName: 'med-inc' } })),
         'token-1'
       )
-    ).resolves.toEqual({ avatar: null, name: 'med-inc' })
+    ).resolves.toEqual({ avatar: null, language: null, name: 'med-inc' })
     await expect(
       getUnitalkAgentIdentity(
         asFetch(jsonFetcher({ instance: { agentAvatar: 'javascript:alert(1)', agentName: 'med-inc' } })),
         'token-1'
       )
-    ).resolves.toEqual({ avatar: null, name: 'med-inc' })
+    ).resolves.toEqual({ avatar: null, language: null, name: 'med-inc' })
   })
 
   it('rejects malformed agent fields', async () => {
@@ -73,6 +86,12 @@ describe('getUnitalkAgentIdentity', () => {
     ).rejects.toThrow('Invalid Hermes instance response')
     await expect(
       getUnitalkAgentIdentity(asFetch(jsonFetcher({ instance: { agentAvatar: 42, agentName: 'med-inc' } })), 'token-1')
+    ).rejects.toThrow('Invalid Hermes instance response')
+    await expect(
+      getUnitalkAgentIdentity(
+        asFetch(jsonFetcher({ instance: { agentLanguage: 42, agentName: 'med-inc' } })),
+        'token-1'
+      )
     ).rejects.toThrow('Invalid Hermes instance response')
   })
 

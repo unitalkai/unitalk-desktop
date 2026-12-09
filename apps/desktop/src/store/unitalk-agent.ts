@@ -1,6 +1,7 @@
 import { atom } from 'nanostores'
 
 import { getClerkSessionToken } from '@/lib/clerk-session'
+import { Codecs, persistentAtom } from '@/lib/persisted'
 import { getUnitalkAgentIdentity } from '@/lib/unitalk-instance-api'
 
 import { $clerkSession, type ClerkSessionSnapshot } from './clerk-session'
@@ -10,11 +11,27 @@ export type UnitalkAgentStatus = 'idle' | 'loading' | 'ready' | 'unavailable' | 
 export interface UnitalkAgentState {
   avatar: null | string
   error: null | string
+  language: null | string
   name: null | string
   status: UnitalkAgentStatus
 }
 
-export const $unitalkAgent = atom<UnitalkAgentState>({ avatar: null, error: null, name: null, status: 'idle' })
+export const $unitalkAgent = atom<UnitalkAgentState>({
+  avatar: null,
+  error: null,
+  language: null,
+  name: null,
+  status: 'idle'
+})
+
+/** Per-identity (org:user) record of the agent language already applied to the
+ *  app, so a later manual language pick is not overridden on the next launch.
+ *  Keyed by `unitalkAgentSessionKey`; the value is the normalized locale. */
+export const $unitalkAgentLanguageApplied = persistentAtom<Record<string, string>>(
+  'hermes.desktop.unitalkAgentLanguageApplied.v1',
+  {},
+  Codecs.stringRecord
+)
 
 let generation = 0
 let inFlight: null | Promise<void> = null
@@ -24,7 +41,7 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-function sessionKey(session: ClerkSessionSnapshot): null | string {
+export function unitalkAgentSessionKey(session: ClerkSessionSnapshot): null | string {
   const orgId = session.activeOrganization?.id
   const userId = session.user?.id
 
@@ -32,19 +49,19 @@ function sessionKey(session: ClerkSessionSnapshot): null | string {
 }
 
 /**
- * Load the Unitalk agent identity (`/api/instance` → `instance.agentName` and
- * `instance.agentAvatar`) for the signed-in user/organization. Concurrent callers
- * share one request; a session change invalidates the in-flight read so a stale
- * identity can never win.
+ * Load the Unitalk agent identity (`/api/instance` → `instance.agentName`,
+ * `instance.agentAvatar`, `instance.agentLanguage`) for the signed-in
+ * user/organization. Concurrent callers share one request; a session change
+ * invalidates the in-flight read so a stale identity can never win.
  */
 export function refreshUnitalkAgent(): Promise<void> {
-  const key = sessionKey($clerkSession.get())
+  const key = unitalkAgentSessionKey($clerkSession.get())
 
   if (!key) {
     generation += 1
     inFlight = null
     inFlightKey = null
-    $unitalkAgent.set({ avatar: null, error: null, name: null, status: 'unavailable' })
+    $unitalkAgent.set({ avatar: null, error: null, language: null, name: null, status: 'unavailable' })
 
     return Promise.resolve()
   }
@@ -55,7 +72,7 @@ export function refreshUnitalkAgent(): Promise<void> {
 
   const current = ++generation
   inFlightKey = key
-  $unitalkAgent.set({ avatar: null, error: null, name: null, status: 'loading' })
+  $unitalkAgent.set({ avatar: null, error: null, language: null, name: null, status: 'loading' })
 
   const run = (async () => {
     try {
@@ -67,7 +84,13 @@ export function refreshUnitalkAgent(): Promise<void> {
       }
     } catch (error) {
       if (current === generation) {
-        $unitalkAgent.set({ avatar: null, error: messageOf(error), name: null, status: 'error' })
+        $unitalkAgent.set({
+          avatar: null,
+          error: messageOf(error),
+          language: null,
+          name: null,
+          status: 'error'
+        })
       }
     } finally {
       if (current === generation) {
@@ -86,5 +109,5 @@ export function resetUnitalkAgent(): void {
   generation += 1
   inFlight = null
   inFlightKey = null
-  $unitalkAgent.set({ avatar: null, error: null, name: null, status: 'idle' })
+  $unitalkAgent.set({ avatar: null, error: null, language: null, name: null, status: 'idle' })
 }

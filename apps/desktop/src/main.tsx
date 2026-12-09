@@ -37,6 +37,7 @@ import { installTitlebarBandProperty } from './app/shell/use-touch-titlebar'
 import { RootErrorBoundary } from './components/error-boundary'
 import { HapticsProvider } from './components/haptics-provider'
 import { RootTooltipProvider } from './components/ui/tooltip'
+import { UnitalkAgentLanguageSync } from './components/unitalk-agent-language-sync'
 import { ProfileI18nProvider as I18nProvider } from './i18n/profile-provider'
 import { installClipboardShim } from './lib/clipboard'
 import { installPortalBootAttributes } from './lib/portal-boot'
@@ -119,6 +120,7 @@ if (winParam === 'overlay') {
           <I18nProvider>
             <ThemeProvider>
               <AuthGate>
+                <UnitalkAgentLanguageSync />
                 <HapticsProvider>
                   {/* ONE tooltip provider for the whole app. Every `Tip` used to
                     carry its own, and with ~107 call sites those subtrees

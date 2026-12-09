@@ -138,6 +138,7 @@ export async function getUnitalkInstance(fetcher: typeof fetch, signal: AbortSig
 
 export interface UnitalkAgentIdentity {
   avatar: null | string
+  language: null | string
   name: null | string
 }
 
@@ -167,7 +168,7 @@ export async function getUnitalkAgentIdentity(
   signal?: AbortSignal
 ): Promise<UnitalkAgentIdentity> {
   if (!token) {
-    return { avatar: null, name: null }
+    return { avatar: null, language: null, name: null }
   }
 
   const { instance } = await requestJson(fetcher, new URL('/api/instance', UNITALK_ORIGIN), signal, {
@@ -176,20 +177,26 @@ export async function getUnitalkAgentIdentity(
   })
 
   if (instance == null) {
-    return { avatar: null, name: null }
+    return { avatar: null, language: null, name: null }
   }
 
   if (
     !isRecord(instance) ||
     (instance.agentName != null && typeof instance.agentName !== 'string') ||
-    (instance.agentAvatar != null && typeof instance.agentAvatar !== 'string')
+    (instance.agentAvatar != null && typeof instance.agentAvatar !== 'string') ||
+    (instance.agentLanguage != null && typeof instance.agentLanguage !== 'string')
   ) {
     throw new Error('Invalid Hermes instance response')
   }
 
   const name = typeof instance.agentName === 'string' ? instance.agentName.trim() : ''
+  const language = typeof instance.agentLanguage === 'string' ? instance.agentLanguage.trim() : ''
 
-  return { avatar: agentAvatarUrl(instance.agentAvatar), name: name || null }
+  return {
+    avatar: agentAvatarUrl(instance.agentAvatar),
+    language: language || null,
+    name: name || null
+  }
 }
 
 export async function initializeUnitalkInstance(

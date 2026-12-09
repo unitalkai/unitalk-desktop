@@ -42,7 +42,7 @@ function signOut(): void {
 }
 
 beforeEach(() => {
-  mocks.getAgentIdentity.mockReset().mockResolvedValue({ avatar: null, name: null })
+  mocks.getAgentIdentity.mockReset().mockResolvedValue({ avatar: null, language: null, name: null })
   mocks.getToken.mockReset().mockResolvedValue('clerk-token')
   signOut()
   resetUnitalkAgent()
@@ -52,7 +52,13 @@ describe('unitalk agent store', () => {
   it('is unavailable while signed out and never asks for a token', async () => {
     await refreshUnitalkAgent()
 
-    expect($unitalkAgent.get()).toEqual({ avatar: null, error: null, name: null, status: 'unavailable' })
+    expect($unitalkAgent.get()).toEqual({
+      avatar: null,
+      error: null,
+      language: null,
+      name: null,
+      status: 'unavailable'
+    })
     expect(mocks.getToken).not.toHaveBeenCalled()
     expect(mocks.getAgentIdentity).not.toHaveBeenCalled()
   })
@@ -61,6 +67,7 @@ describe('unitalk agent store', () => {
     signIn()
     mocks.getAgentIdentity.mockResolvedValue({
       avatar: 'https://cdn.unitalk.ai/avatars/med-inc.png',
+      language: 'fr',
       name: 'med-inc'
     })
 
@@ -69,6 +76,7 @@ describe('unitalk agent store', () => {
     expect($unitalkAgent.get()).toEqual({
       avatar: 'https://cdn.unitalk.ai/avatars/med-inc.png',
       error: null,
+      language: 'fr',
       name: 'med-inc',
       status: 'ready'
     })
@@ -80,7 +88,7 @@ describe('unitalk agent store', () => {
 
     await refreshUnitalkAgent()
 
-    expect($unitalkAgent.get()).toEqual({ avatar: null, error: null, name: null, status: 'ready' })
+    expect($unitalkAgent.get()).toEqual({ avatar: null, error: null, language: null, name: null, status: 'ready' })
   })
 
   it('records failed reads without throwing', async () => {
@@ -92,6 +100,7 @@ describe('unitalk agent store', () => {
     expect($unitalkAgent.get()).toEqual({
       avatar: null,
       error: 'Unitalk request failed (503)',
+      language: null,
       name: null,
       status: 'error'
     })
@@ -99,7 +108,7 @@ describe('unitalk agent store', () => {
 
   it('shares one request between concurrent callers', async () => {
     signIn()
-    mocks.getAgentIdentity.mockResolvedValue({ avatar: null, name: 'med-inc' })
+    mocks.getAgentIdentity.mockResolvedValue({ avatar: null, language: null, name: 'med-inc' })
 
     await Promise.all([refreshUnitalkAgent(), refreshUnitalkAgent()])
 
@@ -108,9 +117,10 @@ describe('unitalk agent store', () => {
 
   it('never lets a stale organization response overwrite a newer one', async () => {
     signIn('org_1', 'user_1')
-    let resolveFirst: (value: { avatar: null | string; name: null | string }) => void = () => undefined
+    type Identity = { avatar: null | string; language: null | string; name: null | string }
+    let resolveFirst: (value: Identity) => void = () => undefined
     mocks.getAgentIdentity.mockReturnValueOnce(
-      new Promise<{ avatar: null | string; name: null | string }>(resolve => {
+      new Promise<Identity>(resolve => {
         resolveFirst = resolve
       })
     )
@@ -118,11 +128,11 @@ describe('unitalk agent store', () => {
     const first = refreshUnitalkAgent()
 
     signIn('org_2', 'user_2')
-    mocks.getAgentIdentity.mockResolvedValueOnce({ avatar: null, name: 'new-agent' })
+    mocks.getAgentIdentity.mockResolvedValueOnce({ avatar: null, language: null, name: 'new-agent' })
     const second = refreshUnitalkAgent()
 
     await second
-    resolveFirst({ avatar: null, name: 'old-agent' })
+    resolveFirst({ avatar: null, language: null, name: 'old-agent' })
     await first
 
     expect($unitalkAgent.get().name).toBe('new-agent')
