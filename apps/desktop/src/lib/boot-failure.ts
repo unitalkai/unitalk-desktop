@@ -1,5 +1,6 @@
 import { PORTAL_SHELL_RELEASE_ENABLED } from '@hermes/shared/portal-shell-flag'
-import collapseBold from '@nous-research/ui/fonts/Collapse-Bold.woff2?url'
+
+import collapseBold from '@/fonts/Oswald.ttf?url'
 
 import { isTransparentWindow } from './transparent-windows'
 const SHELL_CHOICE_KEY = 'hermes.desktop.agentShell.v1'

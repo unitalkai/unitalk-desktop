@@ -39,5 +39,14 @@ export const enApproval: ApprovalCopy = {
     timedOut: site => `The request timed out — access to ${site} was not granted. Ask Unitalk to try again.`,
     alwaysTitle: 'Always allow this site?',
     alwaysDescription: 'The site is added to this profile’s allowed sites. Unitalk won’t ask again for it in any chat.'
+  },
+  device: {
+    title: 'Run on your computer?',
+    allowOnce: 'Allow once',
+    allowSession: 'Allow for this chat',
+    deny: 'Deny',
+    badge: 'Your computer',
+    badgeHint: 'This ran on your computer, not where the agent runs.',
+    sendFailed: 'Could not send your answer'
   }
 }
