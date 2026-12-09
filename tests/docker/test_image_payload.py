@@ -29,6 +29,35 @@ print('PM interpreter and application dependencies load as hermes')
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_screen_packages_are_available_to_runtime_user(product_image: str) -> None:
+    """A default build can provide a screen without installing packages at runtime."""
+    probe = """
+import shutil
+import subprocess
+from bots.desktop import runtime
+
+missing = runtime.missing_binaries()
+assert not missing, f'Screen binaries missing: {missing}'
+assert shutil.which('chromium'), 'system Chromium missing'
+packages = [*runtime.PACKAGES['apt'], 'chromium']
+installed = subprocess.check_output(
+    ['dpkg-query', '-W', '-f=${db:Status-Status}\\n', *packages], text=True
+).splitlines()
+assert installed == ['installed'] * len(packages), (packages, installed)
+status = runtime.status()
+assert status.installed, status
+assert not status.running, status
+"""
+    result = subprocess.run(
+        ["docker", "run", "--rm", "--network", "none", "--user", "hermes",
+         "--env", "HERMES_HOME=/tmp/hermes-screen-test",
+         "--entrypoint", "/opt/hermes/.venv/bin/python", product_image, "-c", probe],
+        capture_output=True, text=True, timeout=60,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 def test_dashboard_ships_generated_icon_without_build_environment(built_image: str) -> None:
     probe = """
 from pathlib import Path

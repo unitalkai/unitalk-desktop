@@ -45,28 +45,28 @@ reverse proxy's access log may record an already-spent ticket.
 
 - The machine runs Linux. macOS and Windows hosts already have a real
   display; the pane is not offered there.
-- TigerVNC's `Xvnc` and the Xfce core components are installed on the host.
-  Nothing installs them silently: `hermes update` and fresh installs leave every
-  machine as it is. When they are missing the Screen pane in Hermes Desktop shows
-  **Install on host** — one click runs the package manager on the machine
+- TigerVNC's `Xvnc` and the Xfce core components are installed where the screen
+  runs. Native installs do not add them silently: `hermes update` and fresh
+  installs leave the machine as it is. When they are missing the Screen pane in
+  Hermes Desktop shows **Install on host** — one click runs the package manager on the machine
   (it asks for that host's sudo password in a masked card; the password goes to
   that host only and is never stored) and streams the log. When Hermes itself
-  runs as root — the usual case in a container — the installer runs the package
+  runs as root, the installer runs the package
   manager directly, with no sudo and no password card. When it is not root and
   the host has no `sudo` at all, the pane and the CLI print the exact install
-  command for you to run on the host instead of showing a card. The official
-  Docker image (`nousresearch/hermes-agent`, which also powers Hermes Cloud) is
-  that second case: the gateway runs as an unprivileged user and the image has no
-  `sudo`, so the pane shows the `apt-get` line and an operator runs it once as
-  root in the container (`docker exec -u 0 <container> apt-get install -y …`).
-  Add `chromium` to that line if you want the dock's Browser icon; see
+  command for you to run on the host instead of showing a card. Images built
+  from this repository include the packages. Older or custom Docker images may
+  lack them; if their gateway runs unprivileged without `sudo`, rebuild or
+  replace the image rather than relying on a runtime install that disappears
+  when the container is replaced.
+  For native installs, add `chromium` to the package list if you want the dock's Browser icon; see
   [Browser sessions](#browser-sessions-that-survive-the-handoff) below. From a shell,
   `hermes computer-use screen status` prints the exact line and
   `hermes computer-use screen install` runs it:
 
   | Distro | Packages |
   |---|---|
-  | Debian / Ubuntu | `tigervnc-standalone-server xfce4-panel xfwm4 xfdesktop4 xfce4-settings xfce4-terminal dbus-x11 x11-xserver-utils x11-utils xauth fonts-dejavu-core` |
+  | Debian / Ubuntu | `tigervnc-standalone-server xfce4-panel xfwm4 xfdesktop4 xfce4-settings xfce4-terminal dbus-x11 x11-xserver-utils x11-utils x11-xkb-utils xauth fonts-dejavu-core` |
   | Fedora | `tigervnc-x11-server xfce4-panel xfwm4 xfdesktop xfce4-settings xfce4-terminal dbus-daemon xsetroot xset xdpyinfo xprop xorg-x11-xauth setxkbmap dejavu-sans-fonts` |
   | Arch | `tigervnc xfce4-panel xfwm4 xfdesktop xfce4-settings xfce4-terminal xorg-xsetroot xorg-xset xorg-xdpyinfo xorg-xprop xorg-xauth xorg-setxkbmap ttf-dejavu` |
 
@@ -100,30 +100,22 @@ reverse proxy's access log may record an already-spent ticket.
 
 ### Baking the packages into a container image
 
-An image for a hosted or unprivileged deployment cannot install anything at run
-time, so the packages have to be built in. CI publishes two variants of every
-version: the unsuffixed tags (`:latest`, `:v*`) without them, and the
-**`-desktop` tags** (`:latest-desktop`, `:v*-desktop`) with them. A hosted
-deployment (Fly Machines, Azure container instances) gets Agent Screen by pulling
-the suffixed tag; a build argument could not reach it anyway, since it never
-runs a build. Nothing in the provisioner selects `-desktop` yet, so a hosted
-instance still comes up slim; pulling the suffixed tag yourself works today.
-
-Build your own only if you want the packages in a custom image. The official
-`Dockerfile` has an opt-in build argument, off by default so a plain
-`docker build .` stays lean:
+Images built from this repository's `Dockerfile` include the screen packages
+by default. No build argument is needed:
 
 ```bash
-docker build --build-arg HERMES_BOT_DESKTOP=1 -t hermes-agent:screen .
+docker build -t hermes-agent:screen .
 ```
 
-It adds TigerVNC, the Xfce components and the distro `chromium` (the sandbox
+It includes TigerVNC, the Xfce components and the distro `chromium` (the sandbox
 fallback described under [Browser
 sessions](#browser-sessions-that-survive-the-handoff)) — the apt layer measured
-~930 MB on Debian 13. It adds no second Playwright browser: every image, slim
-or `-desktop`, already carries PM's pinned full Chromium, which can open a
-window. Nothing starts at boot; an image built this way costs no memory until a
-screen is started.
+~930 MB on Debian 13. It adds no second Playwright browser: every image already
+carries PM's pinned full Chromium, which can open a window. The existing
+unsuffixed and `-desktop` release tags are retained and both include the
+packages in new builds from this repository; older or custom images may differ.
+Nothing starts at boot; the screen costs no memory until it is started. An
+existing container must be recreated from the new image.
 
 ## Using it
 
@@ -210,8 +202,8 @@ distro's Chromium ships with an AppArmor profile that allows it. If the pick is
 wrong for your host, set `browser.executable_path: /usr/bin/chromium` (or
 your Chrome path) in the agent's `config.yaml`. The official Docker image
 records PM's pinned full Chromium in `/etc/hermes/chromium-executable-path`;
-that build can draw a window, so the dock's Browser icon uses it. The
-`-desktop` tags also carry the distro `chromium` — set
+that build can draw a window, so the dock's Browser icon uses it. Images built
+from this repository also carry the distro `chromium` — set
 `browser.executable_path: /usr/bin/chromium` on hosts that refuse the pinned
 build's sandbox. A Playwright *headless shell* is never used for the
 icon: when it is the only browser, the pane / `screen status` report **no

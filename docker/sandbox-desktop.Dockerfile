@@ -39,8 +39,8 @@ RUN apt-get -o Acquire::Retries=3 update && \
     ln -sf /usr/bin/fdfind /usr/local/bin/fd && \
     rm -rf /var/lib/apt/lists/*
 
-# Display stack: identical package set to the Hermes -desktop image (Dockerfile,
-# HERMES_BOT_DESKTOP=1) so bots/desktop/launcher.sh finds the same binaries.
+# Display stack: the same core packages as the Hermes image (Dockerfile), so
+# bots/desktop/launcher.sh finds the same binaries.
 # Components are launched individually by the launcher, never xfce4-session.
 RUN apt-get -o Acquire::Retries=3 update && \
     apt-get -o Acquire::Retries=3 install -y --no-install-recommends \

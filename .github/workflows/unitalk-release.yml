@@ -78,6 +78,8 @@ jobs:
           docker run --rm --network none --entrypoint /opt/hermes/.venv/bin/python "$verify_ref" \
             -c 'import json,sys; from hermes_cli.version_info import get_version_info; s=json.load(open("/opt/hermes/install-stamp.json")); assert s["commit"] == sys.argv[1] and get_version_info().display_version == sys.argv[2]' \
             "$GITHUB_SHA" "$version"
+          docker run --rm --network none --user hermes --entrypoint /opt/hermes/.venv/bin/python "$verify_ref" \
+            -c 'import shutil; from bots.desktop.runtime import missing_binaries; missing = missing_binaries(); assert not missing, f"Screen packages missing: {missing}"; assert shutil.which("chromium"), "Chromium missing"'
           if [ "$verify_ref" = "$image_ref" ]; then
             docker push "$image_ref" | tee "$RUNNER_TEMP/unitalk-push.log"
             digest="$(sed -n 's/.*digest: \(sha256:[0-9a-f]*\).*/\1/p' "$RUNNER_TEMP/unitalk-push.log" | tail -n 1)"

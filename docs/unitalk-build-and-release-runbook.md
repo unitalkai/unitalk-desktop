@@ -38,8 +38,7 @@ Based on the build session of **13 November 2026**. Commands run from the reposi
 | Microsoft Store submission | Native Windows | `--variant store`, stable claim required | Store-identity package; Store signs the package envelope |
 | macOS desktop | macOS with developer tools | `--variant bundled` | DMG/ZIP; distribution requires Apple signing/notarization |
 | Linux desktop | Linux | `--variant bundled` | Local AppImage; Linux desktop release jobs are currently disabled |
-| Standard server container | Docker, native Linux architecture preferred | `HERMES_BOT_DESKTOP=0` (default) | Agent, dashboard, and browser-hosted desktop renderer |
-| Bot Screen server container | Docker | `HERMES_BOT_DESKTOP=1` | Additional desktop/VNC packages |
+| Server container | Docker, native Linux architecture preferred | Default build | Agent, dashboard, browser-hosted desktop renderer, and Bot Screen packages |
 
 **MSIX versus EXE:** MSIX installs the complete Windows package and registers its identity. The EXE inside `win-unpacked` is the application executable, not an installer or standalone portable file; it needs the surrounding resources. Test the MSIX for packaged behavior.
 
@@ -347,9 +346,9 @@ az acr repository show --name crunitalkdesktopfc --image "unitalk-desktop:$TAG" 
 docker logout crunitalkdesktopfc.azurecr.io
 ```
 
-Compare the digest returned by ACR with the digest printed by `docker push`. For Bot Screen, add `--build-arg HERMES_BOT_DESKTOP=1` and use a separate tag such as `${TAG}-desktop`. For ARM64 use a native ARM64 builder and `--platform linux/arm64`; ARM64 was not built in this session.
+Compare the digest returned by ACR with the digest printed by `docker push`. Bot Screen packages are included in default builds; replace existing containers with the new image to use them. For ARM64 use a native ARM64 builder and `--platform linux/arm64`; ARM64 was not built in this session.
 
-The Docker variant named `desktop` means Bot Screen packages, not the Windows Electron application. The standard image already includes the browser-hosted renderer. Building that image does not exercise Electron's Clerk bridge or prove authentication works. Full Docker integration tests are run through `scripts/run_tests.sh tests/docker/` with `HERMES_TEST_IMAGE` pointing to the built image; the session only checked embedded provenance and basic Python runtime execution.
+The Docker tag suffix `desktop` refers to Bot Screen, not the Windows Electron application. New standard builds also include the Bot Screen packages and browser-hosted renderer. Building the image does not exercise Electron's Clerk bridge or prove authentication works. Full Docker integration tests are run through `scripts/run_tests.sh tests/docker/` with `HERMES_TEST_IMAGE` pointing to the built image; the session only checked embedded provenance and basic Python runtime execution.
 
 ## 9. Observed failures and resolutions
 
