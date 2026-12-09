@@ -5,7 +5,6 @@ import { useI18n } from '@/i18n'
 import { usePortalShell } from '@/store/shell-variant'
 
 import { PageHeader } from '../redesign/page-header'
-import type { PageHeroArt } from '../redesign/page-hero'
 
 import { usePageFrameCopy } from './page-frame-copy'
 
@@ -26,8 +25,6 @@ export interface PageFrame {
   breadcrumb?: boolean
   /** The header carries a tab bar, underlined (`true`) or segmented. */
   tabs?: boolean | 'segmented'
-  /** The artwork band behind the top of the stage (PageHero). */
-  hero?: PageHeroArt
 }
 
 /** The routed pages whose frame differs from the plain one (a header at the stage inset). */
@@ -39,7 +36,7 @@ export function usePageFrame(kind: PageFrameKind): PageFrame {
   const copy = usePageFrameCopy()
 
   const frames: Record<PageFrameKind, PageFrame> = {
-    agent: { panel: t.simplifiedAgents.agents, breadcrumb: true, leading: true, tabs: 'segmented', hero: 'tide' },
+    agent: { panel: t.simplifiedAgents.agents, breadcrumb: true, leading: true, tabs: 'segmented' },
     agents: { title: t.profiles.title, description: copy.agentsDescription },
     capabilities: { title: 'Hermes Market', tabs: true },
     library: { title: t.simplifiedAgents.library, description: copy.libraryDescription, tabs: true },

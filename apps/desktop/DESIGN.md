@@ -1372,38 +1372,6 @@ inset; its sides keep `--page-content-inset` at least (16 on compact); the heade
 scroller ends `--portal-page-end-space` above the floor. Global Settings keeps its own frame
 (`--portal-settings-*`), and a conversation keeps the chat column.
 
-### Page hero (`app/redesign/page-hero.tsx`)
-
-A band of artwork behind the top of a page's stage that fades into the page. Three pages carry one:
-the agent page (`tide`, 18563:12658), Account & Plan (`stream`, 18563:12067) and Machines (`veil`,
-18563:12326); no other Settings page does. `<PageHero art="…" />` takes the art as a variant
-(`PageHeroArt`) and renders one decorative, `aria-hidden`, pointer-transparent box. Mount it as a
-child of the stage, after any page sidebar panel and before the header; the stage must be its
-containing block (`position: relative`: the agent page's `.agent-management`, Settings'
-`[data-slot='overlay-main']`, which takes `relative` only while it shows a band). The box sits at the
-stage's top from `--page-stage-nav` (0 where the page has none) at Figma's own geometry per art
-(`--page-hero-min-width`, the panel width Figma draws it on, and `--page-hero-height`). The band keeps
-that height on every stage (scaled in proportion it covered the whole page on a wide window) and a
-narrower stage crops it at the far side. On a wider one `stream`, a band across the top, stretches
-sideways; `tide` and `veil`, whose light is in the far top corner, stay Figma's size in that corner,
-clear of the page's column (`tide` fades its top line in over 6rem where its box starts). Its following siblings become `position: relative` so they paint over it. The page frame
-placeholder carries it too (`PageFrame.hero`), so it does not pop in when the page's code lands.
-
-Each art is two baked images in `src/assets/` (`page-hero-<art>-dark.avif`, `-light.avif`) with
-Figma's fade already in them, painted with one blend mode and nothing else: dark `screen`s a
-navy-on-black image (black is a no-op), light `multiply`s a tinted-on-white one (white is a no-op), so
-the band fades into whatever veil the stage paints. No mask, filter, gradient or fixed attachment at
-paint time; it sits still while the page scrolls, and scrolling over it measured no cost against the
-same page without it. `tide` is baked from the source image and Figma's mask (light: the art
-excluded from the panel, then lightened with the brand blue, divided back out of the light ground);
-`stream` and `veil` from Figma's own 2x renders of the panel's mask group with the panel's ground
-taken back out (inverse screen for dark, a divide for light, the light grain floor lifted), cropped
-where the art ends with a 48px fade. Keep each under ~150KB (tide 101/35KB, stream 50/16KB, veil
-42/52KB, dark/light). A new art is a new `PageHeroArt` value plus its geometry and two
-`--page-hero-art` rules in `page-hero.css`. A control drawn over the band needs a solid fill of its
-own: a translucent ink fill vanishes over the art's brightest part (the agent header's overflow
-button takes `--portal-surface-elevated`).
-
 A page whose header opens with an eyebrow line (the agent page) starts its stage at
 `--portal-page-eyebrow-top`, one eyebrow above `--portal-settings-top`, so its H1 lands where a
 Settings page title does; below wide both are the page top.

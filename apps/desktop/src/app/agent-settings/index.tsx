@@ -26,7 +26,6 @@ import { useSimplifiedAgents } from '../chat/sidebar/use-simplified-agents'
 import { Panel } from '../overlays/panel'
 import { PageBreadcrumb } from '../redesign/page-breadcrumb'
 import { PageHeader } from '../redesign/page-header'
-import { PageHero } from '../redesign/page-hero'
 import { PROFILES_ROUTE } from '../routes'
 import { SettingsOwnerContext, settingsScopeLabel } from '../settings/profile-scope'
 import type { SettingsPageProps } from '../settings/types'
@@ -330,7 +329,6 @@ function AgentSettingsContent({
           </>
         ) : (
           <>
-            <PageHero art="tide" />
             <PageHeader
               breadcrumb={<PageBreadcrumb items={breadcrumbItems} label={t.simplifiedAgents.agents} />}
               description={subpage?.description}
