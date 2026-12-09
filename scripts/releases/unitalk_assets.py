@@ -52,7 +52,7 @@ def main() -> None:
     parser.add_argument("--notes", required=True, type=Path)
     args = parser.parse_args()
     receipt = handoff.read_receipt(args.tag, args.commit, f"win32-{args.arch}", public_base=args.base)
-    body = add_installer_link(args.notes.read_text(encoding="utf-8"), receipt, args.tag, args.commit, args.arch, args.base)
+    body = add_installer_link(args.notes.read_text(encoding="utf-8-sig"), receipt, args.tag, args.commit, args.arch, args.base)
     row = receipt["files"][0]
     verify_public_size(r2.public_artifact_url(args.base, r2.staging_key_for(args.tag, row["path"])), row["size"])
     args.notes.write_text(body, encoding="utf-8")
