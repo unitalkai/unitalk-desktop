@@ -906,6 +906,7 @@ function ConfigSettingsInner({
                 ? agentRows[key]?.[1]
                 : undefined
           }
+          disabled={agentLayout && (key === 'stt.provider' || key === 'tts.provider')}
           enumOptions={
             key === 'tts.elevenlabs.voice_id'
               ? enumOptionsFor(key, getNested(config, key), config, elevenLabsVoiceOptions ?? undefined)
