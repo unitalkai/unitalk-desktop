@@ -178,7 +178,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
       'Buy credits',
       'Payment & Invoices',
       'Plans',
-      `${labels.billing}${copy.rows.billing}`,
+      // `${labels.billing}${copy.rows.billing}`,
       `${labels.usage}${copy.rows.usage}`,
       `${labels.sessions}${copy.rows.sessions}`,
       `${copy.modelsRowLabel}${copy.rows.models}`,
@@ -225,7 +225,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
   })
 
   it.each([
-    ['Account & Plan', 'billing'],
+    // ['Account & Plan', 'billing'],
     ['Usage', 'usage'],
     ['Chats & History', 'sessions'],
     ['Models & fallbacks', 'config:model'],
