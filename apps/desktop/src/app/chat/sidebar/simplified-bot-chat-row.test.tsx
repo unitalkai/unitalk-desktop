@@ -86,6 +86,15 @@ it('shows the Unitalk agent name for the default agent and uses it in the toast'
   expect(openRosterBot).toHaveBeenCalledWith(expect.objectContaining({ name: 'default' }), { label: 'med-inc' })
 })
 
+it('shows the Unitalk agent avatar for the default agent', () => {
+  const avatar = 'https://cdn.unitalk.ai/avatars/med-inc.png'
+  unitalkAgentName.value = 'med-inc'
+  unitalkAgentAvatar.value = avatar
+  const { container } = render(<SimplifiedBotChatRow agent={defaultAgent} />)
+
+  expect(container.querySelector('img')?.getAttribute('src')).toBe(avatar)
+})
+
 it('falls back to the passed label for the default agent without a Unitalk agent name', () => {
   render(<SimplifiedBotChatRow agent={defaultAgent} />)
   expect(screen.getByRole('button', { name: 'Unitalk' })).toBeTruthy()

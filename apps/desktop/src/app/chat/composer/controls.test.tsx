@@ -208,7 +208,7 @@ describe('redesigned composer footer', () => {
     status: 'idle' as const
   })
 
-  it('starts a voice conversation in one press from the wave icon beside the mic', () => {
+  it('starts a voice conversation in one press from the primary wave icon', () => {
     const onStart = vi.fn()
     renderControls({
       canSubmit: false,
@@ -218,11 +218,20 @@ describe('redesigned composer footer', () => {
       conversation: voiceConversation(onStart)
     })
 
-    expect((screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true)
+    // Empty draft: the primary is the wave, not a Send.
+    expect(screen.queryByRole('button', { name: 'Send' })).toBeNull()
 
     // A single press starts talking, without opening the voice menu.
     fireEvent.click(screen.getByRole('button', { name: 'Start voice conversation' }))
     expect(onStart).toHaveBeenCalledTimes(1)
+  })
+
+  it('turns the primary into Send once the draft has payload, keeping the mic beside it', () => {
+    renderControls({ hasComposerPayload: true, redesigned: true })
+
+    expect(screen.queryByRole('button', { name: 'Start voice conversation' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Send' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Voice dictation' })).toBeTruthy()
   })
 
   it('hides the mic menu trigger in the redesigned footer, keeping the direct controls', () => {
@@ -253,7 +262,7 @@ describe('redesigned composer footer', () => {
     expect(onDictate).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps the direct voice controls out of the width-constrained HUD', () => {
+  it('folds the direct voice controls into the HUD menu, keeping the primary wave', () => {
     $hudMode.set(true)
     renderControls({
       canSubmit: false,
@@ -263,8 +272,10 @@ describe('redesigned composer footer', () => {
       conversation: voiceConversation(vi.fn())
     })
 
-    expect(screen.queryByRole('button', { name: 'Start voice conversation' })).toBeNull()
+    // The direct dictation toggle folds into the menu; the primary itself is the
+    // wave in an empty draft, exactly as in classic.
     expect(screen.queryByRole('button', { name: 'Voice dictation' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Start voice conversation' })).toBeTruthy()
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Voice' }), { button: 0, ctrlKey: false })
     expect(screen.getByRole('menuitem', { name: 'Start voice conversation' })).toBeTruthy()
     // The dropdown keeps the dictation row for the folded layouts.

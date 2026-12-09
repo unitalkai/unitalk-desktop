@@ -208,31 +208,6 @@
   flex-wrap: wrap;
 }
 
-/* Send is a label plus the return glyph, tertiary until there is something
-   to send. */
-:root[data-shell='portal'] [data-redesigned-composer] .composer-send-label {
-  min-width: 0;
-  max-width: 100%;
-  height: var(--composer-control-size);
-  padding-inline: 0.25rem;
-  margin-inline-end: -0.25rem;
-  gap: 0.3125rem;
-  border-radius: var(--portal-radius-control);
-  color: var(--ui-text-primary);
-  font-size: var(--portal-type-meta-size);
-  font-weight: var(--portal-weight-regular);
-  line-height: 1.4;
-}
-
-:root[data-shell='portal'] [data-redesigned-composer] .composer-send-label:disabled {
-  color: var(--ui-text-tertiary);
-  opacity: 1;
-}
-
-:root[data-shell='portal'] [data-redesigned-composer] .composer-send-label .codicon {
-  color: var(--ui-text-tertiary);
-}
-
 /* Touch keeps its finger-sized lane, so the rows grow to fit it. */
 @media (hover: none), (pointer: coarse) {
   html[data-hermes-desktop-host='browser'][data-shell='portal'] [data-redesigned-composer] {

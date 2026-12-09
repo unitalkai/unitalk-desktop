@@ -7,7 +7,7 @@ import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { hostHas } from '@/lib/host-capabilities'
-import { Ear, EarOff, iconSize, Layers3, Loader2, Square } from '@/lib/icons'
+import { AudioLines, Ear, EarOff, iconSize, Layers3, Loader2, Square } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { recordAction } from '@/store/desktop-metrics'
 import { $hudMode, closeHud, resetHudLayout } from '@/store/hud'
@@ -22,7 +22,7 @@ import type { ConversationStatus } from './hooks/use-voice-conversation'
 import { ModelPill } from './model-pill'
 import { sendButtonDisabled } from './paused-reply'
 import { ReasoningPill } from './reasoning-pill'
-import { StartVoiceButton, StartVoiceIconButton } from './start-voice-button'
+import { StartVoiceButton } from './start-voice-button'
 import type { ChatBarState, VoiceStatus } from './types'
 import { VoiceFan } from './voice-fan'
 import { VoiceMenu } from './voice-menu'
@@ -116,19 +116,15 @@ export function ComposerControls({
   // else, which is the one thing that must survive every width.
   const foldedVoice = redesigned || hudMode || foldVoice
 
-  // The redesign gives dictation and voice conversation their own one-click
-  // controls, so neither costs "open the menu, pick the row". The mic menu is
-  // temporarily hidden in the redesigned footer; the HUD is a Spotlight-width
-  // bar and those narrow tiles fold for space, so they keep the menu-only path.
+  // The redesign promotes dictation and voice conversation to one-click controls,
+  // so neither costs "open the menu, pick the row". Dictation moves to the right
+  // cluster beside the primary action (see the render below); the HUD — a
+  // Spotlight-width bar — keeps the menu-only path, and narrow tiles fold for
+  // space into that same menu.
   const showDirectVoiceControls = redesigned && !hudMode
 
   const voiceControls = foldedVoice ? (
-    showDirectVoiceControls ? (
-      <>
-        <DictateButton disabled={disabled} onDictate={onDictate} state={state} voiceStatus={voiceStatus} />
-        <StartVoiceIconButton disabled={disabled} label={c.startVoice} onStart={conversation.onStart} />
-      </>
-    ) : (
+    showDirectVoiceControls ? null : (
       <VoiceMenu
         autoSpeak={autoSpeak}
         disabled={disabled}
@@ -178,6 +174,11 @@ export function ComposerControls({
           {redesigned && <span className="min-w-0 flex-1" />}
         </>
       )}
+      {/* The redesign moves dictation to the right cluster, beside the primary
+          action, instead of leaving it in the left voice group. */}
+      {showDirectVoiceControls ? (
+        <DictateButton disabled={disabled} onDictate={onDictate} state={state} voiceStatus={voiceStatus} />
+      ) : null}
       {renderSteerButton(busy, busyAction, onSteer, disabled, c.steer)}
       {showQueueButton ? (
         <Tip label={<TipKeybindLabel actionId="composer.queue" text={c.queueMessage} />} placement="control">
@@ -228,7 +229,10 @@ interface ComposerPrimaryActionProps {
   sendWhileDisabled?: boolean
 }
 
-/** Empty classic drafts start voice; an active turn stops only with no payload. */
+/** Empty drafts start voice; an active turn stops only with no payload. The
+ *  redesigned primary is one icon-only button wearing the solid CTA: a wave
+ *  that starts a voice conversation when the draft is empty, an up-arrow that
+ *  sends it once there is something to send. */
 function ComposerPrimaryAction({
   busy,
   canSubmit,
@@ -241,7 +245,28 @@ function ComposerPrimaryAction({
 }: ComposerPrimaryActionProps) {
   const { t } = useI18n()
 
-  if (!redesigned && !busy && !hasComposerPayload) {
+  if (!busy && !hasComposerPayload) {
+    if (redesigned) {
+      return (
+        <Tip label={t.composer.startVoice} placement="control">
+          <Button
+            aria-label={t.composer.startVoice}
+            className={PRIMARY_ICON_BTN}
+            disabled={disabled}
+            onClick={() => {
+              triggerHaptic('open')
+              recordAction('composer.voice', 'click')
+              onStartConversation()
+            }}
+            size="icon"
+            type="button"
+          >
+            <AudioLines className={iconSize.sm} />
+          </Button>
+        </Tip>
+      )
+    }
+
     return <StartVoiceButton disabled={disabled} label={t.composer.startVoice} onStart={onStartConversation} />
   }
 
@@ -252,19 +277,17 @@ function ComposerPrimaryAction({
     <Tip label={<TipKeybindLabel actionId="composer.send" text={label} />} placement="control">
       <Button
         aria-label={label}
-        className={redesigned ? 'composer-send-label' : PRIMARY_ICON_BTN}
+        className={PRIMARY_ICON_BTN}
         disabled={sendButtonDisabled(disabled, canSubmit, sendWhileDisabled)}
         onClick={() => recordAction(showStop ? 'composer.cancel' : 'composer.send', 'click')}
         onMouseDown={keepEditorFocus}
-        size={redesigned ? 'sm' : undefined}
+        size="icon"
         type="submit"
-        variant={redesigned ? 'ghost' : undefined}
       >
-        {redesigned && <span className="min-w-0 truncate">{label}</span>}
         {showStop ? (
           <span className="block size-2.5 rounded-[0.1875rem] bg-current" />
         ) : (
-          <Codicon name={redesigned ? 'newline' : 'arrow-up'} size={redesigned ? '1rem' : '0.875rem'} />
+          <Codicon name="arrow-up" size="0.875rem" />
         )}
       </Button>
     </Tip>

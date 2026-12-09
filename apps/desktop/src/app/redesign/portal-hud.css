@@ -26,16 +26,8 @@
   padding-block: 0;
 }
 
-/* One bar, so the model stays on it (composer/controls.tsx) and Send is its glyph alone: the
-   written label would take the room the message is typed in. Its name stays for assistive tech. */
-:root[data-shell='portal'] [data-hud-shell] [data-redesigned-composer] .composer-send-label > span {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+/* One bar, so the model stays on it (composer/controls.tsx); the primary action
+   is already an icon alone, so no HUD-only label treatment is needed. */
 
 /* Keep stage-only dock spacing, fade curtains, and vertical landing centering out of the
    chrome-free floating HUD bar. */
