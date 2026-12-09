@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { HermesGateway } from '@/hermes'
@@ -9,21 +9,19 @@ import { $profiles } from '@/store/profile'
 import type * as ProfileStore from '@/store/profile'
 import { resetUnitalkAgent } from '@/store/unitalk-agent'
 
-import type * as ProfileIdentity from './profile-identity'
 import { SettingsIdentityHeader } from './profile-identity'
 import { ProfileSettings } from './profile-settings'
 
 const mocks = vi.hoisted(() => ({
-  getAgentName: vi.fn(),
+  getAgentIdentity: vi.fn(),
   getClerkToken: vi.fn(),
-  readProfileAvatarFile: vi.fn(),
   refreshProfiles: vi.fn(),
   request: vi.fn()
 }))
 
 vi.mock('@/lib/clerk-session', () => ({ getClerkSessionToken: mocks.getClerkToken }))
 
-vi.mock('@/lib/unitalk-instance-api', () => ({ getUnitalkAgentName: mocks.getAgentName }))
+vi.mock('@/lib/unitalk-instance-api', () => ({ getUnitalkAgentIdentity: mocks.getAgentIdentity }))
 
 vi.mock('@/store/profile', async importOriginal => ({
   ...(await importOriginal<typeof ProfileStore>()),
@@ -39,11 +37,6 @@ vi.mock('@/store/gateway', async importOriginal => {
     $gateway: atom({ request: mocks.request } as unknown as HermesGateway)
   }
 })
-
-vi.mock('./profile-identity', async importOriginal => ({
-  ...(await importOriginal<typeof ProfileIdentity>()),
-  readProfileAvatarFile: mocks.readProfileAvatarFile
-}))
 
 const defaultProfile = {
   display_name: 'Lumi',
@@ -82,9 +75,8 @@ function signIn({ emailVerified = true }: { emailVerified?: boolean } = {}): voi
 }
 
 beforeEach(() => {
-  mocks.getAgentName.mockReset().mockResolvedValue(null)
+  mocks.getAgentIdentity.mockReset().mockResolvedValue({ avatar: null, name: null })
   mocks.getClerkToken.mockReset().mockResolvedValue('clerk-token')
-  mocks.readProfileAvatarFile.mockReset().mockResolvedValue('data:image/png;base64,AAAA')
   mocks.refreshProfiles.mockReset().mockResolvedValue([])
   mocks.request
     .mockReset()
@@ -110,7 +102,7 @@ describe('ProfileSettings', () => {
   })
 
   it('shows the Unitalk agent name in the sidebar header when the account has one', async () => {
-    mocks.getAgentName.mockResolvedValue('med-inc')
+    mocks.getAgentIdentity.mockResolvedValue({ avatar: null, name: 'med-inc' })
     render(<SettingsIdentityHeader />)
 
     await waitFor(() => expect(screen.getByText('med-inc')).toBeTruthy())
@@ -132,7 +124,7 @@ describe('ProfileSettings', () => {
   })
 
   it('shows the Unitalk agent name in a read-only name field', async () => {
-    mocks.getAgentName.mockResolvedValue('med-inc')
+    mocks.getAgentIdentity.mockResolvedValue({ avatar: null, name: 'med-inc' })
     render(<ProfileSettings />)
 
     const input = screen.getByLabelText(en.settings.identity.nameLabel) as HTMLInputElement
@@ -144,25 +136,18 @@ describe('ProfileSettings', () => {
   it('falls back to the local profile name when no Unitalk agent name is available', async () => {
     render(<SettingsIdentityHeader />)
 
-    await waitFor(() => expect(mocks.getAgentName).toHaveBeenCalled())
+    await waitFor(() => expect(mocks.getAgentIdentity).toHaveBeenCalled())
     expect(screen.getByText('Lumi')).toBeTruthy()
   })
 
-  it('uploads a chosen avatar through the profile asset RPC', async () => {
+  it('shows the Unitalk agent avatar in the profile avatar slot', async () => {
+    const avatar = 'https://cdn.unitalk.ai/avatars/med-inc.png'
+    mocks.getAgentIdentity.mockResolvedValue({ avatar, name: 'med-inc' })
     const { container } = render(<ProfileSettings />)
-    const input = container.querySelector('input[type="file"]') as HTMLInputElement
-    const file = new File(['avatar'], 'avatar.png', { type: 'image/png' })
 
-    fireEvent.change(input, { target: { files: [file] } })
-
-    await waitFor(() =>
-      expect(mocks.request).toHaveBeenCalledWith('profiles.set_asset', {
-        asset: 'avatar',
-        data: 'data:image/png;base64,AAAA',
-        name: 'default'
-      })
-    )
-    expect(mocks.readProfileAvatarFile).toHaveBeenCalledWith(file)
+    await waitFor(() => {
+      expect(container.querySelector('img')?.getAttribute('src')).toBe(avatar)
+    })
   })
 
   it('shows an unverified badge when the Clerk email is not verified', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { getUnitalkAgentName, UnitalkResponseError } from './unitalk-instance-api'
+import { getUnitalkAgentIdentity, UnitalkResponseError } from './unitalk-instance-api'
 
 function jsonFetcher(body: unknown, status = 200) {
   return vi.fn(
@@ -14,11 +14,16 @@ function jsonFetcher(body: unknown, status = 200) {
 
 const asFetch = (fetcher: ReturnType<typeof jsonFetcher>) => fetcher as unknown as typeof fetch
 
-describe('getUnitalkAgentName', () => {
-  it('reads the agent name with a Bearer session token, never cookies', async () => {
-    const fetcher = jsonFetcher({ instance: { agentName: '  med-inc  ' } })
+describe('getUnitalkAgentIdentity', () => {
+  it('reads the agent name and avatar with a Bearer session token, never cookies', async () => {
+    const fetcher = jsonFetcher({
+      instance: { agentAvatar: 'https://cdn.unitalk.ai/avatars/med-inc.png', agentName: '  med-inc  ' }
+    })
 
-    await expect(getUnitalkAgentName(asFetch(fetcher), 'token-1')).resolves.toBe('med-inc')
+    await expect(getUnitalkAgentIdentity(asFetch(fetcher), 'token-1')).resolves.toEqual({
+      avatar: 'https://cdn.unitalk.ai/avatars/med-inc.png',
+      name: 'med-inc'
+    })
 
     const [url, init] = fetcher.mock.calls[0]
 
@@ -30,28 +35,49 @@ describe('getUnitalkAgentName', () => {
     })
   })
 
-  it('returns null without a token', async () => {
-    const fetcher = jsonFetcher({ instance: { agentName: 'med-inc' } })
+  it('returns nulls without a token', async () => {
+    const fetcher = jsonFetcher({ instance: { agentAvatar: 'https://cdn.unitalk.ai/a.png', agentName: 'med-inc' } })
 
-    await expect(getUnitalkAgentName(asFetch(fetcher), null)).resolves.toBeNull()
+    await expect(getUnitalkAgentIdentity(asFetch(fetcher), null)).resolves.toEqual({ avatar: null, name: null })
     expect(fetcher).not.toHaveBeenCalled()
   })
 
-  it('returns null when the account has no instance or no agent name', async () => {
-    await expect(getUnitalkAgentName(asFetch(jsonFetcher({ instance: null })), 'token-1')).resolves.toBeNull()
+  it('returns null when the account has no instance or no agent identity', async () => {
+    await expect(getUnitalkAgentIdentity(asFetch(jsonFetcher({ instance: null })), 'token-1')).resolves.toEqual({
+      avatar: null,
+      name: null
+    })
     await expect(
-      getUnitalkAgentName(asFetch(jsonFetcher({ instance: { agentName: null } })), 'token-1')
-    ).resolves.toBeNull()
+      getUnitalkAgentIdentity(asFetch(jsonFetcher({ instance: { agentAvatar: null, agentName: null } })), 'token-1')
+    ).resolves.toEqual({ avatar: null, name: null })
   })
 
-  it('rejects a malformed agent name', async () => {
+  it('ignores a non-absolute or non-http avatar URL', async () => {
     await expect(
-      getUnitalkAgentName(asFetch(jsonFetcher({ instance: { agentName: 42 } })), 'token-1')
+      getUnitalkAgentIdentity(
+        asFetch(jsonFetcher({ instance: { agentAvatar: '/uploads/avatar.png', agentName: 'med-inc' } })),
+        'token-1'
+      )
+    ).resolves.toEqual({ avatar: null, name: 'med-inc' })
+    await expect(
+      getUnitalkAgentIdentity(
+        asFetch(jsonFetcher({ instance: { agentAvatar: 'javascript:alert(1)', agentName: 'med-inc' } })),
+        'token-1'
+      )
+    ).resolves.toEqual({ avatar: null, name: 'med-inc' })
+  })
+
+  it('rejects malformed agent fields', async () => {
+    await expect(
+      getUnitalkAgentIdentity(asFetch(jsonFetcher({ instance: { agentName: 42 } })), 'token-1')
+    ).rejects.toThrow('Invalid Hermes instance response')
+    await expect(
+      getUnitalkAgentIdentity(asFetch(jsonFetcher({ instance: { agentAvatar: 42, agentName: 'med-inc' } })), 'token-1')
     ).rejects.toThrow('Invalid Hermes instance response')
   })
 
   it('surfaces the Unitalk error message', async () => {
-    const error = await getUnitalkAgentName(
+    const error = await getUnitalkAgentIdentity(
       asFetch(jsonFetcher({ error: 'Instance not found' }, 404)),
       'token-1'
     ).catch((reason: unknown) => reason)

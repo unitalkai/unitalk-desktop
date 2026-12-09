@@ -3,7 +3,7 @@ import { atom } from 'nanostores'
 import { useEffect, useMemo } from 'react'
 
 import { BrandMark } from '@/components/brand-mark'
-import { useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
+import { useUnitalkAgentAvatar, useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
 import { useI18n } from '@/i18n'
 import { blobToDataUrl } from '@/lib/base64'
 import { $gateway } from '@/store/gateway'
@@ -166,8 +166,10 @@ export function SettingsIdentityHeader() {
   const { t } = useI18n()
   const profile = useDefaultProfile()
   const agentName = useUnitalkAgentName()
+  const agentAvatar = useUnitalkAgentAvatar()
   const name = agentName ?? (profile ? profileLabel(profile) : 'default')
-  const avatar = useProfileAvatar(profile?.name ?? 'default')
+  const profileAvatar = useProfileAvatar(profile?.name ?? 'default')
+  const avatar = agentAvatar ?? profileAvatar
 
   return (
     <div className="flex items-center gap-2.5 px-0.5 pb-2 pt-0.5">

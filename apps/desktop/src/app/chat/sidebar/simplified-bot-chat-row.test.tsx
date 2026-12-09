@@ -14,8 +14,12 @@ import { SimplifiedBotChatRow } from './simplified-bot-chat-row'
 vi.mock('@/plugins/hermes-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
 
 const unitalkAgentName = vi.hoisted(() => ({ value: null as null | string }))
+const unitalkAgentAvatar = vi.hoisted(() => ({ value: null as null | string }))
 
-vi.mock('@/hooks/use-unitalk-agent-name', () => ({ useUnitalkAgentName: () => unitalkAgentName.value }))
+vi.mock('@/hooks/use-unitalk-agent-name', () => ({
+  useUnitalkAgentAvatar: () => unitalkAgentAvatar.value,
+  useUnitalkAgentName: () => unitalkAgentName.value
+}))
 
 const agent = {
   id: 'remote-alpha',
@@ -41,6 +45,7 @@ const botMode = (status: PluginStatus) =>
 
 beforeEach(() => {
   unitalkAgentName.value = null
+  unitalkAgentAvatar.value = null
   botMode('loaded')
 })
 

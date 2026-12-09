@@ -1,20 +1,17 @@
 import { useStore } from '@nanostores/react'
-import { type ChangeEvent, useRef, useState } from 'react'
 
 import { BrandMark } from '@/components/brand-mark'
 import { Badge } from '@/components/ui/badge'
 import { Field } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
+import { useUnitalkAgentAvatar, useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
 import { useI18n } from '@/i18n'
-import { triggerHaptic } from '@/lib/haptics'
-import { AlertCircle, Check, Globe, Loader2, Mail, ShieldCheck, Upload, User } from '@/lib/icons'
+import { AlertCircle, Check, Globe, Mail, ShieldCheck, User } from '@/lib/icons'
 import { $clerkSession } from '@/store/clerk-session'
-import { notifyError } from '@/store/notifications'
 import { profileLabel } from '@/store/profile'
 
 import { SettingsContent } from './primitives'
-import { readProfileAvatarFile, uploadProfileAvatar, useDefaultProfile, useProfileAvatar } from './profile-identity'
+import { useDefaultProfile, useProfileAvatar } from './profile-identity'
 
 export function ProfileSettings() {
   const { t } = useI18n()
@@ -24,39 +21,10 @@ export function ProfileSettings() {
   const profileName = profile?.name ?? 'default'
   const currentName = profile ? profileLabel(profile) : 'default'
   const agentName = useUnitalkAgentName()
+  const agentAvatar = useUnitalkAgentAvatar()
   const displayedName = agentName ?? currentName
-  const avatar = useProfileAvatar(profileName)
-  const [uploading, setUploading] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement | null>(null)
-
-  const handleAvatarClick = () => {
-    if (!uploading) {
-      fileInputRef.current?.click()
-    }
-  }
-
-  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-
-    if (!file) {
-      return
-    }
-
-    setUploading(true)
-
-    try {
-      await uploadProfileAvatar(profileName, await readProfileAvatarFile(file))
-      triggerHaptic('success')
-    } catch (error) {
-      notifyError(error, copy.avatarUploadFailed)
-    } finally {
-      setUploading(false)
-
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ''
-      }
-    }
-  }
+  const profileAvatar = useProfileAvatar(profileName)
+  const avatar = agentAvatar ?? profileAvatar
 
   const user = clerk.user
   const userFullName = user?.fullName ?? user?.username ?? '—'
@@ -69,35 +37,17 @@ export function ProfileSettings() {
       <div className="mx-auto grid w-full max-w-4xl gap-8">
         <section>
           <div className="flex items-center gap-6">
-            <button
-              aria-busy={uploading}
+            <span
               aria-label={copy.avatarAlt}
-              className="group relative size-20 shrink-0 overflow-hidden rounded-2xl border border-(--ui-stroke-tertiary) bg-(--ui-bg-quaternary)"
-              disabled={uploading}
-              onClick={handleAvatarClick}
-              type="button"
+              className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-(--ui-stroke-tertiary) bg-(--ui-bg-quaternary)"
+              role="img"
             >
               {avatar ? (
                 <img alt="" className="size-full object-cover" src={avatar} />
               ) : (
                 <BrandMark className="size-20" />
               )}
-              <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-focus-visible:opacity-100 group-hover:opacity-100">
-                {uploading ? (
-                  <Loader2 className="size-5 animate-spin text-white" />
-                ) : (
-                  <Upload className="size-5 text-white" />
-                )}
-              </span>
-            </button>
-            <input
-              accept="image/png,image/jpeg,image/webp"
-              className="hidden"
-              disabled={uploading}
-              onChange={handleFileChange}
-              ref={fileInputRef}
-              type="file"
-            />
+            </span>
             <div className="min-w-0 flex-1">
               <Field htmlFor="settings-profile-name" label={copy.nameLabel}>
                 <Input
@@ -109,11 +59,6 @@ export function ProfileSettings() {
                   value={displayedName}
                 />
               </Field>
-              {uploading && (
-                <p className="mt-1.5 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
-                  {copy.uploading}
-                </p>
-              )}
             </div>
           </div>
         </section>

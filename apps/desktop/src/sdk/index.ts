@@ -541,6 +541,10 @@ export const host = {
      *  the presentation name of the `default` profile. Null while signed out
      *  or still loading. */
     unitalkAgentName: readonlyAtom<null | string>(computed($unitalkAgent, state => state.name)),
+    /** Signed-in Unitalk agent avatar URL (`/api/instance` → `instance.agentAvatar`),
+     *  the presentation avatar of the `default` profile. Null while signed out,
+     *  still loading, or absent. */
+    unitalkAgentAvatar: readonlyAtom<null | string>(computed($unitalkAgent, state => state.avatar)),
     /** Window geometry ({ width, height, narrow }). */
     viewport: readonlyAtom<ViewportRect>($viewport)
   },
@@ -555,8 +559,8 @@ export const host = {
   notify,
   notifyError,
 
-  /** Re-fetch the signed-in Unitalk agent name (`/api/instance`); in-flight
-   *  reads are shared. Resolves when settled, never throws. */
+  /** Re-fetch the signed-in Unitalk agent identity (name and avatar) from
+   *  `/api/instance`; in-flight reads are shared. Resolves when settled, never throws. */
   refreshUnitalkAgent: () => refreshUnitalkAgent(),
 
   // NOTE: every host door is async-safe — wrapped so a sync throw from an

@@ -18,7 +18,7 @@ import { PathText } from '@/components/ui/path-text'
 import { RowButton } from '@/components/ui/row-button'
 import { CountSkeleton } from '@/components/ui/skeleton'
 import type { CronJob, MessagingPlatformsResponse } from '@/hermes'
-import { useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
+import { useUnitalkAgentAvatar, useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
 import { platformStatusTone } from '@/lib/platform-status'
@@ -344,11 +344,15 @@ function AgentManagementHeader({ gateway, onOpenChat, owner, profile }: AgentMan
   // The default profile's real identity is the signed-in Unitalk agent name the
   // sidebar and Settings already show, not the generic "Unitalk" placeholder.
   const signedInName = useUnitalkAgentName()
+  const agentAvatar = useUnitalkAgentAvatar()
+
   const title = profile
     ? normalizeProfileKey(profile.name) === 'default' && signedInName
       ? signedInName
       : settingsScopeLabel(profile)
     : owner.profile
+
+  const leadingImage = normalizeProfileKey(profile?.name ?? owner.profile) === 'default' ? agentAvatar : null
 
   return (
     <PageHeader
@@ -373,6 +377,7 @@ function AgentManagementHeader({ gateway, onOpenChat, owner, profile }: AgentMan
         <AgentOrb
           className="agent-management-avatar"
           connectionId={owner.connectionId}
+          image={leadingImage ?? undefined}
           profile={owner.profile}
           size={56}
         />
