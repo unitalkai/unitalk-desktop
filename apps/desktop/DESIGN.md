@@ -963,14 +963,14 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 
 | Token | Dark | Light | Note |
 |---|---|---|---|
-| `--portal-font-display` | `var(--dt-font-chosen, 'Oswald'), var(--dt-font-sans)` | ″ | H1, panel, dialog and drawer titles, the wordmark. |
-| `--portal-font-body` | `var(--dt-font-chosen, 'Mona Sans'), var(--dt-font-sans)` | ″ | Every other line of UI. |
+| `--portal-font-display` | `var(--dt-font-sans)` | ″ | H1, panel, dialog and drawer titles, the wordmark. |
+| `--portal-font-body` | `var(--dt-font-sans)` | ″ | Every other line of UI. |
 | `--portal-font-mono` | `var(--dt-font-mono)` | ″ | Raw data only: code, paths, ids, slugs and backend output, where columns and glyph shapes carry meaning. The theme's mono, the bundled JetBrains Mono standing in for Aeonik Fono. |
 | `--portal-font-signal` | `var(--dt-font-chosen, var(--dt-font-mono)), var(--dt-font-mono)` | ″ | Signal text drawn in the mono face (Figma's Nous/Uppercase and Nous/Metadata: tags, statuses, eyebrows, keycaps, captions, status-bar chips, an agent's own words). It is read, not parsed, so a chosen font leads it too; without one it is the mono face Figma draws. |
 | `--portal-type-display-xl-size` | `2.5rem` | ″ | Page H1, agent name (1036:7378). |
 | `--portal-type-display-lg-size` | `1.875rem` | ″ | Panel title, sub-page H2, dialog and drawer title (1036:7476, 1038:7797). |
 | `--portal-type-display-md-size` | `2.25rem` | ″ | Messaging platform drawer title (HADESK-411, Figma 2937:10668: Oswald Light 36/44). |
-| `--portal-type-display-sm-size` | `1.25rem` | ″ | Global nav brand mark (HADESK-265 / Figma 2659:20401: Oswald Light 20/24, -1%). |
+| `--portal-type-display-sm-size` | `1.25rem` | ″ | Global nav brand mark (HADESK-265 / Figma 2659:20401: 20/24, -1%). |
 | `--portal-type-section-size` | `0.875rem` | ″ | Section heading, stat value (1036:7481). |
 | `--portal-type-body-size` | `0.875rem` | ″ | Row label, button, tab, input value (label 500, body 400); a dialog's body, its field labels and its lists (design review 2026-11-17: 14px body in the redesign). |
 | `--portal-type-ui-size` | `0.875rem` | ″ | Nav row, sidebar row, menu item, description. Figma draws 13px (1036:7410); the designer asked for 14 after seeing it in the app (2026-11-13). |
@@ -983,22 +983,23 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-type-caption-size` | `0.75rem` | ″ | UPPERCASE group labels, table headers, stat labels, menu labels (1036:7408). |
 | `--portal-type-chip-size` | `0.75rem` | ″ | UPPERCASE DEFAULT / RUNNING / EMPTY chips (1036:7318). |
 | `--portal-type-field-touch-min` | `16px` | ″ | The smallest text a field may use on a coarse pointer in the browser: iOS Safari zooms into any focused field under 16px (px, not rem: the zoom rule reads CSS pixels). |
-| `--portal-settings-h1-line` | `3rem` | ″ | Global Settings (16292:16447): the H1 at Figma's display tracking (Oswald ExtraLight); row labels in the 14px body; descriptions in Mona Sans (the mono face is for raw data only). |
+| `--portal-settings-h1-line` | `3rem` | ″ | Global Settings (16292:16447): the H1 at the theme's display tracking; row labels in the 14px body; descriptions in the body face (the mono face is for raw data only). |
 | `--portal-settings-h1-tracking` | `var(--portal-tracking-title)` | ″ |  |
 | `--portal-settings-row-label-size` | `0.875rem` | ″ |  |
 | `--portal-settings-row-label-line` | `1.4` | ″ |  |
 | `--portal-settings-section-line` | `1.25rem` | ″ | Section heads: Nous/Compact SemiBold on a 20px line, at the UI step (Figma's 13 drawn at 14). |
 | `--portal-settings-meta-font` | `var(--portal-font-body)` | ″ |  |
-| `--portal-weight-display` | `400` | ″ | Weights (HADESK-332): Oswald display headers stay Regular 400; Mona Sans shifts up one step (400 -> 500, 500 -> 600, 600/700 unchanged) for legibility on dark surfaces. |
-| `--portal-weight-light` | `300` | ″ |  |
-| `--portal-weight-regular` | `500` | ″ |  |
-| `--portal-weight-medium` | `600` | ″ |  |
+| `--portal-weight-display` | `600` | ″ | Weights: display titles read at SemiBold in the theme's system face (the old shell's weight), Body Regular 400, UI Medium 500, SemiBold 600. |
+| `--portal-weight-extralight` | `600` | ″ |  |
+| `--portal-weight-light` | `600` | ″ |  |
+| `--portal-weight-regular` | `400` | ″ |  |
+| `--portal-weight-medium` | `500` | ″ |  |
 | `--portal-weight-semibold` | `600` | ″ |  |
-| `--font-weight-normal` | `500` | ″ |  |
-| `--font-weight-medium` | `600` | ″ |  |
-| `--portal-tracking-title` | `-1px` | ″ | Tracking per role: display headers take -1px (HADESK-332), small UI opens up, captions and chips open most. |
-| `--portal-tracking-overview` | `-1px` | ″ |  |
-| `--portal-tracking-display` | `-1px` | ″ |  |
+| `--font-weight-normal` | `400` | ″ |  |
+| `--font-weight-medium` | `500` | ″ |  |
+| `--portal-tracking-title` | `-0.02em` | ″ | Tracking per role: page titles tighten a hair, other display titles do the same, small UI opens up, captions and chips open most. |
+| `--portal-tracking-overview` | `-0.03em` | ″ |  |
+| `--portal-tracking-display` | `-0.01em` | ″ |  |
 | `--portal-tracking-ui` | `0.01em` | ″ |  |
 | `--portal-tracking-chip` | `0.04em` | ″ |  |
 | `--portal-tracking-caption` | `0.06em` | ″ |  |
@@ -1072,9 +1073,11 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-panel-title-inset` | `1.875rem` | ″ |  |
 | `--portal-panel-title-line` | `2.25rem` | ″ |  |
 | `--portal-panel-first-row` | `7.625rem` | ″ |  |
-| `--portal-settings-column` | `40rem` | ″ | Global Settings ("Prod - Desktop" 06 · Settings/Account, Panel/flexible 16292:16447) and shared page cards (HADESK-379): a 640px column centred in the stage, its header 48px under the stage's top (HADESK-387: the same top as every page), or the page top less the breadcrumb band when a subpage shows one; every card bleeds 24px (16px under 640px) past the text edge with 8px block padding, and rows pad 12px top and bottom with no side padding so every page shares one text edge. `(min-width: 1440px)`: `52rem`; `(min-width: 1760px)`: `58rem`. |
-| `--portal-settings-top` | `3rem` | ″ | `(max-width: 1023.98px)`: `var(--portal-page-top)`. |
-| `--portal-settings-inset` | `1.5rem` | ″ | `(max-width: 639.98px)`: `1rem`. |
+| `--portal-settings-column` | `58rem` | ″ | Global Settings ("Prod - Desktop" 06 · Settings/Account, Panel/flexible 16292:16447): one 58rem cap (the widest the column grows to), centred in the stage while the stage is wider than it and filling the stage minus the page pad below that; the header 104px under the stage's top; the header, section heads and card rows share a 32px text inset; cards pad 16px over and under their rows, rows 12px. |
+| `--portal-settings-page-pad` | `1rem` | ″ | The floor between the stage's edge and a settings card on narrow stages. |
+| `--portal-settings-top` | `6.5rem` | ″ | `(max-width: 1023.98px)`: `var(--portal-page-top)`. |
+| `--portal-page-eyebrow-top` | `max(var(--portal-page-top), calc(var(--portal-settings-top) - 1.25rem))` | ″ | A page whose header opens with an eyebrow line (the agent page, 18563:12658) starts that line one eyebrow (a 16px line and its 4px gap) above the Settings top, so its H1 lands where a Settings page's does; below wide it is the page top, as Settings' is. |
+| `--portal-settings-inset` | `2rem` | ″ | `(max-width: 639.98px)`: `1rem`. |
 | `--portal-card-pad-block` | `0.5rem` | ″ |  |
 | `--portal-settings-card-pad` | `1rem` | ″ |  |
 | `--portal-settings-row-pad` | `0.75rem` | ″ |  |
