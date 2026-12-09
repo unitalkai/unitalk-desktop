@@ -111,7 +111,7 @@ jobs:
   windows-x64:
     name: Signed Windows x64
     needs: image
-    runs-on: blacksmith-32vcpu-windows-2025
+    runs-on: [self-hosted, Windows, X64, unitalk-win-x64]
     environment: release-signing
     timeout-minutes: 900
     permissions:
@@ -198,7 +198,7 @@ jobs:
   windows-arm64:
     name: Signed Windows ARM64
     needs: image
-    runs-on: windows-latest-32-arm-core
+    runs-on: [self-hosted, Windows, ARM64, unitalk-win-arm64]
     environment: release-signing
     timeout-minutes: 900
     permissions:

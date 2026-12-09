@@ -17,8 +17,8 @@ the already published image or release. These are manual downloads: this policy 
 the Windows App Installer feed or publish to the Microsoft Store. It does not build macOS.
 Existing installations will display their installed client version until they are updated.
 
-The workflow uses the existing `unitalk-azure`, `blacksmith-32vcpu-windows-2025`, and
-`windows-latest-32-arm-core` runner labels, the `container-publish` and `release-signing`
+The workflow uses the `unitalk-azure`, `unitalk-win-x64`, and `unitalk-win-arm64`
+runner labels, the `container-publish` and `release-signing`
 environments, the existing Azure OIDC registry and signing configuration, and the R2 credentials
 and public URL in `release-signing`. The Windows jobs require native runners of their respective
 architectures. Verify runner availability and signing permissions before activation. Other GitHub workflows can be disabled in the Actions
