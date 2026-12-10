@@ -268,11 +268,19 @@ describe('host.state.unitalkAgentName', () => {
     resetUnitalkAgent()
   })
 
-  it('mirrors the signed-in Unitalk agent name from the store', () => {
-    $unitalkAgent.set({ error: null, name: null, status: 'loading' })
+  it('mirrors the signed-in Unitalk agent identity from the store', () => {
+    $unitalkAgent.set({ avatar: null, error: null, language: null, name: null, status: 'loading' })
     expect(host.state.unitalkAgentName.get()).toBeNull()
+    expect(host.state.unitalkAgentAvatar.get()).toBeNull()
 
-    $unitalkAgent.set({ error: null, name: 'med-inc', status: 'ready' })
+    $unitalkAgent.set({
+      avatar: 'https://cdn.unitalk.ai/avatars/med-inc.png',
+      error: null,
+      language: 'fr',
+      name: 'med-inc',
+      status: 'ready'
+    })
     expect(host.state.unitalkAgentName.get()).toBe('med-inc')
+    expect(host.state.unitalkAgentAvatar.get()).toBe('https://cdn.unitalk.ai/avatars/med-inc.png')
   })
 })

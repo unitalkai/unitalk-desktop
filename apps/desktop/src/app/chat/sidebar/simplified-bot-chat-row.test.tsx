@@ -16,8 +16,12 @@ import { SimplifiedBotChatRow } from './simplified-bot-chat-row'
 vi.mock('@/plugins/hermes-bots/roster-actions', () => ({ openRosterBot: vi.fn(async () => true) }))
 
 const unitalkAgentName = vi.hoisted(() => ({ value: null as null | string }))
+const unitalkAgentAvatar = vi.hoisted(() => ({ value: null as null | string }))
 
-vi.mock('@/hooks/use-unitalk-agent-name', () => ({ useUnitalkAgentName: () => unitalkAgentName.value }))
+vi.mock('@/hooks/use-unitalk-agent-name', () => ({
+  useUnitalkAgentAvatar: () => unitalkAgentAvatar.value,
+  useUnitalkAgentName: () => unitalkAgentName.value
+}))
 
 const agent = {
   id: 'remote-alpha',
@@ -43,6 +47,7 @@ const botMode = (status: PluginStatus) =>
 
 beforeEach(() => {
   unitalkAgentName.value = null
+  unitalkAgentAvatar.value = null
   botMode('loaded')
 })
 
@@ -82,6 +87,15 @@ it('shows the Unitalk agent name for the default agent and uses it in the toast'
   const row = screen.getByRole('button', { name: 'med-inc' })
   fireEvent.click(row)
   expect(openRosterBot).toHaveBeenCalledWith(expect.objectContaining({ name: 'default' }), { label: 'med-inc' })
+})
+
+it('shows the Unitalk agent avatar for the default agent', () => {
+  const avatar = 'https://cdn.unitalk.ai/avatars/med-inc.png'
+  unitalkAgentName.value = 'med-inc'
+  unitalkAgentAvatar.value = avatar
+  const { container } = render(<SimplifiedBotChatRow agent={defaultAgent} />)
+
+  expect(container.querySelector('img')?.getAttribute('src')).toBe(avatar)
 })
 
 it('falls back to the passed label for the default agent without a Unitalk agent name', () => {

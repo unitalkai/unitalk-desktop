@@ -136,13 +136,39 @@ export async function getUnitalkInstance(fetcher: typeof fetch, signal: AbortSig
   return { ...account, origin: instanceOrigin(instance.webDomain), ready: true }
 }
 
-export async function getUnitalkAgentName(
+export interface UnitalkAgentIdentity {
+  avatar: null | string
+  language: null | string
+  name: null | string
+}
+
+function agentAvatarUrl(value: unknown): null | string {
+  if (typeof value !== 'string') {
+    return null
+  }
+
+  const trimmed = value.trim()
+
+  if (!trimmed) {
+    return null
+  }
+
+  try {
+    const url = new URL(trimmed)
+
+    return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null
+  } catch {
+    return null
+  }
+}
+
+export async function getUnitalkAgentIdentity(
   fetcher: typeof fetch,
   token: string | null,
   signal?: AbortSignal
-): Promise<null | string> {
+): Promise<UnitalkAgentIdentity> {
   if (!token) {
-    return null
+    return { avatar: null, language: null, name: null }
   }
 
   const { instance } = await requestJson(fetcher, new URL('/api/instance', UNITALK_ORIGIN), signal, {
@@ -151,16 +177,26 @@ export async function getUnitalkAgentName(
   })
 
   if (instance == null) {
-    return null
+    return { avatar: null, language: null, name: null }
   }
 
-  if (!isRecord(instance) || (instance.agentName != null && typeof instance.agentName !== 'string')) {
+  if (
+    !isRecord(instance) ||
+    (instance.agentName != null && typeof instance.agentName !== 'string') ||
+    (instance.agentAvatar != null && typeof instance.agentAvatar !== 'string') ||
+    (instance.agentLanguage != null && typeof instance.agentLanguage !== 'string')
+  ) {
     throw new Error('Invalid Hermes instance response')
   }
 
   const name = typeof instance.agentName === 'string' ? instance.agentName.trim() : ''
+  const language = typeof instance.agentLanguage === 'string' ? instance.agentLanguage.trim() : ''
 
-  return name || null
+  return {
+    avatar: agentAvatarUrl(instance.agentAvatar),
+    language: language || null,
+    name: name || null
+  }
 }
 
 export async function initializeUnitalkInstance(

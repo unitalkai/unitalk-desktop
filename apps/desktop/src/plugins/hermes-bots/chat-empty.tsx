@@ -72,6 +72,7 @@ export function BotChatEmpty({ sessionId }: { sessionId: string }) {
   // the one the sidebar and Settings already show. Load it here so an empty
   // default chat names the agent, not the generic placeholder.
   const agentName = useValue(host.state.unitalkAgentName)
+  const agentAvatar = useValue(host.state.unitalkAgentAvatar)
   const bot = botForChat(roster, sessionId)
   const isDefaultProfile = (bot?.name ?? '').trim().toLowerCase() === 'default'
 
@@ -94,6 +95,9 @@ export function BotChatEmpty({ sessionId }: { sessionId: string }) {
   // Same rule the rows use: keep a real photo or pet, drop the SVG backfill so
   // the math face can animate.
   const photo = Boolean(image && !isBackfilledFacePng(image))
+  // The `default` profile's face is the signed-in Unitalk agent avatar when the
+  // backend has one; otherwise it falls back to the bot's own appearance.
+  const badgeImage = isDefaultProfile && agentName && agentAvatar ? agentAvatar : photo ? image : null
 
   return (
     <div
@@ -110,7 +114,7 @@ export function BotChatEmpty({ sessionId }: { sessionId: string }) {
         <div className="flex justify-center" style={{ marginBottom: FACE_GAP }}>
           <BotBadge
             color={avatarColor(color, bot.name)}
-            image={photo ? image : null}
+            image={badgeImage}
             mood="idle"
             name={bot.name}
             shape={shape}

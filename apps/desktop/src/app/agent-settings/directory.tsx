@@ -11,6 +11,7 @@ import { Codicon } from '@/components/ui/codicon'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { ErrorState } from '@/components/ui/error-state'
 import { SearchField } from '@/components/ui/search-field'
+import { useUnitalkAgentAvatar } from '@/hooks/use-unitalk-agent-name'
 import { useI18n } from '@/i18n'
 import { ChevronDown } from '@/lib/icons'
 import { $lastRoster } from '@/plugins/hermes-bots/data'
@@ -131,6 +132,7 @@ function AgentRows({ agents, isDefault, selected }: AgentRowsProps) {
   const { t } = useI18n()
   const navigate = useNavigate()
   const { search } = useLocation()
+  const agentAvatar = useUnitalkAgentAvatar()
 
   return (
     <PageSidebarList>
@@ -142,7 +144,12 @@ function AgentRows({ agents, isDefault, selected }: AgentRowsProps) {
           key={agent.id}
           onClick={() => navigate(agentTabHref(agent, search))}
         >
-          <AgentOrb connectionId={agent.connectionId} profile={agent.profile} size={24} />
+          <AgentOrb
+            connectionId={agent.connectionId}
+            image={isDefault(agent) ? (agentAvatar ?? undefined) : undefined}
+            profile={agent.profile}
+            size={24}
+          />
           <span className="min-w-0 flex-1 truncate">{agent.label}</span>
           {isDefault(agent) && <span className="agent-management-default">{t.profiles.defaultBadge}</span>}
         </PageSidebarRow>
@@ -191,6 +198,7 @@ function AgentDirectoryGrid({ agents, isDefault, onNewSection }: AgentDirectoryG
   const { t } = useI18n()
   const navigate = useNavigate()
   const { search } = useLocation()
+  const agentAvatar = useUnitalkAgentAvatar()
 
   return (
     <PageCard>
@@ -216,7 +224,12 @@ function AgentDirectoryGrid({ agents, isDefault, onNewSection }: AgentDirectoryG
               }
               type="button"
             >
-              <AgentOrb connectionId={agent.connectionId} profile={agent.profile} size={50} />
+              <AgentOrb
+                connectionId={agent.connectionId}
+                image={defaultAgent ? (agentAvatar ?? undefined) : undefined}
+                profile={agent.profile}
+                size={50}
+              />
               <span className="agent-directory-card-copy">
                 <span className="agent-directory-card-name">{agent.label}</span>
                 <span className="agent-directory-card-meta">{subtitle}</span>

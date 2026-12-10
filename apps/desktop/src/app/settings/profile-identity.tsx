@@ -3,16 +3,13 @@ import { atom } from 'nanostores'
 import { useEffect, useMemo } from 'react'
 
 import { BrandMark } from '@/components/brand-mark'
-import { useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
+import { useUnitalkAgentAvatar, useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
 import { useI18n } from '@/i18n'
-import { blobToDataUrl } from '@/lib/base64'
 import { $gateway } from '@/store/gateway'
 import { $profiles, normalizeProfileKey, profileLabel, refreshProfiles } from '@/store/profile'
 import type { ProfileInfo } from '@/types/hermes'
 
 const AVATAR_MISS_TTL_MS = 30_000
-const AVATAR_EDGE = 256
-const MAX_AVATAR_FILE_BYTES = 15_000_000
 
 interface ProfileAvatarEntry {
   at: number
@@ -91,64 +88,6 @@ export async function loadProfileAvatar(
   return url
 }
 
-export async function uploadProfileAvatar(name: string, data: string): Promise<void> {
-  const gateway = $gateway.get()
-
-  if (!gateway) {
-    throw new Error('Gateway is not connected')
-  }
-
-  const res = await gateway.request<{ ok?: boolean }>('profiles.set_asset', {
-    asset: 'avatar',
-    data,
-    name
-  })
-
-  if (res?.ok === false) {
-    throw new Error('Avatar upload failed')
-  }
-
-  writeProfileAvatarUrl(name, data)
-}
-
-function squareAvatarDataUrl(dataUrl: string, edge: number): Promise<string> {
-  return new Promise(resolve => {
-    const img = new Image()
-
-    img.onload = () => {
-      try {
-        const canvas = document.createElement('canvas')
-        canvas.width = edge
-        canvas.height = edge
-        const ctx = canvas.getContext('2d')
-
-        if (!ctx) {
-          resolve(dataUrl)
-
-          return
-        }
-
-        const side = Math.min(img.width, img.height)
-        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, edge, edge)
-        resolve(canvas.toDataURL('image/png'))
-      } catch {
-        resolve(dataUrl)
-      }
-    }
-
-    img.onerror = () => resolve(dataUrl)
-    img.src = dataUrl
-  })
-}
-
-export async function readProfileAvatarFile(file: File): Promise<string> {
-  if (file.size > MAX_AVATAR_FILE_BYTES) {
-    throw new Error('Image too large (max 15MB)')
-  }
-
-  return squareAvatarDataUrl(await blobToDataUrl(file), AVATAR_EDGE)
-}
-
 export function useProfileAvatar(name: null | string): null | string {
   const avatars = useStore($profileAvatars)
   const key = name ? normalizeProfileKey(name) : null
@@ -166,8 +105,10 @@ export function SettingsIdentityHeader() {
   const { t } = useI18n()
   const profile = useDefaultProfile()
   const agentName = useUnitalkAgentName()
+  const agentAvatar = useUnitalkAgentAvatar()
   const name = agentName ?? (profile ? profileLabel(profile) : 'default')
-  const avatar = useProfileAvatar(profile?.name ?? 'default')
+  const profileAvatar = useProfileAvatar(profile?.name ?? 'default')
+  const avatar = agentAvatar ?? profileAvatar
 
   return (
     <div className="flex items-center gap-2.5 px-0.5 pb-2 pt-0.5">
