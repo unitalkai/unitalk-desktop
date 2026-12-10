@@ -84,7 +84,7 @@ plugins:
 model:
   # Default model to use (can be overridden with --model flag)
   # Both "default" and "model" work as the key name here.
-  default: "deepseek-v4.1-flash"
+  default: "gpt-6-luna"
   api_mode: chat_completions
   provider_name: litellm-unitalk
   
@@ -1881,6 +1881,8 @@ stt:
 tts:
   provider: openai
   speed: "1.0"
+  openai:
+    base_url: "https://llmgateway.unitalk.ai/v1"
   edge:
     voice: fr-FR-VivienneMultilingualNeural
 #
