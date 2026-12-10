@@ -8,10 +8,13 @@ const copy = {
   organization: 'Organization'
 }
 
-function build(openOrganizationProfile = vi.fn()) {
+function build(isActive = false) {
+  const openOrganizationProfile = vi.fn()
+  const openOrganizationSettings = vi.fn()
   return {
-    group: organizationNavGroup({ copy, openOrganizationProfile }),
-    openOrganizationProfile
+    group: organizationNavGroup({ copy, isActive, openOrganizationProfile, openOrganizationSettings }),
+    openOrganizationProfile,
+    openOrganizationSettings
   }
 }
 
@@ -25,12 +28,21 @@ describe('organizationNavGroup', () => {
     expect(group.children?.map(child => child.label)).toEqual(['General info', 'Members'])
   })
 
-  it('opens the organization profile from General info', () => {
-    const { group, openOrganizationProfile } = build()
+  it('navigates to native organization settings from General info', () => {
+    const { group, openOrganizationProfile, openOrganizationSettings } = build()
 
     group.children?.[0].onSelect()
 
-    expect(openOrganizationProfile).toHaveBeenCalledWith()
+    expect(openOrganizationSettings).toHaveBeenCalledOnce()
+    expect(openOrganizationProfile).not.toHaveBeenCalled()
+  })
+
+  it('selects General info when the organization route is active', () => {
+    const { group } = build(true)
+
+    expect(group.active).toBe(true)
+    expect(group.children?.[0].active).toBe(true)
+    expect(group.children?.[1].active).toBe(false)
   })
 
   it('opens the members page from Members', () => {

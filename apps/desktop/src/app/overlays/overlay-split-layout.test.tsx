@@ -254,6 +254,8 @@ it('toggles a page-less organization group in the narrow menu without navigating
     { active: true, id: 'general', label: 'General', icon: Settings2, onSelect: vi.fn() },
     organizationNavGroup({
       copy: { general: 'General info', members: 'Members', organization: 'Organization' },
+      isActive: false,
+      openOrganizationSettings: vi.fn(),
       openOrganizationProfile: openOrganization
     })
   ]

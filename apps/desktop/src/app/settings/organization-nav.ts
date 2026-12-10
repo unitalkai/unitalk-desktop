@@ -13,25 +13,27 @@ interface OrganizationNavCopy {
 
 interface OrganizationNavOptions {
   copy: OrganizationNavCopy
+  isActive: boolean
+  openOrganizationSettings: () => void
   openOrganizationProfile: (startPath?: string) => void
 }
 
-/**
- * Settings ▸ Organization: a nav-only group (no page of its own). Its two
- * children open Clerk's organization-profile modal instead of navigating —
- * "General info" at the default page, "Members" at the members sub-page.
- * The group is shown only while an organization is active; see SettingsView.
- */
-export function organizationNavGroup({ copy, openOrganizationProfile }: OrganizationNavOptions): OverlayNavGroup {
+/** General information is native; Members still opens Clerk's profile modal. */
+export function organizationNavGroup({
+  copy,
+  isActive,
+  openOrganizationSettings,
+  openOrganizationProfile
+}: OrganizationNavOptions): OverlayNavGroup {
   return {
-    active: false,
+    active: isActive,
     children: [
       {
-        active: false,
+        active: isActive,
         icon: SlidersHorizontal,
         id: 'organization:general',
         label: copy.general,
-        onSelect: () => openOrganizationProfile()
+        onSelect: openOrganizationSettings
       },
       {
         active: false,

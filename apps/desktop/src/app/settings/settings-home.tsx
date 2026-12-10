@@ -197,7 +197,7 @@ export function SettingsHome({ onOpenBillingPortal, onOpenBuyCredits }: Settings
                 id: 'unitalk-organization',
                 label: t.settings.nav.organization,
                 icon: Users,
-                onSelect: () => clerkSessionHost.openOrganizationProfile()
+                onSelect: () => openTab('organization')
               },
               {
                 id: 'unitalk-members',

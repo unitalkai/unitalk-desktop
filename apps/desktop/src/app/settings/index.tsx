@@ -73,6 +73,7 @@ import { KEYS_VIEWS, KeysSettings, type KeysView } from './keys-settings'
 import { movedSettingsTabRedirect } from './moved-tabs'
 import { NotificationsSettings } from './notifications-settings'
 import { organizationNavGroup } from './organization-nav'
+import { OrganizationSettings } from './organization-settings'
 import {
   PAGE_SCOPED_PARAMS,
   pluginEntryIcon,
@@ -104,6 +105,7 @@ import { useWebAccessAvailable, WebAccessSettings } from './web-access-settings'
 
 const SETTINGS_VIEWS: readonly SettingsViewId[] = [
   'profile',
+  'organization',
   ...SECTIONS.map(s => `config:${s.id}` as SettingsViewId),
   'providers',
   'gateway',
@@ -128,6 +130,7 @@ const SETTINGS_VIEWS: readonly SettingsViewId[] = [
 const SUBPAGE_VIEWS: Partial<Record<SettingsViewId, ComponentType<{ subpage?: string }>>> = {
   'config:appearance': AppearanceSettings,
   about: AboutSettings,
+  organization: OrganizationSettings,
   // 'connections' renders the unified page too so the frame before the alias
   // redirect lands doesn't flash the fallback view.
   connections: GatewaySettings,
@@ -716,6 +719,8 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
                     members: t.settings.nav.organizationMembers,
                     organization: t.settings.nav.organization
                   },
+                  isActive: activeView === 'organization',
+                  openOrganizationSettings: () => setActiveView('organization'),
                   openOrganizationProfile: clerkSessionHost.openOrganizationProfile
                 })
               ]

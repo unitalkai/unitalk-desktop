@@ -218,7 +218,8 @@ export function settingsNavigationPresentation(
   )
 
   const headerGroup = redesigned.find(group => group.id === activeGroup?.id) ?? activeGroup
-  const headerChild = overviewLanding || REDESIGN_WHOLE_PAGES.has(view) ? undefined : activeChild
+  const headerChild =
+    overviewLanding || REDESIGN_WHOLE_PAGES.has(view) || view === 'organization' ? undefined : activeChild
 
   return {
     groups: redesigned,
