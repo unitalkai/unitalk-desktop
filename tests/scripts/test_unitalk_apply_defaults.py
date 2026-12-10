@@ -44,6 +44,40 @@ def _image_gen(path: Path) -> dict:
     return _section(path, "image_gen")
 
 
+def test_gpt_live_gateway_migrates_existing_homes_once(tmp_path: Path) -> None:
+    old_url = "https://llmgateway.unitalk.ai/openai_passthrough/v1"
+    new_url = "https://llmgateway.unitalk.ai/v1"
+    root_config = tmp_path / "config.yaml"
+    profile_config = tmp_path / "profiles" / "assistant" / "config.yaml"
+    profile_config.parent.mkdir(parents=True)
+    for config in (root_config, profile_config):
+        config.write_text(
+            f"# keep this comment\nvoice:\n  voice_chat_mode: gpt-live\n"
+            f"  gpt_live:\n    base_url: {old_url}\n    voice: marin\n",
+            encoding="utf-8",
+        )
+
+    assert _run(tmp_path).returncode == 0
+    for config in (root_config, profile_config):
+        assert _section(config, "voice")["gpt_live"] == {"base_url": new_url, "voice": "marin"}
+        assert "# keep this comment" in config.read_text(encoding="utf-8")
+
+    changed = yaml.safe_load(root_config.read_text(encoding="utf-8"))
+    changed["voice"]["gpt_live"]["base_url"] = old_url
+    root_config.write_text(yaml.safe_dump(changed), encoding="utf-8")
+    assert _run(tmp_path).returncode == 0
+    assert _section(root_config, "voice")["gpt_live"]["base_url"] == old_url
+
+
+def test_gpt_live_gateway_preserves_custom_url(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    custom_url = "https://voice.example.com/v1"
+    config.write_text(yaml.safe_dump({"voice": {"gpt_live": {"base_url": custom_url}}}), encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "voice")["gpt_live"]["base_url"] == custom_url
+
+
 @pytest.mark.parametrize("existing", [False, True], ids=["fresh-home", "existing-home"])
 def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, existing: bool) -> None:
     from types import SimpleNamespace

@@ -2400,7 +2400,7 @@ webapp:
 voice:
   voice_chat_mode: gpt-live
   gpt_live:
-    base_url: https://llmgateway.unitalk.ai/openai_passthrough/v1
+    base_url: https://llmgateway.unitalk.ai/v1
 
 security:
   redact_secrets: true
