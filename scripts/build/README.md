@@ -234,6 +234,9 @@ python scripts/generate_icons.py --source /work/source --out /work/products/icon
 python scripts/generate_icons.py --source /work/source --out /work/products/icons --check
 ```
 
+For a dashboard-only build, add `--web-only` to generate its favicon without
+requiring desktop packaging assets.
+
 The generator reads artwork from `SOURCE/assets` and writes its declared paths
 beneath `OUT`. These paths also include desktop packaging, website, and
 bootstrap-installer assets. `--check` regenerates targets in memory and checks

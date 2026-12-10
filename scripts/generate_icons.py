@@ -954,12 +954,13 @@ def write_target(path: Path, kind: str, data: bytes) -> None:
     path.write_bytes(data)
 
 
-def cmd_write(source: Path, out: Path) -> int:
+def cmd_write(source: Path, out: Path, targets: list[tuple[str, str, object]] | None = None) -> int:
     """Return failure when any target cannot be generated or verified."""
     art, desktop_art = build_art(source)
+    targets = TARGETS if targets is None else targets
     written = 0
     failures = 0
-    for rel, kind, arg in TARGETS:
+    for rel, kind, arg in targets:
         path = out / rel
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -969,10 +970,10 @@ def cmd_write(source: Path, out: Path) -> int:
         except Exception as exc:
             failures += 1
             print(f"  !! {rel}: FAILED ({exc})")
-    print(f"[write] wrote {written}/{len(TARGETS)} files")
+    print(f"[write] wrote {written}/{len(targets)} files")
 
     print("\n[verify]")
-    for rel, kind, arg in TARGETS:
+    for rel, kind, arg in targets:
         path = out / rel
         try:
             if kind in ("svg", "svg_dark", "svg_copy", "icon_manifest"):
@@ -1084,11 +1085,15 @@ def main() -> None:
     parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parent.parent)
     parser.add_argument("--out", type=Path, help="Output root (defaults to source for developer builds)")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--web-only", action="store_true", help="Generate only the dashboard favicon")
     args = parser.parse_args()
     source = args.source.resolve()
     out = (args.out or source).resolve()
-    command = cmd_check if args.check else cmd_write
-    sys.exit(command(source, out))
+    if args.web_only:
+        if args.check:
+            parser.error("--web-only cannot be combined with --check")
+        sys.exit(cmd_write(source, out, [target for target in TARGETS if target[0] == "web/public/favicon.ico"]))
+    sys.exit(cmd_check(source, out) if args.check else cmd_write(source, out))
 
 
 if __name__ == "__main__":
