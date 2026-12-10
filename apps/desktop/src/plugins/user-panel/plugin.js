@@ -126,7 +126,7 @@ function PublicMenuRows({ credits, leading, onBuyCredits, openLink }) {
 
 function AiCreditsValue({ credits }) {
   return jsx('span', {
-    className: 'ml-auto shrink-0 text-xs font-semibold tabular-nums text-(--ui-purple)',
+    className: 'ml-auto shrink-0 text-xs font-semibold tabular-nums text-[color:var(--portal-text-brand,var(--ui-accent))]',
     children: TEAM_CREDITS_FORMAT.format(credits).replace(/\u202f/g, ' ')
   })
 }

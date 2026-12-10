@@ -6,7 +6,7 @@ import { Codicon } from '@/components/ui/codicon'
 import { RowButton } from '@/components/ui/row-button'
 import { OverflowTip, Tip } from '@/components/ui/tooltip'
 import { $pluginRecords } from '@/contrib/plugins-store'
-import { useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
+import { useUnitalkAgentAvatar, useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { $openBotChat, $pendingBotOpen } from '@/plugins/hermes-bots/bot-state'
 import { CANONICAL_CHAT_TITLE } from '@/plugins/hermes-bots/canonical-chat'
@@ -16,7 +16,7 @@ import { botWorkspaceOwnerKey } from '@/plugins/hermes-bots/routing'
 import { hydrateRosterBot } from '@/plugins/hermes-bots/row-helpers'
 import { ID as BOT_MODE_ID } from '@/plugins/hermes-bots/shared'
 import { recordIaAction } from '@/store/ia-metrics'
-import { normalizeProfileKey } from '@/store/profile'
+import { defaultAgentAvatar, normalizeProfileKey } from '@/store/profile'
 import { $focusedStoredSessionId } from '@/store/session-focus'
 import { $sessionTiles } from '@/store/session-states'
 
@@ -67,8 +67,11 @@ export function SimplifiedBotChatRow({
   // its name starts a new chat with it, as New chat does.
   const botMode = useBotModeLoaded()
   const agentName = useUnitalkAgentName()
+  const agentAvatar = useUnitalkAgentAvatar()
 
-  const displayName = normalizeProfileKey(agent.profile) === 'default' ? (agentName ?? agent.label) : agent.label
+  const isDefaultAgent = normalizeProfileKey(agent.profile) === 'default'
+  const displayName = isDefaultAgent ? (agentName ?? agent.label) : agent.label
+  const avatarImage = defaultAgentAvatar(agent.profile, agentAvatar)
 
   const nameId = useId()
   const subtitleId = useId()
@@ -126,7 +129,12 @@ export function SimplifiedBotChatRow({
               <Codicon className="animate-spin" name="loading" />
             </span>
           ) : (
-            <AgentOrb className="portal-agent-avatar" connectionId={agent.connectionId} profile={agent.profile} />
+            <AgentOrb
+              className="portal-agent-avatar"
+              connectionId={agent.connectionId}
+              image={avatarImage}
+              profile={agent.profile}
+            />
           ))}
         <span className="portal-agent-text">
           <OverflowTip label={appearance === 'hidden' ? undefined : displayName}>
