@@ -179,7 +179,7 @@ describe('AuthGate in the browser host', () => {
       await signingOut
     })
     await screen.findByText('Clerk sign-in')
-    expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith('https://unitalk.ai')
+    expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith('https://unitalk.ai/home')
     expect(mocks.unmount).toHaveBeenCalled()
     expect(mocks.close).toHaveBeenCalled()
     expect(mocks.closeSecondary).toHaveBeenCalled()

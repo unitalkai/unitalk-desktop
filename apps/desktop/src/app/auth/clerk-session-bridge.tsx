@@ -319,7 +319,7 @@ export function ClerkSessionBridge({ instanceSession }: ClerkSessionBridgeProps)
           publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT, enabled: true, status: 'signed-out' })
 
           if (instanceSession?.state.get().status === 'signed-out') {
-            window.location.replace('https://unitalk.ai')
+            window.location.replace('https://unitalk.ai/home')
           }
         } catch (error) {
           setSignedOutLocally(false)
