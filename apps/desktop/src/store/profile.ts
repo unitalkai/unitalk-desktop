@@ -66,6 +66,16 @@ export function defaultAgentDisplayName(name: string): string {
   return name.trim().toLowerCase() === 'default' ? DEFAULT_AGENT_DISPLAY_NAME : name
 }
 
+/** The signed-in Unitalk agent avatar when this is the default profile, else undefined. */
+export function defaultAgentAvatar(
+  profile: null | string | undefined,
+  agentAvatar: null | string
+): string | undefined {
+  const isDefault = !profile || normalizeProfileKey(profile) === 'default'
+
+  return isDefault ? (agentAvatar ?? undefined) : undefined
+}
+
 // Presentation-only label: the display_name from profile.yaml when set (e.g. a
 // renamed default profile), else the canonical name — with the untouched
 // default profile reading as "Unitalk". Never used for comparison or routing —

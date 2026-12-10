@@ -16,7 +16,7 @@ import { botWorkspaceOwnerKey } from '@/plugins/hermes-bots/routing'
 import { hydrateRosterBot } from '@/plugins/hermes-bots/row-helpers'
 import { ID as BOT_MODE_ID } from '@/plugins/hermes-bots/shared'
 import { recordIaAction } from '@/store/ia-metrics'
-import { normalizeProfileKey } from '@/store/profile'
+import { defaultAgentAvatar, normalizeProfileKey } from '@/store/profile'
 import { $focusedStoredSessionId } from '@/store/session-focus'
 import { $sessionTiles } from '@/store/session-states'
 
@@ -71,7 +71,7 @@ export function SimplifiedBotChatRow({
 
   const isDefaultAgent = normalizeProfileKey(agent.profile) === 'default'
   const displayName = isDefaultAgent ? (agentName ?? agent.label) : agent.label
-  const avatarImage = isDefaultAgent && agentName ? agentAvatar : null
+  const avatarImage = defaultAgentAvatar(agent.profile, agentAvatar)
 
   const nameId = useId()
   const subtitleId = useId()
@@ -132,7 +132,7 @@ export function SimplifiedBotChatRow({
             <AgentOrb
               className="portal-agent-avatar"
               connectionId={agent.connectionId}
-              image={avatarImage ?? undefined}
+              image={avatarImage}
               profile={agent.profile}
             />
           ))}

@@ -41,7 +41,7 @@ import { notifyError } from '@/store/notifications'
 import { $activeOverviewContribution } from '@/store/overview-contributions'
 import { machineOrderKey } from '@/store/portal-agent-order'
 import { openPreview } from '@/store/preview'
-import { $activeGatewayProfile, defaultAgentDisplayName, normalizeProfileKey } from '@/store/profile'
+import { $activeGatewayProfile, defaultAgentAvatar, defaultAgentDisplayName } from '@/store/profile'
 import { $approvalRequests, $secretRequests, $sudoRequests } from '@/store/prompts'
 import { $activeSessionId, $gatewayState } from '@/store/session'
 import { $delegatingSessionIds, $sessionDotStateById } from '@/store/session-dot-state'
@@ -350,8 +350,7 @@ function OverviewPaneContent() {
   const profile = owner.profile ?? ambientProfile
   const { name, orbConnectionId } = useOverviewAgent(owner.connectionId, focusedId, profile)
   const agentAvatar = useUnitalkAgentAvatar()
-  const isDefaultProfile = !profile || normalizeProfileKey(profile) === 'default'
-  const avatar = isDefaultProfile ? agentAvatar : null
+  const avatar = defaultAgentAvatar(profile, agentAvatar)
   const [itemFilter, setItemFilter] = useState<'all' | 'artifacts' | 'files' | 'links'>('all')
 
   const openRoutine = (job: (typeof routines)[number]) => {
@@ -428,7 +427,7 @@ function OverviewPaneContent() {
             <AgentOrb
               className="portal-overview-orb-tile"
               connectionId={orbConnectionId}
-              image={avatar ?? undefined}
+              image={avatar}
               profile={profile}
               size={88}
             />
