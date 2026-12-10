@@ -42,7 +42,7 @@ import {
 import { isEditableTarget } from '@/lib/keybinds/combo'
 import { typeToFocusChar } from '@/lib/keybinds/composer-focus-keys'
 import { cn } from '@/lib/utils'
-import { $clerkSession, clerkSessionHost } from '@/store/clerk-session'
+import { $clerkSession } from '@/store/clerk-session'
 import { $commandPaletteOpen, openCommandPalettePage } from '@/store/command-palette'
 import { $activeConnectionId } from '@/store/connections'
 import { recordFeatureUse, settingsArea } from '@/store/desktop-metrics'
@@ -70,6 +70,7 @@ import { SECTIONS } from './constants'
 import { GatewaySettings } from './gateway-settings'
 import { KeybindSettings } from './keybind-settings'
 import { KEYS_VIEWS, KeysSettings, type KeysView } from './keys-settings'
+import { MembersSettings } from './members-settings'
 import { movedSettingsTabRedirect } from './moved-tabs'
 import { NotificationsSettings } from './notifications-settings'
 import { organizationNavGroup } from './organization-nav'
@@ -106,6 +107,7 @@ import { useWebAccessAvailable, WebAccessSettings } from './web-access-settings'
 const SETTINGS_VIEWS: readonly SettingsViewId[] = [
   'profile',
   'organization',
+  'members',
   ...SECTIONS.map(s => `config:${s.id}` as SettingsViewId),
   'providers',
   'gateway',
@@ -130,6 +132,7 @@ const SETTINGS_VIEWS: readonly SettingsViewId[] = [
 const SUBPAGE_VIEWS: Partial<Record<SettingsViewId, ComponentType<{ subpage?: string }>>> = {
   'config:appearance': AppearanceSettings,
   about: AboutSettings,
+  members: MembersSettings,
   organization: OrganizationSettings,
   // 'connections' renders the unified page too so the frame before the alias
   // redirect lands doesn't flash the fallback view.
@@ -719,9 +722,9 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
                     members: t.settings.nav.organizationMembers,
                     organization: t.settings.nav.organization
                   },
-                  isActive: activeView === 'organization',
+                  view: activeView === 'organization' || activeView === 'members' ? activeView : null,
                   openOrganizationSettings: () => setActiveView('organization'),
-                  openOrganizationProfile: clerkSessionHost.openOrganizationProfile
+                  openMembersSettings: () => setActiveView('members')
                 })
               ]
             : [])

@@ -254,9 +254,9 @@ it('toggles a page-less organization group in the narrow menu without navigating
     { active: true, id: 'general', label: 'General', icon: Settings2, onSelect: vi.fn() },
     organizationNavGroup({
       copy: { general: 'General info', members: 'Members', organization: 'Organization' },
-      isActive: false,
+      view: null,
       openOrganizationSettings: vi.fn(),
-      openOrganizationProfile: openOrganization
+      openMembersSettings: openOrganization
     })
   ]
 
@@ -270,7 +270,7 @@ it('toggles a page-less organization group in the narrow menu without navigating
   expect(openOrganization).not.toHaveBeenCalled()
   expect(screen.getByRole('menuitem', { name: 'Organization' }).getAttribute('aria-expanded')).toBe('true')
   fireEvent.click(screen.getByRole('menuitem', { name: 'Members' }))
-  expect(openOrganization).toHaveBeenCalledExactlyOnceWith('/organization-members')
+  expect(openOrganization).toHaveBeenCalledOnce()
 })
 
 it('swaps the rail and the bar at one viewport breakpoint, never leaving both on the same width', () => {
