@@ -1,7 +1,7 @@
 """The Honcho config panel in Hermes Desktop and the dashboard (``storage=STORAGE_PROVIDER``).
 
-Hermes owns the panel's rendering, value coercion, write-only secrets and the ``.env`` copy of
-``apiKey``; this module owns where each field lives in honcho.json. Fields with ``scope="host"`` sit
+Hermes owns the panel's rendering and value coercion; this module owns where each
+field lives in honcho.json. Fields with ``scope="host"`` sit
 in the active profile's host block (falling back to the root on read), ``scope="root"`` at the root.
 """
 

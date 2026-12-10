@@ -55,8 +55,10 @@ export function probePreparedNative({ source, nativeDeps, packaging, out, native
   if (extract.error || extract.status !== 0) throw new Error(`Electron extraction failed: ${extract.error?.message || extract.stderr}`)
   const executable = new Map([['win32', 'electron.exe'], ['darwin', 'Electron.app/Contents/MacOS/Electron'], ['linux', 'electron']]).get(process.platform)
   if (!executable) throw new Error(`Unsupported native probe platform: ${process.platform}`)
+  // A freshly extracted Electron can take tens of seconds to start on Windows runners.
+  // Leave time for that cold start as well as the child's own bounded PTY check.
   const child = spawnSync(path.join(work, executable), [fileURLToPath(import.meta.url), '--child', admitted], {
-    cwd: work, encoding: 'utf8', timeout: 15000, killSignal: 'SIGKILL',
+    cwd: work, encoding: 'utf8', timeout: 90_000, killSignal: 'SIGKILL',
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: ['ignore', 'pipe', 'pipe'],
   })
   if (child.error || child.status !== 0) throw new Error(`Prepared Electron PTY admission failed: ${child.error?.message || child.stderr}`)

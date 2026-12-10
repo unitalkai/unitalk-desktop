@@ -8,6 +8,11 @@ description: "External memory provider plugins — Honcho, OpenViking, Mem0, Hin
 
 External memory provider plugins give the agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. They install from the [plugin catalog](./plugins.md) (Honcho, Hindsight, Supermemory, Mem0, OpenViking, Holographic, and the Hermes Labs ByteRover and RetainDB plugins). Only **one** external provider can be active at a time — the built-in memory is always active alongside it.
 
+Honcho is selected by default. It always uses the instance credential and Unitalk proxy;
+direct Honcho credentials and endpoint settings do not override it. Without usable
+credentials it remains inactive, and built-in memory continues to work. Set
+`memory.provider: ""` to opt out of external memory.
+
 ## Quick Start
 
 ```bash
@@ -54,9 +59,9 @@ AI-native cross-session user modeling with dialectic reasoning, session-scoped c
 | | |
 |---|---|
 | **Best for** | Multi-agent systems with cross-session context, user-agent alignment |
-| **Requires** | `hermes plugins install honcho` (installs the `honcho-ai` SDK with it); [API key](https://app.honcho.dev) or self-hosted instance |
-| **Data storage** | Honcho Cloud or self-hosted |
-| **Cost** | Honcho pricing (cloud) / free (self-hosted) |
+| **Requires** | Profile-scoped `LITELLM_KEY_ID` and the Unitalk proxy |
+| **Data storage** | Honcho through the Unitalk proxy |
+| **Cost** | Depends on the Unitalk deployment |
 
 **Tools (5):** `honcho_profile` (read/update peer card), `honcho_search` (semantic search), `honcho_context` (session context — summary, representation, card, messages), `honcho_reasoning` (LLM-synthesized), `honcho_conclude` (create/delete conclusions)
 
@@ -78,7 +83,7 @@ hermes memory setup             # select "honcho" — runs the Honcho-specific p
 
 The legacy `hermes honcho setup` command still works (it now redirects to `hermes memory setup`), but is only registered after Honcho is selected as the active memory provider.
 
-**Headless / remote machines:** for cloud auth on a box without a browser (SSH, remote VM), pick **device** at the wizard's auth-method prompt. The CLI prints a short code and a verification link; open the link in a browser on any other machine, approve, and setup completes — no API key copy-paste. The wizard defaults to this option automatically when it detects no usable local browser.
+**Headless / remote machines:** provide the instance credential through the profile's secret scope. Honcho OAuth and direct API-key settings do not authenticate this bundled plugin.
 
 **Config:** `$HERMES_HOME/honcho.json` (agent-local) or `~/.honcho/config.json` (global). Resolution order: `$HERMES_HOME/honcho.json` > `~/.hermes/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/hermes).
 

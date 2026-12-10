@@ -127,12 +127,13 @@ def test_template_seed_exposes_unitalk_settings_to_cli_and_gateway(tmp_path, mon
     gateway = _load_gateway_config(home / "config.yaml")
     for config in (cli, gateway):
         assert config["model"]["provider"] == "unitalk"
-        assert config["model"]["default"] == "deepseek-v4.1-flash"
+        assert config["model"]["default"] == "gpt-6-luna"
         assert config["model"]["base_url"] == "https://llmgateway.unitalk.ai/v1"
         assert config["database"]["journal_mode"] == "delete"
         assert config["agent"]["max_turns"] == 90
         assert config["auxiliary"]["web_extract"]["provider"] == "openai-api"
         assert config["stt"]["openai"]["base_url"] == "https://llmgateway.unitalk.ai/v1"
+        assert config["voice"]["gpt_live"]["base_url"] == "https://llmgateway.unitalk.ai/v1"
         assert config["gateway"]["allow_all_users"] is True
         assert config["webapp"]["host"] == "0.0.0.0"
         assert config["webapp"]["port"] == 9121

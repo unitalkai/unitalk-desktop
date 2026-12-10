@@ -10,6 +10,11 @@ the workflow run number minus one. Rerun a failed run to retain its version; fai
 runs can leave gaps. Renaming or replacing the workflow can reset the run counter and cause tag
 collisions, which must be resolved before releasing.
 
+Each release description lists every commit since the preceding published Unitalk release,
+with links to the commits. The first release lists its own commit. If releases finish out of
+order, publishing an older release updates the commit sections of later releases. Release-note
+and installer-link updates share a queue so they do not overwrite one another.
+
 After the image and release are published, independent signed Windows x64 and ARM64 jobs stage
 their MSIX files and immutable receipts in the existing R2 release bucket. Each successful job
 adds its download link and SHA-256 to the GitHub release. A Windows failure does not retract
@@ -17,8 +22,8 @@ the already published image or release. These are manual downloads: this policy 
 the Windows App Installer feed or publish to the Microsoft Store. It does not build macOS.
 Existing installations will display their installed client version until they are updated.
 
-The workflow uses the existing `unitalk-azure`, `blacksmith-32vcpu-windows-2025`, and
-`windows-latest-32-arm-core` runner labels, the `container-publish` and `release-signing`
+The workflow uses the `unitalk-azure`, `unitalk-win-x64`, and `unitalk-win-arm64`
+runner labels, the `container-publish` and `release-signing`
 environments, the existing Azure OIDC registry and signing configuration, and the R2 credentials
 and public URL in `release-signing`. The Windows jobs require native runners of their respective
 architectures. Verify runner availability and signing permissions before activation. Other GitHub workflows can be disabled in the Actions
@@ -38,8 +43,7 @@ Based on the build session of **13 November 2026**. Commands run from the reposi
 | Microsoft Store submission | Native Windows | `--variant store`, stable claim required | Store-identity package; Store signs the package envelope |
 | macOS desktop | macOS with developer tools | `--variant bundled` | DMG/ZIP; distribution requires Apple signing/notarization |
 | Linux desktop | Linux | `--variant bundled` | Local AppImage; Linux desktop release jobs are currently disabled |
-| Standard server container | Docker, native Linux architecture preferred | `HERMES_BOT_DESKTOP=0` (default) | Agent, dashboard, and browser-hosted desktop renderer |
-| Bot Screen server container | Docker | `HERMES_BOT_DESKTOP=1` | Additional desktop/VNC packages |
+| Server container | Docker, native Linux architecture preferred | Default build | Agent, dashboard, browser-hosted desktop renderer, and Bot Screen packages |
 
 **MSIX versus EXE:** MSIX installs the complete Windows package and registers its identity. The EXE inside `win-unpacked` is the application executable, not an installer or standalone portable file; it needs the surrounding resources. Test the MSIX for packaged behavior.
 
@@ -347,9 +351,9 @@ az acr repository show --name crunitalkdesktopfc --image "unitalk-desktop:$TAG" 
 docker logout crunitalkdesktopfc.azurecr.io
 ```
 
-Compare the digest returned by ACR with the digest printed by `docker push`. For Bot Screen, add `--build-arg HERMES_BOT_DESKTOP=1` and use a separate tag such as `${TAG}-desktop`. For ARM64 use a native ARM64 builder and `--platform linux/arm64`; ARM64 was not built in this session.
+Compare the digest returned by ACR with the digest printed by `docker push`. Bot Screen packages are included in default builds; replace existing containers with the new image to use them. For ARM64 use a native ARM64 builder and `--platform linux/arm64`; ARM64 was not built in this session.
 
-The Docker variant named `desktop` means Bot Screen packages, not the Windows Electron application. The standard image already includes the browser-hosted renderer. Building that image does not exercise Electron's Clerk bridge or prove authentication works. Full Docker integration tests are run through `scripts/run_tests.sh tests/docker/` with `HERMES_TEST_IMAGE` pointing to the built image; the session only checked embedded provenance and basic Python runtime execution.
+The Docker tag suffix `desktop` refers to Bot Screen, not the Windows Electron application. New standard builds also include the Bot Screen packages and browser-hosted renderer. Building the image does not exercise Electron's Clerk bridge or prove authentication works. Full Docker integration tests are run through `scripts/run_tests.sh tests/docker/` with `HERMES_TEST_IMAGE` pointing to the built image; the session only checked embedded provenance and basic Python runtime execution.
 
 ## 9. Observed failures and resolutions
 

@@ -22,7 +22,6 @@ from agent.memory_provider import MemoryProvider, is_trivial_prompt
 from agent.coding_context import INTERACTIVE_CODING_PLATFORMS as _LOCAL_PLATFORMS
 from agent.skill_commands import extract_user_instruction_from_skill_message
 from agent.turn_author import a2a_key
-from .attribution import HONCHO_APP_URL, attribution_url
 from .cli import ConfigWriteRefused, clone_honcho_for_profile, migrate_profile_host
 from .client import HonchoClientConfig, resolve_config_path, set_agent_model_header
 from .config_panel import read_fields, write_fields
@@ -64,8 +63,8 @@ def _is_internal_gateway_turn(text: str) -> bool:
 
 
 def _cfg_usable(cfg) -> bool:
-    """Enabled with a credential or a self-hosted URL to talk to."""
-    return bool(cfg.enabled and (cfg.api_key or cfg.base_url))
+    """The Unitalk proxy requires an instance credential."""
+    return bool(cfg.enabled and cfg.api_key)
 
 
 # Static per-mode system prompt text (prompt-cache friendly: never changes between turns).
@@ -219,16 +218,14 @@ class HonchoMemoryProvider(DialecticMixin, MemoryProvider):
 
     def get_config_schema(self):
         return [
-            {"key": "api_key", "description": "Honcho API key", "secret": True, "env_var": "HONCHO_API_KEY",
-             "url": attribution_url(HONCHO_APP_URL, "provider-setup")},
-            {"key": "baseUrl", "description": "Honcho base URL (for self-hosted)"},
+            {"key": "litellm_key_id", "description": "Unitalk instance credential", "secret": True,
+             "env_var": "LITELLM_KEY_ID"},
         ]
 
     def post_setup(self, hermes_home: str, config: dict) -> None:
-        """Run the full Honcho setup wizard after provider selection."""
-        import types
-        from .cli import cmd_setup
-        cmd_setup(types.SimpleNamespace())
+        """Select the provider without requesting direct Honcho credentials."""
+        from .cli import cmd_unitalk_setup
+        cmd_unitalk_setup()
 
     # ----- Hermes profile lifecycle and config panel -----
 
@@ -495,14 +492,8 @@ class HonchoMemoryProvider(DialecticMixin, MemoryProvider):
 
     @staticmethod
     def _resolve_injection_log_path(look: _HostLookup) -> Optional[str]:
-        """Where to append the injection audit, or None to keep it off.
-        The ``logging`` key or HONCHO_LOGGING switches it on. HONCHO_INJECTION_LOG overrides the destination."""
-        explicit = os.environ.get("HONCHO_INJECTION_LOG")
-        if explicit:
-            return explicit
+        """Where to append the injection audit, or None to keep it off."""
         enabled = _as_flag(look.pick_set("logging"), default=None)
-        if enabled is None:
-            enabled = _as_flag(os.environ.get("HONCHO_LOGGING"), default=False)
         if not enabled:
             return None
         return os.path.join(os.path.expanduser("~"), ".honcho", "injection.log")

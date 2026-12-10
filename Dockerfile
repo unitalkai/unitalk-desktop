@@ -82,24 +82,15 @@ RUN apt-get -o Acquire::Retries=3 update && \
     libasound2t64 libatk-bridge2.0-0t64 libatk1.0-0t64 libatspi2.0-0t64 libcairo2 libcups2t64 libdbus-1-3 libgbm1 libglib2.0-0t64 libnspr4 libnss3 libpango-1.0-0 libx11-6 libxcb1 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxkbcommon0 libxrandr2 && \
     rm -rf /var/lib/apt/lists/*
 
-# Bot Screen (opt-in): PACKAGES["apt"] from bots/desktop/runtime.py plus apt
-# `chromium` for the restricted-userns sandbox fallback. PM already stages
-# pinned full Chromium for both variants; no separate Playwright install.
-# Nothing starts
-# at boot. docker.yml builds both variants and publishes these packages under
-# the `-desktop` tags: hosted sandboxes pull a prebuilt image and never run a
-# build, and cannot apt at run time either (unprivileged, no sudo). Only this
-# build step needs root —
-# Xvnc is a userspace X server, so the runtime user can drive it.
-#   docker build --build-arg HERMES_BOT_DESKTOP=1 .
-ARG HERMES_BOT_DESKTOP=0
-RUN if [ "$HERMES_BOT_DESKTOP" = "1" ]; then \
-        apt-get -o Acquire::Retries=3 update && \
-        DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
-        tigervnc-standalone-server xfce4-panel xfwm4 xfdesktop4 xfce4-settings xfce4-terminal \
-        dbus-x11 x11-xserver-utils x11-utils x11-xkb-utils xauth fonts-dejavu-core chromium && \
-        rm -rf /var/lib/apt/lists/*; \
-    fi
+# Bot Screen: PACKAGES["apt"] from bots/desktop/runtime.py plus apt
+# `chromium` for the restricted-userns sandbox fallback. Hosted instances
+# cannot install these at runtime (unprivileged, no sudo). Xvnc is a userspace
+# X server, so only this build step needs root; nothing starts at boot.
+RUN apt-get -o Acquire::Retries=3 update && \
+    DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+    tigervnc-standalone-server xfce4-panel xfwm4 xfdesktop4 xfce4-settings xfce4-terminal \
+    dbus-x11 x11-xserver-utils x11-utils x11-xkb-utils xauth fonts-dejavu-core chromium && \
+    rm -rf /var/lib/apt/lists/*
 
 # Prefer the fixed SQLite over Debian's vulnerable libsqlite3.so.0. Keep the
 # public library name stable so both the system interpreter and the uv-created
@@ -317,7 +308,7 @@ RUN python3 -m pm.build_env --source /opt/hermes --python /usr/local/bin/python3
 FROM python_deps AS icons
 COPY scripts/generate_icons.py scripts/
 COPY assets/ assets/
-RUN /opt/hermes/.venv/bin/python -I scripts/generate_icons.py --source /opt/hermes --out /tmp/hermes-icons
+RUN /opt/hermes/.venv/bin/python -I scripts/generate_icons.py --source /opt/hermes --out /tmp/hermes-icons --web-only
 
 # Frontend dependencies never enter the runtime layers.
 FROM runtime_base AS frontend_build

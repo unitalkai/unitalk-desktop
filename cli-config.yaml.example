@@ -84,7 +84,7 @@ plugins:
 model:
   # Default model to use (can be overridden with --model flag)
   # Both "default" and "model" work as the key name here.
-  default: "deepseek-v4.1-flash"
+  default: "gpt-6-luna"
   api_mode: chat_completions
   provider_name: litellm-unitalk
   
@@ -1076,6 +1076,9 @@ auxiliary:
 # Disabled by default in batch_runner.
 #
 memory:
+  # External memory provider. Set to "" for built-in memory only.
+  provider: honcho
+
   # Agent's personal notes: environment facts, conventions, things learned
   memory_enabled: true
   
@@ -1878,6 +1881,8 @@ stt:
 tts:
   provider: openai
   speed: "1.0"
+  openai:
+    base_url: "https://llmgateway.unitalk.ai/v1"
   edge:
     voice: fr-FR-VivienneMultilingualNeural
 #
@@ -2395,7 +2400,7 @@ webapp:
 voice:
   voice_chat_mode: gpt-live
   gpt_live:
-    base_url: https://llmgateway.unitalk.ai/openai_passthrough/v1
+    base_url: https://llmgateway.unitalk.ai/v1
 
 security:
   redact_secrets: true

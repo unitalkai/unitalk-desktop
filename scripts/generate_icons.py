@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate every app icon in the repo from the nous-girl art + platform backgrounds.
+"""Generate shared icons and package the committed Unitalk desktop artwork.
 
 Usage (from repo root):
     node scripts/generate-icons.mjs           # write
@@ -30,11 +30,10 @@ Sources of truth — two axes, composed per target:
   electron-builder compiles it to Assets.car next to the .icns, which
   macOS <= 15 keeps showing.
 
-Desktop build identity comes from HERMES_PAYLOAD_TAG / HERMES_BUILD_COMMIT:
-Canary uses yellow/dark-yellow backgrounds. Commit builds use red/dark-red
-and a seven-character SHA badge. The girl and tile geometry do not change.
-Only apps/desktop outputs use this identity. Website, bootstrap, dashboard,
-and the shared master SVGs retain the default brand.
+Desktop assets and public icons use the committed Unitalk logo. Desktop build
+identity comes from HERMES_PAYLOAD_TAG / HERMES_BUILD_COMMIT: canary adds a
+yellow border; commit builds add a red border and seven-character SHA badge.
+Website, bootstrap, dashboard, and shared master SVGs retain upstream branding.
 
 The girl's position and uniform scale are registered to the reference artwork.
 She is clipped only to the outer rounded silhouette. Only nodes near her bottom
@@ -61,7 +60,7 @@ Outputs (99 files):
   apps/desktop/assets/icon-dark.png                   1024x1024 squircle (dark)
   apps/desktop/assets/icon-dark.ico                   16,24,32,48,64,128,256
   apps/desktop/assets/icon-dark.icns                  16..1024 (real ICNS)
-  apps/desktop/packaging/dmg-volume.icns                 16..1024, from assets/dmg-volume.png (DMG volume)
+  apps/desktop/packaging/dmg-volume.icns              committed Unitalk DMG volume icon
   apps/desktop/assets/icon.icon/icon.json             Icon Composer manifest (macOS 26)
   apps/desktop/assets/icon.icon/Assets/art-*.png      1024 girl (+ commit badge), light/dark
   apps/desktop/assets/icon.icon/Assets/mono.png       1024 Clear/Tinted material (grayscale + opacity)
@@ -103,7 +102,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from defusedxml import ElementTree as SafeET
-from PIL import IcnsImagePlugin, IcoImagePlugin, Image
+from PIL import IcnsImagePlugin, IcoImagePlugin, Image, ImageDraw
 
 try:
     import resvg_py
@@ -855,6 +854,56 @@ def target_bytes(art: IconArt, kind: str, arg: object) -> bytes:
     return buf.getvalue()
 
 
+def desktop_target_bytes(art: IconArt, rel: str, kind: str, arg: object) -> bytes:
+    """Package the committed Unitalk artwork, retaining channel identification."""
+    original = (art.source / rel).read_bytes()
+    if not art.colors or kind == "icon_manifest":
+        return original
+
+    image = Image.open(io.BytesIO(original)).convert("RGBA")
+    width, height = image.size
+    edge = min(width, height)
+    draw = ImageDraw.Draw(image)
+    color = art.colors[1] if "dark" in rel else art.colors[0]
+    if kind == "icon_mono":
+        color = "#888888"
+    inset = max(1, edge // 80)
+    left = (width - edge) // 2
+    top = (height - edge) // 2
+    draw.rounded_rectangle(
+        (left + inset, top + inset, left + edge - inset - 1, top + edge - inset - 1),
+        radius=edge // 5, outline=color, width=max(1, edge // 35),
+    )
+    if art.commit and edge >= 32:
+        scale = edge / 1024
+        bx, by, bw, bh = (round(value * scale) for value in BADGE_RECT)
+        draw.rounded_rectangle((left + bx, top + by, left + bx + bw, top + by + bh),
+                               radius=max(1, round(24 * scale)), fill="#000000")
+        gx, gy = BADGE_GLYPH_ORIGIN
+        for index, char in enumerate(art.commit[:7]):
+            for row, bits in enumerate(HEX_GLYPHS[char]):
+                for col in range(5):
+                    if bits & (1 << (4 - col)):
+                        x = left + round((gx + (index * 6 + col) * 16) * scale)
+                        y = top + round((gy + row * 16) * scale)
+                        size = max(1, round(16 * scale))
+                        draw.rectangle((x, y, x + size - 1, y + size - 1), fill="#ffffff")
+    buf = io.BytesIO()
+    if kind in ("ico", "ico_dark"):
+        image.save(buf, format="ICO", sizes=[(size, size) for size in arg])
+    elif kind in ("icns", "icns_dark", "icns_from_png"):
+        image.save(buf, format="ICNS")
+    else:
+        save_png(image, buf)
+    return buf.getvalue()
+
+
+def render_target(art: IconArt, rel: str, kind: str, arg: object) -> bytes:
+    if rel.startswith(("apps/desktop/assets/", "apps/desktop/public/", "apps/desktop/packaging/")):
+        return desktop_target_bytes(art, rel, kind, arg)
+    return target_bytes(art, kind, arg)
+
+
 def build_art(source: Path) -> tuple[IconArt, IconArt]:
     """Only desktop outputs carry build identity. Shared branding stays stable."""
     art = IconArt(source)
@@ -905,25 +954,26 @@ def write_target(path: Path, kind: str, data: bytes) -> None:
     path.write_bytes(data)
 
 
-def cmd_write(source: Path, out: Path) -> int:
+def cmd_write(source: Path, out: Path, targets: list[tuple[str, str, object]] | None = None) -> int:
     """Return failure when any target cannot be generated or verified."""
     art, desktop_art = build_art(source)
+    targets = TARGETS if targets is None else targets
     written = 0
     failures = 0
-    for rel, kind, arg in TARGETS:
+    for rel, kind, arg in targets:
         path = out / rel
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             selected = desktop_art if rel.startswith("apps/desktop/") else art
-            write_target(path, kind, target_bytes(selected, kind, arg))
+            write_target(path, kind, render_target(selected, rel, kind, arg))
             written += 1
         except Exception as exc:
             failures += 1
             print(f"  !! {rel}: FAILED ({exc})")
-    print(f"[write] wrote {written}/{len(TARGETS)} files")
+    print(f"[write] wrote {written}/{len(targets)} files")
 
     print("\n[verify]")
-    for rel, kind, arg in TARGETS:
+    for rel, kind, arg in targets:
         path = out / rel
         try:
             if kind in ("svg", "svg_dark", "svg_copy", "icon_manifest"):
@@ -951,9 +1001,7 @@ def cmd_write(source: Path, out: Path) -> int:
 
 
 def cmd_check(source: Path, out: Path) -> int:
-    """Structural verification: regenerate every target in memory and assert
-    the invariants that actually matter (there are no committed bytes to
-    byte-compare — outputs are generated on demand)."""
+    """Structural verification: regenerate every target in memory and check its format."""
     art, desktop_art = build_art(source)
     problems: list[str] = []
 
@@ -961,7 +1009,7 @@ def cmd_check(source: Path, out: Path) -> int:
     for rel, kind, arg in TARGETS:
         try:
             selected = desktop_art if rel.startswith("apps/desktop/") else art
-            target_bytes(selected, kind, arg)
+            render_target(selected, rel, kind, arg)
         except Exception as exc:
             problems.append(f"{rel}: REGENERATE FAILED ({exc})")
 
@@ -1037,11 +1085,15 @@ def main() -> None:
     parser.add_argument("--source", type=Path, default=Path(__file__).resolve().parent.parent)
     parser.add_argument("--out", type=Path, help="Output root (defaults to source for developer builds)")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--web-only", action="store_true", help="Generate only the dashboard favicon")
     args = parser.parse_args()
     source = args.source.resolve()
     out = (args.out or source).resolve()
-    command = cmd_check if args.check else cmd_write
-    sys.exit(command(source, out))
+    if args.web_only:
+        if args.check:
+            parser.error("--web-only cannot be combined with --check")
+        sys.exit(cmd_write(source, out, [target for target in TARGETS if target[0] == "web/public/favicon.ico"]))
+    sys.exit(cmd_check(source, out) if args.check else cmd_write(source, out))
 
 
 if __name__ == "__main__":

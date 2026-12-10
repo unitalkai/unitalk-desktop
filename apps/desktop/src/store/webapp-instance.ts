@@ -5,11 +5,7 @@ import { endpointUrl } from '@/lib/browser-transport'
 import { clerkErrorMessage } from '@/lib/clerk-session-operations'
 import { getUnitalkInstance, initializeUnitalkInstance, UnitalkResponseError } from '@/lib/unitalk-instance-api'
 
-export interface WebappIdentity {
-  sessionId: string
-  userId: string
-  organizationId: null | string
-}
+import { sameWebappIdentity, type WebappIdentity } from './webapp-identity'
 
 export interface WebappInstanceState {
   identity: WebappIdentity | null
@@ -42,14 +38,6 @@ function instanceFailureStatus(error: unknown): WebappInstanceState['status'] {
   }
 
   return error.endpoint === '/api/instance' ? lookupFailures[error.status] ?? 'error' : 'error'
-}
-
-export function sameWebappIdentity(left: WebappIdentity | null, right: WebappIdentity | null): boolean {
-  return (
-    left?.sessionId === right?.sessionId &&
-    left?.userId === right?.userId &&
-    left?.organizationId === right?.organizationId
-  )
 }
 
 /** One owner serializes cookie-changing requests; superseded lookups can never redirect. */

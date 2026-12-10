@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import hermes_yaml as yaml
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / "scripts" / "unitalk_apply_defaults.py"
@@ -41,6 +42,120 @@ def _section(path: Path, key: str):
 
 def _image_gen(path: Path) -> dict:
     return _section(path, "image_gen")
+
+
+def test_gpt_live_gateway_migrates_existing_homes_once(tmp_path: Path) -> None:
+    old_url = "https://llmgateway.unitalk.ai/openai_passthrough/v1"
+    new_url = "https://llmgateway.unitalk.ai/v1"
+    root_config = tmp_path / "config.yaml"
+    profile_config = tmp_path / "profiles" / "assistant" / "config.yaml"
+    profile_config.parent.mkdir(parents=True)
+    for config in (root_config, profile_config):
+        config.write_text(
+            f"# keep this comment\nvoice:\n  voice_chat_mode: gpt-live\n"
+            f"  gpt_live:\n    base_url: {old_url}\n    voice: marin\n",
+            encoding="utf-8",
+        )
+
+    assert _run(tmp_path).returncode == 0
+    for config in (root_config, profile_config):
+        assert _section(config, "voice")["gpt_live"] == {"base_url": new_url, "voice": "marin"}
+        assert "# keep this comment" in config.read_text(encoding="utf-8")
+
+    changed = yaml.safe_load(root_config.read_text(encoding="utf-8"))
+    changed["voice"]["gpt_live"]["base_url"] = old_url
+    root_config.write_text(yaml.safe_dump(changed), encoding="utf-8")
+    assert _run(tmp_path).returncode == 0
+    assert _section(root_config, "voice")["gpt_live"]["base_url"] == old_url
+
+
+def test_gpt_live_gateway_preserves_custom_url(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    custom_url = "https://voice.example.com/v1"
+    config.write_text(yaml.safe_dump({"voice": {"gpt_live": {"base_url": custom_url}}}), encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "voice")["gpt_live"]["base_url"] == custom_url
+
+
+@pytest.mark.parametrize("existing", [False, True], ids=["fresh-home", "existing-home"])
+def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, existing: bool) -> None:
+    from types import SimpleNamespace
+
+    from hermes_cli.config import seed_config_file
+    from speech.synthesis import openai_compatible
+    from tools import tts_tool
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    config = tmp_path / "config.yaml"
+    if existing:
+        config.write_text(
+            "model:\n  provider: unitalk\n  base_url: https://llmgateway.unitalk.ai/v1\n"
+            "tts:\n  provider: openai\n  speed: '1.0'\n"
+            "  edge:\n    voice: fr-FR-VivienneMultilingualNeural\n",
+            encoding="utf-8",
+        )
+    else:
+        assert seed_config_file(config)
+    assert _run(tmp_path).returncode == 0
+
+    endpoints = []
+
+    class Client:
+        def __init__(self, *, api_key, base_url):
+            endpoints.append(base_url)
+            self.audio = SimpleNamespace(speech=SimpleNamespace(create=self.create))
+
+        def create(self, **kwargs):
+            return SimpleNamespace(stream_to_file=lambda path: Path(path).write_bytes(b"ID3audio"))
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(tts_tool, "_import_openai_client", lambda: Client)
+    monkeypatch.setattr(openai_compatible, "resolve_openai_audio_api_key", lambda: "test-key")
+    result = yaml.safe_load(tts_tool.text_to_speech_tool("Hello", output_path=str(tmp_path / "read.mp3")))
+    assert result["success"], result
+    assert endpoints == ["https://llmgateway.unitalk.ai/v1"]
+
+
+@pytest.mark.parametrize("override", [
+    {"provider": "edge", "edge": {"voice": "fr-FR-VivienneMultilingualNeural"}},
+    {"provider": "openai", "edge": {"voice": "fr-FR-VivienneMultilingualNeural"},
+     "openai": {"base_url": "https://api.openai.com/v1"}},
+    {"provider": "openai", "edge": {"voice": "fr-FR-VivienneMultilingualNeural"},
+     "openai": {"api_key": "custom-key"}},
+])
+def test_tts_gateway_migration_preserves_explicit_choices(tmp_path: Path, override: dict) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"model": {"provider": "unitalk"}, "tts": override}), encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "tts") == override
+
+
+def test_tts_gateway_migration_does_not_override_later_changes(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    original_tts = {"provider": "openai", "edge": {"voice": "fr-FR-VivienneMultilingualNeural"}}
+    config.write_text(yaml.safe_dump({"model": {"provider": "unitalk"}, "tts": original_tts}), encoding="utf-8")
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "tts")["openai"]["base_url"] == "https://llmgateway.unitalk.ai/v1"
+
+    changed = yaml.safe_load(config.read_text(encoding="utf-8"))
+    changed["tts"] = original_tts
+    config.write_text(yaml.safe_dump(changed), encoding="utf-8")
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "tts") == original_tts
+
+
+def test_tts_gateway_migration_preserves_dedicated_voice_key(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    tts = {"provider": "openai", "edge": {"voice": "fr-FR-VivienneMultilingualNeural"}}
+    config.write_text(yaml.safe_dump({"model": {"provider": "unitalk"}, "tts": tts}), encoding="utf-8")
+    (tmp_path / ".env").write_text("VOICE_TOOLS_OPENAI_KEY=custom-voice-key\n", encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "tts") == tts
 
 
 def test_existing_home_without_image_settings_gets_the_unitalk_default(tmp_path: Path) -> None:

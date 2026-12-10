@@ -591,6 +591,7 @@ import { resolveSshBinary, windowsSshEnv } from './ssh-binary'
 import { createBootstrapCoordinator, sshConfigFingerprint } from './ssh-bootstrap-coordinator'
 import { collectSshConfigHosts, parseSshGOutput } from './ssh-config'
 import { assertBootstrapNotSuperseded, createSshProbeConnection, pickLocalPort, redactSecrets, SshConnection } from './ssh-connection'
+import { testDesktopSshConnection } from './ssh-connection-test'
 import { connectPosixSshGateway, discardDeadSshState, releaseSshGatewayState, sshGatewayAttachErrorKind, sshGatewayBootstrapResult, sshGatewayConnectionDescriptor, withSshGatewayAttachKind } from './ssh-gateway-attach'
 import { createSshIsolatedKeepaliveRegistry } from './ssh-isolated-keepalive'
 import { managedSshConfig, resolveSharedSshProfileBackend, sharedSshProfiles } from './ssh-shared-profile-backend'
@@ -618,6 +619,8 @@ import {
 } from './translucency'
 import { tryReadUiPreferences, uiPreferencesPath, uiPreferencesRoot } from './ui-preferences'
 import { registerMachineUiPreferences } from './ui-preferences-ipc'
+import type { UnitalkIdentity } from './unitalk-instance'
+import { createUnitalkInstanceRuntime } from './unitalk-instance-runtime'
 import {
   UPDATE_HANDOFF_DWELL_MS,
   UPDATE_WAIT_POLL_MS,
@@ -705,7 +708,6 @@ import { buildPathExtCandidates, chooseUpdaterArgs, resolveVenvHermesCommand } f
 import {
   connectWindowsRemote,
   detectRemotePlatform,
-  inspectWindowsSupport,
   probeWindowsRemote,
   terminateOwnedWindowsDashboardForUpdate
 } from './windows-remote-lifecycle'
@@ -6739,7 +6741,33 @@ function getOauthSession() {
 // shared partition; see oauth-partition.ts for the full rules.
 const oauthSessionsByPartition = new Map()
 
+const managedUnitalk = createUnitalkInstanceRuntime({
+  activate: async (origin, current) => {
+    await applyDesktopConnectionConfig({ mode: 'remote', remoteAuthMode: 'oauth', remoteHeaders: {}, remoteUrl: origin }, current, true)
+    current()
+    remoteReauthFailure = null
+  },
+  captureCookies: captureRemoteSessionCookiesIntoMirror,
+  clearMirror: (partition, origin) => remoteSessionCookies.clear(partition, origin),
+  currentConfig: readDesktopConnectionConfig,
+  fetch: (url, init) => electronNet.fetch(url, init),
+  isAuthRejection: isGatewayAuthRejection,
+  notifyReauth: () => {
+    for (const win of BrowserWindow.getAllWindows()) {
+      if (!win.isDestroyed()) {
+        win.webContents.send('unitalk:instance:reauth')
+      }
+    }
+  },
+  registry: readDesktopConnectionsRegistry,
+  session: oauthSessionForPartition
+})
+
 function resolveOauthPartitionForUrl(url, { connectionId = '', pendingAuthMode = '', pendingKind = '' } = {}) {
+  const managed = managedUnitalk.loginPartition(url, connectionId)
+  if (managed) {
+    return managed
+  }
   try {
     return resolveOauthPartition(url, {
       connectionId,
@@ -7170,7 +7198,7 @@ function fetchJsonViaOauthSession(url, options: any = {}) {
     attempt,
     // Hermes Cloud agents authenticate with exchanged bearers only; a cookie
     // re-login there would open the portal's login page in an app window.
-    cookieLoginAllowed: !isHermesCloudAgentRequestUrl(url),
+    cookieLoginAllowed: !isHermesCloudAgentRequestUrl(url) && !managedUnitalk.partition(url),
     log: rememberLog,
     // A refused request is never a user gesture: try the hidden auto-SSO, and
     // on failure leave the 401 to the app's own "Sign in" surface instead of
@@ -7345,7 +7373,9 @@ function isSavedCloudConnectionUrl(baseUrl) {
 // /auth/native/refresh if the stored one is at/near expiry. Returns null when
 // there are no tokens or the refresh is terminally rejected (caller re-logins).
 const ensureNativeAccessToken: (baseUrl: string, options?: NativeAccessTokenOptions) => Promise<string | null> =
-  nativeAccessTokenCoordinator.ensure
+  (baseUrl, options) => managedUnitalk.partition(baseUrl)
+    ? Promise.resolve(null)
+    : nativeAccessTokenCoordinator.ensure(baseUrl, options)
 
 interface GatewayFileConnection extends RegistryBackendRequestScope {
   gatewayEndpoint?: GatewayEndpoint
@@ -7466,7 +7496,12 @@ async function readGatewayFileDataUrl(connection: GatewayFileConnection, request
 // never take a cookie-session recovery: their only credential is the bearer
 // exchanged from the desktop's portal session.
 async function mintGatewayWsTicket(baseUrl: string, headers: Record<string, string> = {}, wake = false): Promise<string> {
-  return mintGatewayWsTicketWithRetries(baseUrl, { ensureNativeAccessToken, fetchJson, fetchJsonViaOauthSession }, headers, {}, wake)
+  try {
+    return await mintGatewayWsTicketWithRetries(baseUrl, { ensureNativeAccessToken, fetchJson, fetchJsonViaOauthSession }, headers, {}, wake)
+  } catch (error) {
+    managedUnitalk.onTicketFailure(baseUrl, error)
+    throw error
+  }
 }
 
 // Build a fresh WS URL for the *current* connection. Critical for reconnects:
@@ -9521,87 +9556,7 @@ const globalRemoteSessions = createGlobalRemoteSessionRoute({
 
 async function testDesktopConnectionConfig(input: any = {}) {
   if (input.mode === 'ssh') {
-    const sshConfig = normalizeSshConfig({
-      mode: 'ssh',
-      host: input.sshHost,
-      user: input.sshUser,
-      port: input.sshPort,
-      keyPath: input.sshKeyPath,
-      remoteHermesPath: input.sshRemoteHermesPath
-    })
-
-    if (!sshConfig) {
-      return { reachable: false, sshError: 'unreachable', error: 'SSH host is required.' }
-    }
-
-    const ssh = createSshProbeConnection(
-      { host: sshConfig.host, user: sshConfig.user, port: sshConfig.port, keyPath: sshConfig.keyPath },
-      { rememberLog: sshRememberLog, sshBinary: desktopSshBinary(), ...desktopSshBudgets }
-    )
-
-    try {
-      // One bounded retry on TIMEOUT only: a cold Windows backend's first
-      // PowerShell exec can exceed the budget (observed live), and a timeout is
-      // indeterminate — unlike auth/host-key/unreachable, which are verdicts.
-      let attempt = 0
-
-      for (;;) {
-        try {
-          await ssh.open()
-          const platform: any = await detectRemotePlatform(ssh, sshConfig.remoteHermesPath || '')
-          let hermesPath
-          let hermesVersion
-          let supported
-
-          if (platform.os === 'Windows') {
-            const runtime = platform
-            hermesPath = runtime.hermesPath
-            const inspection = await inspectWindowsSupport(ssh, runtime)
-            hermesVersion = inspection.version
-            supported = inspection.supported
-          } else {
-            hermesPath = await remoteLifecycle.locateHermes(ssh, sshConfig.remoteHermesPath || '')
-            hermesVersion = await remoteLifecycle.probeHermesVersion(ssh, hermesPath)
-            supported = await remoteLifecycle.remoteSupportsSshOwnership(ssh, hermesPath)
-          }
-
-          if (!supported) {
-            return {
-              reachable: false,
-              sshError: 'update-required',
-              error: 'Update Hermes on the remote host before connecting with Desktop SSH.'
-            }
-          }
-
-          return {
-            reachable: true,
-            sshError: null,
-            error: null,
-            remotePlatform: `${platform.os}/${platform.arch}`,
-            remoteHermesPath: hermesPath,
-            remoteHermesVersion: hermesVersion,
-            host: sshConfig.user ? `${sshConfig.user}@${sshConfig.host}` : sshConfig.host
-          }
-        } catch (error: any) {
-          if (error?.kind === 'timeout' && attempt === 0) {
-            attempt += 1
-            sshRememberLog('[ssh] test probe timed out once; retrying')
-
-            continue
-          }
-
-          throw error
-        }
-      }
-    } catch (error: any) {
-      return { reachable: false, sshError: error.kind || 'unknown', error: redactSecrets(String(error.message)) }
-    } finally {
-      try {
-        await ssh.close()
-      } catch {
-        void 0
-      }
-    }
+    return testDesktopSshConnection(input, { budgets: desktopSshBudgets, rememberLog: sshRememberLog, sshBinary: desktopSshBinary() })
   }
 
   const config = coerceDesktopConnectionConfig(input, readDesktopConnectionConfig(), { persistToken: false })
@@ -14028,7 +13983,7 @@ ipcMain.handle('hermes:connections:test', async (_event, id) => {
       sshRemoteHermesPath: entry.remoteHermesPath
     })
 
-    if (result?.reachable) {
+    if ('reachable' in result && result.reachable) {
       sshInventoryAttemptedAt.delete(entry.id)
       sshRosterCache.delete(entry.id)
       await probeSshProfileInventory(entry)
@@ -14723,7 +14678,11 @@ registerProfileBackendIpc(ipcMain, {
   teardownSsh: scope => teardownSshConnection(scope || null),
   writeConfig: writeDesktopConnectionConfig
 })
-ipcMain.handle('hermes:connection-config:apply', async (_event, payload) => {
+async function applyDesktopConnectionConfig(
+  payload,
+  assertCurrent: () => void = () => undefined,
+  rehomeManagedWindows = false
+) {
   assertCanMutateManagedPrimaryRouting()
   const previousConfig = readDesktopConnectionConfig()
   const previousRegistry = readDesktopConnectionsRegistry()
@@ -14748,6 +14707,9 @@ ipcMain.handle('hermes:connection-config:apply', async (_event, payload) => {
   // override) leaves the registry primary untouched, so it keeps the bare notify.
   const applyPrimaryRoute = () => {
     const win = mainWindow
+    if (rehomeManagedWindows) {
+      managedUnitalk.adoptPrimary(nextRegistry.primary)
+    }
 
     if (win && !win.isDestroyed() && win.webContents && !win.webContents.isDestroyed()) {
       const previous = windowConnectionRoutes.get(win.webContents.id)
@@ -14756,6 +14718,21 @@ ipcMain.handle('hermes:connection-config:apply', async (_event, payload) => {
         win.webContents,
         appliedPrimaryWindowRoute(nextRegistry, previous?.profile ?? primaryProfileKey())
       )
+    }
+
+    if (rehomeManagedWindows) {
+      for (const other of BrowserWindow.getAllWindows()) {
+        if (other === win || other.isDestroyed() || other.webContents.isDestroyed()) {
+          continue
+        }
+        const previous = windowConnectionRoutes.get(other.webContents.id)
+        const source = previousRegistry.connections.find(connection => connection.id === previous?.connectionId)
+        if (!source?.url || !managedUnitalk.partition(source.url)) {
+          continue
+        }
+        recordWindowConnectionRoute(other.webContents, appliedPrimaryWindowRoute(nextRegistry, previous?.profile))
+        other.webContents.send('hermes:connection:applied')
+      }
     }
 
     sendConnectionApplied()
@@ -14771,7 +14748,10 @@ ipcMain.handle('hermes:connection-config:apply', async (_event, payload) => {
     // Exercise the same authenticated REST + real WebSocket legs before either
     // config file changes. A rejected OAuth session or blocked /api/ws leaves
     // the previous primary/current connection intact.
-    preflight: !key && modeIsRemoteLike(config.mode) ? () => testDesktopConnectionConfig(payload) : undefined,
+    preflight: !key && modeIsRemoteLike(config.mode) ? async () => {
+      await testDesktopConnectionConfig(payload)
+      assertCurrent()
+    } : undefined,
     writeConfig: writeDesktopConnectionConfig,
     writeRegistry: writeDesktopConnectionsRegistry,
     apply: () =>
@@ -14799,6 +14779,20 @@ ipcMain.handle('hermes:connection-config:apply', async (_event, payload) => {
   })
 
   return sanitizeDesktopConnectionConfig(config, payload?.profile)
+}
+ipcMain.handle('hermes:connection-config:apply', async (_event, payload) => applyDesktopConnectionConfig(payload))
+
+ipcMain.handle('unitalk:instance:connect', async (_event, identity: UnitalkIdentity, token: string) => {
+  if (!CLERK_RUNTIME.enabled || !identity || typeof identity.userId !== 'string' ||
+    typeof identity.sessionId !== 'string' || (identity.organizationId !== null && typeof identity.organizationId !== 'string') ||
+    typeof token !== 'string' || !token) {
+    return { ok: false, error: 'Unitalk session is not ready.', status: 401 }
+  }
+  return managedUnitalk.connect(identity, token)
+})
+
+ipcMain.handle('unitalk:instance:disconnect', async () => {
+  await managedUnitalk.disconnect()
 })
 
 registerDesktopProfilePreferenceIpc(ipcMain, desktopProfilePreferences, connectionId =>

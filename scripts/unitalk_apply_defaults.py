@@ -9,6 +9,10 @@ Video generation is default-off upstream; Unitalk turns it on for the CLI/deskto
 The knowledge-base plugin is opt-in like every bundled plugin; Unitalk enables it. Both happen
 ONCE per home (a marker file records each): a saved list cannot tell "never enabled" from "turned
 off", so re-adding them every boot would undo a user's choice to switch one off.
+
+The original Unitalk TTS template omitted its gateway URL. Repair that seeded configuration once,
+without replacing an explicitly configured TTS endpoint or credential.
+The GPT Live gateway migration replaces only the old Unitalk URL, once per home.
 """
 from __future__ import annotations
 
@@ -33,6 +37,11 @@ VIDEO_TOOLSET = "video_gen"
 VIDEO_ENABLED_MARKER = ".unitalk-video-enabled"
 KB_PLUGIN = "knowledge-base"
 KB_ENABLED_MARKER = ".unitalk-kb-enabled"
+TTS_GATEWAY_MARKER = ".unitalk-tts-gateway"
+TTS_GATEWAY_URL = "https://llmgateway.unitalk.ai/v1"
+GPT_LIVE_GATEWAY_MARKER = ".unitalk-gpt-live-gateway"
+GPT_LIVE_OLD_URL = "https://llmgateway.unitalk.ai/openai_passthrough/v1"
+GPT_LIVE_GATEWAY_URL = "https://llmgateway.unitalk.ai/v1"
 PLUGIN_OPT_IN_VERSION = 21
 
 
@@ -93,6 +102,36 @@ def _with_knowledge_base_plugin(config: dict) -> dict:
     return {**config, "plugins": {**plugins, "enabled": [*enabled, KB_PLUGIN]}}
 
 
+def _with_tts_gateway(config: dict) -> dict:
+    """Repair the original Unitalk-seeded OpenAI TTS route, not other providers or explicit routes."""
+    model = config.get("model")
+    tts = config.get("tts")
+    if not isinstance(model, dict) or model.get("provider") != "unitalk" or not isinstance(tts, dict):
+        return config
+    edge = tts.get("edge")
+    if tts.get("provider") != "openai" or not isinstance(edge, dict) \
+            or edge.get("voice") != "fr-FR-VivienneMultilingualNeural":
+        return config
+    openai = tts.get("openai")
+    if openai is not None and not isinstance(openai, dict):
+        return config
+    openai = openai or {}
+    if "base_url" in openai or "api_key" in openai:
+        return config
+    return {**config, "tts": {**tts, "openai": {**openai, "base_url": TTS_GATEWAY_URL}}}
+
+
+def _with_gpt_live_gateway(config: dict) -> dict:
+    """Migrate the retired Unitalk endpoint while preserving custom voice settings."""
+    voice = config.get("voice")
+    if not isinstance(voice, dict):
+        return config
+    live = voice.get("gpt_live")
+    if not isinstance(live, dict) or live.get("base_url") != GPT_LIVE_OLD_URL:
+        return config
+    return {**config, "voice": {**voice, "gpt_live": {**live, "base_url": GPT_LIVE_GATEWAY_URL}}}
+
+
 def with_unitalk_defaults(config: dict, *, enable_video: bool, enable_kb: bool) -> dict:
     """``config`` with every Unitalk default applied that this home has not chosen against."""
     updated = _with_backend_default(config, "image_gen", IMAGE_GEN_DEFAULT)
@@ -112,12 +151,25 @@ def _apply(home: Path) -> None:
     path = home / "config.yaml"
     marker = home / VIDEO_ENABLED_MARKER
     kb_marker = home / KB_ENABLED_MARKER
+    tts_marker = home / TTS_GATEWAY_MARKER
+    live_marker = home / GPT_LIVE_GATEWAY_MARKER
     config = require_readable_config_before_write(path)
     enable_kb = not kb_marker.exists() and not _awaits_plugin_opt_in_migration(config)
     updated = with_unitalk_defaults(config, enable_video=not marker.exists(), enable_kb=enable_kb)
+    if not tts_marker.exists():
+        candidate = _with_tts_gateway(updated)
+        if candidate != updated:
+            from agent.runtime_scope import bind_profile_scope
+            from agent.secret_scope import get_secret
+
+            with bind_profile_scope(home):
+                if not get_secret("VOICE_TOOLS_OPENAI_KEY"):
+                    updated = candidate
+    if not live_marker.exists():
+        updated = _with_gpt_live_gateway(updated)
     if updated != config:
         atomic_config_write(path, updated)
-        changed = ", ".join(key for key in ("image_gen", "video_gen", "platform_toolsets", "plugins")
+        changed = ", ".join(key for key in ("image_gen", "video_gen", "platform_toolsets", "plugins", "tts", "voice")
                             if updated.get(key) != config.get(key))
         print(f"[unitalk-defaults] applied Unitalk defaults ({changed}) to {path}")
     if not marker.exists():
@@ -125,6 +177,12 @@ def _apply(home: Path) -> None:
     if enable_kb:
         kb_marker.write_text("knowledge-base plugin enabled once by scripts/unitalk_apply_defaults.py\n",
                              encoding="utf-8")
+    if not tts_marker.exists():
+        tts_marker.write_text("Unitalk TTS gateway checked once by scripts/unitalk_apply_defaults.py\n",
+                              encoding="utf-8")
+    if not live_marker.exists():
+        live_marker.write_text("Unitalk GPT Live gateway checked once by scripts/unitalk_apply_defaults.py\n",
+                               encoding="utf-8")
 
 
 def main() -> int:

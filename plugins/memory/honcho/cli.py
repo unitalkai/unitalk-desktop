@@ -882,6 +882,26 @@ def _setup_tuning(cfg: dict, hermes_host: dict) -> None:
                  "Session strategy", _STRATEGIES)
 
 
+def _activate_memory_provider() -> None:
+    from hermes_cli.config import load_config, save_config
+
+    config = load_config()
+    config.setdefault("memory", {})["provider"] = "honcho"
+    save_config(config)
+
+
+def cmd_unitalk_setup() -> None:
+    """Select Honcho without starting the legacy direct-Honcho OAuth flow."""
+    from .client import HonchoClientConfig
+
+    _activate_memory_provider()
+    config = HonchoClientConfig.from_global_config()
+    print("\n  Memory provider: honcho (Unitalk proxy)")
+    if not config.enabled:
+        print("  Set LITELLM_KEY_ID in the profile's secret scope and check Honcho is enabled.")
+    print("  Start a new session to activate.\n")
+
+
 def cmd_setup(args) -> None:
     """Interactive Honcho setup wizard."""
     try:
@@ -939,10 +959,7 @@ def _setup_wizard(args) -> None:
     print(f"\n  Config written to {write_path}")
 
     try:  # auto-enable Honcho as memory provider in config.yaml
-        from hermes_cli.config import load_config, save_config
-        hermes_config = load_config()
-        hermes_config.setdefault("memory", {})["provider"] = "honcho"
-        save_config(hermes_config)
+        _activate_memory_provider()
         print("  Memory provider set to 'honcho' in config.yaml")
     except Exception as e:
         print(f"  Could not auto-enable in config.yaml: {e}\n  Run: hermes config set memory.provider honcho")
@@ -1032,20 +1049,9 @@ def cmd_status(args) -> None:
     if not cfg and not (hcfg.api_key or hcfg.base_url):  # file missing and no env-var fallback either
         return print(not_found)
 
-    # The OAuth access token is also stored under apiKey, so the auth line
-    # distinguishes a refreshable grant from a static key explicitly.
-    from .oauth import OAuthCredential
     raw = getattr(hcfg, "raw", None) or {}
-    cred = OAuthCredential.from_host_block(raw.get("hosts", {}).get(hcfg.host) or {})
     profile = _active_profile_name()
-
-    if cred is not None:
-        import time as _time
-        remaining = int(cred.expires_at - _time.time())
-        token_state = f"valid {remaining // 60}m" if remaining > 0 else "expired — refreshes on next use"
-        auth = f"OAuth ({cred.client_id}, token {token_state})"
-    else:
-        auth = f"API key ({_mask(hcfg.api_key or '')})"
+    auth = f"Unitalk instance ({_mask(hcfg.api_key)})" if hcfg.api_key else "Unitalk instance (not configured)"
     print(f"\nHoncho status{f' [{hcfg.host}]' if profile != 'default' else ''}\n" + RULE
           + (f"\n  Profile:        {profile}" if profile != "default" else ""))
     print(f"  Host:           {hcfg.host}\n  Enabled:        {hcfg.enabled}\n  Auth:           {auth}\n"
@@ -1071,8 +1077,8 @@ def cmd_status(args) -> None:
   Observation:    user(me={hcfg.user_observe_me},others={hcfg.user_observe_others}) ai(me={hcfg.ai_observe_me},others={hcfg.ai_observe_others})
   Write freq:     {hcfg.write_frequency}""")
 
-    if not (hcfg.enabled and (hcfg.api_key or hcfg.base_url)):
-        return print(f"\n  Not connected ({'disabled' if not hcfg.enabled else 'no API key or base URL'})\n")
+    if not (hcfg.enabled and hcfg.api_key):
+        return print("\n  Not connected (disabled or missing LITELLM_KEY_ID)\n")
     print("\n  Connection... ", end="", flush=True)
     try:
         _show_peer_cards(hcfg, get_honcho_client(hcfg))

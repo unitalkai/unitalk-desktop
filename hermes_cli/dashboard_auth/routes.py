@@ -3,7 +3,7 @@
 Mounted at root (no prefix) by ``web_server.py``; ``gated_auth_middleware``
 allowlists the public ones.
 
-  GET  /login                  server-rendered login page
+  GET  /login                  login page or surface-specific redirect
   GET  /auth/login?provider=N  302 to IDP, sets PKCE cookie (started on another host than
                                 the public URL's: 302 to the same start there first)
   GET  /auth/native/authorize  RFC 8252 native-app (desktop) login start
@@ -27,7 +27,7 @@ from typing import Any, Deque, Dict
 from urllib.parse import quote, unquote, urlencode, urlparse, urlsplit, urlunparse
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -44,12 +44,11 @@ from hermes_cli.dashboard_auth.cookies import (
     parse_pkce_payload, read_pkce_cookie, read_session_cookies, set_pkce_cookie,
     set_session_cookies)
 from hermes_cli.dashboard_auth.login_page import (
-    render_login_html, render_native_provider_choice_html, render_native_sign_in_done_html,
-    render_private_launch_html)
+    render_login_html, render_native_provider_choice_html, render_native_sign_in_done_html)
 from hermes_cli.dashboard_auth.refresh_singleflight import forget as forget_refresh, refresh_session_coalesced
 from hermes_cli.dashboard_auth.request_utils import (
     access_token_max_age, client_ip as _client_ip, is_safe_next_path, is_same_origin_path)
-from hermes_cli.web_server_surface import private_launch
+from hermes_cli.web_server_surface import policy, private_launch
 
 _log = logging.getLogger(__name__)
 
@@ -271,9 +270,9 @@ def _start_upstream_login(request: Request, p, *, audit_failure: bool, extra_pkc
 # --- Public: login page + provider list ------------------------------------
 
 @router.get("/login", name="login_page")
-async def login_page(request: Request) -> HTMLResponse:
-    if private_launch(request.app.state) and not _has_active_native_broker(request):
-        return HTMLResponse(render_private_launch_html(), headers=_NO_STORE)
+async def login_page(request: Request) -> Response:
+    if redirect := policy(request.app.state).login_redirect:
+        return RedirectResponse(url=redirect, status_code=302, headers=_NO_STORE)
     # ``next=`` is set by the gate's redirect but /login is reachable directly.
     next_path = _validate_post_login_target(request.query_params.get("next", ""))
     return HTMLResponse(
