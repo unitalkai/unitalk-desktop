@@ -58,7 +58,7 @@ class HonchoSession:
 
 class HonchoSessionManager(SessionAuthMixin, SessionPeersMixin, SessionContextMixin, SessionMigrationMixin):
     """Conversation sessions backed by Honcho, alongside hermes' SQLite state and file memory.
-    Auth retry, peer-ID resolution, recall and memory-file migration live in the mixins."""
+    Auth tracking, peer-ID resolution, recall and memory-file migration live in the mixins."""
 
     def __init__(
         self, honcho: Honcho | None = None, context_tokens: int | None = None, config: Any | None = None,
@@ -81,11 +81,7 @@ class HonchoSessionManager(SessionAuthMixin, SessionPeersMixin, SessionContextMi
         self._joined_author_peers: dict[str, set[str]] = {}
         self._sessions_cache: dict[str, Any] = {}
         self._last_idle_sweep_ts: float = 0.0
-        # Bumped (under _cache_lock) whenever _force_reauth rebuilds the client, so an
-        # in-flight resolver never stores an object bound to the discarded client.
-        self._client_generation = 0
-
-        # Set when a call still fails auth after a forced token refresh; cleared on the next success.
+        # Set on auth failure; cleared on the next success.
         self._auth_failure: str | None = None
         self._auth_notice_emitted = False
 
@@ -119,31 +115,25 @@ class HonchoSessionManager(SessionAuthMixin, SessionPeersMixin, SessionContextMi
 
     @property
     def honcho(self) -> Honcho:
-        """The Honcho client, refreshing a near-expiry OAuth token in place. Always goes through
-        ``get_honcho_client`` WITH this manager's bound config: a long session can't outlive its
-        1h access token, and daemon threads can't see the ambient ContextVar profile, so a bare
-        ``get_honcho_client()`` would migrate them onto the first-built profile.
+        """The proxy client for this manager's bound profile. Daemon threads cannot see the
+        ambient ContextVar profile, so a bare ``get_honcho_client()`` could use the wrong profile.
 
         See #69123, #74065.
         """
         self._honcho = get_honcho_client(self._config)
         return self._honcho
 
-    # ----- SDK object caches (generation-guarded against client rebuilds) -----
+    # ----- SDK object caches -----
 
     def _cached_sdk_object(self, cache: dict[str, Any], key: str, fetch: Any) -> Any:
-        """Get-or-fetch from ``cache``; a fetch that straddles a client rebuild is not cached."""
-        while True:
-            with self._cache_lock:
-                if key in cache:
-                    cache[key] = cache.pop(key)  # dict order is the LRU order the caps evict from
-                    return cache[key]
-                generation = self._client_generation
-            obj = fetch()
-            with self._cache_lock:
-                if self._client_generation == generation:
-                    return cache.setdefault(key, obj)
-            # Client rebuilt mid-resolve: this object holds the discarded transport. Retry.
+        """Get-or-fetch from ``cache`` without holding its lock over network I/O."""
+        with self._cache_lock:
+            if key in cache:
+                cache[key] = cache.pop(key)  # dict order is the LRU order the caps evict from
+                return cache[key]
+        obj = fetch()
+        with self._cache_lock:
+            return cache.setdefault(key, obj)
 
     def _cached_session(self, session_key: str) -> HonchoSession | None:
         """The locally cached session, stamped as used so recall alone keeps it out of the idle sweep."""

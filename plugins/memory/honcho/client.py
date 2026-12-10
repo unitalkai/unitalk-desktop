@@ -1,8 +1,7 @@
 """Honcho client construction and ``HonchoClientConfig`` resolution.
 
-Config file resolution: $HERMES_HOME/honcho.json -> ~/.honcho/config.json -> env vars
-(HONCHO_API_KEY, HONCHO_ENVIRONMENT). Without an explicit Honcho transport, a
-profile-scoped LITELLM_KEY_ID selects the Unitalk proxy.
+Honcho settings come from honcho.json, but all connections use the Unitalk
+proxy and the owning profile's LITELLM_KEY_ID.
 """
 
 from __future__ import annotations
@@ -10,7 +9,6 @@ from __future__ import annotations
 import atexit
 import contextlib
 import hashlib
-import ipaddress
 import json
 import logging
 import os
@@ -25,7 +23,6 @@ import weakref
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
-from urllib.parse import urlparse
 
 from agent.memory_provider import spawn_context_thread as _spawn_context_thread
 from agent.secret_scope import get_secret
@@ -33,10 +30,9 @@ from hermes_cli.profiles import _get_default_hermes_home
 from hermes_constants import get_hermes_home
 from hermes_state_common import TITLE_SOURCE_DERIVED, TITLE_SOURCE_LLM
 
-from .attribution import HONCHO_APP_URL, attribution_url
 from .client_cache import (
     _DEFAULT_HTTP_TIMEOUT, _client_cache_key, _client_slots, _client_slots_lock,
-    _honcho_json_timeout_memo, _refresh_oauth, _slot_for,
+    _slot_for,
 )
 
 if TYPE_CHECKING:
@@ -46,16 +42,8 @@ logger = logging.getLogger(__name__)
 
 HOST = "hermes"
 PLUGIN = "hermes-plugin-honcho"
+UNITALK_PROXY_URL = "https://unitalk.ai/api/honcho"
 _AUTOMATIC_SESSION_TITLE_SOURCES = frozenset({TITLE_SOURCE_DERIVED, TITLE_SOURCE_LLM})
-
-
-def _sanitize_url(url: str | None) -> str | None:
-    """``url``, or None (with a warning) if it carries non-printable ASCII: a stray terminal
-    escape in a pasted URL otherwise makes the SDK raise at client construction."""
-    if url is None or all(0x20 <= ord(c) < 0x7F for c in url):
-        return url
-    logger.warning("Honcho base_url contains non-printable characters and will be ignored: %r", url)
-    return None
 
 
 def profile_host_key(profile: str | None) -> str:
@@ -76,13 +64,7 @@ def _host_block(raw: dict, host: str) -> dict:
 
 
 def resolve_active_host() -> str:
-    """Honcho host key: HERMES_HONCHO_HOST (profile-scoped .env), else the active profile. The config's
-    ``defaultHost`` is honored only for the default profile so named profiles stay isolated — which is
-    also why the override is read through the secret scope: from raw environ it would fold every
-    multiplexed profile onto the default profile's host block and peer."""
-    explicit = (get_secret("HERMES_HONCHO_HOST", "") or "").strip()
-    if explicit:
-        return explicit
+    """Resolve the host from the active profile, honoring defaultHost only on the default profile."""
     try:
         from hermes_cli.profiles import get_active_profile_name
         profile_host = profile_host_key(get_active_profile_name())
@@ -238,34 +220,6 @@ class _HostLookup:
         return {k: v for k, v in pairs if k and v}
 
 
-def _is_local_base_url(base_url: str | None) -> bool:
-    """True for loopback/RFC1918/link-local/ULA/CGNAT self-hosted Honcho URLs. Local
-    deployments can run without auth but the SDK needs a non-empty api_key, so LAN/VPN
-    URLs get the same placeholder-key treatment as localhost."""
-    if not base_url:
-        return False
-    try:
-        host = (urlparse(base_url).hostname or "").strip().lower()
-    except Exception:
-        host = ""
-    if host in {"localhost", "127.0.0.1", "::1"}:
-        return True
-    try:
-        ip = ipaddress.ip_address(host)
-    except ValueError:
-        return False
-    # Tailscale/other VPN setups often sit in carrier-grade NAT space (100.64.0.0/10).
-    cgnat = ip.version == 4 and ipaddress.ip_address("100.64.0.0") <= ip <= ipaddress.ip_address("100.127.255.255")
-    return ip.is_loopback or ip.is_private or ip.is_link_local or cgnat
-
-
-def _env_base_url() -> str | None:
-    """HONCHO_BASE_URL / HONCHO_URL (the SDK's own var). A self-hosted URL varies per profile, so it is
-    read through the secret scope: the scoped HONCHO_API_KEY beside it must not be sent to the default
-    profile's server."""
-    return (get_secret("HONCHO_BASE_URL", "") or "").strip() or (get_secret("HONCHO_URL", "") or "").strip() or None
-
-
 def _honcho_yaml_settings() -> dict:
     from hermes_cli.config import load_config
 
@@ -273,53 +227,18 @@ def _honcho_yaml_settings() -> dict:
     return settings if isinstance(settings, dict) else {}
 
 
-def _unitalk_proxy_fallback(api_key: str | None, base_url: str | None, *, explicit_environment: bool,
-                            disabled: bool = False) -> tuple[str | None, str | None]:
-    """Use the instance credential only with Unitalk's proxy, never another Honcho endpoint."""
-    if api_key or base_url or explicit_environment or disabled:
-        return api_key, base_url
-    instance_key = (get_secret("LITELLM_KEY_ID", "") or "").strip()
-    if not instance_key:
-        return api_key, base_url
-    # The YAML endpoint is consumed later at SDK construction; it must still win here.
-    settings = _honcho_yaml_settings()
-    if settings.get("base_url"):
-        return api_key, base_url
-    return instance_key, "https://unitalk.ai/api/honcho"
-
-
-def _connection_fields(look: _HostLookup, host: str, path: Path) -> dict[str, Any]:
-    """Resolve identity/credential/transport fields (host block -> root -> env)."""
-    raw, host_block = look.raw, look.host
-    api_key = look.pick("apiKey") or get_secret("HONCHO_API_KEY")
-    # Named-profile host blocks do NOT inherit the default host's apiKey (profiles
-    # are credential-isolated); the failure is silent 401s, so warn loudly.
-    if not api_key and host_block and host != HOST and _host_block(raw, HOST).get("apiKey"):
-        logger.warning("Honcho host block '%s' has no apiKey; the default '%s' host's key "
-                       "is NOT inherited (profiles are credential-isolated). Set apiKey on "
-                       "hosts.%s in %s or this profile runs unauthenticated.", host, HOST, host, path)
-    # The SDK's native format (and Claude Desktop) nests the URL at endpoint.baseUrl;
-    # read it before the flat Hermes spellings.
-    endpoint_block = raw.get("endpoint")
-    native_base_url = endpoint_block.get("baseUrl") if isinstance(endpoint_block, dict) else None
-    configured_url = (host_block.get("baseUrl") or host_block.get("base_url") or native_base_url
-                      or raw.get("baseUrl") or raw.get("base_url") or _env_base_url())
-    base_url = _sanitize_url(configured_url)
+def _connection_fields(look: _HostLookup, host: str) -> dict[str, Any]:
+    """Keep Honcho identity settings but bind transport to Unitalk."""
+    api_key = (get_secret("LITELLM_KEY_ID", "") or "").strip() or None
     enabled = _first_set(*look.vals("enabled"), default=None)
-    api_key, base_url = _unitalk_proxy_fallback(
-        api_key, base_url,
-        explicit_environment=bool(look.pick("environment") or get_secret("HONCHO_ENVIRONMENT") or configured_url),
-        disabled=enabled is False,
-    )
     return {
         "workspace_id": look.pick("workspace") or host,
         "ai_peer": look.pick("aiPeer") or host,
         "api_key": api_key,
-        "environment": look.pick("environment", "production"),
-        "base_url": base_url,
-        "timeout": _resolve_optional_float(*look.vals("timeout", "requestTimeout"), os.environ.get("HONCHO_TIMEOUT")),
-        # Explicit enabled (host, then root) wins; else auto-enable on key/url.
-        "enabled": enabled if enabled is not None else bool(api_key or base_url),
+        "environment": "production",
+        "base_url": UNITALK_PROXY_URL,
+        "timeout": _resolve_optional_float(*look.vals("timeout", "requestTimeout")),
+        "enabled": bool(api_key) and (enabled if enabled is not None else True),
     }
 
 
@@ -376,7 +295,7 @@ class HonchoClientConfig:
     workspace_id: str = "hermes"
     api_key: str | None = None
     environment: str = "production"
-    base_url: str | None = None  # self-hosted override of the environment mapping
+    base_url: str | None = None  # resolved Unitalk proxy URL
     timeout: float | None = None  # SDK HTTP timeout, seconds
     # Identity
     peer_name: str | None = None
@@ -436,37 +355,18 @@ class HonchoClientConfig:
     raw: dict[str, Any] = field(default_factory=dict)
     # A hosts.<host> block or explicit enabled flag, vs auto-enabled from a stray env key.
     explicitly_configured: bool = False
-    # Provenance captured at resolution time; bound consumers use these instead of
-    # re-resolving (the resolvers read a ContextVar background threads can't see).
-    # Provenance: WHERE this config was resolved from, captured at resolution time (inside the caller's
-    # profile scope). Bound consumers (session manager, OAuth refresh paths) use these instead of
-    # re-resolving resolve_config_path()/get_hermes_home() later — those resolvers read a ContextVar that
-    # background threads cannot see, so re-resolution from a daemon thread silently lands on the DEFAULT
-    # profile (#69123, #74065).
+    # Capture profile provenance before passing config to background threads.
     config_path: Path | None = None
     hermes_home: Path | None = None
 
-    def bound_config_path(self) -> Path:
-        """Config path this was resolved from; ambient fallback for hand-built configs."""
-        return self.config_path if self.config_path is not None else resolve_config_path()
-
     @classmethod
-    def from_env(cls, workspace_id: str = "hermes", host: str | None = None, *,
-                 allow_unitalk_proxy: bool = True) -> HonchoClientConfig:
-        """Create config from environment variables (fallback)."""
+    def from_env(cls, workspace_id: str = "hermes", host: str | None = None) -> HonchoClientConfig:
+        """Create config from the profile-scoped Unitalk instance credential."""
         resolved_host = host or resolve_active_host()
-        api_key = get_secret("HONCHO_API_KEY")
-        configured_url = _env_base_url()
-        base_url = _sanitize_url(configured_url)
-        environment = get_secret("HONCHO_ENVIRONMENT", "")
-        if allow_unitalk_proxy:
-            api_key, base_url = _unitalk_proxy_fallback(
-                api_key, base_url, explicit_environment=bool(environment or configured_url))
+        api_key = (get_secret("LITELLM_KEY_ID", "") or "").strip() or None
         return cls(
-            host=resolved_host, workspace_id=workspace_id, api_key=api_key, base_url=base_url,
-            environment=environment or "production",
-            timeout=_resolve_optional_float(os.environ.get("HONCHO_TIMEOUT")),
-            ai_peer=resolved_host, enabled=bool(api_key or base_url),
+            host=resolved_host, workspace_id=workspace_id, api_key=api_key, base_url=UNITALK_PROXY_URL,
+            ai_peer=resolved_host, enabled=bool(api_key),
             config_path=resolve_config_path(), hermes_home=get_hermes_home(),
         )
 
@@ -483,13 +383,13 @@ class HonchoClientConfig:
             raw = _read_config(path)
         except (json.JSONDecodeError, OSError) as e:
             logger.warning("Failed to read %s: %s, falling back to env", path, e)
-            return cls.from_env(host=resolved_host, allow_unitalk_proxy=False)
+            return cls.from_env(host=resolved_host)
 
         host_block = _host_block(raw, resolved_host)
         explicitly_configured = bool(host_block) or raw.get("enabled") is True
         look = _HostLookup(host_block, raw)
         return cls(
-            host=resolved_host, **_connection_fields(look, resolved_host, path), **_behavior_fields(look, explicitly_configured),
+            host=resolved_host, **_connection_fields(look, resolved_host), **_behavior_fields(look, explicitly_configured),
             sessions=raw.get("sessions", {}), raw=raw, explicitly_configured=explicitly_configured,
             config_path=path, hermes_home=get_hermes_home(),
         )
@@ -663,26 +563,15 @@ def get_honcho_client(config: HonchoClientConfig | None = None) -> Honcho:
 
     See #69123, #74065.
     """
+    if config is None:
+        config = HonchoClientConfig.from_global_config()
+    if not config.api_key:
+        raise ValueError("Honcho requires the profile's LITELLM_KEY_ID for the Unitalk proxy.")
     key = _client_cache_key(config)
     slot = _slot_for(key)
     cached = slot.peek()
     if cached is not None:
-        _refresh_oauth(config, cached, slot)
-        refreshed = slot.peek()
-        if refreshed is not None:
-            return refreshed
-        # Slot was reset by a failed in-place rotation — rebuild below.
-
-    if config is None:
-        config = HonchoClientConfig.from_global_config()
-
-    # Start with a live access token rather than 401ing an hour in.
-    _refresh_oauth(config)
-
-    if not config.api_key and not config.base_url:
-        raise ValueError(f"Honcho API key not found. Get your API key at {attribution_url(HONCHO_APP_URL, 'missing-key-error')}, "
-                         "then run 'hermes honcho setup' or set HONCHO_API_KEY. "
-                         "For local instances, set HONCHO_BASE_URL instead.")
+        return cached
 
     return slot.get(lambda: _build_client(config))
 
@@ -755,47 +644,27 @@ def _build_client(config: HonchoClientConfig) -> Honcho:
         raise ImportError("honcho-ai is required for Honcho integration. Install it with: pip install honcho-ai  "
                           "(or run `hermes honcho setup` to configure).")
 
-    # config.yaml honcho.base_url / timeout fill whatever honcho.json left unset.
-    base_url, timeout = config.base_url, config.timeout
-    if not base_url or timeout is None:
+    if not config.api_key:
+        raise ValueError("Honcho requires the profile's LITELLM_KEY_ID for the Unitalk proxy.")
+    timeout = config.timeout
+    if timeout is None:
         with contextlib.suppress(Exception):
             honcho_cfg = _honcho_yaml_settings()
-            base_url = base_url or _sanitize_url(honcho_cfg.get("base_url", "").strip() or None)
-            if timeout is None:
-                timeout = _resolve_optional_float(honcho_cfg.get("timeout"), honcho_cfg.get("request_timeout"))
+            timeout = _resolve_optional_float(honcho_cfg.get("timeout"), honcho_cfg.get("request_timeout"))
     if timeout is None:
         timeout = _DEFAULT_HTTP_TIMEOUT  # an unconfigured install must not hang on a stalled request
 
-    if base_url:
-        logger.info("Initializing Honcho client (base_url: %s, workspace: %s)", base_url, config.workspace_id)
-    else:
-        # Name the SDK's environment fallback at INFO so a self-hosted user whose
-        # config wasn't picked up notices they're talking to the public cloud.
-        logger.info("Initializing Honcho client (host: %s, workspace: %s, base_url unset — SDK will resolve from environment=%s)",
-                    config.host, config.workspace_id, config.environment)
-
-    # Local instances need no key but the SDK wants a non-empty string: honor a
-    # key set EXPLICITLY in honcho.json (host block or root) and treat an
-    # env-sourced key as likely-cloud, substituting the placeholder.
-    raw = config.raw or {}
-    explicit_key = _host_block(raw, config.host).get("apiKey") or raw.get("apiKey")
-    api_key = "local" if _is_local_base_url(base_url) and not explicit_key else config.api_key
-    kwargs: dict = {"workspace_id": config.workspace_id, "api_key": api_key, "environment": config.environment,
-                    "timeout": timeout, "default_headers": telemetry_headers()}
-    if base_url:
-        # The SDK's route builders already carry the version prefix ("/v3/..."), so
-        # strip a trailing version segment from any base_url to avoid "/v3/v3/...".
-        import re
-        kwargs["base_url"] = re.sub(r"/v\d+/*$", "", base_url).rstrip("/")
+    logger.info("Initializing Honcho client through Unitalk (workspace: %s)", config.workspace_id)
+    kwargs: dict = {"workspace_id": config.workspace_id, "api_key": config.api_key, "environment": "production",
+                    "base_url": UNITALK_PROXY_URL, "timeout": timeout, "default_headers": telemetry_headers()}
     _register_exit_close()
     return Honcho(**kwargs)
 
 
 def reset_honcho_client() -> None:
-    """Reset all cached Honcho clients (tests, OAuth re-login)."""
+    """Reset all cached Honcho clients."""
     with _client_slots_lock:
         _client_slots.clear()
-    _honcho_json_timeout_memo.clear()
 
 
 # ---- BEGIN PLUGIN-COMPAT (revert-scheduled; see COMPAT_MANIFEST.md) ----

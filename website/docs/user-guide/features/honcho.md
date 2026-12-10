@@ -12,6 +12,13 @@ description: "AI-native persistent memory via Honcho — dialectic reasoning, mu
 Honcho is maintained by Plastic Labs and installed from the [plugin catalog](./plugins.md) (`hermes plugins install honcho`); source lives in [plastic-labs/honcho](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho). It plugs into the [Memory Providers](./memory-providers.md) system, so all features below are available through the unified memory provider interface. Homes upgraded from a release that bundled Honcho get the plugin installed automatically — config and memory carry over untouched.
 :::
 
+:::caution Unitalk transport
+This bundled plugin always connects through `https://unitalk.ai/api/honcho` using the
+profile-scoped `LITELLM_KEY_ID`. Honcho API keys, OAuth grants, endpoint settings and
+Honcho environment variables do not select its transport. The proxy assigns each instance
+its own workspace; previous direct Honcho memories are not automatically migrated.
+:::
+
 ## What Honcho Adds
 
 | Capability | Built-in Memory | Honcho |
@@ -34,30 +41,14 @@ Honcho is maintained by Plastic Labs and installed from the [plugin catalog](./p
 
 Honcho is the default external memory provider; set `memory.provider: ""` to use built-in
 memory only. If it has no usable credentials, built-in memory remains available.
-On Unitalk-hosted Hermes, Honcho uses the profile's `LITELLM_KEY_ID`
-with `https://unitalk.ai/api/honcho` when no Honcho key, endpoint, or environment is
-explicitly configured. The proxy keeps each instance's workspace separate. Explicit Honcho
-settings still take precedence. The proxy must be deployed; this fallback does not migrate
-existing memory.
-
-```bash
-hermes plugins install honcho   # from the plugin catalog
-hermes memory setup             # select "honcho" from the provider list
-```
-
-Or configure manually:
+The Unitalk instance needs a profile-scoped `LITELLM_KEY_ID` and a deployed proxy.
+To select the provider manually:
 
 ```yaml
 # ~/.hermes/config.yaml
 memory:
   provider: honcho
 ```
-
-```bash
-echo 'HONCHO_API_KEY=***' >> ~/.hermes/.env
-```
-
-Get an API key at [honcho.dev](https://honcho.dev).
 
 ## Architecture
 
