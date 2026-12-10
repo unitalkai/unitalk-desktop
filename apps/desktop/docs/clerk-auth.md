@@ -59,6 +59,22 @@ handlers untouched and therefore disables OAuth deep links.
 `safeStorage`. If the OS keychain is unavailable, tokens stay in memory and the
 user signs in again on the next launch; plaintext fallback is not enabled.
 
+## Desktop instance connection
+
+After Clerk sign-in or an organization change, Desktop holds the viewer until a
+fresh Clerk session token resolves `GET https://unitalk.ai/api/instance`.
+Electron validates the returned user, organization, readiness and `webDomain`,
+then calls `/api/auth-init` with the session and instance IDs. Its forwarded
+Hermes cookies are stored in a persistent Electron partition scoped to that
+account and instance, not in the renderer or another gateway's cookie jar.
+
+Desktop verifies the authenticated HTTP and WebSocket paths before selecting the
+remote connection. Sign-out clears the managed cookie partition; a confirmed
+gateway authentication rejection asks the signed-in renderer for a fresh Clerk
+token and initializes the instance again. Missing, inactive or inaccessible
+instances block the viewer and offer recovery rather than starting a local
+gateway behind the user's back. The token is not persisted or logged.
+
 ## Browser-hosted Webapp
 
 The Webapp uses `@clerk/react` and the same `ClerkSessionBridge` / `host.clerk`

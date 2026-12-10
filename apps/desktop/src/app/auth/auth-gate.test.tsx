@@ -51,6 +51,7 @@ vi.mock('@/store/gateway', () => ({
   activeGateway: () => ({ close: mocks.close }),
   closeSecondaryGateways: mocks.closeSecondary
 }))
+vi.mock('@/store/gateway-switch', () => ({ beginGatewaySwitch: () => 1, endGatewaySwitch: () => undefined }))
 vi.mock('@/i18n', () => ({ useI18n: () => ({ locale: 'en', t: { common: { retry: 'Retry' } } }) }))
 vi.mock('@/lib/clerk-config', () => ({
   clerkBrowserEnabled: true,

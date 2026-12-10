@@ -42,6 +42,11 @@ function browserUnsupported(feature: string): Error {
 // Bridge members that need no per-install state: native-only capabilities
 // answered with a fixed browser result, a refusal, or a no-op.
 export const BROWSER_BRIDGE_STUBS = {
+  unitalkInstance: {
+    connect: async () => { throw browserUnsupported('Native Unitalk connection') },
+    disconnect: async () => undefined,
+    onReauth: noopUnsubscribe
+  },
   applyConnectionConfig: async () => {
     throw browserUnsupported(reconfiguration())
   },

@@ -307,6 +307,15 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
   saveConnectionConfig: payload => ipcRenderer.invoke('hermes:connection-config:save', payload),
   applyConnectionConfig: payload => ipcRenderer.invoke('hermes:connection-config:apply', payload),
   testConnectionConfig: payload => ipcRenderer.invoke('hermes:connection-config:test', payload),
+  unitalkInstance: {
+    connect: (identity, token) => ipcRenderer.invoke('unitalk:instance:connect', identity, token),
+    disconnect: () => ipcRenderer.invoke('unitalk:instance:disconnect'),
+    onReauth: callback => {
+      const listener = () => callback()
+      ipcRenderer.on('unitalk:instance:reauth', listener)
+      return () => ipcRenderer.removeListener('unitalk:instance:reauth', listener)
+    }
+  },
   // Plugin SDK host.setProfileBackend / clearProfileBackend: main confirms
   // natively before a plugin's backend serves, or stops serving, a profile.
   setProfileBackend: payload => ipcRenderer.invoke('hermes:profile-backend:set', payload),

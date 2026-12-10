@@ -6,7 +6,8 @@ import { browserBootstrap } from '@/lib/browser-transport'
 import { clerkErrorMessage } from '@/lib/clerk-session-operations'
 import { clerkSessionHost } from '@/store/clerk-session'
 import { activeGateway, closeSecondaryGateways } from '@/store/gateway'
-import { createWebappInstanceSession, sameWebappIdentity, type WebappIdentity } from '@/store/webapp-instance'
+import { sameWebappIdentity, type WebappIdentity } from '@/store/webapp-identity'
+import { createWebappInstanceSession } from '@/store/webapp-instance'
 
 import { ClerkSessionBridge } from './clerk-session-bridge'
 import { WebappInstanceStatus } from './webapp-instance-status'
@@ -80,7 +81,7 @@ export function BrowserClerkAuthGate({ children }: BrowserClerkAuthGateProps) {
 
   return (
     <>
-      <ClerkSessionBridge instanceSession={session} />
+      <ClerkSessionBridge instanceSession={session} redirectOnSignOut />
       {ready ? (
         children
       ) : (

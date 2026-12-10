@@ -32,13 +32,15 @@ import {
   registerClerkSessionActions,
   registerClerkSignInAction
 } from '@/store/clerk-session'
-import { sameWebappIdentity, type WebappInstanceSession } from '@/store/webapp-instance'
+import { sameWebappIdentity } from '@/store/webapp-identity'
+import type { WebappInstanceSession } from '@/store/webapp-instance'
 
 interface ClerkSessionBridgeProps {
   instanceSession?: WebappInstanceSession
+  redirectOnSignOut?: boolean
 }
 
-export function ClerkSessionBridge({ instanceSession }: ClerkSessionBridgeProps) {
+export function ClerkSessionBridge({ instanceSession, redirectOnSignOut = false }: ClerkSessionBridgeProps) {
   const clerk = useClerk()
   const { isLoaded, isSignedIn, getToken, orgId, sessionId, userId } = useAuth()
   const { user } = useUser()
@@ -318,7 +320,7 @@ export function ClerkSessionBridge({ instanceSession }: ClerkSessionBridgeProps)
 
           publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT, enabled: true, status: 'signed-out' })
 
-          if (instanceSession?.state.get().status === 'signed-out') {
+          if (redirectOnSignOut && instanceSession?.state.get().status === 'signed-out') {
             window.location.replace('https://unitalk.ai')
           }
         } catch (error) {
@@ -334,6 +336,7 @@ export function ClerkSessionBridge({ instanceSession }: ClerkSessionBridgeProps)
     clerk,
     instanceSession,
     isSignedIn,
+    redirectOnSignOut,
     refreshOrganizations,
     sessionId,
     sourceId,

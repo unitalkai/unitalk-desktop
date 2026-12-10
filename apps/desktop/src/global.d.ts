@@ -252,6 +252,14 @@ declare global {
       saveConnectionConfig: (payload: DesktopConnectionConfigInput) => Promise<DesktopConnectionConfig>
       applyConnectionConfig: (payload: DesktopConnectionConfigInput) => Promise<DesktopConnectionConfig>
       testConnectionConfig: (payload: DesktopConnectionConfigInput) => Promise<DesktopConnectionTestResult>
+      unitalkInstance: {
+        connect: (
+          identity: { organizationId: null | string; sessionId: string; userId: string },
+          token: string
+        ) => Promise<{ ok: boolean; error?: string; status?: number }>
+        disconnect: () => Promise<void>
+        onReauth: (callback: () => void) => () => void
+      }
       // Plugin SDK host.setProfileBackend / clearProfileBackend. Main confirms
       // natively; `confirm*` asks first and returns a one-time grant.
       setProfileBackend?: (payload: DesktopProfileBackendInput) => Promise<{ applied: boolean }>
