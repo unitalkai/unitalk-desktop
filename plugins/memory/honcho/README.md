@@ -2,38 +2,29 @@
 
 AI-native cross-session user modeling with multi-pass dialectic reasoning, session summaries, bidirectional peer tools, and persistent conclusions.
 
+> **Unitalk transport:** This bundled plugin always uses `https://unitalk.ai/api/honcho`
+> with the profile-scoped `LITELLM_KEY_ID`. Direct Honcho API keys, OAuth grants,
+> endpoint settings, and Honcho environment variables do not control its runtime connection.
+> Existing direct-Honcho memory is not automatically migrated. Connection and OAuth setup
+> examples below describe upstream Honcho and do not apply to this Unitalk transport.
+
 > **Honcho docs:** <https://docs.honcho.dev/v3/guides/integrations/hermes>
 
 ## Requirements
 
-- `pip install honcho-ai`
-- A Honcho Cloud account — connect via OAuth sign-in or an API key from
-  [app.honcho.dev](https://app.honcho.dev) — or a self-hosted instance
+- The `honcho-ai` SDK, included in the standard environment
+- A profile-scoped `LITELLM_KEY_ID` and the deployed Unitalk proxy
 
 ## Setup
 
-```bash
-hermes memory setup honcho   # configure Honcho directly (works on a fresh install)
-hermes memory setup          # generic picker, choose Honcho from the list
-```
-
-For cloud, the wizard asks **OAuth, device code, or API key**. OAuth opens a
-browser sign-in and stores the grant itself — nothing to copy; tokens refresh
-automatically. On SSH/headless machines choose **device**: the CLI prints a
-short code and a link you open in a browser on any other machine; setup
-completes once you approve there. The desktop app offers the browser flow as
-a **Connect** link next to the memory-provider dropdown.
-
-Or manually:
+Honcho is selected by default. For an existing profile, select it with:
 
 ```bash
 hermes config set memory.provider honcho
-echo "HONCHO_API_KEY=***" >> ~/.hermes/.env
 ```
 
-> `hermes honcho setup` also works, but only **after** Honcho is the active
-> memory provider — the `honcho` subcommand is registered for the active
-> provider only. On a fresh install, use `hermes memory setup honcho`.
+The Unitalk instance must supply its `LITELLM_KEY_ID` to the profile's secret scope.
+The legacy direct-Honcho setup wizard does not configure this transport.
 
 ## Architecture Overview
 
@@ -178,7 +169,7 @@ Config is read from the first file that exists:
 
 Host key is derived from the active Hermes profile: `hermes` (default) or `hermes_<profile>`.
 
-For every key, resolution order is: **host block > root > env var > default**.
+For behavior settings, resolution order is **host block > root > default**. Transport is fixed to the Unitalk proxy.
 
 ## Full Configuration Reference
 
@@ -186,12 +177,8 @@ For every key, resolution order is: **host block > root > env var > default**.
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `apiKey` | string | — | API key. Falls back to `HONCHO_API_KEY` env var. When connected via OAuth, holds the auto-refreshing access token instead |
-| `oauth` | object | — | OAuth grant (refresh token, expiry, client, token endpoint). Written by the Connect/sign-in flows and rotated automatically — not hand-edited. Optional: an API key alone works without it |
-| `baseUrl` | string | — | Base URL for self-hosted Honcho. Local URLs auto-skip API key auth |
-| `environment` | string | `"production"` | SDK environment mapping |
-| `enabled` | bool | auto | Master toggle. Auto-enables when `apiKey` or `baseUrl` present |
-| `workspace` | string | host key | Honcho workspace ID. Shared environment — all profiles in the same workspace can see the same user identity and related memories |
+| `enabled` | bool | auto | Master toggle. Requires the profile-scoped `LITELLM_KEY_ID` |
+| `workspace` | string | host key | Local SDK workspace label; the proxy independently assigns the instance's upstream workspace |
 | `peerName` | string | — | User peer identity |
 | `aiPeer` | string | host key | AI peer identity |
 
@@ -417,18 +404,9 @@ Presets:
 
 ## Environment Variables
 
-| Variable | Fallback for |
-|----------|-------------|
-| `HONCHO_API_KEY` | `apiKey` |
-| `HONCHO_BASE_URL` | `baseUrl` |
-| `HONCHO_ENVIRONMENT` | `environment` |
-| `HERMES_HONCHO_HOST` | Host key override |
-| `HONCHO_OAUTH_DASHBOARD` | OAuth authorize origin (default: cloud dashboard; local-dev `localhost:3000`) |
-| `HONCHO_OAUTH_AUTHORIZE_URL` | Full authorize URL (overrides the dashboard origin) |
-| `HONCHO_OAUTH_TOKEN_URL` | Token endpoint (default: cloud API; local-dev `localhost:8000`) |
-| `HONCHO_OAUTH_DEVICE_AUTH_URL` | Device-authorization endpoint (default: derived from the token URL) |
-| `HONCHO_OAUTH_CLIENT_ID` | OAuth client (default `hermes-agent`) |
-| `HONCHO_OAUTH_SCOPE` | Requested scope (default `write`) |
+| Variable | Purpose |
+|----------|---------|
+| `LITELLM_KEY_ID` | Profile-scoped credential for the Unitalk proxy |
 
 ## Client Identity Headers
 

@@ -2,7 +2,7 @@
 
 import plugins.memory.config_schema as _core_schema
 from plugins.memory.config_schema import (
-    KIND_BOOL, KIND_JSON, KIND_NUMBER, KIND_SECRET, KIND_SELECT, KIND_TEXT,
+    KIND_BOOL, KIND_JSON, KIND_NUMBER, KIND_SELECT, KIND_TEXT,
     ProviderConfigSchema, ProviderField, ProviderFieldOption,
 )
 
@@ -39,17 +39,6 @@ CONFIG_SCHEMA = ProviderConfigSchema(
     # relative imports). tests/test_attribution.py keeps it equal to the helper's output.
     docs_url="https://docs.honcho.dev/v3/guides/integrations/hermes?utm_source=hermes&utm_medium=plugin&utm_content=config-panel",
     fields=(
-        # — Connection (inline) —
-        _field("apiKey", "API key", KIND_SECRET, "Authenticate with Honcho Cloud. Not needed for a self-hosted base URL.",
-               env_key="HONCHO_API_KEY", placeholder="Enter Honcho API key", inline=True, group="Connection"),
-        _field("baseUrl", "Base URL", KIND_TEXT, "Self-hosted Honcho URL. Overrides the environment when set.",
-               aliases=("base_url",), env_fallbacks=("HONCHO_BASE_URL",), placeholder="https://… (self-hosted)",
-               inline=True, group="Connection", scope="root"),
-        _field("environment", "Environment", KIND_SELECT, "Honcho environment. Ignored when a base URL is set.",
-               default="production", env_fallbacks=("HONCHO_ENVIRONMENT",),
-               options=_opts(("production", "Cloud"), ("local", "Local")), inline=True, group="Connection"),
-        _field("workspace", "Workspace", KIND_TEXT, "Honcho workspace ID. Defaults to the profile host.",
-               inline=True, group="Connection"),
         # — Identity (inline) —
         _field("peerName", "Peer name", KIND_TEXT, "Your stable user peer. Unifies memory across platforms for single-user setups.",
                placeholder="e.g. eri", inline=True, group="Identity"),
@@ -61,7 +50,7 @@ CONFIG_SCHEMA = ProviderConfigSchema(
                options=_opts(("per-session", "Per session"), ("per-directory", "Per directory"), ("per-repo", "Per repo"), ("global", "Global"))),
         # — Connection —
         _field("timeout", "Request timeout", KIND_NUMBER, "Request timeout in seconds for Honcho HTTP calls. Blank uses the default.",
-               aliases=("requestTimeout",), env_fallbacks=("HONCHO_TIMEOUT",), placeholder="30", group="Connection", scope="root"),
+               aliases=("requestTimeout",), placeholder="30", group="Connection", scope="root"),
         # — Identity —
         _field("pinUserPeer", "Pin user peer", KIND_BOOL, "Pin the user peer to the peer name, ignoring gateway runtime identity. Unifies memory for single-user setups.",
                default="false", aliases=("pinPeerName",), group="Identity"),
