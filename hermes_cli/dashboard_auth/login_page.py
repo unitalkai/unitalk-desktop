@@ -382,28 +382,6 @@ _TOKEN_MODE_HTML = _render_notice_html(
     ),
 )
 
-# Loopback gateway-hosted Webapp (``private_launch(app.state)``): browser login cookies on
-# 127.0.0.1 are shared across ports (RFC 6265 §8.5), so the loopback Webapp opens strictly
-# via a ``hermes webapp`` private launch link rather than browser sign-in cookies.
-_PRIVATE_LAUNCH_HTML = _render_notice_html(
-    title="Launch-link sign-in — Hermes Agent",
-    heading="Open with hermes webapp",
-    body=(
-        "<p>This local loopback Webapp opens through a private launch link,\n"
-        "not browser sign-in cookies.</p>\n"
-        "<p>Run <code>hermes webapp</code> on this computer to open and sign\n"
-        "this browser in.</p>\n"
-        "<p>To use browser sign-in over the network, bind the Webapp to a\n"
-        "non-loopback address or set <code>webapp.public_url</code>.</p>"
-    ),
-)
-
-
-def render_private_launch_html() -> str:
-    """Return the notice-only HTML for ``GET /login`` on a loopback Webapp."""
-    return _PRIVATE_LAUNCH_HTML
-
-
 # A repeat of a native sign-in's completed ``/auth/callback`` (``completed_callbacks``): the browser
 # step is done, so the tab points back to the app instead of the provider's invalid_grant error. It
 # claims no sign-in: the app has yet to redeem its one-time code at ``/auth/native/token``.

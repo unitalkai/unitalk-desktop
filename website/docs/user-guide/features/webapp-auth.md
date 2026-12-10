@@ -5,6 +5,13 @@ description: "Configure remote sign-in for the Hermes gateway Webapp and remote 
 
 # Webapp Authentication
 
+:::note Unitalk login redirect
+On the Webapp surface, `/login` redirects to `https://unitalk.ai` instead of displaying the
+local provider picker or password form. This redirect does not establish a Webapp session.
+The dashboard's login page is unchanged. Webapp password sign-in and native password flows
+that depend on the local login page cannot be completed through that page.
+:::
+
 When the Hermes gateway serves the [Webapp](../desktop.md#use-the-desktop-workspace-from-a-browser) on loopback (`127.0.0.1`, `::1`, or `localhost`) with no `webapp.public_url`, `hermes webapp` opens it with a private one-use link — no sign-in gate is needed.
 
 The moment you make the Webapp reachable beyond loopback — by setting `webapp.host` to `0.0.0.0`, `::`, or a LAN/Tailscale IP, or by setting `webapp.public_url` for a reverse proxy or tunnel — the gateway engages its **sign-in gate**. Every browser request and WebSocket connection must authenticate against a configured sign-in provider, or the gateway refuses to start the Webapp listener.
@@ -253,7 +260,7 @@ Any plugin can register a custom password provider (for LDAP bind, a credentials
 
 The bundled `plugins/dashboard_auth/session_token` plugin makes `HERMES_DASHBOARD_SESSION_TOKEN` a first-class gated-mode credential for secret-managed, token-only deployments (such as Nix/agenix provisioning `HERMES_DASHBOARD_SESSION_TOKEN=file:<path>` and Hermes Desktop remote connections configured with **Session token** auth).
 
-When `HERMES_DASHBOARD_SESSION_TOKEN` is provisioned, the provider registers automatically and constant-time-compares presented credentials on both REST (`X-Hermes-Session-Token` or `Authorization: Bearer`, with Bearer winning if both are sent; only this provider accepts `X-Hermes-Session-Token`) and WebSockets (`/api/ws?token=`). There is **no browser login flow**: `/login` displays a note explaining the token channel instead of sign-in buttons, and the provider is excluded from auto-SSO redirects.
+When `HERMES_DASHBOARD_SESSION_TOKEN` is provisioned, the provider registers automatically and constant-time-compares presented credentials on both REST (`X-Hermes-Session-Token` or `Authorization: Bearer`, with Bearer winning if both are sent; only this provider accepts `X-Hermes-Session-Token`) and WebSockets (`/api/ws?token=`). There is **no browser login flow** for this provider, and it is excluded from auto-SSO redirects.
 
 :::warning Treat the token like a password
 The provisioned token grants full access to whoever holds it. Provision it from a secret manager (never a Nix store path) and rotate by redeploying the secret. There is no per-user identity behind it — for browser access or internet-facing hosts, prefer [Nous Research](#nous-research) or [Self-hosted OIDC](#self-hosted-oidc).
@@ -449,7 +456,7 @@ Because `webapp.public_url` is a non-loopback HTTPS origin, the sign-in gate eng
 
 ## OAuth flow
 
-The Nous provider implements the [Nous Portal OAuth contract v1](https://github.com/NousResearch/nous-account-service/blob/main/docs/agent-dashboard-oauth-contract.md) — authorization-code grant with PKCE (`S256`):
+The Nous provider implements the [Nous Portal OAuth contract v1](https://github.com/NousResearch/nous-account-service/blob/main/docs/agent-dashboard-oauth-contract.md) — authorization-code grant with PKCE (`S256`). The flow below describes the dashboard login page; on the Webapp, `/login` redirects to Unitalk instead. An automatic OAuth redirect can still start the provider flow directly:
 
 1. Browser requests `/` without a session cookie → gate redirects to `/login`.
 2. Login page renders **Continue with Nous Research** → `/auth/login?provider=nous`.
@@ -458,7 +465,7 @@ The Nous provider implements the [Nous Portal OAuth contract v1](https://github.
 5. Server exchanges the code at `POST /api/oauth/token`, verifies the JWT signature against the Portal's JWKS (`/.well-known/jwks.json`), and sets the `hermes_session_at` cookie.
 6. Browser is redirected to `/` (or the original deep-link path via `next=`).
 
-Access tokens have a 15-minute TTL. When a token expires (and no refresh token is issued), the Webapp detects the `401` response and redirects to `/login` to re-authenticate.
+Access tokens have a 15-minute TTL. When a token expires (and no refresh token is issued), the Webapp detects the `401` response and navigates to `/login`, which redirects to Unitalk.
 
 ## Cookies set
 
@@ -501,7 +508,7 @@ def register(ctx):
     ctx.register_dashboard_auth_provider(MyIdPProvider())
 ```
 
-Multiple providers can be registered side by side; `/login` lists all of them so the user can choose.
+Multiple providers can be registered side by side; the dashboard's `/login` lists them so the user can choose. The Webapp's `/login` redirects to Unitalk instead.
 
 Important provider hooks and flags:
 

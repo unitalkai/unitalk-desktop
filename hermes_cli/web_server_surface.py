@@ -54,6 +54,8 @@ class SurfacePolicy:
     #: ``/api/gateway-connections`` serves: the browser's door to this machine's saved gateways list
     #: (native Desktop reaches the same file through its main process, not over HTTP).
     gateway_connections: bool = False
+    #: A surface may send its login page to an external site instead of rendering local sign-in.
+    login_redirect: str = ""
 
 
 POLICIES: dict[str, SurfacePolicy] = {
@@ -73,7 +75,7 @@ POLICIES: dict[str, SurfacePolicy] = {
         serves_spa=True, html_token=False, host_terminal=True, launch_link=True, gateway_ticket=True,
         own_origin_cookie_writes=True, web_access=True, browser_files=True,
         desktop_plugins=True, ui_preferences=True, client_direct_voice=False,
-        gateway_connections=True),
+        gateway_connections=True, login_redirect="https://unitalk.ai"),
 }
 
 

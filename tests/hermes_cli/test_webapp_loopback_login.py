@@ -6,7 +6,7 @@ gateway-hosted Webapp (``ui_surface="webapp"``, ``auth_required=False``,
 ``withhold_session_token=True`` — i.e. ``private_launch(app.state)``) must NEVER mint or
 accept browser login cookies even when dashboard auth providers (e.g. ``dashboard.basic_auth``
 or OAuth) are configured:
-  - ``GET /login`` renders ``hermes webapp`` launch-link guidance with no login form or cookies
+  - ``GET /login`` redirects to Unitalk without setting cookies
   - ``GET /api/auth/providers`` answers ``{"providers": []}`` when authenticated (and stays 401
     unauthenticated on loopback)
   - ``POST /auth/password-login``, ``GET /auth/login``, and ``GET /auth/callback`` refuse
@@ -118,21 +118,16 @@ def _mint_replayed_cookies(loopback_webapp, *, provider: str) -> dict[str, str]:
     }
 
 
-def test_loopback_webapp_login_page_explains_hermes_webapp_without_forms(loopback_webapp):
+def test_loopback_webapp_login_redirects_to_unitalk(loopback_webapp):
     from hermes_cli.dashboard_auth import clear_providers
 
     browser = loopback_webapp.browser()
-    for path in ("/login", "/login?next=%2Fsessions"):
+    for path in ("/login", "/login?next=%2Fsessions", "/login?next=https%3A%2F%2Fevil.example"):
         page = browser.get(path, follow_redirects=False)
-        assert page.status_code == 200
+        assert page.status_code == 302
+        assert page.headers["location"] == "https://unitalk.ai"
         assert "no-store" in page.headers.get("cache-control", "")
         assert "set-cookie" not in page.headers
-        assert "hermes webapp" in page.text
-        assert "<form" not in page.text
-        assert "provider-form" not in page.text
-        assert "provider-btn" not in page.text
-        assert "/auth/login?provider=" not in page.text
-        assert "/auth/password-login" not in page.text
 
     # Provider bootstrap requires the loopback token when unauthenticated and advertises no
     # browser sign-in providers when authenticated (with or without registered providers).
@@ -285,10 +280,9 @@ def test_gated_non_loopback_webapp_password_and_oauth_login_still_work(loopback_
     monkeypatch.setattr(state, "auth_required", True, raising=False)
 
     browser = loopback_webapp.browser(base_url=GATED_WEBAPP)
-    page = browser.get("/login")
-    assert page.status_code == 200
-    assert '<form class="provider-form" data-provider="basic"' in page.text
-    assert '/auth/login?provider=stub' in page.text
+    page = browser.get("/login?next=%2Fsessions", follow_redirects=False)
+    assert page.status_code == 302
+    assert page.headers["location"] == "https://unitalk.ai"
 
     providers = browser.get("/api/auth/providers").json()["providers"]
     assert {p["name"] for p in providers} == {"basic", "stub"}
@@ -367,9 +361,8 @@ def test_gateway_dashboard_mount_loopback_webapp_stays_launch_link_only(tmp_path
             transport = httpx.ASGITransport(app=mount)
             async with httpx.AsyncClient(transport=transport, base_url=WEBAPP) as client:
                 login_page = await client.get("/login")
-                assert login_page.status_code == 200
-                assert "hermes webapp" in login_page.text
-                assert "<form" not in login_page.text
+                assert login_page.status_code == 302
+                assert login_page.headers["location"] == "https://unitalk.ai"
                 assert "set-cookie" not in login_page.headers
 
                 headers = {"X-Hermes-Session-Token": web._SESSION_TOKEN}
