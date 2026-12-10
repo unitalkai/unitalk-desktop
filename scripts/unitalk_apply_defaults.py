@@ -12,6 +12,7 @@ off", so re-adding them every boot would undo a user's choice to switch one off.
 
 The original Unitalk TTS template omitted its gateway URL. Repair that seeded configuration once,
 without replacing an explicitly configured TTS endpoint or credential.
+Homes without a TTS selection receive the Unitalk TTS default once.
 The GPT Live gateway migration replaces only the old Unitalk URL, once per home.
 """
 from __future__ import annotations
@@ -39,6 +40,13 @@ KB_PLUGIN = "knowledge-base"
 KB_ENABLED_MARKER = ".unitalk-kb-enabled"
 TTS_GATEWAY_MARKER = ".unitalk-tts-gateway"
 TTS_GATEWAY_URL = "https://llmgateway.unitalk.ai/v1"
+TTS_DEFAULT_MARKER = ".unitalk-tts-default"
+TTS_DEFAULT = {
+    "provider": "openai",
+    "speed": "1.0",
+    "openai": {"base_url": TTS_GATEWAY_URL},
+    "edge": {"voice": "fr-FR-VivienneMultilingualNeural"},
+}
 GPT_LIVE_GATEWAY_MARKER = ".unitalk-gpt-live-gateway"
 GPT_LIVE_OLD_URL = "https://llmgateway.unitalk.ai/openai_passthrough/v1"
 GPT_LIVE_GATEWAY_URL = "https://llmgateway.unitalk.ai/v1"
@@ -121,6 +129,17 @@ def _with_tts_gateway(config: dict) -> dict:
     return {**config, "tts": {**tts, "openai": {**openai, "base_url": TTS_GATEWAY_URL}}}
 
 
+def _with_tts_default(config: dict) -> dict:
+    """Add the Unitalk default only when no provider-specific choice was saved."""
+    tts = config.get("tts")
+    if tts is not None and not isinstance(tts, dict):
+        return config
+    tts = tts or {}
+    if set(tts) - {"speed", "streaming", "keep_warm_seconds", "max_text_length"}:
+        return config
+    return {**config, "tts": {**TTS_DEFAULT, **tts}}
+
+
 def _with_gpt_live_gateway(config: dict) -> dict:
     """Migrate the retired Unitalk endpoint while preserving custom voice settings."""
     voice = config.get("voice")
@@ -152,12 +171,17 @@ def _apply(home: Path) -> None:
     marker = home / VIDEO_ENABLED_MARKER
     kb_marker = home / KB_ENABLED_MARKER
     tts_marker = home / TTS_GATEWAY_MARKER
+    tts_default_marker = home / TTS_DEFAULT_MARKER
     live_marker = home / GPT_LIVE_GATEWAY_MARKER
     config = require_readable_config_before_write(path)
     enable_kb = not kb_marker.exists() and not _awaits_plugin_opt_in_migration(config)
     updated = with_unitalk_defaults(config, enable_video=not marker.exists(), enable_kb=enable_kb)
-    if not tts_marker.exists():
-        candidate = _with_tts_gateway(updated)
+    if not tts_marker.exists() or not tts_default_marker.exists():
+        candidate = updated
+        if not tts_marker.exists():
+            candidate = _with_tts_gateway(candidate)
+        if not tts_default_marker.exists():
+            candidate = _with_tts_default(candidate)
         if candidate != updated:
             from agent.runtime_scope import bind_profile_scope
             from agent.secret_scope import get_secret
@@ -180,6 +204,9 @@ def _apply(home: Path) -> None:
     if not tts_marker.exists():
         tts_marker.write_text("Unitalk TTS gateway checked once by scripts/unitalk_apply_defaults.py\n",
                               encoding="utf-8")
+    if not tts_default_marker.exists():
+        tts_default_marker.write_text("Unitalk TTS default checked once by scripts/unitalk_apply_defaults.py\n",
+                                      encoding="utf-8")
     if not live_marker.exists():
         live_marker.write_text("Unitalk GPT Live gateway checked once by scripts/unitalk_apply_defaults.py\n",
                                encoding="utf-8")

@@ -78,8 +78,8 @@ def test_gpt_live_gateway_preserves_custom_url(tmp_path: Path) -> None:
     assert _section(config, "voice")["gpt_live"]["base_url"] == custom_url
 
 
-@pytest.mark.parametrize("existing", [False, True], ids=["fresh-home", "existing-home"])
-def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, existing: bool) -> None:
+@pytest.mark.parametrize("home_type", ["fresh-home", "old-tts", "no-tts"])
+def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, home_type: str) -> None:
     from types import SimpleNamespace
 
     from hermes_cli.config import seed_config_file
@@ -88,13 +88,16 @@ def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, existing: 
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     config = tmp_path / "config.yaml"
-    if existing:
+    if home_type == "old-tts":
         config.write_text(
             "model:\n  provider: unitalk\n  base_url: https://llmgateway.unitalk.ai/v1\n"
             "tts:\n  provider: openai\n  speed: '1.0'\n"
             "  edge:\n    voice: fr-FR-VivienneMultilingualNeural\n",
             encoding="utf-8",
         )
+    elif home_type == "no-tts":
+        config.write_text("model:\n  provider: unitalk\n", encoding="utf-8")
+        (tmp_path / ".unitalk-tts-gateway").write_text("already checked\n", encoding="utf-8")
     else:
         assert seed_config_file(config)
     assert _run(tmp_path).returncode == 0
@@ -158,6 +161,54 @@ def test_tts_gateway_migration_preserves_dedicated_voice_key(tmp_path: Path) -> 
     assert _section(config, "tts") == tts
 
 
+@pytest.mark.parametrize("existing_tts", [None, {}, {"speed": "1.25"}])
+def test_existing_home_without_tts_provider_gets_unitalk_default(tmp_path: Path, existing_tts) -> None:
+    config = tmp_path / "config.yaml"
+    initial = {"model": {"provider": "unitalk"}}
+    if existing_tts is not None:
+        initial["tts"] = existing_tts
+    config.write_text(yaml.safe_dump(initial), encoding="utf-8")
+    (tmp_path / ".unitalk-tts-gateway").write_text("already checked\n", encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    tts = _section(config, "tts")
+    assert tts["provider"] == "openai"
+    assert tts["openai"]["base_url"] == "https://llmgateway.unitalk.ai/v1"
+    assert tts["edge"]["voice"] == "fr-FR-VivienneMultilingualNeural"
+    assert tts["speed"] == (existing_tts or {}).get("speed", "1.0")
+
+    updated = yaml.safe_load(config.read_text(encoding="utf-8"))
+    updated["tts"] = {"provider": "edge"}
+    config.write_text(yaml.safe_dump(updated), encoding="utf-8")
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "tts") == {"provider": "edge"}
+
+
+@pytest.mark.parametrize("tts", [
+    {"provider": "edge"},
+    {"provider": "openai"},
+    {"openai": {"api_key": "direct-key"}},
+    {"use_gateway": True},
+])
+def test_tts_default_migration_preserves_existing_choices(tmp_path: Path, tts: dict) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"tts": tts}), encoding="utf-8")
+    (tmp_path / ".unitalk-tts-gateway").write_text("already checked\n", encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "tts") == tts
+
+
+def test_tts_default_migration_preserves_dedicated_voice_key(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text("agent: {}\n", encoding="utf-8")
+    (tmp_path / ".env").write_text("VOICE_TOOLS_OPENAI_KEY=custom-voice-key\n", encoding="utf-8")
+    (tmp_path / ".unitalk-tts-gateway").write_text("already checked\n", encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "tts") is None
+
+
 def test_existing_home_without_image_settings_gets_the_unitalk_default(tmp_path: Path) -> None:
     config = tmp_path / "config.yaml"
     config.write_text("# operator note\nagent:\n  max_turns: 42\n", encoding="utf-8")
@@ -193,6 +244,7 @@ def test_named_profiles_receive_the_default_too(tmp_path: Path) -> None:
     assert proc.returncode == 0, proc.stderr
     assert _image_gen(profile_config)["provider"] == "unitalk"
     assert _section(profile_config, "video_gen")["provider"] == "unitalk"
+    assert _section(profile_config, "tts")["openai"]["base_url"] == "https://llmgateway.unitalk.ai/v1"
 
 
 def test_second_boot_changes_nothing(tmp_path: Path) -> None:
@@ -212,6 +264,7 @@ def test_boot_default_matches_the_template_new_homes_are_seeded_from() -> None:
     template = yaml.safe_load((REPO_ROOT / "cli-config.yaml.example").read_text(encoding="utf-8"))
 
     assert template["image_gen"] == _load_script_module().IMAGE_GEN_DEFAULT
+    assert template["tts"] == _load_script_module().TTS_DEFAULT
 
 
 def _video_on(path: Path) -> bool:
