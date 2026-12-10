@@ -1,8 +1,8 @@
 """Honcho client construction and ``HonchoClientConfig`` resolution.
 
 Config file resolution: $HERMES_HOME/honcho.json -> ~/.honcho/config.json -> env vars
-(HONCHO_API_KEY, HONCHO_ENVIRONMENT). Within a file, host-block fields win over
-flat/global fields, which win over defaults.
+(HONCHO_API_KEY, HONCHO_ENVIRONMENT). Without an explicit Honcho transport, a
+profile-scoped LITELLM_KEY_ID selects the Unitalk proxy.
 """
 
 from __future__ import annotations
@@ -266,6 +266,28 @@ def _env_base_url() -> str | None:
     return (get_secret("HONCHO_BASE_URL", "") or "").strip() or (get_secret("HONCHO_URL", "") or "").strip() or None
 
 
+def _honcho_yaml_settings() -> dict:
+    from hermes_cli.config import load_config
+
+    settings = load_config().get("honcho", {})
+    return settings if isinstance(settings, dict) else {}
+
+
+def _unitalk_proxy_fallback(api_key: str | None, base_url: str | None, *, explicit_environment: bool,
+                            disabled: bool = False) -> tuple[str | None, str | None]:
+    """Use the instance credential only with Unitalk's proxy, never another Honcho endpoint."""
+    if api_key or base_url or explicit_environment or disabled:
+        return api_key, base_url
+    instance_key = (get_secret("LITELLM_KEY_ID", "") or "").strip()
+    if not instance_key:
+        return api_key, base_url
+    # The YAML endpoint is consumed later at SDK construction; it must still win here.
+    settings = _honcho_yaml_settings()
+    if settings.get("base_url"):
+        return api_key, base_url
+    return instance_key, "https://unitalk.ai/api/honcho"
+
+
 def _connection_fields(look: _HostLookup, host: str, path: Path) -> dict[str, Any]:
     """Resolve identity/credential/transport fields (host block -> root -> env)."""
     raw, host_block = look.raw, look.host
@@ -280,8 +302,15 @@ def _connection_fields(look: _HostLookup, host: str, path: Path) -> dict[str, An
     # read it before the flat Hermes spellings.
     endpoint_block = raw.get("endpoint")
     native_base_url = endpoint_block.get("baseUrl") if isinstance(endpoint_block, dict) else None
-    base_url = _sanitize_url(host_block.get("baseUrl") or host_block.get("base_url") or native_base_url
-                             or raw.get("baseUrl") or raw.get("base_url") or _env_base_url())
+    configured_url = (host_block.get("baseUrl") or host_block.get("base_url") or native_base_url
+                      or raw.get("baseUrl") or raw.get("base_url") or _env_base_url())
+    base_url = _sanitize_url(configured_url)
+    enabled = _first_set(*look.vals("enabled"), default=None)
+    api_key, base_url = _unitalk_proxy_fallback(
+        api_key, base_url,
+        explicit_environment=bool(look.pick("environment") or get_secret("HONCHO_ENVIRONMENT") or configured_url),
+        disabled=enabled is False,
+    )
     return {
         "workspace_id": look.pick("workspace") or host,
         "ai_peer": look.pick("aiPeer") or host,
@@ -290,7 +319,7 @@ def _connection_fields(look: _HostLookup, host: str, path: Path) -> dict[str, An
         "base_url": base_url,
         "timeout": _resolve_optional_float(*look.vals("timeout", "requestTimeout"), os.environ.get("HONCHO_TIMEOUT")),
         # Explicit enabled (host, then root) wins; else auto-enable on key/url.
-        "enabled": _first_set(*look.vals("enabled"), default=bool(api_key or base_url)),
+        "enabled": enabled if enabled is not None else bool(api_key or base_url),
     }
 
 
@@ -422,14 +451,20 @@ class HonchoClientConfig:
         return self.config_path if self.config_path is not None else resolve_config_path()
 
     @classmethod
-    def from_env(cls, workspace_id: str = "hermes", host: str | None = None) -> HonchoClientConfig:
+    def from_env(cls, workspace_id: str = "hermes", host: str | None = None, *,
+                 allow_unitalk_proxy: bool = True) -> HonchoClientConfig:
         """Create config from environment variables (fallback)."""
         resolved_host = host or resolve_active_host()
         api_key = get_secret("HONCHO_API_KEY")
-        base_url = _sanitize_url(_env_base_url())
+        configured_url = _env_base_url()
+        base_url = _sanitize_url(configured_url)
+        environment = get_secret("HONCHO_ENVIRONMENT", "")
+        if allow_unitalk_proxy:
+            api_key, base_url = _unitalk_proxy_fallback(
+                api_key, base_url, explicit_environment=bool(environment or configured_url))
         return cls(
             host=resolved_host, workspace_id=workspace_id, api_key=api_key, base_url=base_url,
-            environment=get_secret("HONCHO_ENVIRONMENT", "") or "production",
+            environment=environment or "production",
             timeout=_resolve_optional_float(os.environ.get("HONCHO_TIMEOUT")),
             ai_peer=resolved_host, enabled=bool(api_key or base_url),
             config_path=resolve_config_path(), hermes_home=get_hermes_home(),
@@ -448,7 +483,7 @@ class HonchoClientConfig:
             raw = _read_config(path)
         except (json.JSONDecodeError, OSError) as e:
             logger.warning("Failed to read %s: %s, falling back to env", path, e)
-            return cls.from_env(host=resolved_host)
+            return cls.from_env(host=resolved_host, allow_unitalk_proxy=False)
 
         host_block = _host_block(raw, resolved_host)
         explicitly_configured = bool(host_block) or raw.get("enabled") is True
@@ -724,12 +759,10 @@ def _build_client(config: HonchoClientConfig) -> Honcho:
     base_url, timeout = config.base_url, config.timeout
     if not base_url or timeout is None:
         with contextlib.suppress(Exception):
-            from hermes_cli.config import load_config
-            honcho_cfg = load_config().get("honcho", {})
-            if isinstance(honcho_cfg, dict):
-                base_url = base_url or _sanitize_url(honcho_cfg.get("base_url", "").strip() or None)
-                if timeout is None:
-                    timeout = _resolve_optional_float(honcho_cfg.get("timeout"), honcho_cfg.get("request_timeout"))
+            honcho_cfg = _honcho_yaml_settings()
+            base_url = base_url or _sanitize_url(honcho_cfg.get("base_url", "").strip() or None)
+            if timeout is None:
+                timeout = _resolve_optional_float(honcho_cfg.get("timeout"), honcho_cfg.get("request_timeout"))
     if timeout is None:
         timeout = _DEFAULT_HTTP_TIMEOUT  # an unconfigured install must not hang on a stalled request
 

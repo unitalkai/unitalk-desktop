@@ -252,6 +252,8 @@ parallel-web = ["parallel-web==0.6.0"]
 ddgs = ["ddgs==9.16.0"]
 # Image generation backends
 fal = ["fal-client==0.14.1"]
+# Default external memory provider's SDK.
+honcho = ["honcho-ai==2.11.0"]
 # Edge TTS — default TTS provider but still optional (users can pick
 # ElevenLabs / OpenAI / MiniMax instead).
 edge-tts = ["edge-tts==7.3.1"]
@@ -549,7 +551,7 @@ all = [
   # CAN'T be prepared on demand by PM — i.e. things every
   # session can use, things needed before the agent loop is alive
   # (terminal/CLI), and skill deps that dev environments need.
-  # Anything an opt-in backend (provider, search, TTS, image, memory,
+  # Anything an opt-in backend (provider, search, TTS, image,
   # messaging platform, terminal sandbox) needs MUST live exclusively in
   # opt-in extras and resolve at first use — otherwise one quarantined PyPI
   # release breaks every fresh install.
@@ -557,7 +559,7 @@ all = [
   # Removed from [all] on 2026-05-12 (covered by lazy-install):
   #   anthropic, exa, firecrawl, parallel-web, fal, edge-tts,
   #   modal, daytona, vercel, messaging (telegram/discord/slack),
-  #   matrix, slack, honcho, voice (faster-whisper),
+  #   matrix, slack, voice (faster-whisper),
   #   dingtalk (now a plugin), feishu, bedrock, tts-premium (elevenlabs)
   #
   # Why: the matrix extra in particular pulls `mautrix[encryption]`
@@ -567,6 +569,7 @@ all = [
   # and failed on `make`. Lazy-install routes that build to first use,
   # where the user is expected to have a toolchain available.
   "hermes-agent[cron]",
+  "hermes-agent[honcho]",
   "hermes-agent[pty]",
   "hermes-agent[mcp]",
   "hermes-agent[uvloop]",

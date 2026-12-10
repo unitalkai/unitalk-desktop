@@ -8,6 +8,11 @@ description: "External memory provider plugins — Honcho, OpenViking, Mem0, Hin
 
 External memory provider plugins give the agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. They install from the [plugin catalog](./plugins.md) (Honcho, Hindsight, Supermemory, Mem0, OpenViking, Holographic, and the Hermes Labs ByteRover and RetainDB plugins). Only **one** external provider can be active at a time — the built-in memory is always active alongside it.
 
+Honcho is selected by default. On Unitalk-hosted instances it uses the instance credential
+and Unitalk proxy when no Honcho connection is explicitly configured. Without usable
+credentials it remains inactive, and built-in memory continues to work. Set
+`memory.provider: ""` to opt out of external memory.
+
 ## Quick Start
 
 ```bash

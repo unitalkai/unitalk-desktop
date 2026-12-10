@@ -32,6 +32,14 @@ Honcho is maintained by Plastic Labs and installed from the [plugin catalog](./p
 
 ## Setup
 
+Honcho is the default external memory provider; set `memory.provider: ""` to use built-in
+memory only. If it has no usable credentials, built-in memory remains available.
+On Unitalk-hosted Hermes, Honcho uses the profile's `LITELLM_KEY_ID`
+with `https://unitalk.ai/api/honcho` when no Honcho key, endpoint, or environment is
+explicitly configured. The proxy keeps each instance's workspace separate. Explicit Honcho
+settings still take precedence. The proxy must be deployed; this fallback does not migrate
+existing memory.
+
 ```bash
 hermes plugins install honcho   # from the plugin catalog
 hermes memory setup             # select "honcho" from the provider list

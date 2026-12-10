@@ -1076,6 +1076,9 @@ auxiliary:
 # Disabled by default in batch_runner.
 #
 memory:
+  # External memory provider. Set to "" for built-in memory only.
+  provider: honcho
+
   # Agent's personal notes: environment facts, conventions, things learned
   memory_enabled: true
   
