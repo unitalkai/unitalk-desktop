@@ -229,6 +229,7 @@ export function PortalComposer(props: PortalComposerProps) {
             <div className="portal-composer-trail flex items-center" data-slot="composer-trailing-actions">
               <ContribSlot area={COMPOSER_AREAS.actions} />
               <PortalPrimaryActions
+                agentName={agent}
                 busy={busy}
                 canSteer={canSteer}
                 canSubmit={canSubmit}

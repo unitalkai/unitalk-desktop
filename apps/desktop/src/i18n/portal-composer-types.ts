@@ -3,7 +3,7 @@ export interface PortalComposerCopy {
   messageHermes: string
   /** The rotating starter lines, each rendered with this chat's agent display name. */
   portalPlaceholders: readonly ((agent: string) => string)[]
-  talkToHermes: string
+  talkToHermes: (agent: string) => string
   dictate: string
   cancelDictation: string
   stopAndSend: string

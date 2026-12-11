@@ -13,7 +13,7 @@ export const portalComposerCopy: Record<
         agent => `أعطِ ${agent} مهمة`,
         agent => `أنشئ روتينًا مع ${agent}`
       ],
-      talkToHermes: 'تحدث مع Hermes',
+      talkToHermes: agent => `تحدث مع ${agent}`,
       dictate: 'إملاء',
       cancelDictation: 'إلغاء الإملاء',
       stopAndSend: 'إيقاف وإرسال',
@@ -49,7 +49,7 @@ export const portalComposerCopy: Record<
         agent => `Gib ${agent} eine Aufgabe`,
         agent => `Erstelle eine Routine mit ${agent}`
       ],
-      talkToHermes: 'Mit Hermes sprechen',
+      talkToHermes: agent => `Mit ${agent} sprechen`,
       dictate: 'Diktieren',
       cancelDictation: 'Diktat abbrechen',
       stopAndSend: 'Stoppen und senden',
@@ -85,7 +85,7 @@ export const portalComposerCopy: Record<
         agent => `Dale una tarea a ${agent}`,
         agent => `Crea una rutina con ${agent}`
       ],
-      talkToHermes: 'Hablar con Hermes',
+      talkToHermes: agent => `Hablar con ${agent}`,
       dictate: 'Dictar',
       cancelDictation: 'Cancelar dictado',
       stopAndSend: 'Detener y enviar',
@@ -121,7 +121,7 @@ export const portalComposerCopy: Record<
         agent => `Donnez une tâche à ${agent}`,
         agent => `Créez une routine avec ${agent}`
       ],
-      talkToHermes: 'Parler à Hermes',
+      talkToHermes: agent => `Parler à ${agent}`,
       dictate: 'Dicter',
       cancelDictation: 'Annuler la dictée',
       stopAndSend: 'Arrêter et envoyer',
@@ -157,7 +157,7 @@ export const portalComposerCopy: Record<
         agent => `${agent} にタスクを渡す`,
         agent => `${agent} とルーティンを作る`
       ],
-      talkToHermes: 'Hermes と話す',
+      talkToHermes: agent => `${agent} と話す`,
       dictate: '音声入力',
       cancelDictation: '音声入力をキャンセル',
       stopAndSend: '停止して送信',
@@ -193,7 +193,7 @@ export const portalComposerCopy: Record<
         agent => `Дайте ${agent} задачу`,
         agent => `Создайте рутину с ${agent}`
       ],
-      talkToHermes: 'Поговорить с Hermes',
+      talkToHermes: agent => `Поговорить с ${agent}`,
       dictate: 'Диктовать',
       cancelDictation: 'Отменить диктовку',
       stopAndSend: 'Остановить и отправить',
@@ -229,7 +229,7 @@ export const portalComposerCopy: Record<
         agent => `给 ${agent} 一个任务`,
         agent => `和 ${agent} 创建例行任务`
       ],
-      talkToHermes: '与 Hermes 对话',
+      talkToHermes: agent => `与 ${agent} 对话`,
       dictate: '听写',
       cancelDictation: '取消听写',
       stopAndSend: '停止并发送',
@@ -265,7 +265,7 @@ export const portalComposerCopy: Record<
         agent => `給 ${agent} 一個任務`,
         agent => `與 ${agent} 建立例行工作`
       ],
-      talkToHermes: '與 Hermes 對話',
+      talkToHermes: agent => `與 ${agent} 對話`,
       dictate: '聽寫',
       cancelDictation: '取消聽寫',
       stopAndSend: '停止並傳送',

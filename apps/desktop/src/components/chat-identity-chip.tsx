@@ -16,6 +16,7 @@ import { AgentOrb } from '@/components/ui/agent-orb'
 import { HERMES_CONTEXT_MENU_TRIGGER_ATTR } from '@/components/ui/context-menu'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
+import { useUnitalkAgentAvatar, useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
 import { useI18n } from '@/i18n'
 import { chatAgentCount, resolveChatAgent } from '@/lib/chat-agent-identity'
 import type { ChatHeaderIdentity } from '@/lib/chat-header-identity'
@@ -25,7 +26,7 @@ import { $chatAgentChipCompact } from '@/store/chat-agent-chip'
 import { $activeConnectionId } from '@/store/connections'
 import { $fleetRoster } from '@/store/fleet-roster'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
-import { $profiles } from '@/store/profile'
+import { $profiles, defaultAgentAvatar, normalizeProfileKey } from '@/store/profile'
 import { $sessions, sessionMatchesStoredId } from '@/store/session'
 import { $botChatScopes, $sessionTiles } from '@/store/session-states'
 import { usePortalShell } from '@/store/shell-variant'
@@ -102,6 +103,14 @@ function ChatIdentityChipMenu({ identity, inBand }: ChipMenuProps) {
   const { t } = useI18n()
   const compact = useStore($chatAgentChipCompact)
   const [menuOpen, setMenuOpen] = useState(false)
+  const signedInName = useUnitalkAgentName()
+  const signedInAvatar = useUnitalkAgentAvatar()
+  // The `default` profile's real identity is the signed-in Unitalk agent: its
+  // name and avatar replace the generic chip face, exactly as Settings and the
+  // sidebar show it. Every other agent keeps its own title and artwork.
+  const isDefaultAgent = normalizeProfileKey(identity.profile) === 'default'
+  const title = isDefaultAgent && signedInName ? signedInName : identity.title
+  const avatarImage = defaultAgentAvatar(identity.profile, signedInAvatar)
 
   const openAgent = () => {
     if (!identity.profile) {
@@ -126,12 +135,12 @@ function ChatIdentityChipMenu({ identity, inBand }: ChipMenuProps) {
         data-placement={inBand ? 'band' : 'floating'}
         data-slot="chat-agent-chip-anchor"
       >
-        <Tip label={compact && !menuOpen ? identity.title : undefined}>
+        <Tip label={compact && !menuOpen ? title : undefined}>
           <button
             {...{ [HERMES_CONTEXT_MENU_TRIGGER_ATTR]: '' }}
             aria-expanded={menuOpen}
             aria-haspopup="menu"
-            aria-label={compact ? identity.title : undefined}
+            aria-label={compact ? title : undefined}
             className="chat-agent-chip"
             data-compact={compact || undefined}
             data-slot="chat-agent-chip"
@@ -148,13 +157,22 @@ function ChatIdentityChipMenu({ identity, inBand }: ChipMenuProps) {
             type="button"
           >
             <span className="chat-agent-chip-avatar" data-slot="chat-agent-chip-avatar">
-              {identity.badge ?? (
-                <AgentOrb connectionId={identity.connectionId} profile={identity.profile} size={20} />
+              {avatarImage ? (
+                <AgentOrb
+                  connectionId={identity.connectionId}
+                  image={avatarImage}
+                  profile={identity.profile}
+                  size={20}
+                />
+              ) : (
+                identity.badge ?? (
+                  <AgentOrb connectionId={identity.connectionId} profile={identity.profile} size={20} />
+                )
               )}
             </span>
             {!compact && (
               <span className="chat-agent-chip-name" data-slot="chat-agent-chip-name">
-                {identity.title}
+                {title}
               </span>
             )}
           </button>

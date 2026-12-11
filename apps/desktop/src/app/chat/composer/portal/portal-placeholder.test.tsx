@@ -185,15 +185,15 @@ describe('the chat agent’s name in the rotating placeholder', () => {
     expect(result.current.phrase).toBe('Ask Research anything')
 
     rerender({ profile: 'default', scopeKey: 'session-tile:second' })
-    expect(result.current.phrase).toBe('Ask Hermes anything')
+    expect(result.current.phrase).toBe('Ask Unitalk anything')
   })
 
-  it('uses “Hermes” when the chat reports no agent name', () => {
+  it('uses the default display name when the chat reports no agent name', () => {
     const { result } = renderHook(() => useCyclingPlaceholder({ agent: '   ', scopeKey: 'a', stopped: false }), {
       wrapper
     })
 
-    expect(result.current.phrase).toBe('Ask Hermes anything')
+    expect(result.current.phrase).toBe('Ask Unitalk anything')
   })
 })
 

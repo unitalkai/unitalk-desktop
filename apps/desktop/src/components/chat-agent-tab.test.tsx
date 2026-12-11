@@ -13,6 +13,13 @@ import { setPortalPreferred } from '@/store/shell-variant'
 
 import { BotChatTabLead, botChatTabMenuItems, isCanonicalBotChatSession } from './chat-agent-tab'
 
+const unitalkAgent = vi.hoisted(() => ({ avatar: null as null | string, name: null as null | string }))
+
+vi.mock('@/hooks/use-unitalk-agent-name', () => ({
+  useUnitalkAgentAvatar: () => unitalkAgent.avatar,
+  useUnitalkAgentName: () => unitalkAgent.name
+}))
+
 const compactTabsState = vi.hoisted(() => ({ value: false }))
 
 vi.mock('@/components/pane-shell/tree/renderer/compact-chat-tabs', () => ({
@@ -51,6 +58,8 @@ describe('bot chat tab identity', () => {
 
   beforeEach(() => {
     compactTabsState.value = false
+    unitalkAgent.avatar = null
+    unitalkAgent.name = null
     setPortalPreferred(true)
     previewInterfaceMode('advanced')
     $chatAgentChipCompact.set(false)
@@ -63,6 +72,8 @@ describe('bot chat tab identity', () => {
     dispose?.()
     dispose = undefined
     cleanup()
+    unitalkAgent.avatar = null
+    unitalkAgent.name = null
     setPortalPreferred(false)
     previewInterfaceMode(null)
     compactTabsState.value = false
@@ -82,6 +93,31 @@ describe('bot chat tab identity', () => {
     expect(avatar.getAttribute('data-slot')).toBe('chat-agent-tab-avatar')
     expect(avatar.hasAttribute('title')).toBe(false)
     expect(screen.getByTestId('bot-badge').closest('[data-slot="chat-agent-tab-avatar"]')).toBeTruthy()
+  })
+
+  it('uses the signed-in Unitalk name and avatar for the default agent face', () => {
+    unitalkAgent.avatar = 'https://cdn.unitalk.ai/avatars/med-inc.png'
+    unitalkAgent.name = 'med-inc'
+    $botChatScopes.set({
+      'default-bot-chat': { workspaceMode: 'bots', workspaceOwnerKey: 'bot:default', workspaceTabTitle: 'Bot Chat' }
+    })
+    const disposeDefault = registry.register({
+      area: CHAT_HEADER_IDENTITY_AREA,
+      data: {
+        resolve: ({ sessionId }) =>
+          sessionId === 'default-bot-chat' ? { profile: 'default', title: 'Unitalk' } : null
+      } satisfies ChatHeaderIdentityContribution,
+      id: 'test:default-bot-tab-identity'
+    })
+
+    try {
+      renderLead('default-bot-chat')
+
+      const avatar = screen.getByRole('button', { name: 'med-inc' })
+      expect(avatar.querySelector('img')?.getAttribute('src')).toBe('https://cdn.unitalk.ai/avatars/med-inc.png')
+    } finally {
+      disposeDefault()
+    }
   })
 
   it('opens the agent page from the face', () => {
