@@ -32,6 +32,7 @@ const getTelegramOnboardingStatus = vi.fn()
 const applyTelegramOnboarding = vi.fn()
 const notify = vi.fn()
 const installMessagingCatalogPlatform = vi.fn()
+const pluginRest = vi.fn()
 
 vi.mock('@/hermes', () => ({
   approvePairing: (platformId: string, requestId: string, profile?: null | string) =>
@@ -54,6 +55,9 @@ vi.mock('@/hermes', () => ({
     updateMessagingPlatform(id, body, profile)
 }))
 
+vi.mock('@/api/plugins', () => ({
+  pluginRest: (...args: unknown[]) => pluginRest(...args)
+}))
 vi.mock('qrcode', () => ({ toDataURL: vi.fn(async () => 'data:image/png;base64,QR') }))
 
 // Keep store/profile's side-effecting imports inert (pulled in via the shared
@@ -103,6 +107,7 @@ function platform(patch: Partial<MessagingPlatformInfo> = {}): MessagingPlatform
 }
 
 beforeEach(() => {
+  pluginRest.mockResolvedValue({ address: null, available: false, url: 'https://mail.unitalk.ai/' })
   updateMessagingPlatform.mockResolvedValue({ ok: true, platform: 'teams' })
   getPairing.mockResolvedValue({ approved: [], pending: [] })
   runGatewayRestart.mockResolvedValue(true)
@@ -960,4 +965,48 @@ describe('MessagingView catalog platforms', () => {
     expect(screen.getByText('hermes plugins install qqbot')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /^Install$/ })).toBeNull()
   })
+})
+
+it("offers Access webmail in place of Manage on the agent's own connected mailbox", async () => {
+  const owner = { connectionId: 'local', profile: 'default' }
+  $shellChoice.set(true)
+  pluginRest.mockResolvedValue({ address: 'lola@unitalk.email', available: true, url: 'https://mail.unitalk.ai/' })
+  getMessagingPlatforms.mockResolvedValue({
+    platforms: [
+      platform({ configured: true, enabled: true, id: 'email', name: 'Email', state: 'connected' }),
+      platform({ configured: true, enabled: true, id: 'api_server', name: 'API server', state: 'connected' })
+    ]
+  })
+  render(
+    <MemoryRouter>
+      <SettingsOwnerContext.Provider value={owner}>
+        <MessagingView />
+      </SettingsOwnerContext.Provider>
+    </MemoryRouter>
+  )
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Access webmail' }))
+
+  expect(pluginRest).toHaveBeenCalledWith('unitalk-mailbox', '/webmail', { scope: owner })
+  expect(openExternalLink).toHaveBeenCalledWith('https://mail.unitalk.ai/')
+  expect(screen.queryByRole('button', { name: 'Manage: Email' })).toBeNull()
+  expect(screen.getByRole('button', { name: 'Manage: API server' })).toBeTruthy()
+})
+
+it('keeps Manage on the email channel when the instance has no Unitalk webmail', async () => {
+  $shellChoice.set(true)
+  getMessagingPlatforms.mockResolvedValue({
+    platforms: [platform({ configured: true, enabled: true, id: 'email', name: 'Email', state: 'connected' })]
+  })
+  render(
+    <MemoryRouter>
+      <SettingsOwnerContext.Provider value={{ connectionId: 'local', profile: 'default' }}>
+        <MessagingView />
+      </SettingsOwnerContext.Provider>
+    </MemoryRouter>
+  )
+
+  expect(await screen.findByRole('button', { name: 'Manage: Email' })).toBeTruthy()
+  await waitFor(() => expect(pluginRest).toHaveBeenCalled())
+  expect(screen.queryByRole('button', { name: 'Access webmail' })).toBeNull()
 })

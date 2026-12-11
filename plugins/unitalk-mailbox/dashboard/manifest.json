@@ -1,0 +1,11 @@
+{
+  "name": "unitalk-mailbox",
+  "label": "Mailbox",
+  "description": "Signs the Desktop into Unitalk webmail with the agent's own mailbox.",
+  "icon": "Mail",
+  "version": "0.1.0",
+  "tab": {
+    "hidden": true
+  },
+  "api": "plugin_api.py"
+}
