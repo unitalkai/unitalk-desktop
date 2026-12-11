@@ -885,6 +885,7 @@ export interface ModelOptionProvider {
   capabilities?: Record<string, ModelCapabilities> | null
   pricing?: Record<string, ModelPricing> | null
   pricing_pending?: boolean | null
+  catalog_pending?: boolean | null
   free_tier?: boolean | null
   free_tier_pending?: boolean | null
   free_tier_row?: boolean | null

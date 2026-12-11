@@ -372,6 +372,18 @@ function renderMenu(current: Partial<ModelMenuController['current']> = {}, host:
   return select
 }
 
+it('shows models discovered after a cold catalog load without a manual refresh', async () => {
+  const provider = { name: 'Unitalk', slug: 'unitalk' }
+  getGlobalModelOptions
+    .mockResolvedValueOnce({ providers: [{ ...provider, catalog_pending: true, models: ['alpha-one'] }] })
+    .mockResolvedValue({ providers: [{ ...provider, models: ['alpha-one', 'beta-two'] }] })
+
+  renderMenu()
+  await screen.findByText('Alpha One')
+  await screen.findByText('Beta Two', {}, { timeout: 5000 })
+  expect(getGlobalModelOptions).toHaveBeenCalledTimes(2)
+})
+
 it('hides OpenAI API from groups, favorites, search and custom suggestions without changing the current pick', async () => {
   const options = {
     model: 'gpt-5.5',

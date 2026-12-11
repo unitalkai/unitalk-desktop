@@ -1883,6 +1883,7 @@ tts:
   speed: "1.0"
   openai:
     base_url: "https://llmgateway.unitalk.ai/v1"
+    model: "gpt-4o-mini-tts"
   edge:
     voice: fr-FR-VivienneMultilingualNeural
 #

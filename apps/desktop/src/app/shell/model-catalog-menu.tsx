@@ -309,6 +309,7 @@ export function ModelCatalogMenu({
   // and the composer would end up disagreeing about what "my models" means.
   const visibleModels = useStore($visibleModels)
   const customModels = useStore($customModels)
+  const warmPollDeadline = useRef(Date.now() + 12_000)
 
   const modelOptions = useQuery({
     queryKey: modelOptionsQueryKey(profile, sessionId, ownerConnectionId),
@@ -316,11 +317,9 @@ export function ModelCatalogMenu({
     // gateway owns the model catalog, including virtual providers the local
     // REST fallback can't know about (#53817).
     queryFn: (): Promise<ModelOptionsResult> => requestModelOptions({ gateway, profile, request, sessionId }),
-    refetchOnMount: query => nousRefetchOnMount(query.state.data),
-    refetchInterval: query => nousPricingPoll(query.state.data, query.state.dataUpdateCount)
+    refetchOnMount: query => catalogRefetchOnMount(query.state.data),
+    refetchInterval: query => catalogWarmPoll(query.state.data, warmPollDeadline.current)
   })
-
-  const loading = modelOptions.isPending && !modelOptions.data
 
   // Local-runtime management (status polling, download rows) stays behind the
   // --local launch flag; selecting already-advertised models uses
@@ -742,7 +741,7 @@ export function ModelCatalogMenu({
 
       {!hideCatalog && <DropdownMenuSeparator className="mx-0" />}
 
-      {hideCatalog ? null : loading ? (
+      {hideCatalog ? null : modelOptions.isPending && !modelOptions.data ? (
         <DropdownMenuGroup className="py-1">
           {Array.from({ length: 4 }, (_, index) => (
             <DropdownMenuItem
@@ -1485,7 +1484,6 @@ function groupModels(
   return groups
 }
 
-// The Nous row: the only one the menu re-reads on open or while its pricing warms (window-plan labels).
 function isNous(provider: ModelOptionProvider): boolean {
   return provider.slug === 'nous'
 }
@@ -1495,16 +1493,16 @@ function isNous(provider: ModelOptionProvider): boolean {
 // list was first fetched at boot, so the 60s cache would hide it until "Refresh models".
 // A cheap local cache-only read (the plan may not be known yet, so any Nous row); every other
 // provider keeps the 60s cache.
-function nousRefetchOnMount(data: ModelOptionsResult | undefined): 'always' | true {
-  return data?.providers?.some(isNous) ? 'always' : true
+function catalogRefetchOnMount(data: ModelOptionsResult | undefined): 'always' | true {
+  return data?.providers?.some(p => isNous(p) || p.catalog_pending) ? 'always' : true
 }
 
-// A cache-only open on a fresh backend ships rows marked pending while pricing warms in the
-// background; re-read a few times so window-plan labels appear without "Refresh models".
-// Bounded (~10s): a failed pricing fetch can leave rows pending, and an open menu must not
-// poll forever. Only runs while the menu is mounted and a row is pending.
-function nousPricingPoll(data: ModelOptionsResult | undefined, updates: number): false | number {
-  return updates < 6 && data?.providers?.some(p => isNous(p) && p.pricing_pending) ? 2_000 : false
+// A cold cache returns immediately while catalogs or pricing warm in the background.
+// Bound the rereads per menu open so an unavailable provider cannot cause endless polling.
+function catalogWarmPoll(data: ModelOptionsResult | undefined, deadline: number): false | number {
+  return Date.now() < deadline && data?.providers?.some(p => p.catalog_pending || (isNous(p) && p.pricing_pending))
+    ? 2_000
+    : false
 }
 
 // Window plans: the plan's featured picks lead (the backend lists them first). Re-applied after the

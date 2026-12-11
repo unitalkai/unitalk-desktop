@@ -225,6 +225,10 @@ def build_model_options_payload(
     as ``/model`` and the aux pickers, #66584 / #66624). Visibility only: ``fast_custom_probe=False``
     keeps the live probe of the current custom endpoint on its full 5s discovery budget."""
     refresh = bool(refresh)
+    # Capture before building: a fast background probe may finish after the row
+    # was read but before the payload is returned.
+    from hermes_cli.models import _load_provider_models_cache
+    catalog_snapshot = {} if refresh else _load_provider_models_cache()
     payload = build_models_payload(
         ctx, explicit_only=bool(explicit_only), include_unconfigured=bool(include_unconfigured),
         picker_hints=True, canonical_order=True, pricing=True, pricing_cache_only=not refresh,
@@ -232,12 +236,32 @@ def build_model_options_payload(
         refresh=refresh, probe_custom_providers=refresh, probe_current_custom_provider=not refresh,
         non_blocking_catalogs=not refresh,
     )
+    if not refresh:
+        _mark_pending_profile_catalogs(payload["providers"], catalog_snapshot)
     _apply_limits(payload["providers"])
     _apply_usage(payload["providers"])
     if not refresh:
         _prewarm_pricing_async(payload["providers"], current_provider=ctx.current_provider,
                                current_base_url=ctx.current_base_url)
     return payload
+
+
+def _mark_pending_profile_catalogs(rows: list[dict], snapshot: dict) -> None:
+    """Tell pickers to reread plugin-backed catalogs warmed after this snapshot."""
+    import time
+    from hermes_cli.models import _credential_fingerprint, _disk_serve_tier, _normalized_cache_slug
+    from providers import get_provider_profile
+
+    now = time.time()
+    for row in rows:
+        slug = _slug(row)
+        profile = get_provider_profile(slug)
+        if not profile or not profile.models_url or not row.get("authenticated"):
+            continue
+        key = _normalized_cache_slug(slug)
+        tier = _disk_serve_tier(snapshot.get(key), _credential_fingerprint(key), now, is_ollama=False)
+        if tier != "fresh":
+            row["catalog_pending"] = True
 
 
 def _apply_limits(rows: list[dict]) -> None:

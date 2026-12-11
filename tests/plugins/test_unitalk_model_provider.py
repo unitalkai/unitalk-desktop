@@ -1,5 +1,7 @@
 """The bundled Unitalk provider resolves its own endpoint and ordered keys."""
 
+import threading
+
 import pytest
 
 
@@ -37,3 +39,91 @@ def test_unitalk_key_replaces_previous_openai_fallback(monkeypatch):
     assert resolve_runtime_provider(requested="unitalk")["api_key"] == "openai-secret"
     monkeypatch.setenv("UNITALK_API_KEY", "unitalk-secret")
     assert resolve_runtime_provider(requested="unitalk")["api_key"] == "unitalk-secret"
+
+
+def test_cold_picker_reports_catalog_loading_and_then_lists_live_models(monkeypatch, tmp_path):
+    from hermes_cli import models
+    from hermes_cli.inventory import ConfigContext, build_model_options_payload
+    from providers import get_provider_profile
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("UNITALK_API_KEY", "test-key")
+    release = threading.Event()
+    finished = threading.Event()
+    original_store = models._store_cache_entry
+
+    def fetch(*, api_key=None, base_url=None, timeout=8.0):
+        assert api_key == "test-key"
+        release.wait(10)
+        return ["unitalk-first", "unitalk-second"]
+
+    def store(key, entry):
+        original_store(key, entry)
+        if key == "unitalk":
+            finished.set()
+
+    monkeypatch.setattr(get_provider_profile("unitalk"), "fetch_models", fetch)
+    monkeypatch.setattr(models, "_store_cache_entry", store)
+    ctx = ConfigContext("unitalk", "unitalk-first", "", {}, [])
+    try:
+        initial = build_model_options_payload(ctx, explicit_only=True)
+        row = next(row for row in initial["providers"] if row["slug"] == "unitalk")
+        assert row["models"] == ["unitalk-first"]
+        assert row.get("catalog_pending") is True
+    finally:
+        release.set()
+        assert finished.wait(10)
+
+    final = build_model_options_payload(ctx, explicit_only=True)
+    row = next(row for row in final["providers"] if row["slug"] == "unitalk")
+    assert "unitalk-second" in row["models"]
+    assert not row.get("catalog_pending")
+
+
+def test_catalog_warming_stays_in_its_profile(monkeypatch, tmp_path):
+    from agent.secret_scope import set_multiplex_active
+    from gateway.run import _profile_runtime_scope
+    from hermes_cli import models
+    from hermes_cli.inventory import ConfigContext, build_model_options_payload
+    from hermes_constants import get_hermes_home
+    from providers import get_provider_profile
+
+    launch = tmp_path / "home"
+    secondary = launch / "profiles" / "other"
+    for home, key in ((launch, "launch-key"), (secondary, "other-key")):
+        home.mkdir(parents=True)
+        (home / ".env").write_text(f"UNITALK_API_KEY={key}\n", encoding="utf-8")
+        (home / "config.yaml").write_text("model:\n  provider: unitalk\n", encoding="utf-8")
+    monkeypatch.setenv("HERMES_HOME", str(launch))
+    monkeypatch.delenv("UNITALK_API_KEY", raising=False)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setattr("hermes_cli.inventory._prewarm_pricing_async", lambda *args, **kwargs: None)
+    finished = {str(home): threading.Event() for home in (launch, secondary)}
+    store = models._store_cache_entry
+
+    def fetch(*, api_key=None, base_url=None, timeout=8.0):
+        return [f"catalog-{api_key}"]
+
+    def store_and_signal(key, entry):
+        store(key, entry)
+        if key == "unitalk":
+            finished[str(get_hermes_home())].set()
+
+    monkeypatch.setattr(get_provider_profile("unitalk"), "fetch_models", fetch)
+    monkeypatch.setattr(models, "_store_cache_entry", store_and_signal)
+    ctx = ConfigContext("unitalk", "current", "", {}, [])
+    set_multiplex_active(True)
+    try:
+        for home in (launch, secondary):
+            with _profile_runtime_scope(home, {}):
+                payload = build_model_options_payload(ctx, explicit_only=True)
+                assert next(row for row in payload["providers"] if row["slug"] == "unitalk")["catalog_pending"]
+        assert all(event.wait(10) for event in finished.values())
+        for home, key in ((launch, "launch-key"), (secondary, "other-key")):
+            with _profile_runtime_scope(home, {}):
+                payload = build_model_options_payload(ctx, explicit_only=True)
+                row = next(row for row in payload["providers"] if row["slug"] == "unitalk")
+                assert f"catalog-{key}" in row["models"]
+                assert not row.get("catalog_pending")
+    finally:
+        set_multiplex_active(False)

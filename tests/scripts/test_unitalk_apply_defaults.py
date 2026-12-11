@@ -83,10 +83,10 @@ def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, home_type:
     from types import SimpleNamespace
 
     from hermes_cli.config import seed_config_file
-    from speech.synthesis import openai_compatible
     from tools import tts_tool
 
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     config = tmp_path / "config.yaml"
     if home_type == "old-tts":
         config.write_text(
@@ -103,23 +103,72 @@ def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, home_type:
     assert _run(tmp_path).returncode == 0
 
     endpoints = []
+    requested_models = []
 
     class Client:
         def __init__(self, *, api_key, base_url):
+            assert api_key == "test-key"
             endpoints.append(base_url)
             self.audio = SimpleNamespace(speech=SimpleNamespace(create=self.create))
 
         def create(self, **kwargs):
+            requested_models.append(kwargs["model"])
             return SimpleNamespace(stream_to_file=lambda path: Path(path).write_bytes(b"ID3audio"))
 
         def close(self):
             pass
 
     monkeypatch.setattr(tts_tool, "_import_openai_client", lambda: Client)
-    monkeypatch.setattr(openai_compatible, "resolve_openai_audio_api_key", lambda: "test-key")
     result = yaml.safe_load(tts_tool.text_to_speech_tool("Hello", output_path=str(tmp_path / "read.mp3")))
     assert result["success"], result
     assert endpoints == ["https://llmgateway.unitalk.ai/v1"]
+    assert requested_models == ["gpt-4o-mini-tts"]
+    assert _section(config, "tts")["openai"]["model"] == "gpt-4o-mini-tts"
+
+
+def test_previous_gateway_defaults_receive_explicit_tts_model_once(tmp_path: Path) -> None:
+    root_config = tmp_path / "config.yaml"
+    profile_config = tmp_path / "profiles" / "assistant" / "config.yaml"
+    profile_config.parent.mkdir(parents=True)
+    for config in (root_config, profile_config):
+        config.write_text(
+            "# preserve this comment\nmodel:\n  provider: unitalk\n"
+            "tts:\n  provider: openai\n  openai:\n"
+            "    base_url: https://llmgateway.unitalk.ai/v1\n    voice: coral\n",
+            encoding="utf-8",
+        )
+        for marker in (".unitalk-tts-gateway", ".unitalk-tts-default"):
+            (config.parent / marker).write_text("already applied\n", encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    for config in (root_config, profile_config):
+        assert _section(config, "tts")["openai"] == {
+            "base_url": "https://llmgateway.unitalk.ai/v1",
+            "model": "gpt-4o-mini-tts",
+            "voice": "coral",
+        }
+        assert "# preserve this comment" in config.read_text(encoding="utf-8")
+
+    updated = yaml.safe_load(root_config.read_text(encoding="utf-8"))
+    updated["tts"]["openai"].pop("model")
+    root_config.write_text(yaml.safe_dump(updated), encoding="utf-8")
+    assert _run(tmp_path).returncode == 0
+    assert "model" not in _section(root_config, "tts")["openai"]
+
+
+@pytest.mark.parametrize("tts", [
+    {"provider": "edge", "openai": {"base_url": "https://llmgateway.unitalk.ai/v1"}},
+    {"provider": "openai", "openai": {"base_url": "https://other.example/v1"}},
+    {"provider": "openai", "openai": {"base_url": "https://llmgateway.unitalk.ai/v1", "model": "custom-tts"}},
+])
+def test_tts_model_migration_preserves_explicit_choices(tmp_path: Path, tts: dict) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"model": {"provider": "unitalk"}, "tts": tts}), encoding="utf-8")
+    for marker in (".unitalk-tts-gateway", ".unitalk-tts-default"):
+        (tmp_path / marker).write_text("already applied\n", encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    assert _section(config, "tts") == tts
 
 
 @pytest.mark.parametrize("override", [
