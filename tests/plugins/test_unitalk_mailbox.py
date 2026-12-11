@@ -8,7 +8,10 @@ from email import message_from_bytes, policy
 from email.message import EmailMessage
 from pathlib import Path
 
+import httpx
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 PLUGIN_DIR = Path(__file__).resolve().parents[2] / "plugins" / "unitalk-mailbox"
 PACKAGE = "hermes_plugins_unitalk_mailbox_test"
@@ -217,3 +220,76 @@ def test_a_credential_file_cannot_be_attached(mailbox_env, servers):
 
     assert "Access denied" in result["error"]
     assert FakeSMTP.instances == []
+
+
+def _load_api():
+    for name in [name for name in sys.modules if name.startswith("hermes_unitalk_mailbox_")]:
+        del sys.modules[name]
+    spec = importlib.util.spec_from_file_location("hermes_unitalk_mailbox_api_test",
+                                                  PLUGIN_DIR / "dashboard" / "plugin_api.py")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+BULWARK_COOKIES = [
+    "jmap_session=abc; Path=/; Expires=Sat, 09 Jan 2027 23:04:43 GMT; Max-Age=2592000; Secure; HttpOnly; SameSite=lax",
+    "jmap_stalwart_ctx=def; Path=/; Secure; HttpOnly; SameSite=lax",
+]
+
+
+@pytest.fixture
+def bulwark(monkeypatch):
+    calls: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        return httpx.Response(200, json={"ok": True}, headers=[("set-cookie", c) for c in BULWARK_COOKIES])
+
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(httpx, "AsyncClient",
+                        lambda **kwargs: real_client(transport=httpx.MockTransport(handler), **kwargs))
+    return calls
+
+
+def _client() -> TestClient:
+    app = FastAPI()
+    app.include_router(_load_api().router, prefix="/api/plugins/unitalk-mailbox")
+    return TestClient(app, base_url="https://lola.unitalk.ai")
+
+
+def test_webmail_signs_the_browser_in_without_exposing_the_password(mailbox_env, bulwark):
+    client = _client()
+
+    assert client.get("/api/plugins/unitalk-mailbox/webmail").json() == {
+        "available": True, "address": ADDRESS, "url": "https://mail.unitalk.ai/"}
+    response = client.post("/api/plugins/unitalk-mailbox/webmail/session")
+
+    assert response.json() == {"signed_in": True, "url": "https://mail.unitalk.ai/"}
+    assert "mailbox-secret" not in response.text
+    assert response.headers.get_list("set-cookie") == [
+        "jmap_session=abc; Path=/; Secure; HttpOnly; SameSite=lax; Domain=.unitalk.ai",
+        "jmap_stalwart_ctx=def; Path=/; Secure; HttpOnly; SameSite=lax; Domain=.unitalk.ai",
+    ]
+    (login,) = bulwark
+    assert str(login.url) == "https://mail.unitalk.ai/api/auth/session"
+    assert json.loads(login.content) == {"username": ADDRESS, "password": "mailbox-secret",
+                                         "serverUrl": "https://emailing.unitalk.ai", "rememberMe": False}
+
+
+def test_webmail_off_the_unitalk_domain_opens_the_sign_in_page(mailbox_env, bulwark):
+    response = _client().post("/api/plugins/unitalk-mailbox/webmail/session", headers={"host": "localhost:9119"})
+
+    assert response.json() == {"signed_in": False, "url": "https://mail.unitalk.ai/"}
+    assert "set-cookie" not in response.headers
+    assert bulwark == []
+
+
+def test_a_mailbox_on_another_server_has_no_webmail(mailbox_env, monkeypatch, bulwark):
+    monkeypatch.setenv("EMAIL_IMAP_HOST", "imap.gmail.com")
+    client = _client()
+
+    assert client.get("/api/plugins/unitalk-mailbox/webmail").json()["available"] is False
+    assert client.post("/api/plugins/unitalk-mailbox/webmail/session").status_code == 404
+    assert bulwark == []
