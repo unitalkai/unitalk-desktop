@@ -117,18 +117,19 @@ export function ModelPickerDialog(props: Props) {
   const [pendingConfirm, setPendingConfirm] =
     useState<PendingExpensiveConfirm | null>(null);
   const closedRef = useRef(false);
+  const requestRevision = useRef(0);
 
-  const applyOptions = (r: ModelOptionsResult) => {
+  const applyOptions = (r: ModelOptionsResult, preserveSelection = false) => {
     const next = r?.providers ?? [];
     const current = resolvePickerCurrent(r, currentAssignment);
     setProviders(next);
     setCurrentModel(current.model);
     setCurrentProviderSlug(current.provider);
     setSelectedSlug((prev) => {
-      if (prev && next.some((p) => p.slug === prev)) return prev;
+      if (prev && (preserveSelection || next.some((p) => p.slug === prev))) return prev;
       return resolveInitialProviderSlug(next, current.provider);
     });
-    setSelectedModel("");
+    if (!preserveSelection) setSelectedModel("");
   };
 
   const requestOptions = (refresh = false) =>
@@ -149,6 +150,7 @@ export function ModelPickerDialog(props: Props) {
         );
 
   const refreshOptions = () => {
+    requestRevision.current += 1;
     setError(null);
     setRefreshing(true);
 
@@ -164,28 +166,54 @@ export function ModelPickerDialog(props: Props) {
       .finally(() => {
         if (closedRef.current) return;
         setRefreshing(false);
+        setLoading(false);
       });
   };
 
   // Load providers + models on open.
   useEffect(() => {
     closedRef.current = false;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let warmReads = 0;
+    const revision = ++requestRevision.current;
+    const active = () => !cancelled && revision === requestRevision.current;
+
+    const rereadWhileWarming = (r: ModelOptionsResult) => {
+      if (!active() || warmReads >= 5 || !r.providers?.some((p) => p.catalog_pending)) return;
+      timer = setTimeout(() => {
+        if (!active()) return;
+        warmReads += 1;
+        requestOptions()
+          .then((next) => {
+            if (!active()) return;
+            applyOptions(next, true);
+            rereadWhileWarming(next);
+          })
+          .catch(() => {
+            // Keep the visible catalog; manual refresh remains available.
+          });
+      }, 2000);
+    };
 
     requestOptions()
       .then((r) => {
-        if (closedRef.current) return;
+        if (!active()) return;
         applyOptions(r);
+        rereadWhileWarming(r);
       })
       .catch((e) => {
-        if (closedRef.current) return;
+        if (!active()) return;
         setError(errorMessage(e));
       })
       .finally(() => {
-        if (closedRef.current) return;
+        if (!active()) return;
         setLoading(false);
       });
 
     return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
       closedRef.current = true;
     };
     // Deliberately omit props from deps — stable for the dialog's lifetime.
@@ -264,7 +292,7 @@ export function ModelPickerDialog(props: Props) {
     [models, trimmedQuery, queryMatchesSelectedProviderOnly],
   );
 
-  const canConfirm = !!selectedProvider && !!selectedModel && !applying;
+  const canConfirm = !!selectedProvider?.models?.includes(selectedModel) && !applying;
 
   const applySelection = async (
     confirmExpensiveModel = false,

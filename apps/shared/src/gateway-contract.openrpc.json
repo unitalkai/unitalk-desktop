@@ -26748,6 +26748,18 @@
             "default": null,
             "title": "Pricing Pending"
           },
+          "catalog_pending": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Catalog Pending"
+          },
           "free_tier": {
             "anyOf": [
               {
