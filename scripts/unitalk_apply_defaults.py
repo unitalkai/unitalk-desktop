@@ -14,6 +14,7 @@ The original Unitalk TTS template omitted its gateway URL. Repair that seeded co
 without replacing an explicitly configured TTS endpoint or credential.
 Homes without a TTS selection receive the Unitalk TTS default once.
 Existing Unitalk gateway TTS configurations receive the explicit default model once.
+The legacy Unitalk gateway's ``tts`` model and seeded Edge selection migrate once.
 The GPT Live gateway migration replaces only the old Unitalk URL, once per home.
 """
 from __future__ import annotations
@@ -43,6 +44,7 @@ TTS_GATEWAY_MARKER = ".unitalk-tts-gateway"
 TTS_GATEWAY_URL = "https://llmgateway.unitalk.ai/v1"
 TTS_DEFAULT_MARKER = ".unitalk-tts-default"
 TTS_MODEL_MARKER = ".unitalk-tts-model"
+TTS_LEGACY_ROUTE_MARKER = ".unitalk-tts-legacy-route"
 TTS_DEFAULT_MODEL = "gpt-4o-mini-tts"
 TTS_DEFAULT = {
     "provider": "openai",
@@ -154,6 +156,24 @@ def _with_tts_model(config: dict) -> dict:
     return {**config, "tts": {**tts, "openai": {**openai, "model": TTS_DEFAULT_MODEL}}}
 
 
+def _with_legacy_tts_route(config: dict) -> dict:
+    """Repair the retired Unitalk ``tts`` model and its seeded Edge selection."""
+    tts = config.get("tts")
+    if not isinstance(tts, dict) or tts.get("use_gateway"):
+        return config
+    provider = tts.get("provider")
+    if provider not in ("edge", "openai"):
+        return config
+    if provider == "edge" and (not isinstance(tts.get("edge"), dict)
+                               or tts["edge"].get("voice") != TTS_DEFAULT["edge"]["voice"]):
+        return config
+    openai = tts.get("openai")
+    if not isinstance(openai, dict) or openai.get("base_url") != TTS_GATEWAY_URL or openai.get("model") != "tts":
+        return config
+    return {**config, "tts": {**tts, "provider": "openai",
+                              "openai": {**openai, "model": TTS_DEFAULT_MODEL}}}
+
+
 def _with_gpt_live_gateway(config: dict) -> dict:
     """Migrate the retired Unitalk endpoint while preserving custom voice settings."""
     voice = config.get("voice")
@@ -187,6 +207,7 @@ def _apply(home: Path) -> None:
     tts_marker = home / TTS_GATEWAY_MARKER
     tts_default_marker = home / TTS_DEFAULT_MARKER
     tts_model_marker = home / TTS_MODEL_MARKER
+    tts_legacy_route_marker = home / TTS_LEGACY_ROUTE_MARKER
     live_marker = home / GPT_LIVE_GATEWAY_MARKER
     config = require_readable_config_before_write(path)
     enable_kb = not kb_marker.exists() and not _awaits_plugin_opt_in_migration(config)
@@ -206,6 +227,8 @@ def _apply(home: Path) -> None:
                     updated = candidate
     if not tts_model_marker.exists():
         updated = _with_tts_model(updated)
+    if not tts_legacy_route_marker.exists():
+        updated = _with_legacy_tts_route(updated)
     if not live_marker.exists():
         updated = _with_gpt_live_gateway(updated)
     if updated != config:
@@ -227,6 +250,9 @@ def _apply(home: Path) -> None:
     if not tts_model_marker.exists():
         tts_model_marker.write_text("Unitalk TTS model checked once by scripts/unitalk_apply_defaults.py\n",
                                     encoding="utf-8")
+    if not tts_legacy_route_marker.exists():
+        tts_legacy_route_marker.write_text("Unitalk legacy TTS route checked once by scripts/unitalk_apply_defaults.py\n",
+                                           encoding="utf-8")
     if not live_marker.exists():
         live_marker.write_text("Unitalk GPT Live gateway checked once by scripts/unitalk_apply_defaults.py\n",
                                encoding="utf-8")

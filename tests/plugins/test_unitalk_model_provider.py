@@ -1,6 +1,7 @@
 """The bundled Unitalk provider resolves its own endpoint and ordered keys."""
 
 import threading
+from io import BytesIO
 
 import pytest
 
@@ -39,6 +40,56 @@ def test_unitalk_key_replaces_previous_openai_fallback(monkeypatch):
     assert resolve_runtime_provider(requested="unitalk")["api_key"] == "openai-secret"
     monkeypatch.setenv("UNITALK_API_KEY", "unitalk-secret")
     assert resolve_runtime_provider(requested="unitalk")["api_key"] == "unitalk-secret"
+
+
+def test_picker_discovers_models_from_unitalk_public_catalog(monkeypatch, tmp_path):
+    from hermes_cli.inventory import ConfigContext, build_model_options_payload
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("UNITALK_API_KEY", "test-key")
+    requests = []
+
+    def open_catalog(request, *, timeout):
+        requests.append((request.full_url, request.get_header("Authorization")))
+        return BytesIO(b'{"data":[{"id":"catalog-model-one"},{"id":"catalog-model-two"}]}')
+
+    monkeypatch.setattr("hermes_cli.urllib_security.open_credentialed_url", open_catalog)
+    ctx = ConfigContext("unitalk", "catalog-model-one", "https://llmgateway.unitalk.ai/v1", {}, [])
+    result = build_model_options_payload(ctx, explicit_only=True, refresh=True)
+
+    row = next(row for row in result["providers"] if row["slug"] == "unitalk")
+    assert "catalog-model-two" in row["models"]
+    assert requests == [("https://unitalk.ai/api/desktop/models", None)]
+
+
+def test_catalog_endpoint_change_invalidates_old_provider_models(monkeypatch, tmp_path):
+    from hermes_cli import models
+    from providers import get_provider_profile
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path))
+    monkeypatch.setenv("UNITALK_API_KEY", "test-key")
+    profile = get_provider_profile("unitalk")
+    monkeypatch.setattr(profile, "models_url", "https://llmgateway.unitalk.ai/v1/models")
+    old_fingerprint = models._credential_fingerprint("unitalk")
+    models._store_cache_entry("unitalk", models._cache_entry(old_fingerprint, ["old-gateway-model"]))
+    monkeypatch.setattr(profile, "models_url", "https://unitalk.ai/api/desktop/models")
+    completed = threading.Event()
+    store = models._store_cache_entry
+
+    def open_catalog(request, *, timeout):
+        assert request.full_url == "https://unitalk.ai/api/desktop/models"
+        return BytesIO(b'{"data":[{"id":"public-catalog-model"}]}')
+
+    def store_and_signal(key, entry):
+        store(key, entry)
+        completed.set()
+
+    monkeypatch.setattr("hermes_cli.urllib_security.open_credentialed_url", open_catalog)
+    monkeypatch.setattr(models, "_store_cache_entry", store_and_signal)
+    current = models.cached_provider_model_ids("unitalk", non_blocking=True)
+    assert current != ["old-gateway-model"]
+    assert completed.wait(10)
+    assert models.cached_provider_model_ids("unitalk", non_blocking=True) == ["public-catalog-model"]
 
 
 def test_cold_picker_reports_catalog_loading_and_then_lists_live_models(monkeypatch, tmp_path):

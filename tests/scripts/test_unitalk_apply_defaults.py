@@ -78,7 +78,7 @@ def test_gpt_live_gateway_preserves_custom_url(tmp_path: Path) -> None:
     assert _section(config, "voice")["gpt_live"]["base_url"] == custom_url
 
 
-@pytest.mark.parametrize("home_type", ["fresh-home", "old-tts", "no-tts"])
+@pytest.mark.parametrize("home_type", ["fresh-home", "old-tts", "no-tts", "legacy-edge"])
 def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, home_type: str) -> None:
     from types import SimpleNamespace
 
@@ -98,9 +98,19 @@ def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, home_type:
     elif home_type == "no-tts":
         config.write_text("model:\n  provider: unitalk\n", encoding="utf-8")
         (tmp_path / ".unitalk-tts-gateway").write_text("already checked\n", encoding="utf-8")
+    elif home_type == "legacy-edge":
+        config.write_text(
+            "tts:\n  edge:\n    voice: fr-FR-VivienneMultilingualNeural\n"
+            "  speed: '1.0'\n  provider: edge\n  openai:\n"
+            "    model: tts\n    voice: nova\n    base_url: https://llmgateway.unitalk.ai/v1\n",
+            encoding="utf-8",
+        )
+        for marker in (".unitalk-tts-gateway", ".unitalk-tts-default", ".unitalk-tts-model"):
+            (tmp_path / marker).write_text("already applied\n", encoding="utf-8")
     else:
         assert seed_config_file(config)
     assert _run(tmp_path).returncode == 0
+    assert _section(config, "tts")["provider"] == "openai"
 
     endpoints = []
     requested_models = []
@@ -124,6 +134,8 @@ def test_read_aloud_uses_unitalk_gateway(tmp_path: Path, monkeypatch, home_type:
     assert endpoints == ["https://llmgateway.unitalk.ai/v1"]
     assert requested_models == ["gpt-4o-mini-tts"]
     assert _section(config, "tts")["openai"]["model"] == "gpt-4o-mini-tts"
+    if home_type == "legacy-edge":
+        assert _section(config, "tts")["openai"]["voice"] == "nova"
 
 
 def test_previous_gateway_defaults_receive_explicit_tts_model_once(tmp_path: Path) -> None:
@@ -156,8 +168,41 @@ def test_previous_gateway_defaults_receive_explicit_tts_model_once(tmp_path: Pat
     assert "model" not in _section(root_config, "tts")["openai"]
 
 
+@pytest.mark.parametrize("provider", ["edge", "openai"])
+def test_legacy_unitalk_tts_migrates_each_home_once(tmp_path: Path, provider: str) -> None:
+    root_config = tmp_path / "config.yaml"
+    profile_config = tmp_path / "profiles" / "assistant" / "config.yaml"
+    profile_config.parent.mkdir(parents=True)
+    original = {
+        "provider": provider,
+        "speed": "1.0",
+        "edge": {"voice": "fr-FR-VivienneMultilingualNeural"},
+        "openai": {"model": "tts", "voice": "nova", "base_url": "https://llmgateway.unitalk.ai/v1"},
+    }
+    for config in (root_config, profile_config):
+        config.write_text("# keep this comment\n" + yaml.safe_dump({"tts": original}), encoding="utf-8")
+        for marker in (".unitalk-tts-gateway", ".unitalk-tts-default", ".unitalk-tts-model"):
+            (config.parent / marker).write_text("already applied\n", encoding="utf-8")
+
+    assert _run(tmp_path).returncode == 0
+    for config in (root_config, profile_config):
+        tts = _section(config, "tts")
+        assert tts == {**original, "provider": "openai", "openai": {**original["openai"], "model": "gpt-4o-mini-tts"}}
+        assert "# keep this comment" in config.read_text(encoding="utf-8")
+
+    root_config.write_text(yaml.safe_dump({"tts": original}), encoding="utf-8")
+    assert _run(tmp_path).returncode == 0
+    assert _section(root_config, "tts") == original
+
+
 @pytest.mark.parametrize("tts", [
     {"provider": "edge", "openai": {"base_url": "https://llmgateway.unitalk.ai/v1"}},
+    {"provider": "edge", "edge": {"voice": "custom-edge"},
+     "openai": {"base_url": "https://llmgateway.unitalk.ai/v1", "model": "tts"}},
+    {"provider": "edge", "edge": {"voice": "fr-FR-VivienneMultilingualNeural"},
+     "openai": {"base_url": "https://llmgateway.unitalk.ai/v1", "model": "custom-tts"}},
+    {"provider": "edge", "edge": {"voice": "fr-FR-VivienneMultilingualNeural"},
+     "openai": {"base_url": "https://custom.example/v1", "model": "tts"}},
     {"provider": "openai", "openai": {"base_url": "https://other.example/v1"}},
     {"provider": "openai", "openai": {"base_url": "https://llmgateway.unitalk.ai/v1", "model": "custom-tts"}},
 ])
