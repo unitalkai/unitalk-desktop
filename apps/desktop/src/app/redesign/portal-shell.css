@@ -323,7 +323,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   gap: calc(0.5rem * var(--nav-p));
   margin-bottom: 0.5rem;
   padding-inline: 0;
-  padding-inline-start: calc(1.125rem - 0.75rem * var(--nav-p));
+  padding-inline-start: calc(0.875rem - 0.75rem * var(--nav-p));
   -webkit-app-region: no-drag;
 }
 :root[data-shell='portal'] [data-collapsed='true'] .portal-nav-header {
@@ -386,6 +386,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
   min-width: 0;
   flex: 1 1 0;
   overflow: hidden;
+  text-align: start;
   color: var(--portal-nav-brand-ink);
   font-family: var(--portal-font-display);
   font-size: var(--portal-type-display-sm-size);

@@ -154,6 +154,8 @@ it('mounts a globalNav.brand contribution in the header and falls back to the ma
   mount('/')
   const header = screen.getByRole('navigation').querySelector('[data-slot="global-nav-header"]') as HTMLElement
   expect(header.querySelector('[data-slot="global-nav-badge"]')).toBeTruthy()
+  // Core paints the name itself while no plugin claims the badge slot.
+  expect(header.querySelector('.portal-nav-brand')).toBeTruthy()
 
   let dispose = () => {}
   act(() => {
@@ -167,11 +169,14 @@ it('mounts a globalNav.brand contribution in the header and falls back to the ma
   try {
     expect(within(header).getByTestId('brand-contribution')).toBeTruthy()
     expect(header.querySelector('[data-slot="global-nav-badge"]')).toBeNull()
+    // The claiming contribution owns the whole brand cluster, so the core name is not duplicated.
+    expect(header.querySelector('.portal-nav-brand')).toBeNull()
   } finally {
     act(() => dispose())
   }
 
   expect(header.querySelector('[data-slot="global-nav-badge"]')).toBeTruthy()
+  expect(header.querySelector('.portal-nav-brand')).toBeTruthy()
 })
 
 it('shows the active Clerk organization name and logo in the brand, falling back to Unitalk', () => {

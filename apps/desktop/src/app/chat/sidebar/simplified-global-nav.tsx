@@ -236,14 +236,13 @@ function RailButton({
 }
 
 /** The active organization's mark in the redesigned global navigation. A plugin may claim the badge
- *  slot (`GLOBAL_NAV_BRAND_AREA`) — the user panel turns the mark into the account menu; otherwise
- *  the active Clerk organization (logo or initials) is the fallback, and the fork's mark when there
- *  is no organization. */
-function GlobalNavBrandBadge() {
-  const items = useContributions(GLOBAL_NAV_BRAND_AREA)
+ *  slot (`GLOBAL_NAV_BRAND_AREA`) — the user panel turns the mark and its name into one account-menu
+ *  trigger (so core paints no name beside it); otherwise the active Clerk organization (logo or
+ *  initials) is the fallback, and the fork's mark when there is no organization. */
+function GlobalNavBrandBadge({ claimed }: { claimed: boolean }) {
   const organization = useStore($clerkSession).activeOrganization
 
-  if (items.some(item => item.render)) {
+  if (claimed) {
     return <Slot area={GLOBAL_NAV_BRAND_AREA} />
   }
 
@@ -894,6 +893,9 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
   const view = focusedSessionIsTile && !isOverlayView(routeView) ? 'chat' : routeView
   const pluginPages = useSimplifiedPluginPages()
   const navPrefs = useContributions(SIDEBAR_NAV_PREFS_AREA)
+  // A plugin claiming the badge slot owns the whole brand cluster (mark + name), so core must not
+  // also paint the name beside it.
+  const brandClaimed = useContributions(GLOBAL_NAV_BRAND_AREA).some(item => item.render)
   const inboxAvailable = useStore($inboxAvailable)
   const inboxUnreadCount = useStore($inboxUnreadCount)
   const routinesAlert = useRoutinesAlert()
@@ -1086,8 +1088,10 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
       style={{ ...navProgressStyle(effectiveWidth, direction), width: `${effectiveWidth}px` }}
     >
       <div className="portal-nav-header" data-slot="global-nav-header">
-        <GlobalNavBrandBadge />
-        <span className="portal-nav-brand">{activeOrganization?.name ?? t.updates.appName}</span>
+        <GlobalNavBrandBadge claimed={brandClaimed} />
+        {!brandClaimed && (
+          <span className="portal-nav-brand">{activeOrganization?.name ?? t.updates.appName}</span>
+        )}
         {!compact && (
           <Button
             aria-controls={navId}
