@@ -26,7 +26,7 @@ import {
 import type { IconComponent } from '@/lib/icons'
 import { IS_MAC } from '@/lib/keybinds/combo'
 import { Codecs, persistentAtom } from '@/lib/persisted'
-import { $clerkSession, clerkSessionHost } from '@/store/clerk-session'
+import { $clerkSession } from '@/store/clerk-session'
 import { openCommandPalettePage } from '@/store/command-palette'
 import { $activeConnectionId } from '@/store/connections'
 import { $activeGatewayProfile } from '@/store/profile'
@@ -39,7 +39,6 @@ import { PageCard } from '../redesign/page-section'
 import { PROFILES_ROUTE, SETTINGS_ROUTE } from '../routes'
 
 import { billingNavChildren, UNITALK_PRICING_URL } from './billing-nav'
-import { ORGANIZATION_MEMBERS_PATH } from './organization-nav'
 import { SettingsContent } from './primitives'
 import { redesignSettingsLabels } from './redesign-navigation'
 import { redesignNavigationCopy } from './redesign-navigation-copy'
@@ -197,13 +196,13 @@ export function SettingsHome({ onOpenBillingPortal, onOpenBuyCredits }: Settings
                 id: 'unitalk-organization',
                 label: t.settings.nav.organization,
                 icon: Users,
-                onSelect: () => clerkSessionHost.openOrganizationProfile()
+                onSelect: () => openTab('organization')
               },
               {
                 id: 'unitalk-members',
                 label: t.settings.nav.organizationMembers,
                 icon: Users,
-                onSelect: () => clerkSessionHost.openOrganizationProfile(ORGANIZATION_MEMBERS_PATH)
+                onSelect: () => openTab('members')
               }
             ]
           : []),

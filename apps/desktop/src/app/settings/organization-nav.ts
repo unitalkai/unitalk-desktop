@@ -2,43 +2,35 @@ import { Building2, SlidersHorizontal, Users } from '@/lib/icons'
 
 import type { OverlayNavGroup } from '../overlays/overlay-split-layout'
 
-/** Clerk organization-profile sub-page for the Members entry. */
-export const ORGANIZATION_MEMBERS_PATH = '/organization-members'
-
-interface OrganizationNavCopy {
-  general: string
-  members: string
-  organization: string
-}
-
 interface OrganizationNavOptions {
-  copy: OrganizationNavCopy
-  openOrganizationProfile: (startPath?: string) => void
+  copy: { general: string; members: string; organization: string }
+  view: 'organization' | 'members' | null
+  openOrganizationSettings: () => void
+  openMembersSettings: () => void
 }
 
-/**
- * Settings ▸ Organization: a nav-only group (no page of its own). Its two
- * children open Clerk's organization-profile modal instead of navigating —
- * "General info" at the default page, "Members" at the members sub-page.
- * The group is shown only while an organization is active; see SettingsView.
- */
-export function organizationNavGroup({ copy, openOrganizationProfile }: OrganizationNavOptions): OverlayNavGroup {
+export function organizationNavGroup({
+  copy,
+  view,
+  openOrganizationSettings,
+  openMembersSettings
+}: OrganizationNavOptions): OverlayNavGroup {
   return {
-    active: false,
+    active: view !== null,
     children: [
       {
-        active: false,
+        active: view === 'organization',
         icon: SlidersHorizontal,
         id: 'organization:general',
         label: copy.general,
-        onSelect: () => openOrganizationProfile()
+        onSelect: openOrganizationSettings
       },
       {
-        active: false,
+        active: view === 'members',
         icon: Users,
         id: 'organization:members',
         label: copy.members,
-        onSelect: () => openOrganizationProfile(ORGANIZATION_MEMBERS_PATH)
+        onSelect: openMembersSettings
       }
     ],
     icon: Building2,
