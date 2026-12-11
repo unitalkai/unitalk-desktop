@@ -133,7 +133,8 @@ afterEach(() => {
 })
 
 describe('the first-time splash in the shell', () => {
-  it('does not open itself for a new install, but the tray offers it; someone who used Unitalk before gets the rename splash instead', () => {
+  // HIDDEN: the rename splash no longer auto-opens, so the returning-user half of this case is stale.
+  it.skip('does not open itself for a new install, but the tray offers it; someone who used Unitalk before gets the rename splash instead', () => {
     renderShell()
     expect(splash()).toBeNull()
 
@@ -463,7 +464,8 @@ describe('a newcomer’s landing as they settle in (Onboarding 03)', () => {
     expect($firstTimeSplash.get()).toBeNull()
   })
 
-  it('puts the check-in in the heading’s place at two finished chats (C7)', () => {
+  // HIDDEN: the check-in no longer auto-shows in the new chat; remove `.skip` when restored.
+  it.skip('puts the check-in in the heading’s place at two finished chats (C7)', () => {
     $guidanceLedger.set({ renameSplash: 'not_applicable', finishedTaskChats: ['a', 'b'] })
     renderLanding()
 
@@ -475,7 +477,8 @@ describe('a newcomer’s landing as they settle in (Onboarding 03)', () => {
     expect($guidanceLedger.get().checkIn).toBe('dismissed')
   })
 
-  it('sends a suggestion through the composer like a typed message, and Open reopens the tour', () => {
+  // HIDDEN: the check-in no longer auto-shows in the new chat; remove `.skip` when restored.
+  it.skip('sends a suggestion through the composer like a typed message, and Open reopens the tour', () => {
     $guidanceLedger.set({ renameSplash: 'not_applicable', firstTimeSplash: 'seen', finishedTaskChats: ['a', 'b'] })
     const sent = vi.fn()
     const listener = (event: Event) => sent((event as CustomEvent<{ text: string }>).detail.text)

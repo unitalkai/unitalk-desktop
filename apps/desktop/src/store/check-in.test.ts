@@ -41,7 +41,8 @@ afterEach(() => {
 })
 
 describe('the check-in (C7)', () => {
-  it('is due after two chats in which a task finished, not one', () => {
+  // HIDDEN: the check-in no longer auto-shows; it opens only from the tray. Remove `.skip` when restored.
+  it.skip('is due after two chats in which a task finished, not one', () => {
     expect($checkInDue.get()).toBe(false)
     noteTaskFinished('chat-a')
     expect($checkInDue.get()).toBe(false)

@@ -53,7 +53,10 @@ export function considerRenameSplash(verdict: ExistingUserVerdict): void {
     return
   }
 
-  open('shown')
+  // HIDDEN: never auto-open on boot or over a page. Mark it seen so the notification tray offers it
+  // ("Unitalk got a new look" / "Open introduction"), and it shows only when reopened from there.
+  // open('shown')
+  markGuidance('renameSplash', 'seen')
 }
 
 export function reopenRenameSplash(): void {

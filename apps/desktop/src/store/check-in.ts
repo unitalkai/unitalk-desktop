@@ -23,14 +23,21 @@ export type CheckInTry = 'open_tour' | 'try_video' | 'try_weekly'
 /** Brought back from the tray in this window. */
 const $reopened = atom(false)
 
-export const $checkInDue = computed(
-  [$newcomer, $finishedTaskChats, $guidanceLedger, $reopened],
-  (newcomer, finished, ledger, reopened) =>
-    reopened || (newcomer && finished >= FINISHED_TASK_CHATS_KEPT && ledger.checkIn === undefined)
+/** Would have opened in the new chat on its own: two finished-task chats and no mark yet. */
+const $checkInAutoDue = computed(
+  [$newcomer, $finishedTaskChats, $guidanceLedger],
+  (newcomer, finished, ledger) =>
+    newcomer && finished >= FINISHED_TASK_CHATS_KEPT && ledger.checkIn === undefined
 )
 
-/** The tray lists the check-in once it was put away unanswered. */
-export const $checkInReopenable = computed($guidanceLedger, ledger => ledger.checkIn === 'dismissed')
+// HIDDEN: it no longer shows in the new chat on its own; it appears only when reopened from the tray.
+export const $checkInDue = computed($reopened, reopened => reopened)
+
+/** The tray lists it once it was put away unanswered, or while it would have been due. */
+export const $checkInReopenable = computed(
+  [$guidanceLedger, $checkInAutoDue],
+  (ledger, autoDue) => ledger.checkIn === 'dismissed' || autoDue
+)
 
 export function answerCheckIn(answer: CheckInAnswer): void {
   $reopened.set(false)
