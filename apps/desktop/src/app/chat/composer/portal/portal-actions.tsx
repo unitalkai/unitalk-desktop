@@ -21,6 +21,8 @@ function keepEditorFocus(event: { preventDefault: () => void }) {
 }
 
 interface PortalPrimaryActionsProps {
+  /** This chat's agent display name, used by the voice action's copy. */
+  agentName: string
   busy: boolean
   canSteer: boolean
   canSubmit: boolean
@@ -39,6 +41,7 @@ interface PortalPrimaryActionsProps {
  * Queue when there is text to park, Steer where the session supports it.
  */
 export function PortalPrimaryActions({
+  agentName,
   busy,
   canSteer,
   canSubmit,
@@ -127,11 +130,11 @@ export function PortalPrimaryActions({
         <Tip
           delayDuration={PORTAL_TIP_DELAY}
           hoverable
-          label={<TipKeybindLabel actionId="composer.voice" text={c.talkToHermes} />}
+          label={<TipKeybindLabel actionId="composer.voice" text={c.talkToHermes(agentName)} />}
           placement="control"
         >
           <Button
-            aria-label={c.talkToHermes}
+            aria-label={c.talkToHermes(agentName)}
             className={cn(PRIMARY_ICON_BTN, 'portal-composer-talk')}
             disabled={disabled}
             onClick={() => {

@@ -235,28 +235,32 @@ function RailButton({
   )
 }
 
-/** The active organization's mark in the redesigned global navigation. A plugin may claim the badge
- *  slot (`GLOBAL_NAV_BRAND_AREA`) — the user panel turns the mark into the account menu; otherwise
- *  the active Clerk organization (logo or initials) is the fallback, and the fork's mark when there
- *  is no organization. */
+/** The active organization's mark and name in the redesigned global navigation. A plugin may claim
+ *  the badge slot (`GLOBAL_NAV_BRAND_AREA`) — the user panel turns the mark and its name into one
+ *  account-menu trigger (so core paints no name beside it); otherwise the active Clerk organization
+ *  (logo or initials) is the fallback, and the fork's mark when there is no organization. */
 function GlobalNavBrandBadge() {
+  const { t } = useI18n()
   const items = useContributions(GLOBAL_NAV_BRAND_AREA)
   const organization = useStore($clerkSession).activeOrganization
+  const claimed = items.some(item => item.render)
+  const name = organization?.name ?? t.updates.appName
 
-  if (items.some(item => item.render)) {
+  if (claimed) {
     return <Slot area={GLOBAL_NAV_BRAND_AREA} />
   }
 
-  if (organization) {
-    return (
-      <span className="contents" data-slot="global-nav-badge">
-        <OrganizationMark className="size-7" imageUrl={organization.imageUrl} name={organization.name} />
-      </span>
-    )
-  }
-
   return (
-    <img alt="" className="size-7 shrink-0 object-contain" data-slot="global-nav-badge" src={unitalkIcon} />
+    <>
+      {organization ? (
+        <span className="contents" data-slot="global-nav-badge">
+          <OrganizationMark className="size-7" imageUrl={organization.imageUrl} name={organization.name} />
+        </span>
+      ) : (
+        <img alt="" className="size-7 shrink-0 object-contain" data-slot="global-nav-badge" src={unitalkIcon} />
+      )}
+      <span className="portal-nav-brand">{name}</span>
+    </>
   )
 }
 
@@ -854,7 +858,6 @@ function useGlobalNavResize() {
  *  every width so the glyphs and their labels interpolate instead of swapping. */
 export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavProps) {
   const { t } = useI18n()
-  const activeOrganization = useStore($clerkSession).activeOrganization
   const { pathname, search } = useLocation()
   const focusedSessionIsTile = useStore($focusedSessionIsTile)
   // Chats goes to the main chat's route, never a tile's: the route names the main chat, so a focused
@@ -1087,7 +1090,6 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
     >
       <div className="portal-nav-header" data-slot="global-nav-header">
         <GlobalNavBrandBadge />
-        <span className="portal-nav-brand">{activeOrganization?.name ?? t.updates.appName}</span>
         {!compact && (
           <Button
             aria-controls={navId}

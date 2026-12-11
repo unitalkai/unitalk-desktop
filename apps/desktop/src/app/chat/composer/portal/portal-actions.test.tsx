@@ -19,6 +19,7 @@ function wrap(ui: React.ReactNode) {
 }
 
 const base = {
+  agentName: 'Hermes',
   busy: false,
   canSteer: false,
   canSubmit: true,
@@ -60,6 +61,12 @@ describe('PortalPrimaryActions (Yuna pixel parity)', () => {
     expect(talk.textContent).toBe('')
     expect(talk.querySelector('.codicon-mic')).toBeNull()
     expect(talk.querySelector('svg')).toBeTruthy()
+  })
+
+  it('names the voice action after the chat’s agent', () => {
+    wrap(<PortalPrimaryActions {...base} agentName="Nova" hasComposerPayload={false} />)
+
+    expect(screen.getByRole('button', { name: 'Talk to Nova' })).toBeTruthy()
   })
 
   it('renders Stop as its own high-contrast circle while a run is live', () => {

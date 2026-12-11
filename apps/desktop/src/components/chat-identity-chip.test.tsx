@@ -18,6 +18,13 @@ import { setPortalPreferred } from '@/store/shell-variant'
 
 import { ChatIdentityChip } from './chat-identity-chip'
 
+const unitalkAgent = vi.hoisted(() => ({ avatar: null as null | string, name: null as null | string }))
+
+vi.mock('@/hooks/use-unitalk-agent-name', () => ({
+  useUnitalkAgentAvatar: () => unitalkAgent.avatar,
+  useUnitalkAgentName: () => unitalkAgent.name
+}))
+
 const compactTabsState = vi.hoisted(() => ({ value: false }))
 
 vi.mock('@/components/pane-shell/tree/renderer/compact-chat-tabs', () => ({
@@ -72,6 +79,8 @@ describe('ChatIdentityChip', () => {
 
   beforeEach(() => {
     compactTabsState.value = false
+    unitalkAgent.avatar = null
+    unitalkAgent.name = null
     setPortalPreferred(true)
     $chatAgentChipCompact.set(false)
     $fleetRoster.set(null)
@@ -86,6 +95,8 @@ describe('ChatIdentityChip', () => {
     dispose?.()
     dispose = undefined
     cleanup()
+    unitalkAgent.avatar = null
+    unitalkAgent.name = null
     setPortalPreferred(false)
     compactTabsState.value = false
     $chatAgentChipCompact.set(false)
@@ -109,6 +120,22 @@ describe('ChatIdentityChip', () => {
     expect(chip.hasAttribute('title')).toBe(false)
     expect(chip.hasAttribute('data-hermes-context-menu-trigger')).toBe(true)
     expect(chip.closest('header')).toBeNull()
+  })
+
+  it('names and faces the default agent with the signed-in Unitalk identity', () => {
+    unitalkAgent.avatar = 'https://cdn.unitalk.ai/avatars/med-inc.png'
+    unitalkAgent.name = 'med-inc'
+    $sessions.set([
+      { connection_id: null, id: 'chat-1', message_count: 4, profile: 'default', title: 'Default chat' } as never
+    ])
+
+    const { container } = renderChip()
+
+    expect(screen.getByText('med-inc')).toBeTruthy()
+    const photo = container.querySelector<HTMLImageElement>(
+      '[data-slot="chat-agent-chip-avatar"] [data-slot="agent-orb"] img'
+    )
+    expect(photo?.src).toBe('https://cdn.unitalk.ai/avatars/med-inc.png')
   })
 
   it('stays hidden while the chat is empty', () => {

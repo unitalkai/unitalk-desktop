@@ -361,6 +361,8 @@ interface GeneralCopy {
   defaultAgentDescription: string
   /** The default agent's own row: the switch is on and only another agent can take it over. */
   isDefaultAgentDescription: string
+  /** The default agent's role shown as the Overview page subtitle. */
+  defaultAgentRole: string
 }
 
 const general = {
@@ -383,7 +385,8 @@ const general = {
     defaultAgent: 'Default agent',
     defaultAgentDescription: 'Used for new chats when you don’t pick an agent.',
     isDefaultAgentDescription:
-      'Used for new chats when you don’t pick an agent. To change it, make another agent the default.'
+      'Used for new chats when you don’t pick an agent. To change it, make another agent the default.',
+    defaultAgentRole: 'Default AI Collaborator'
   },
   fr: {
     identity: 'Identité',
@@ -404,7 +407,8 @@ const general = {
     defaultAgent: 'Agent par défaut',
     defaultAgentDescription: 'Utilisé pour les nouvelles discussions quand vous ne choisissez pas d’agent.',
     isDefaultAgentDescription:
-      'Utilisé pour les nouvelles discussions quand vous ne choisissez pas d’agent. Pour le changer, définissez un autre agent par défaut.'
+      'Utilisé pour les nouvelles discussions quand vous ne choisissez pas d’agent. Pour le changer, définissez un autre agent par défaut.',
+    defaultAgentRole: 'Collaborateur IA par défaut'
   },
   de: {
     identity: 'Identität',
@@ -425,7 +429,8 @@ const general = {
     defaultAgent: 'Standardagent',
     defaultAgentDescription: 'Wird für neue Chats verwendet, wenn du keinen Agenten wählst.',
     isDefaultAgentDescription:
-      'Wird für neue Chats verwendet, wenn du keinen Agenten wählst. Um das zu ändern, mache einen anderen Agenten zum Standard.'
+      'Wird für neue Chats verwendet, wenn du keinen Agenten wählst. Um das zu ändern, mache einen anderen Agenten zum Standard.',
+    defaultAgentRole: 'Standard-KI-Mitarbeiter'
   },
   es: {
     identity: 'Identidad',
@@ -446,7 +451,8 @@ const general = {
     defaultAgent: 'Agente predeterminado',
     defaultAgentDescription: 'Se usa en los chats nuevos cuando no eliges un agente.',
     isDefaultAgentDescription:
-      'Se usa en los chats nuevos cuando no eliges un agente. Para cambiarlo, haz que otro agente sea el predeterminado.'
+      'Se usa en los chats nuevos cuando no eliges un agente. Para cambiarlo, haz que otro agente sea el predeterminado.',
+    defaultAgentRole: 'Colaborador de IA predeterminado'
   },
   ja: {
     identity: 'ID',
@@ -467,7 +473,8 @@ const general = {
     defaultAgent: '既定のエージェント',
     defaultAgentDescription: 'エージェントを選ばずに始めた新しいチャットで使います。',
     isDefaultAgentDescription:
-      'エージェントを選ばずに始めた新しいチャットで使います。変更するには、別のエージェントをデフォルトにしてください。'
+      'エージェントを選ばずに始めた新しいチャットで使います。変更するには、別のエージェントをデフォルトにしてください。',
+    defaultAgentRole: '既定のAIコラボレーター'
   },
   zh: {
     identity: '身份',
@@ -487,7 +494,8 @@ const general = {
     editKeys: '编辑密钥',
     defaultAgent: '默认智能体',
     defaultAgentDescription: '新建对话未选择智能体时使用。',
-    isDefaultAgentDescription: '新建对话未选择智能体时使用。如需更改，请将其他智能体设为默认。'
+    isDefaultAgentDescription: '新建对话未选择智能体时使用。如需更改，请将其他智能体设为默认。',
+    defaultAgentRole: '默认 AI 协作者'
   },
   'zh-hant': {
     identity: '身分',
@@ -507,7 +515,8 @@ const general = {
     editKeys: '編輯金鑰',
     defaultAgent: '預設智慧體',
     defaultAgentDescription: '新對話未選擇智慧體時使用。',
-    isDefaultAgentDescription: '新對話未選擇智慧體時使用。如需變更，請將其他智慧體設為預設。'
+    isDefaultAgentDescription: '新對話未選擇智慧體時使用。如需變更，請將其他智慧體設為預設。',
+    defaultAgentRole: '預設 AI 協作者'
   },
   ru: {
     identity: 'Идентификация',
@@ -528,7 +537,8 @@ const general = {
     defaultAgent: 'Агент по умолчанию',
     defaultAgentDescription: 'Используется в новых чатах, если агент не выбран.',
     isDefaultAgentDescription:
-      'Используется в новых чатах, если агент не выбран. Чтобы изменить, сделайте основным другого агента.'
+      'Используется в новых чатах, если агент не выбран. Чтобы изменить, сделайте основным другого агента.',
+    defaultAgentRole: 'ИИ-сотрудник по умолчанию'
   },
   ar: {
     identity: 'الهوية',
@@ -549,7 +559,8 @@ const general = {
     defaultAgent: 'الوكيل الافتراضي',
     defaultAgentDescription: 'يُستخدم في المحادثات الجديدة عندما لا تختار وكيلًا.',
     isDefaultAgentDescription:
-      'يُستخدم في المحادثات الجديدة عندما لا تختار وكيلًا. لتغييره، اجعل وكيلًا آخر هو الافتراضي.'
+      'يُستخدم في المحادثات الجديدة عندما لا تختار وكيلًا. لتغييره، اجعل وكيلًا آخر هو الافتراضي.',
+    defaultAgentRole: 'مساعد الذكاء الاصطناعي الافتراضي'
   }
 } satisfies Record<BundledLocale, GeneralCopy>
 

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type * as HermesSdk from '@hermes/plugin-sdk'
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -189,16 +189,17 @@ describe('user panel menu', () => {
     render(mount())
     openMenu(/Open account menu for Acme/)
 
-    expect(menuLabels()).toEqual(['Switch profile', ...PUBLIC_ROWS, 'Log out'])
+    expect(menuLabels()).toEqual(['Switch organization', ...PUBLIC_ROWS, 'Log out'])
     // The top row is a plain header: the active profile's name, not a menu item.
-    expect(screen.getByText('Acme').closest('[data-slot="user-panel-profile"]')).not.toBeNull()
+    const profileHeader = screen.getByRole('menu').querySelector('[data-slot="user-panel-profile"]')
+    expect(profileHeader?.textContent).toContain('Acme')
 
     selectRow('Log out')
 
     await waitFor(() => expect(mocks.signOut).toHaveBeenCalledTimes(1))
   })
 
-  it('lists only organizations in Switch profile, never the personal account', async () => {
+  it('lists only organizations in Switch organization, never the personal account', async () => {
     const secondOrganization = { ...organization, id: 'org_2', name: 'Globex', slug: 'globex' }
     setSnapshot({
       activeOrganization: organization,
@@ -210,7 +211,7 @@ describe('user panel menu', () => {
     render(mount())
     openMenu(/Open account menu for Acme/)
 
-    const trigger = screen.getByRole('menuitem', { name: 'Switch profile' })
+    const trigger = screen.getByRole('menuitem', { name: 'Switch organization' })
     trigger.focus()
     fireEvent.keyDown(trigger, { key: 'ArrowRight' })
 
@@ -231,6 +232,8 @@ describe('user panel menu', () => {
 
     const trigger = screen.getByRole('button', { name: /Open account menu for Acme/ })
     expect(trigger.querySelector('img')?.getAttribute('src')).toBe('https://example.test/acme.png')
+    // The brand trigger carries the organization name alongside the mark.
+    expect(within(trigger).getByText('Acme')).toBeTruthy()
 
     setSnapshot({
       activeOrganization: { ...organization, imageUrl: null },
@@ -240,7 +243,28 @@ describe('user panel menu', () => {
     })
 
     expect(trigger.querySelector('img')).toBeNull()
-    expect(trigger.textContent).toBe('A')
+    expect(within(trigger).getByText('A')).toBeTruthy()
+    expect(within(trigger).getByText('Acme')).toBeTruthy()
+  })
+
+  it('opens the account menu from the organization name, not just the logo', () => {
+    setSnapshot({
+      activeOrganization: organization,
+      organizations: [organization],
+      status: 'signed-in',
+      user
+    })
+
+    render(mount())
+
+    const trigger = screen.getByRole('button', { name: /Open account menu for Acme/ })
+    const name = within(trigger).getByText('Acme')
+
+    fireEvent.pointerDown(name, { button: 0, pointerType: 'mouse' })
+    fireEvent.pointerUp(name, { button: 0, pointerType: 'mouse' })
+    fireEvent.click(name)
+
+    expect(screen.getByRole('menu')).toBeTruthy()
   })
 
   it('shows the remaining team credits beside AI Credits', async () => {

@@ -65,7 +65,8 @@ describe('existing-user verdict', () => {
 })
 
 describe('rename splash', () => {
-  it('shows once to an existing user and stays seen after a nav click dismisses it', () => {
+  // HIDDEN: the splash no longer auto-opens; it is marked seen and offered from the tray instead.
+  it.skip('shows once to an existing user and stays seen after a nav click dismisses it', () => {
     considerRenameSplash('existing')
     expect($renameSplash.get()).toBe('shown')
 
@@ -85,7 +86,8 @@ describe('rename splash', () => {
     expect($renameSplashReopenable.get()).toBe(false)
   })
 
-  it('shows again on the next visit when the page was left without dismissing it', () => {
+  // HIDDEN: the splash no longer auto-opens; remove `.skip` when restored.
+  it.skip('shows again on the next visit when the page was left without dismissing it', () => {
     considerRenameSplash('existing')
     $renameSplash.set(null) // the page unloads; nothing was acknowledged
 

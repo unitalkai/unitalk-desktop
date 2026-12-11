@@ -24,6 +24,7 @@ import {
   OrganizationMark,
   TITLEBAR_AREAS,
   unitalkBrandIcon,
+  useI18n,
   usePortalShell,
   useValue
 } from '@hermes/plugin-sdk'
@@ -92,6 +93,19 @@ function TriggerMark({ imageUrl, label, trigger }) {
   return imageUrl
     ? jsx(AccountAvatar, { className: 'size-5', imageUrl, label })
     : jsx(Codicon, { name: 'account', size: '1rem' })
+}
+
+/** The trigger's contents: the titlebar avatar, or — in the redesigned global nav's brand slot —
+ *  the mark plus the organization name. Both live inside the one trigger so the whole cluster
+ *  opens the account menu. */
+function TriggerFace({ imageUrl, label, name, trigger }) {
+  return jsxs('span', {
+    className: 'contents',
+    children: [
+      jsx(TriggerMark, { imageUrl, label, key: 'mark', trigger }),
+      trigger === 'brand' ? jsx('span', { className: 'portal-nav-brand', children: name, key: 'name' }) : null
+    ]
+  })
 }
 
 function MenuActionRow({ icon, label, onSelect, trailing }) {
@@ -331,6 +345,7 @@ function CreateOrganizationDialog({ onOpenChange, open }) {
 }
 
 function UserPanelContent({ onOpenUrl, trigger }) {
+  const { t } = useI18n()
   const snapshot = useValue(host.clerk.snapshot)
   const [menuOpen, setMenuOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
@@ -374,13 +389,16 @@ function UserPanelContent({ onOpenUrl, trigger }) {
           asChild: true,
           children: jsx(Button, {
             'aria-label': 'Open account menu',
-            className: 'text-(--ui-text-secondary)',
+            className:
+              trigger === 'brand'
+                ? 'min-w-0 flex-1 justify-start gap-2 text-(--ui-text-secondary)'
+                : 'text-(--ui-text-secondary)',
             size: trigger === 'brand' ? 'icon-compact' : 'icon-titlebar',
             style: { order: -1 },
             title: 'Sign in',
             type: 'button',
             variant: 'ghost',
-            children: jsx(TriggerMark, { trigger })
+            children: jsx(TriggerFace, { name: t.updates.appName, trigger })
           })
         }),
         jsxs(DropdownMenuContent, {
@@ -475,15 +493,19 @@ function UserPanelContent({ onOpenUrl, trigger }) {
         asChild: true,
         children: jsx(Button, {
           'aria-label': `Open account menu for ${currentLabel}`,
-          className: 'text-(--ui-text-secondary)',
+          className:
+            trigger === 'brand'
+              ? 'min-w-0 flex-1 justify-start gap-2 text-(--ui-text-secondary)'
+              : 'text-(--ui-text-secondary)',
           size: trigger === 'brand' ? 'icon-compact' : 'icon-titlebar',
           style: { order: -1 },
           title: currentLabel,
           type: 'button',
           variant: 'ghost',
-          children: jsx(TriggerMark, {
+          children: jsx(TriggerFace, {
             imageUrl: currentImage,
             label: currentLabel,
+            name: activeOrganization?.name ?? t.updates.appName,
             trigger
           })
         })

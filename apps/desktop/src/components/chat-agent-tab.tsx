@@ -8,10 +8,12 @@ import { compactChatTabsNow } from '@/components/pane-shell/tree/renderer/compac
 import { type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { AgentOrb } from '@/components/ui/agent-orb'
 import { Tip } from '@/components/ui/tooltip'
+import { useUnitalkAgentAvatar, useUnitalkAgentName } from '@/hooks/use-unitalk-agent-name'
 import { translateNow } from '@/i18n'
 import type { ChatHeaderIdentity } from '@/lib/chat-header-identity'
 import { $chatAgentChipCompact } from '@/store/chat-agent-chip'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
+import { defaultAgentAvatar, normalizeProfileKey } from '@/store/profile'
 import { $botChatScopes, $sessionTiles, type SessionTile, type SessionTileWorkspaceScope } from '@/store/session-states'
 import { $portalShell } from '@/store/shell-variant'
 
@@ -112,11 +114,19 @@ export function BotChatTabLead({ sessionId, title }: { sessionId: string; title:
 function BotChatTabLeadButton({ identity }: { identity: ChatHeaderIdentity }) {
   const navigate = useNavigate()
   const compact = useStore($chatAgentChipCompact)
+  const signedInName = useUnitalkAgentName()
+  const signedInAvatar = useUnitalkAgentAvatar()
+  // The `default` profile's real identity is the signed-in Unitalk agent: its
+  // name and avatar replace the generic tab face while the tab caption (via
+  // `$workspaceOwnerLabels`) already reads the same name.
+  const isDefaultAgent = normalizeProfileKey(identity.profile) === 'default'
+  const title = isDefaultAgent && signedInName ? signedInName : identity.title
+  const avatarImage = defaultAgentAvatar(identity.profile, signedInAvatar)
 
   return (
-    <Tip label={identity.title}>
+    <Tip label={title}>
       <button
-        aria-label={identity.title}
+        aria-label={title}
         className="chat-agent-tab-avatar [-webkit-app-region:no-drag]"
         data-compact={compact || undefined}
         data-slot="chat-agent-tab-avatar"
@@ -132,7 +142,13 @@ function BotChatTabLeadButton({ identity }: { identity: ChatHeaderIdentity }) {
         onPointerDown={event => event.stopPropagation()}
         type="button"
       >
-        {identity.badge ?? <AgentOrb connectionId={identity.connectionId} profile={identity.profile} size={18} />}
+        {avatarImage ? (
+          <AgentOrb connectionId={identity.connectionId} image={avatarImage} profile={identity.profile} size={18} />
+        ) : (
+          identity.badge ?? (
+            <AgentOrb connectionId={identity.connectionId} profile={identity.profile} size={18} />
+          )
+        )}
       </button>
     </Tip>
   )

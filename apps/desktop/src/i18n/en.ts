@@ -3751,7 +3751,7 @@ export const en: Translations = {
       agent => `Give ${agent} a task`,
       agent => `Automate something with ${agent}`
     ],
-    talkToHermes: 'Talk to Hermes',
+    talkToHermes: agent => `Talk to ${agent}`,
     dictate: 'Dictate',
     cancelDictation: 'Cancel dictation',
     stopAndSend: 'Stop and send',

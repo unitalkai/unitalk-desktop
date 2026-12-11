@@ -209,7 +209,16 @@ export const unitalkTheme: DesktopTheme = {
   typography: {
     fontSans: SYSTEM_SANS,
     fontMono: SYSTEM_MONO
-  }
+  },
+  // In the redesigned shell the icon rail, the sessions sidebar and the center stage must share one
+  // background. A custom skin otherwise paints the rail from chrome and the sidebar from its own
+  // seed; point both at the theme background so the left columns match the content.
+  customCSS: `
+    :root[data-shell='portal'][data-custom-skin] {
+      --portal-surface-canvas: var(--theme-background-seed);
+      --portal-sidebar-background: var(--theme-background-seed);
+    }
+  `
 }
 
 export const BUILTIN_THEMES: Record<string, DesktopTheme> = {

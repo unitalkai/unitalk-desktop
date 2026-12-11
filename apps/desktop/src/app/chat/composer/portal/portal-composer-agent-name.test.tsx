@@ -16,6 +16,14 @@ import { $shellChoice } from '@/store/shell-variant'
 import { type ComposerScope, ComposerScopeProvider, MAIN_COMPOSER_SCOPE } from '../scope'
 
 import { PortalComposer } from './portal-composer'
+import { PortalVoiceStrip } from './portal-voice-strip'
+
+const unitalkAgent = vi.hoisted(() => ({ avatar: null as null | string, name: null as null | string }))
+
+vi.mock('@/hooks/use-unitalk-agent-name', () => ({
+  useUnitalkAgentAvatar: () => unitalkAgent.avatar,
+  useUnitalkAgentName: () => unitalkAgent.name
+}))
 
 function useRuntime() {
   return useExternalStoreRuntime({
@@ -100,6 +108,8 @@ beforeEach(() => {
   $profiles.set([{ is_default: true, name: 'default' }] as typeof $profiles.value)
   $botMeta.set({})
   $fleetRoster.set(null)
+  unitalkAgent.avatar = null
+  unitalkAgent.name = null
   setConnection({ connectionId: 'local', mode: 'local' } as never)
 })
 
@@ -109,6 +119,8 @@ afterEach(() => {
   $profiles.set([])
   $botMeta.set({})
   $fleetRoster.set(null)
+  unitalkAgent.avatar = null
+  unitalkAgent.name = null
   setConnection(null)
   $shellChoice.set(null)
 })
@@ -141,6 +153,54 @@ describe('Portal composer agent name (HADESK-586)', () => {
     const view = renderComposer({}, 'default')
 
     expect(placeholderText(view.container)).toBe('Ask Aria anything')
+  })
+
+  it('names the default profile with the signed-in Unitalk agent name', () => {
+    unitalkAgent.avatar = 'https://cdn.unitalk.ai/avatars/med-inc.png'
+    unitalkAgent.name = 'med-inc'
+
+    const view = renderComposer({}, 'default')
+
+    expect(placeholderText(view.container)).toBe('Ask med-inc anything')
+  })
+
+  it('keeps a named profile’s own name even when the default agent is signed in', () => {
+    $profiles.set([
+      { is_default: true, name: 'default' },
+      { display_name: 'Research', is_default: false, name: 'research' }
+    ] as typeof $profiles.value)
+    unitalkAgent.name = 'med-inc'
+
+    const view = renderComposer({ connectionId: 'local', profile: 'research' }, 'default')
+
+    expect(placeholderText(view.container)).toBe('Ask Research anything')
+  })
+
+  it('speaks the default agent’s name and face in the voice strip', () => {
+    unitalkAgent.avatar = 'https://cdn.unitalk.ai/avatars/med-inc.png'
+    unitalkAgent.name = 'med-inc'
+
+    const conversation = {
+      active: true,
+      levelStore: atom(0),
+      muted: false,
+      onEnd: vi.fn(),
+      onStart: vi.fn(),
+      onStopTurn: vi.fn(),
+      onToggleMute: vi.fn(),
+      status: 'listening' as const
+    }
+    const view = render(
+      <I18nProvider configClient={null} initialLocale="en">
+        <PortalVoiceStrip connectionId="local" conversation={conversation} disabled={false} profile="default" />
+      </I18nProvider>
+    )
+
+    expect(view.getByText('med-inc is listening…')).toBeTruthy()
+    const photo = view.container.querySelector<HTMLImageElement>(
+      '[data-slot="portal-voice-strip"] [data-slot="agent-orb"] img'
+    )
+    expect(photo?.getAttribute('src')).toBe('https://cdn.unitalk.ai/avatars/med-inc.png')
   })
 
   it('names a cross-connection split tile from the fleet roster', () => {
