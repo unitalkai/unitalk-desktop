@@ -247,7 +247,7 @@ export function AgentOverview({ onClose, onOpenChat, owner, profile }: AgentOver
             label={t.simplifiedAgents.agents}
           />
         }
-        description={isDefault ? <span className="agent-management-role">{general.defaultAgent}</span> : undefined}
+        description={isDefault ? <span className="agent-management-role">{general.defaultAgentRole}</span> : undefined}
         title={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

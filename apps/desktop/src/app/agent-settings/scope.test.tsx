@@ -125,7 +125,7 @@ it.each([
 })
 
 it.each(['local', null] as const)(
-  'shows the Default agent header role for the saved default agent instead of the root profile (connectionId=%s)',
+  'shows the Default AI Collaborator header role for the saved default agent instead of the root profile (connectionId=%s)',
   connectionId => {
     $apiRequestScope.set({ profile: 'analyst', connectionId: 'local' })
     $profiles.set([
@@ -156,7 +156,7 @@ it.each(['local', null] as const)(
       </MemoryRouter>
     )
 
-    expect(view.container.querySelector('.agent-management-role')?.textContent).toBe('Default agent')
+    expect(view.container.querySelector('.agent-management-role')?.textContent).toBe('Default AI Collaborator')
 
     view.rerender(
       <MemoryRouter initialEntries={['/settings?agentProfile=default&connection=local']}>
