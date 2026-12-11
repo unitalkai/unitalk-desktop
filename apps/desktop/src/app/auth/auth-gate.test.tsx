@@ -188,6 +188,21 @@ describe('AuthGate in the browser host', () => {
     expect(mocks.submitClerkToken).not.toHaveBeenCalled()
   })
 
+  it('redirects to Unitalk home even when the Hermes logout fails', async () => {
+    render(app())
+    await screen.findByText('app content')
+
+    // The gateway's logout POST fails (e.g. the network drops right as the person leaves).
+    fetcher.mockImplementationOnce(() => Promise.reject(new TypeError('Failed to fetch')))
+
+    await act(async () => {
+      await clerkSessionHost.signOut()
+    })
+
+    expect(mocks.signOut).toHaveBeenCalled()
+    expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith('https://unitalk.ai/home')
+  })
+
   it.each([
     { status: 401, error: 'Unauthorized' },
     { status: 403, error: 'Active organization required' },

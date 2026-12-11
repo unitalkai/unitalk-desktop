@@ -312,20 +312,27 @@ export function ClerkSessionBridge({ instanceSession, redirectOnSignOut = false 
 
         try {
           if (instanceSession) {
-            // Clerk's default navigation would leave before the gateway cookie is cleared.
-            await instanceSession.synchronize(null, () => clerk.signOut(() => undefined))
+            try {
+              // Clerk's default navigation would leave before the gateway cookie is cleared.
+              await instanceSession.synchronize(null, () => clerk.signOut(() => undefined))
+            } catch {
+              // The viewer teardown (e.g. the gateway's logout POST) can fail while the account is
+              // still signing out. Log out is a one-way door: finish the Clerk sign-out anyway so a
+              // failed teardown never strands the person on the instance error screen.
+              await clerk.signOut(() => undefined).catch(() => undefined)
+            }
           } else {
             await clerk.signOut()
           }
 
           publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT, enabled: true, status: 'signed-out' })
-
-          if (redirectOnSignOut && instanceSession?.state.get().status === 'signed-out') {
-            window.location.replace('https://unitalk.ai')
-          }
         } catch (error) {
           setSignedOutLocally(false)
           throw error
+        }
+
+        if (redirectOnSignOut) {
+          window.location.replace('https://unitalk.ai/home')
         }
       }
     }

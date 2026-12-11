@@ -145,7 +145,7 @@ function DesktopInstanceGate({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <ClerkSessionBridge instanceSession={session} />
+      <ClerkSessionBridge instanceSession={session} redirectOnSignOut />
       {ready ? children : (
         <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-6">
           <WebappInstanceStatus
