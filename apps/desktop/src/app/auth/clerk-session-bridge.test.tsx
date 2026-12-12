@@ -2,7 +2,12 @@
 import { act, cleanup, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { $clerkSession, clerkSessionHost, DISABLED_CLERK_SNAPSHOT } from '@/store/clerk-session'
+import {
+  $clerkSession,
+  $clerkSigningOut,
+  clerkSessionHost,
+  DISABLED_CLERK_SNAPSHOT
+} from '@/store/clerk-session'
 
 import { ClerkSessionBridge } from './clerk-session-bridge'
 
@@ -120,6 +125,7 @@ describe('ClerkSessionBridge', () => {
     mocks.openOrganizationProfile.mockClear()
     mocks.state.signedIn = true
     $clerkSession.set({ ...DISABLED_CLERK_SNAPSHOT })
+    $clerkSigningOut.set(false)
   })
 
   afterEach(() => {
@@ -187,6 +193,41 @@ describe('ClerkSessionBridge', () => {
 
     expect(mocks.signOut).toHaveBeenCalled()
     expect($clerkSession.get().status).toBe('signed-out')
+  })
+
+  it('marks sign-out in progress until the account is signed out', async () => {
+    let resolveSignOut!: () => void
+    mocks.signOut.mockImplementationOnce(
+      () => new Promise<undefined>(resolve => { resolveSignOut = () => resolve(undefined) })
+    )
+
+    render(<ClerkSessionBridge />)
+
+    await waitFor(() => expect($clerkSession.get().status).toBe('signed-in'))
+
+    let signingOut!: Promise<void>
+    await act(async () => { signingOut = clerkSessionHost.signOut() })
+    expect($clerkSigningOut.get()).toBe(true)
+
+    await act(async () => {
+      resolveSignOut()
+      await signingOut
+    })
+    expect($clerkSigningOut.get()).toBe(false)
+  })
+
+  it('clears the sign-out signal when Clerk itself fails to sign out', async () => {
+    render(<ClerkSessionBridge />)
+
+    await waitFor(() => expect($clerkSession.get().status).toBe('signed-in'))
+
+    mocks.signOut.mockRejectedValueOnce(new Error('Clerk sign-out failed'))
+
+    await act(async () => {
+      await expect(clerkSessionHost.signOut()).rejects.toThrow('Clerk sign-out failed')
+    })
+
+    expect($clerkSigningOut.get()).toBe(false)
   })
 
   it('opens Clerk sign-in from the account panel while signed out', async () => {

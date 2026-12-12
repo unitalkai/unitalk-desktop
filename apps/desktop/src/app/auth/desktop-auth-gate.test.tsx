@@ -3,6 +3,8 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type * as ClerkSessionStore from '@/store/clerk-session'
+
 import { AuthGate } from './auth-gate'
 
 const mocks = vi.hoisted(() => ({
@@ -34,7 +36,10 @@ vi.mock('@/store/gateway', () => ({
   closeSecondaryGateways: mocks.closeSecondary
 }))
 vi.mock('@/store/gateway-switch', () => ({ beginGatewaySwitch: () => 1, endGatewaySwitch: () => undefined }))
-vi.mock('@/store/clerk-session', () => ({ clerkSessionHost: { signOut: vi.fn() } }))
+vi.mock('@/store/clerk-session', async importOriginal => ({
+  ...(await importOriginal<typeof ClerkSessionStore>()),
+  clerkSessionHost: { signOut: vi.fn() }
+}))
 vi.mock('./browser-clerk-auth-gate', () => ({ BrowserClerkAuthGate: () => null }))
 vi.mock('./webapp-instance-status', () => ({
   WebappInstanceStatus: ({ state }: { state: { status: string } }) => <div>{state.status}</div>

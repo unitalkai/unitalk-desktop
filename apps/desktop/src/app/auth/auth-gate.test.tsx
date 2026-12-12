@@ -4,7 +4,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import { type ReactNode, StrictMode, useEffect } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { clerkSessionHost } from '@/store/clerk-session'
+import { $clerkSigningOut, clerkSessionHost } from '@/store/clerk-session'
 
 import { AuthGate } from './auth-gate'
 
@@ -90,6 +90,7 @@ const app = () => <AuthGate><AppContent /></AuthGate>
 
 beforeEach(() => {
   vi.clearAllMocks()
+  $clerkSigningOut.set(false)
   mocks.auth.isLoaded = true
   mocks.auth.isSignedIn = true
   mocks.auth.orgId = 'org_1'
@@ -174,13 +175,17 @@ describe('AuthGate in the browser host', () => {
     await act(async () => { signingOut = clerkSessionHost.signOut() })
     expect(mocks.signOut).toHaveBeenCalledOnce()
     expect(mocks.navigate).not.toHaveBeenCalled()
+    // Blank while the teardown runs: no instance error card and no app content.
+    expect(screen.queryByText('app content')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
 
     await act(async () => {
       finishLogout(json({ ok: true }))
       await signingOut
     })
-    await screen.findByText('Clerk sign-in')
     expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith('https://unitalk.ai/home')
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByText('Clerk sign-in')).toBeNull()
     expect(mocks.unmount).toHaveBeenCalled()
     expect(mocks.close).toHaveBeenCalled()
     expect(mocks.closeSecondary).toHaveBeenCalled()
@@ -201,6 +206,9 @@ describe('AuthGate in the browser host', () => {
 
     expect(mocks.signOut).toHaveBeenCalled()
     expect(mocks.navigate).toHaveBeenCalledExactlyOnceWith('https://unitalk.ai/home')
+    // The failed gateway teardown must not repaint "Could not open your instance".
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
   })
 
   it.each([

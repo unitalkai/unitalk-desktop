@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 
 import { clerkBrowserEnabled, clerkEnabled, clerkPublishableKey } from '@/lib/clerk-config'
 import { clerkErrorMessage } from '@/lib/clerk-session-operations'
-import { clerkSessionHost } from '@/store/clerk-session'
+import { $clerkSigningOut, clerkSessionHost } from '@/store/clerk-session'
 import { createDesktopInstanceSession, DesktopInstanceError } from '@/store/desktop-instance'
 import { activeGateway, closeSecondaryGateways } from '@/store/gateway'
 import { beginGatewaySwitch, endGatewaySwitch } from '@/store/gateway-switch'
@@ -42,6 +42,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
 function ClerkAuthGate({ children }: { children: ReactNode }) {
   const { isLoaded, isSignedIn } = useAuth()
+  const signingOut = useStore($clerkSigningOut)
   const [mode, setMode] = useState<AuthMode>(authMode)
 
   useEffect(() => {
@@ -93,6 +94,11 @@ function ClerkAuthGate({ children }: { children: ReactNode }) {
   }, [isSignedIn])
 
   if (!isSignedIn) {
+    // Blank the sign-in screen during an explicit sign-out; the bridge redirects to Unitalk.
+    if (signingOut) {
+      return null
+    }
+
     return (
       <div className="fixed inset-0 overflow-y-auto">
         <div className="flex min-h-full items-center justify-center p-6">
@@ -131,6 +137,7 @@ function DesktopInstanceGate({ children }: { children: ReactNode }) {
     token: async () => (await clerk.session?.getToken({ skipCache: true })) ?? null
   }))
   const state = useStore(session.state)
+  const signingOut = useStore($clerkSigningOut)
   const identity = isSignedIn && sessionId && userId
     ? { organizationId: orgId ?? null, sessionId, userId }
     : null
@@ -145,8 +152,9 @@ function DesktopInstanceGate({ children }: { children: ReactNode }) {
 
   return (
     <>
+      {/* Kept mounted through sign-out: it owns the gateway teardown and the redirect. */}
       <ClerkSessionBridge instanceSession={session} redirectOnSignOut />
-      {ready ? children : (
+      {signingOut ? null : ready ? children : (
         <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-6">
           <WebappInstanceStatus
             actionError={actionError}

@@ -61,6 +61,12 @@ export const DISABLED_CLERK_SNAPSHOT: ClerkSessionSnapshot = {
 
 export const $clerkSession = atom<ClerkSessionSnapshot>({ ...DISABLED_CLERK_SNAPSHOT })
 
+/** True from the moment a sign-out starts until the page leaves for Unitalk.
+ *  Gates blank the instance-recovery card on it: the gateway teardown can fail
+ *  while Clerk is already signed out, and that transient must not repaint an
+ *  error screen on a redirect we already committed to. */
+export const $clerkSigningOut = atom(false)
+
 let currentActions: ClerkSessionActions | null = null
 let currentSignInAction: (() => void) | null = null
 let currentOrganizationProfileOpener: ((startPath?: string) => void) | null = null
