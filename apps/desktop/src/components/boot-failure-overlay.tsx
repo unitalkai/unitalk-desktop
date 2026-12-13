@@ -215,6 +215,66 @@ function WebappSignInOverlay() {
   )
 }
 
+interface WebappBackendFailureProps {
+  busy: boolean
+  copy: ReturnType<typeof useI18n>['t']['boot']['failure']
+  kind: string
+  logs: string[]
+  onDismiss: () => void
+  onRetry: () => void
+  onToggleLogs: () => void
+  showLogs: boolean
+}
+
+function WebappBackendFailure({
+  busy, copy, kind, logs, onDismiss, onRetry, onToggleLogs, showLogs
+}: WebappBackendFailureProps) {
+  const description =
+    kind === 'webapp-backend-timeout'
+      ? copy.webappBackendTimeout
+      : kind === 'webapp-backend-healthy'
+        ? copy.webappBackendConnection
+        : copy.webappBackendUnavailable
+
+  return (
+    <BootFailureModal onDismiss={onDismiss}>
+      <div className="relative w-full max-w-[40rem] overflow-hidden rounded-xl border border-(--stroke-nous) bg-(--ui-chat-bubble-background) p-5 shadow-nous">
+        <DialogCloseButton />
+        <DialogPrimitive.Title className="pr-8 text-[0.9375rem] font-semibold">
+          {copy.webappBackendTitle}
+        </DialogPrimitive.Title>
+        <p className="mt-2 text-[0.8125rem] leading-5 text-(--ui-text-tertiary)">{description}</p>
+        <p className="mt-2 text-[0.8125rem] leading-5 text-(--ui-text-tertiary)">
+          {copy.webappBackendSupport}{' '}
+          <a className="underline" href="mailto:support@unitalk.ai">
+            support@unitalk.ai
+          </a>
+          .
+        </p>
+        <Button className="mt-4" disabled={busy} onClick={onRetry}>
+          <RefreshCw />
+          {copy.retry}
+        </Button>
+        {logs.length > 0 ? (
+          <div className="mt-4 grid gap-2">
+            <Button onClick={onToggleLogs} size="xs" type="button" variant="text">
+              {showLogs ? copy.hideRecentLogs : copy.showRecentLogs}
+            </Button>
+            {showLogs ? (
+              <LogView className="max-h-48">
+                {logs
+                  .slice(-40)
+                  .map(line => line.replace(/\r?\n$/, ''))
+                  .join('\n')}
+              </LogView>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </BootFailureModal>
+  )
+}
+
 export function BootFailureOverlay() {
   const boot = useStore($desktopBoot)
   const onboarding = useStore($desktopOnboarding)
@@ -372,6 +432,21 @@ export function BootFailureOverlay() {
 
     await window.hermesDesktop?.resetBootstrap().catch(() => undefined)
     window.location.reload()
+  }
+
+  if (boot.errorKind?.startsWith('webapp-backend-')) {
+    return (
+      <WebappBackendFailure
+        busy={Boolean(busy)}
+        copy={t.boot.failure}
+        kind={boot.errorKind}
+        logs={logs}
+        onDismiss={() => setDismissedError(boot.error)}
+        onRetry={() => void retry()}
+        onToggleLogs={() => setShowLogs(value => !value)}
+        showLogs={showLogs}
+      />
+    )
   }
 
   const repair = async (): Promise<void> => {

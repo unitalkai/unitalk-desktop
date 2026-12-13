@@ -49,6 +49,11 @@ export const frBoot = {
         "Une partie de l'installation de Unitalk est manquante. Choisissez Réparer l'installation pour la restaurer."
     },
     failure: {
+      webappBackendTitle: "Unitalk n’est pas encore prêt",
+      webappBackendTimeout: 'Unitalk met plus de temps que prévu à démarrer. Réessayez.',
+      webappBackendUnavailable: 'Unitalk est temporairement indisponible. Réessayez.',
+      webappBackendConnection: 'Unitalk n’a pas pu se connecter. Réessayez.',
+      webappBackendSupport: 'Si le problème persiste, contactez',
       title: "Unitalk n'a pas pu démarrer",
       description:
         "Le gateway en arrière-plan n'a pas pu se lancer. Essayez l'une des étapes de récupération ci-dessous. Rien ici ne supprime vos conversations ou paramètres.",

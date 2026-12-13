@@ -49,6 +49,11 @@ export const deBoot = {
         'Ein Teil der Unitalk-Installation fehlt. Wählen Sie „Installation reparieren“, um sie wiederherzustellen.'
     },
     failure: {
+      webappBackendTitle: 'Unitalk ist noch nicht bereit',
+      webappBackendTimeout: 'Der Start von Unitalk dauert länger als erwartet. Bitte versuche es erneut.',
+      webappBackendUnavailable: 'Unitalk ist vorübergehend nicht verfügbar. Bitte versuche es erneut.',
+      webappBackendConnection: 'Unitalk konnte keine Verbindung herstellen. Bitte versuche es erneut.',
+      webappBackendSupport: 'Falls das Problem weiterhin besteht, kontaktiere',
       title: 'Unitalk konnte nicht gestartet werden',
       description:
         'Das Hintergrund-Gateway ist nicht gestartet. Probieren Sie einen der Wiederherstellungsschritte unten. Keiner davon löscht Ihre Chats oder Einstellungen.',

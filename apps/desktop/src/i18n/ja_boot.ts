@@ -33,6 +33,11 @@ export const jaBoot = {
       ipcBridgeUnavailable: 'デスクトップ IPC ブリッジが利用できません。'
     },
     failure: {
+      webappBackendTitle: 'Unitalk の準備ができていません',
+      webappBackendTimeout: 'Unitalk の起動に予想以上の時間がかかっています。もう一度お試しください。',
+      webappBackendUnavailable: 'Unitalk は一時的に利用できません。もう一度お試しください。',
+      webappBackendConnection: 'Unitalk に接続できませんでした。もう一度お試しください。',
+      webappBackendSupport: '問題が続く場合は、こちらまでお問い合わせください：',
       title: 'Unitalk を起動できませんでした',
       description:
         'バックグラウンドゲートウェイが起動しませんでした。以下の回復手順をお試しください。チャットや設定は削除されません。',

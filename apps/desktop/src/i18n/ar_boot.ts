@@ -35,6 +35,11 @@ export const arBoot = {
       ipcBridgeUnavailable: 'جسر IPC لسطح المكتب غير متاح.'
     },
     failure: {
+      webappBackendTitle: 'Unitalk غير جاهز بعد',
+      webappBackendTimeout: 'يستغرق بدء Unitalk وقتًا أطول من المتوقع. يرجى المحاولة مرة أخرى.',
+      webappBackendUnavailable: 'Unitalk غير متاح مؤقتًا. يرجى المحاولة مرة أخرى.',
+      webappBackendConnection: 'تعذر اتصال Unitalk. يرجى المحاولة مرة أخرى.',
+      webappBackendSupport: 'إذا استمرت المشكلة، تواصل مع',
       title: 'تعذر تشغيل Unitalk',
       description: 'لم تعمل البوابة الخلفية. جرب إحدى خطوات الاسترداد أدناه. لن يحذف ذلك محادثاتك أو إعداداتك.',
       remoteTitle: 'تسجيل الدخول للبوابة البعيدة مطلوب',

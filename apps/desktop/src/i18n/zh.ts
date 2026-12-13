@@ -206,6 +206,11 @@ export const zhOverrides = {
       ipcBridgeUnavailable: '桌面 IPC 桥不可用。'
     },
     failure: {
+      webappBackendTitle: 'Unitalk 尚未准备就绪',
+      webappBackendTimeout: 'Unitalk 启动时间比预期长。请重试。',
+      webappBackendUnavailable: 'Unitalk 暂时无法使用。请重试。',
+      webappBackendConnection: '无法连接到 Unitalk。请重试。',
+      webappBackendSupport: '如果问题持续，请联系',
       title: 'Unitalk 无法启动',
       description: '后台网关没有启动。请尝试下面的恢复步骤；这里不会删除你的对话或设置。',
       remoteTitle: '需要重新登录远程网关',
