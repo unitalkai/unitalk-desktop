@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 
 import { browserBootstrap } from '@/lib/browser-transport'
 import { clerkErrorMessage } from '@/lib/clerk-session-operations'
-import { clerkSessionHost } from '@/store/clerk-session'
+import { $clerkSigningOut, clerkSessionHost } from '@/store/clerk-session'
 import { activeGateway, closeSecondaryGateways } from '@/store/gateway'
 import { sameWebappIdentity, type WebappIdentity } from '@/store/webapp-identity'
 import { createWebappInstanceSession } from '@/store/webapp-instance'
@@ -41,6 +41,7 @@ export function BrowserClerkAuthGate({ children }: BrowserClerkAuthGateProps) {
   )
 
   const state = useStore(session.state)
+  const signingOut = useStore($clerkSigningOut)
 
   const identity: WebappIdentity | null =
     isSignedIn && sessionId && userId ? { organizationId: orgId ?? null, sessionId, userId } : null
@@ -81,8 +82,9 @@ export function BrowserClerkAuthGate({ children }: BrowserClerkAuthGateProps) {
 
   return (
     <>
+      {/* Kept mounted through sign-out: it owns the gateway teardown and the redirect. */}
       <ClerkSessionBridge instanceSession={session} redirectOnSignOut />
-      {ready ? (
+      {signingOut ? null : ready ? (
         children
       ) : (
         <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-6">

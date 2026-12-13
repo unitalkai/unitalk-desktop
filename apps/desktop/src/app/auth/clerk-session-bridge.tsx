@@ -24,6 +24,7 @@ import {
   setActiveClerkSessionBus
 } from '@/lib/clerk-session-sync'
 import {
+  $clerkSigningOut,
   type ClerkOrganizationSummary,
   type ClerkSessionActions,
   DISABLED_CLERK_SNAPSHOT,
@@ -309,6 +310,9 @@ export function ClerkSessionBridge({ instanceSession, redirectOnSignOut = false 
       setActiveOrganization: switchOrganization,
       signOut: async () => {
         setSignedOutLocally(true)
+        // The teardown below can publish an instance error while Clerk is already signed out;
+        // gates read this flag to blank the screen until the redirect fires.
+        $clerkSigningOut.set(true)
 
         try {
           if (instanceSession) {
@@ -328,11 +332,14 @@ export function ClerkSessionBridge({ instanceSession, redirectOnSignOut = false 
           publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT, enabled: true, status: 'signed-out' })
         } catch (error) {
           setSignedOutLocally(false)
+          $clerkSigningOut.set(false)
           throw error
         }
 
         if (redirectOnSignOut) {
           window.location.replace('https://unitalk.ai/home')
+        } else {
+          $clerkSigningOut.set(false)
         }
       }
     }
