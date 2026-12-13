@@ -24,7 +24,7 @@ test('Webapp retries transient 502 ticket-mint failures and reaches ready withou
 
       const check = () => {
         for (const dialog of document.querySelectorAll('[role="dialog"]')) {
-          if (/Hermes couldn't start/i.test(dialog.textContent || '')) {
+          if (/Unitalk couldn't start|Unitalk is not ready yet/i.test(dialog.textContent || '')) {
             win.__sawBootFailureDialog = true
           }
         }
@@ -141,10 +141,12 @@ test('Webapp recovery overlay hides native-only actions after retry exhaustion a
 
     await page.goto(link)
 
-    const dialog = page.getByRole('dialog', { name: /Hermes couldn't start/i })
+    const dialog = page.getByRole('dialog', { name: /Unitalk is not ready yet/i })
     await expect(dialog).toBeVisible({ timeout: 60_000 })
     expect(mintCalls).toBe(6)
     await expect(dialog.getByRole('button', { name: /retry/i })).toBeVisible()
+    await expect(dialog.getByText('support@unitalk.ai')).toBeVisible()
+    await expect(dialog.getByText(/502: Bad Gateway/i)).toHaveCount(0)
     await expect(dialog.getByRole('button', { name: /gateway settings/i })).toHaveCount(0)
     await expect(dialog.getByRole('button', { name: /use local gateway/i })).toHaveCount(0)
 

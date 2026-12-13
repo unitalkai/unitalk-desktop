@@ -31,6 +31,11 @@ export const ruBoot = {
       ipcBridgeUnavailable: 'IPC-мост приложения недоступен.'
     },
     failure: {
+      webappBackendTitle: 'Unitalk пока не готов',
+      webappBackendTimeout: 'Запуск Unitalk занимает больше времени, чем ожидалось. Попробуйте ещё раз.',
+      webappBackendUnavailable: 'Unitalk временно недоступен. Попробуйте ещё раз.',
+      webappBackendConnection: 'Не удалось подключиться к Unitalk. Попробуйте ещё раз.',
+      webappBackendSupport: 'Если проблема сохраняется, свяжитесь с',
       title: 'Unitalk не удалось запустить',
       description:
         'Фоновый шлюз не запустился. Попробуйте один из шагов восстановления ниже. Ничто из этого не удаляет ваши чаты и настройки.',

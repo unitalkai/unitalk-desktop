@@ -35,6 +35,11 @@ export const zhHantBoot = {
       ipcBridgeUnavailable: '桌面 IPC 橋接器不可用。'
     },
     failure: {
+      webappBackendTitle: 'Unitalk 尚未準備就緒',
+      webappBackendTimeout: 'Unitalk 啟動時間比預期長。請再試一次。',
+      webappBackendUnavailable: 'Unitalk 暫時無法使用。請再試一次。',
+      webappBackendConnection: '無法連線至 Unitalk。請再試一次。',
+      webappBackendSupport: '如果問題持續，請聯絡',
       title: 'Unitalk 無法啟動',
       description: '背景閘道未啟動。請嘗試下面的復原步驟。這裡的操作不會刪除您的聊天或設定。',
       remoteTitle: '需要重新登入遠端閘道',

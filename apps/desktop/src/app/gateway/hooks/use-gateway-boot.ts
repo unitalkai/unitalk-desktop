@@ -82,7 +82,7 @@ import {
 } from '@/store/gateway-switch'
 import { forgetItemIndexOwner } from '@/store/item-index'
 import { watchLocalRuntimeJobs } from '@/store/local-runtime-jobs'
-import { notify, notifyError, RECOVERY_ACTIONS } from '@/store/notifications'
+import { notify, notifyError } from '@/store/notifications'
 import { startPresenceReporter } from '@/store/presence'
 import {
   $activeGatewayProfile,
@@ -140,6 +140,7 @@ import {
   userWakeOpts,
   type WakeSignalSource
 } from './wake-recovery'
+import { finishWebappBootFailure, warnGatewayDisconnected, webappBootFailureHealth } from './webapp-backend-recovery'
 import { type BootStage, decideBootRetry, mintBootGatewayWsUrl } from './webapp-boot-mint-retry'
 
 // After the reconnect loop has been failing for this long, raise a NON-blocking
@@ -692,19 +693,18 @@ export function useGatewayBoot({
 
       if (Date.now() - reconnectFailingSince >= RECONNECT_ESCALATE_AFTER_MS && !escalated) {
         escalated = true
-        // Non-blocking: chat stays readable/draftable while we keep retrying.
-        // Settings / Gateway menu remain reachable without a modal lockout.
-        notify({
-          kind: 'warning',
-          title: translateNow('boot.errors.gatewayConnectionLost'),
-          message: translateNow('boot.errors.gatewayConnectionLostDetail'),
-          durationMs: 0,
-          action: {
-            label: translateNow('boot.errors.reconnectNow'),
-            onClick: () => void reconnectGateway().catch(() => undefined)
-          },
-          secondaryAction: RECOVERY_ACTIONS.openGateways()
-        })
+        const failedConnection = $connection.get()
+        const failureStarted = reconnectFailingSince
+        warnGatewayDisconnected(
+          failedConnection,
+          bootAbort.signal,
+          () =>
+            !cancelled &&
+            !gatewayOpen() &&
+            $connection.get() === failedConnection &&
+            reconnectFailingSince === failureStarted,
+          () => void reconnectGateway().catch(() => undefined)
+        )
       }
 
       if (retryAction === 'prompt') {
@@ -1862,6 +1862,12 @@ export function useGatewayBoot({
               void boot()
             }, decision.delayMs)
 
+            return
+          }
+
+          const health = await webappBootFailureHealth(bootConnection, stage, err, bootAbort.signal)
+          if (finishWebappBootFailure(health, message, cancelled || bootAbort.signal.aborted)) {
+            bootFailed = Boolean(health) || bootFailed
             return
           }
 

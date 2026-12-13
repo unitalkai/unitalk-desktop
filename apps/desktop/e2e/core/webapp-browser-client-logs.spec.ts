@@ -220,7 +220,7 @@ test('Webapp boot failure overlay reveals redacted captured browser logs on sepa
       })
 
       await page.goto(link)
-      const dialog = page.getByRole('dialog', { name: /Hermes couldn't start/i })
+      const dialog = page.getByRole('dialog', { name: /Unitalk is not ready yet/i })
       await expect(dialog).toBeVisible({ timeout: 60_000 })
 
       const showLogsBtn = dialog.getByRole('button', { name: /show recent logs/i })

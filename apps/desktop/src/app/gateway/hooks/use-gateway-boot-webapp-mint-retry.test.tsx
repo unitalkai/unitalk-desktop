@@ -4,8 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BootFailureOverlay } from '@/components/boot-failure-overlay'
 import { installBrowserDesktopBridge } from '@/lib/browser-desktop-bridge'
 import { UnservedProfileError } from '@/lib/browser-served-profiles'
+import { BrowserApiError } from '@/lib/browser-transport'
 import { $desktopBoot } from '@/store/boot'
 import { closeSecondaryGateways } from '@/store/gateway'
+import { $notifications, clearNotifications } from '@/store/notifications'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $connection, $gatewayState } from '@/store/session'
 import { clearWebappSession, seedWebappSession } from '@/test/webapp-session'
@@ -32,14 +34,14 @@ type MutableWindow = Window & {
   hermesDesktop?: Window['hermesDesktop']
 }
 
-function Harness() {
+function Harness({ refreshHermesConfig = async () => undefined }: { refreshHermesConfig?: () => Promise<void> } = {}) {
   useGatewayBoot({
     beforeConnectionSwitch: () => undefined,
     handleGatewayEvent: () => undefined,
     handleServerRequest: () => false,
     onConnectionReady: () => undefined,
     onGatewayReady: () => undefined,
-    refreshHermesConfig: async () => undefined,
+    refreshHermesConfig,
     refreshSessions: async () => undefined
   })
 
@@ -93,6 +95,7 @@ function enableTokenWebapp() {
 }
 
 beforeEach(() => {
+  clearNotifications()
   closeSurvivor()
   closeSecondaryGateways()
   $activeGatewayProfile.set('default')
@@ -110,6 +113,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  clearNotifications()
   closeSurvivor()
   closeSecondaryGateways()
   $connection.set(null)
@@ -131,6 +135,191 @@ afterEach(() => {
 })
 
 describe('useGatewayBoot Webapp ticket-mint retries', () => {
+  it('checks backend status for 30 seconds before showing a friendly timeout and supports retry', async () => {
+    let recover = false
+    let statusSignal: AbortSignal | null | undefined
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+        const url = new URL(String(input))
+        if (url.pathname.endsWith('/api/webapp/socket-ticket')) {
+          return Promise.resolve(
+            recover
+              ? new Response(JSON.stringify({ ticket: 'recovered' }), { status: 200 })
+              : new Response('Bad Gateway', { status: 502 })
+          )
+        }
+        if (url.pathname.endsWith('/api/status')) {
+          statusSignal = init?.signal
+          return new Promise<Response>((_resolve, reject) => {
+            statusSignal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), {
+              once: true
+            })
+          })
+        }
+        return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }))
+      })
+    )
+
+    enableGatedWebapp()
+    render(
+      <>
+        <Harness />
+        <BootFailureOverlay />
+      </>
+    )
+    await flush()
+    for (let i = 0; i < 8 && !statusSignal; i += 1) {
+      await advanceWebappBackoff()
+    }
+    expect(statusSignal).toBeTruthy()
+    expect(statusSignal?.aborted).toBe(false)
+    expect($desktopBoot.get().error).toBeNull()
+    // The last backoff step may already have consumed part of the deadline.
+    // The transport's exact 30-second deadline is covered by the health unit test.
+    await flush(30_000)
+    expect(statusSignal?.aborted).toBe(true)
+    expect(screen.getByText(/taking longer than expected to start/i)).toBeTruthy()
+    expect(screen.getByText(/support@unitalk\.ai/i)).toBeTruthy()
+    expect(screen.queryByText(/502: Bad Gateway/i)).toBeNull()
+
+    recover = true
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }))
+    await flush(10)
+    expect($gatewayState.get()).toBe('open')
+    expect($desktopBoot.get().error).toBeNull()
+  })
+
+  it.each([
+    ['healthy', { gateway: { status: 'ok', state: 'running' }, dashboard: { status: 'ok' } }, 'healthy'],
+    ['stopped gateway', { gateway: { status: 'ok', state: 'stopped' }, dashboard: { status: 'ok' } }, 'unavailable'],
+    ['degraded gateway', { gateway: { status: 'degraded', state: 'running' }, dashboard: { status: 'ok' } }, 'unavailable'],
+    ['degraded dashboard', { gateway: { status: 'ok', state: 'running' }, dashboard: { status: 'degraded' } }, 'unavailable'],
+    ['missing components', {}, 'unavailable']
+  ])('checks %s status after a backend boot failure', async (_label, components, expected) => {
+    let statusCalls = 0
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input))
+      if (url.pathname.endsWith('/api/webapp/socket-ticket')) {
+        return new Response('Bad Gateway', { status: 502 })
+      }
+      if (url.pathname.endsWith('/api/status')) {
+        statusCalls += 1
+        return new Response(JSON.stringify({ components }), { status: 200 })
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    }))
+
+    enableGatedWebapp()
+    render(<><Harness /><BootFailureOverlay /></>)
+    await flush()
+    for (let i = 0; i < 8; i += 1) {
+      await advanceWebappBackoff()
+    }
+
+    expect(statusCalls).toBe(1)
+    expect($desktopBoot.get().errorKind).toBe(`webapp-backend-${expected}`)
+    expect(screen.getByText(/support@unitalk\.ai/i)).toBeTruthy()
+    expect(screen.queryByText(/502: Bad Gateway/i)).toBeNull()
+    expect(screen.getByRole('button', { name: /retry/i })).toBeTruthy()
+  })
+
+  it('checks backend health when settings fail after the socket connects', async () => {
+    let statusCalls = 0
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const path = new URL(String(input)).pathname
+      if (path.endsWith('/api/webapp/socket-ticket')) {
+        return new Response(JSON.stringify({ ticket: 'ticket' }), { status: 200 })
+      }
+      if (path.endsWith('/api/status')) {
+        statusCalls += 1
+        return new Response(JSON.stringify({
+          components: { dashboard: { status: 'degraded' }, gateway: { status: 'ok', state: 'running' } }
+        }), { status: 200 })
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    }))
+    enableGatedWebapp()
+    render(
+      <>
+        <Harness refreshHermesConfig={async () => { throw new BrowserApiError(502, 'Bad Gateway') }} />
+        <BootFailureOverlay />
+      </>
+    )
+    await flush(10)
+    expect(statusCalls).toBe(1)
+    expect(screen.getByText(/temporarily unavailable/i)).toBeTruthy()
+    expect(screen.getByText(/support@unitalk\.ai/i)).toBeTruthy()
+    expect(screen.queryByText(/502: Bad Gateway/i)).toBeNull()
+  })
+
+  it('checks sustained post-start backend failures without blocking the app', async () => {
+    let failMints = false
+    let statusCalls = 0
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const path = new URL(String(input)).pathname
+      if (path.endsWith('/api/webapp/socket-ticket')) {
+        return failMints
+          ? new Response('Bad Gateway', { status: 502 })
+          : new Response(JSON.stringify({ ticket: 'ticket' }), { status: 200 })
+      }
+      if (path.endsWith('/api/status')) {
+        statusCalls += 1
+        return new Response(JSON.stringify({
+          components: { dashboard: { status: 'degraded' }, gateway: { status: 'ok', state: 'running' } }
+        }), { status: 200 })
+      }
+      return new Response(JSON.stringify({}), { status: 200 })
+    }))
+
+    enableGatedWebapp()
+    render(<Harness />)
+    await flush(10)
+    expect($gatewayState.get()).toBe('open')
+    failMints = true
+    act(() => FakeWebSocket.instances[0].drop())
+    await flush(330_000)
+
+    expect(statusCalls).toBe(1)
+    expect($desktopBoot.get().error).toBeNull()
+    expect($notifications.get().some(item => item.message.includes('support@unitalk.ai'))).toBe(true)
+  })
+
+  it('does not warn when the connection recovers while the health check is pending', async () => {
+    let failMints = false
+    let finishStatus: ((response: Response) => void) | undefined
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+      const path = new URL(String(input)).pathname
+      if (path.endsWith('/api/webapp/socket-ticket')) {
+        return Promise.resolve(failMints
+          ? new Response('Bad Gateway', { status: 502 })
+          : new Response(JSON.stringify({ ticket: 'ticket' }), { status: 200 }))
+      }
+      if (path.endsWith('/api/status')) {
+        return new Promise<Response>(resolve => { finishStatus = resolve })
+      }
+      return Promise.resolve(new Response(JSON.stringify({}), { status: 200 }))
+    }))
+
+    enableGatedWebapp()
+    render(<Harness />)
+    await flush(10)
+    failMints = true
+    act(() => FakeWebSocket.instances[0].drop())
+    // Advance just until the escalation starts the status request.
+    for (let i = 0; i < 70 && !finishStatus; i += 1) {
+      await flush(5_000)
+    }
+    expect(finishStatus).toBeDefined()
+    failMints = false
+    await flush(10_000)
+    expect($gatewayState.get()).toBe('open')
+    await act(async () => {
+      finishStatus?.(new Response(JSON.stringify({}), { status: 200 }))
+    })
+    expect($notifications.get().some(item => item.message.includes('support@unitalk.ai'))).toBe(false)
+  })
+
   it.each([
     [502, 503],
     [504, 502]
@@ -378,6 +567,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
     ['invalid JSON', 200, '{not-json']
   ])('does not retry %s during Webapp ticket mint', async (_label, status, body) => {
     let mintAttempts = 0
+    let statusCalls = 0
     const preventReauth = (event: Event) => event.preventDefault()
     window.addEventListener('hermes:browser-reauth-required', preventReauth)
 
@@ -392,6 +582,9 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
           return new Response(body, { status })
         }
 
+        if (url.pathname.endsWith('/api/status')) {
+          statusCalls += 1
+        }
         return new Response(JSON.stringify({}), { status: 200 })
       })
     )
@@ -402,6 +595,7 @@ describe('useGatewayBoot Webapp ticket-mint retries', () => {
       await flush()
 
       expect(mintAttempts).toBe(1)
+      expect(statusCalls).toBe(status === 500 ? 1 : 0)
       expect($desktopBoot.get().error).toBeTruthy()
       expect($desktopBoot.get().running).toBe(false)
 

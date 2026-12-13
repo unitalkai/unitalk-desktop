@@ -48,6 +48,11 @@ export const esBoot = {
       installMissing: 'Falta parte de la instalación de Unitalk. Elige Reparar instalación para restaurarla.'
     },
     failure: {
+      webappBackendTitle: 'Unitalk aún no está listo',
+      webappBackendTimeout: 'Unitalk está tardando más de lo esperado en iniciarse. Inténtalo de nuevo.',
+      webappBackendUnavailable: 'Unitalk no está disponible temporalmente. Inténtalo de nuevo.',
+      webappBackendConnection: 'Unitalk no pudo conectarse. Inténtalo de nuevo.',
+      webappBackendSupport: 'Si el problema continúa, contacta con',
       title: 'Unitalk no pudo iniciarse',
       description:
         'El servicio en segundo plano de Unitalk no arrancó. Prueba uno de los pasos de recuperación de abajo. Nada de esto elimina tus chats ni tus ajustes.',

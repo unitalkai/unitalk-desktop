@@ -55,6 +55,11 @@ export interface BootTranslations {
     remoteDescription: string
     webappTitle: string
     webappDescription: string
+    webappBackendTitle: string
+    webappBackendTimeout: string
+    webappBackendUnavailable: string
+    webappBackendConnection: string
+    webappBackendSupport: string
     retry: string
     repairInstall: string
     useLocalGateway: string
