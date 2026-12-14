@@ -97,6 +97,8 @@ export const LOCALES = {
     timeoutBody: 'The connection has not completed yet. Finish the sign-in in your browser, then refresh.',
     mcpWarningTitle: 'Connector connected, tools not registered',
     mcpWarning: reason => `The connector is connected, but its tools could not be registered: ${reason}`,
+    enableMcpTools: 'Enable or refresh tools',
+    mcpToolsReady: 'Connector tools are ready',
     authOauth: 'OAuth',
     authKeys: 'API key',
     authNone: 'No authentication',
@@ -344,8 +346,14 @@ export function createPipedreamApi(rest) {
       }
       return result
     },
-    mcpEnable: ({ appSlug, externalUserId, scope }) =>
-      rest('/mcp/enable', { method: 'POST', body: { externalUserId, appSlug }, ...(scope ? { scope } : {}) })
+    mcpEnable: async ({ appSlug, externalUserId, scope }) => {
+      const { ticket } = await request({ action: 'mcpTicket', externalUserId, appSlug })
+      return rest('/mcp/enable', {
+        method: 'POST',
+        body: { externalUserId, appSlug, ticket },
+        ...(scope ? { scope } : {})
+      })
+    }
   }
 }
 
@@ -546,6 +554,7 @@ export function AppsDirectory({
   onAddYourOwn,
   onConnect,
   onDisconnect,
+  onEnableMcp,
   onOpen,
   onReconnect,
   onRetryAccounts,
@@ -660,7 +669,7 @@ export function AppsDirectory({
       : jsx('div', {
           className: 'pd-grid',
           children: connectedAccounts.map(account =>
-            jsx(AccountRow, { account, onDisconnect, onReconnect }, account.id)
+            jsx(AccountRow, { account, onDisconnect, onEnableMcp, onReconnect }, account.id)
           )
         })
 
@@ -879,8 +888,9 @@ export function AppsDirectory({
   })
 }
 
-function AccountRow({ account, onReconnect, onDisconnect }) {
+function AccountRow({ account, onReconnect, onDisconnect, onEnableMcp }) {
   const t = usePluginI18n(ID)
+  const [enablingMcp, setEnablingMcp] = useState(false)
   const tone = accountTone(account)
   const stateLabel = t(tone === 'bad' ? 'accountDead' : tone === 'warn' ? 'accountUnhealthy' : 'accountHealthy')
   const created = createdLabel(account)
@@ -914,6 +924,24 @@ function AccountRow({ account, onReconnect, onDisconnect }) {
       jsxs('div', {
         className: 'pd-account-actions',
         children: [
+          onEnableMcp && tone === 'ok' && appSlugOf(account)
+            ? jsx(Button, {
+                className: 'pd-cta-btn',
+                disabled: enablingMcp,
+                onClick: async () => {
+                  setEnablingMcp(true)
+                  try {
+                    await onEnableMcp(account)
+                  } finally {
+                    setEnablingMcp(false)
+                  }
+                },
+                size: 'xs',
+                type: 'button',
+                variant: 'secondary',
+                children: t('enableMcpTools')
+              })
+            : null,
           tone !== 'ok'
             ? jsx(Button, {
                 className: 'pd-cta-btn',
@@ -1515,6 +1543,16 @@ export function PipedreamAppsTab({ api, openExternal, copyText, scope, toast }) 
         onAddYourOwn: canAddCustomMcp ? () => setAddOpen(true) : null,
         onConnect: setConnectTarget,
         onDisconnect: setDisconnectTarget,
+        onEnableMcp: configQuery.data?.mcpBaseUrl
+          ? async account => {
+              try {
+                await api.mcpEnable({ appSlug: appSlugOf(account), externalUserId, scope: apiScope })
+                toast.success(t('mcpToolsReady'))
+              } catch (error) {
+                toast.warning(t('mcpWarningTitle'), t('mcpWarning', errorMessage(error)))
+              }
+            }
+          : null,
         onOpen: setSelectedApp,
         onReconnect: account =>
           setConnectTarget(account?.app ?? { name_slug: appSlugOf(account), name: appNameOf(account?.app) }),

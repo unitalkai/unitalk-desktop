@@ -233,7 +233,7 @@ describe('pipedream apps runtime plugin', () => {
     vi.spyOn(host.clerk, 'getToken').mockResolvedValue('session-token')
     const fetchMock = vi.fn(async (_url: string, _options: RequestInit) => ({
       ok: true,
-      json: async () => ({ ok: true, disableAppSlug: 'slack' })
+      json: async () => ({ ok: true, disableAppSlug: 'slack', ticket: 'enrollment-ticket' })
     }))
     vi.stubGlobal('fetch', fetchMock)
 
@@ -243,7 +243,7 @@ describe('pipedream apps runtime plugin', () => {
     await api.disconnect({ accountId: 'apn_1', externalUserId: 'u', scope: 'test1' })
     await api.mcpEnable({ appSlug: 'slack', externalUserId: 'u', scope: 'test1' })
 
-    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock).toHaveBeenCalledTimes(4)
     expect(fetchMock.mock.calls[0][0]).toBe('https://unitalk.ai/api/desktop/pipedream')
     expect(fetchMock.mock.calls[0][1]).toMatchObject({
       headers: { Authorization: 'Bearer session-token' },
@@ -255,7 +255,7 @@ describe('pipedream apps runtime plugin', () => {
     ])
     expect(calls[1]).toEqual([
       '/mcp/enable',
-      { method: 'POST', body: { externalUserId: 'u', appSlug: 'slack' }, scope: 'test1' }
+      { method: 'POST', body: { externalUserId: 'u', appSlug: 'slack', ticket: 'enrollment-ticket' }, scope: 'test1' }
     ])
   })
 
