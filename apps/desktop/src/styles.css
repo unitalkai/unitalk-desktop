@@ -4220,8 +4220,9 @@ body[style*='pointer-events: none'] {
     max-height: calc(100dvh / var(--browser-ui-scale, 1));
   }
 
+  /* Follows #root, which is sized by inset height, VisualViewport or dvh depending on the state. */
   html[data-hermes-desktop-host='browser'] [data-slot='sidebar-wrapper'] {
-    height: calc(100dvh / var(--browser-ui-scale, 1));
+    height: 100%;
   }
 }
 

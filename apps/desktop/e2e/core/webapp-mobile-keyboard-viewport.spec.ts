@@ -134,18 +134,35 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     // The shell and the docked composer follow the dynamic viewport, not the larger 100vh box.
     const mobileFrameEdges = () =>
       page.evaluate(() => {
-        const bottom = (selector: string) =>
-          Math.round(document.querySelector(selector)?.getBoundingClientRect().bottom ?? 0)
+        const edge = (selector: string) => {
+          const box = document.querySelector(selector)?.getBoundingClientRect()
+
+          return { bottom: Math.round(box?.bottom ?? 0), top: Math.round(box?.top ?? 0) }
+        }
 
         return {
-          composer: bottom('[data-slot="composer-dock"]'),
-          root: Math.round(document.getElementById('root')?.getBoundingClientRect().height ?? 0),
-          shell: bottom('[data-slot="sidebar-wrapper"]'),
+          composer: edge('[data-slot="composer-dock"]'),
+          root: edge('#root'),
+          shell: edge('[data-slot="sidebar-wrapper"]'),
+          surface: edge('[data-slot="composer-surface"]'),
           viewport: window.innerHeight
         }
       })
 
-    await expect.poll(mobileFrameEdges).toEqual({ composer: 860, root: 860, shell: 860, viewport: 860 })
+    const expectComposerInViewport = (frame: Awaited<ReturnType<typeof mobileFrameEdges>>) => {
+      expect(frame.surface.top, 'composer surface top stays on screen').toBeGreaterThanOrEqual(frame.root.top)
+      expect(frame.surface.bottom, 'composer surface stays above the keyboard').toBeLessThanOrEqual(
+        frame.viewport
+      )
+    }
+
+    await expect.poll(mobileFrameEdges).toMatchObject({
+      composer: { bottom: 860 },
+      root: { bottom: 860, top: 0 },
+      shell: { bottom: 860, top: 0 },
+      viewport: 860
+    })
+    expectComposerInViewport(await mobileFrameEdges())
 
     // Focus composer and type a draft, then shrink viewport to 540px (> 480px / 30rem)
     // to model a tall Android phone under `interactive-widget=resizes-content`.
@@ -161,12 +178,26 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     const typingHeight = (await surface.boundingBox())?.height ?? 0
 
     expect(typingHeight, 'keyboard-open composer stays compact').toBeLessThanOrEqual(240)
+    await expect.poll(mobileFrameEdges).toMatchObject({
+      composer: { bottom: 540 },
+      root: { bottom: 540, top: 0 },
+      shell: { bottom: 540, top: 0 },
+      viewport: 540
+    })
+    expectComposerInViewport(await mobileFrameEdges())
 
     // Restoring viewport height while still focused (Android keyboard-hide button) clears the signal.
     await page.setViewportSize({ height: 860, width: 412 })
     await expect(html).not.toHaveAttribute('data-virtual-keyboard', /.+/)
     await expect(input).toContainText('keep this draft across keyboard resize')
     await expect(input).toBeFocused()
+    await expect.poll(mobileFrameEdges).toMatchObject({
+      composer: { bottom: 860 },
+      root: { bottom: 860, top: 0 },
+      shell: { bottom: 860, top: 0 },
+      viewport: 860
+    })
+    expectComposerInViewport(await mobileFrameEdges())
 
     // On narrow Portal viewports, Change model lives in the `…` menu and opens the compact full-screen
     // ModelPickerDialog. Its search input must stay inside the viewport across keyboard resizes.
@@ -316,21 +347,48 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     const notchInput = composer(notchPage)
     const notchHtml = notchPage.locator('html')
 
-    const rootEdges = () =>
-      notchPage.locator('#root').evaluate(el => {
-        const box = el.getBoundingClientRect()
+    const notchFrame = () =>
+      notchPage.evaluate(() => {
+        const edge = (selector: string) => {
+          const box = document.querySelector(selector)?.getBoundingClientRect()
 
-        return { bottom: box.bottom, top: box.top }
+          return { bottom: Math.round(box?.bottom ?? 0), top: Math.round(box?.top ?? 0) }
+        }
+
+        return {
+          composer: edge('[data-slot="composer-dock"]'),
+          root: edge('#root'),
+          shell: edge('[data-slot="sidebar-wrapper"]'),
+          surface: edge('[data-slot="composer-surface"]'),
+          viewport: window.innerHeight
+        }
       })
 
     await expect(notchInput).toBeVisible({ timeout: 120_000 })
     await expect(notchHtml).toHaveAttribute('data-portal-safe-area', '')
     // Keyboard down: the fixed safe-area root is sized by both insets, not height 100% + top inset.
-    await expect.poll(rootEdges).toEqual({ bottom: 826, top: 47 })
+    await expect.poll(notchFrame).toMatchObject({
+      composer: { bottom: 826 },
+      root: { bottom: 826, top: 47 },
+      shell: { bottom: 826, top: 47 }
+    })
+    const notchClosed = await notchFrame()
+
+    expect(notchClosed.surface.top).toBeGreaterThanOrEqual(47)
+    expect(notchClosed.surface.bottom).toBeLessThanOrEqual(826)
+
     await notchInput.click()
     await notchPage.setViewportSize({ height: 540, width: 412 })
     await expect(notchHtml).toHaveAttribute('data-virtual-keyboard', 'open')
-    await expect.poll(rootEdges).toEqual({ bottom: 540, top: 47 })
+    await expect.poll(notchFrame).toMatchObject({
+      composer: { bottom: 540 },
+      root: { bottom: 540, top: 47 },
+      shell: { bottom: 540, top: 47 }
+    })
+    const notchOpen = await notchFrame()
+
+    expect(notchOpen.surface.top).toBeGreaterThanOrEqual(47)
+    expect(notchOpen.surface.bottom).toBeLessThanOrEqual(540)
     await notchCtx.close()
   })
 })
