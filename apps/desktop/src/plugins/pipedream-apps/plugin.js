@@ -74,7 +74,7 @@ export const LOCALES = {
     accountsUnavailable: 'Connected accounts are temporarily unavailable.',
     unconfiguredTitle: 'Pipedream is not configured',
     unconfiguredHint:
-      'The Pipedream backend is missing its baked-in project credentials. Reinstall the pipedream-apps plugin package, then restart the gateway.',
+      'The Pipedream backend is not configured. Check the plugin installation and restart the gateway.',
     backendTitle: 'Pipedream backend unavailable',
     backendHint: 'Install the pipedream-apps plugin package and restart the gateway.',
     previous: 'Previous',
@@ -310,28 +310,40 @@ export function appsTabHashFor(hash) {
 }
 
 export function createPipedreamApi(rest) {
+  const request = async payload => {
+    const token = await host.clerk?.getToken()
+    if (!token) throw new Error('Sign in to use Pipedream apps')
+    const response = await fetch('https://unitalk.ai/api/desktop/pipedream', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+    const data = await response.json()
+    if (!response.ok) throw new Error(data?.error || `Pipedream request failed (${response.status})`)
+    return data
+  }
   return {
     config: scope => rest('/config', scope ? { scope } : undefined),
-    categories: () => rest('/categories'),
-    apps: ({ q, limit, category, after, before } = {}) => {
-      const params = new URLSearchParams()
-      if (q) params.set('q', q)
-      if (limit) params.set('limit', String(limit))
-      if (category) params.set('category', category)
-      if (after) params.set('after', after)
-      if (before) params.set('before', before)
-      const query = params.toString()
-      return rest(`/apps${query ? `?${query}` : ''}`)
+    categories: () => request({ action: 'categories' }),
+    apps: ({ q, limit, category, after, before } = {}) =>
+      request({ action: 'apps', q, limit, category, after, before }),
+    connect: ({ appSlug, externalUserId }) => request({ action: 'connect', externalUserId, appSlug }),
+    accounts: externalUserId => request({ action: 'accounts', externalUserId }),
+    disconnect: async ({ accountId, externalUserId, scope }) => {
+      const result = await request({ action: 'disconnect', externalUserId, accountId })
+      if (result.disableAppSlug) {
+        try {
+          await rest('/mcp/disable', {
+            method: 'POST',
+            body: { externalUserId, appSlug: result.disableAppSlug },
+            ...(scope ? { scope } : {})
+          })
+        } catch (error) {
+          console.warn('Could not disable Pipedream MCP after disconnect', error)
+        }
+      }
+      return result
     },
-    connect: ({ appSlug, externalUserId, scope }) =>
-      rest('/connect', { method: 'POST', body: { externalUserId, appSlug }, ...(scope ? { scope } : {}) }),
-    accounts: (externalUserId, scope) =>
-      rest(`/accounts?externalUserId=${encodeURIComponent(externalUserId)}`, scope ? { scope } : undefined),
-    disconnect: ({ accountId, externalUserId, scope }) =>
-      rest(`/accounts/${encodeURIComponent(accountId)}?externalUserId=${encodeURIComponent(externalUserId)}`, {
-        method: 'DELETE',
-        ...(scope ? { scope } : {})
-      }),
     mcpEnable: ({ appSlug, externalUserId, scope }) =>
       rest('/mcp/enable', { method: 'POST', body: { externalUserId, appSlug }, ...(scope ? { scope } : {}) })
   }

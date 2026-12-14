@@ -92,6 +92,7 @@ afterEach(() => {
   cleanup()
   queryClient.clear()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
   sdkMocks.addCustomMcpDialog.mockClear()
   sdkMocks.localMcpPanel.mockClear()
   sdkMocks.localMcpCount.value = 0
@@ -223,53 +224,60 @@ describe('pipedream apps runtime plugin', () => {
     expect(plugin.profileNameOf('  ')).toBe('default')
   })
 
-  it('forwards a profile scope to account and MCP calls', async () => {
+  it('authenticates cloud calls and forwards the profile scope to MCP calls', async () => {
     const calls: Array<[string, unknown]> = []
-
     const rest = vi.fn(async (path: string, options?: unknown) => {
       calls.push([path, options])
-
       return {}
     })
+    vi.spyOn(host.clerk, 'getToken').mockResolvedValue('session-token')
+    const fetchMock = vi.fn(async (_url: string, _options: RequestInit) => ({
+      ok: true,
+      json: async () => ({ ok: true, disableAppSlug: 'slack' })
+    }))
+    vi.stubGlobal('fetch', fetchMock)
 
     const api = plugin.createPipedreamApi(rest)
-
     await api.connect({ appSlug: 'slack', externalUserId: 'u', scope: 'test1' })
     await api.accounts('u', 'test1')
     await api.disconnect({ accountId: 'apn_1', externalUserId: 'u', scope: 'test1' })
     await api.mcpEnable({ appSlug: 'slack', externalUserId: 'u', scope: 'test1' })
 
-    expect(calls[0]).toEqual(['/connect', { method: 'POST', body: { externalUserId: 'u', appSlug: 'slack' }, scope: 'test1' }])
-    expect(calls[1]).toEqual(['/accounts?externalUserId=u', { scope: 'test1' }])
-    expect(calls[2]).toEqual(['/accounts/apn_1?externalUserId=u', { method: 'DELETE', scope: 'test1' }])
-    expect(calls[3]).toEqual([
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+    expect(fetchMock.mock.calls[0][0]).toBe('https://unitalk.ai/api/desktop/pipedream')
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
+      headers: { Authorization: 'Bearer session-token' },
+      body: JSON.stringify({ action: 'connect', externalUserId: 'u', appSlug: 'slack' })
+    })
+    expect(calls[0]).toEqual([
+      '/mcp/disable',
+      { method: 'POST', body: { externalUserId: 'u', appSlug: 'slack' }, scope: 'test1' }
+    ])
+    expect(calls[1]).toEqual([
       '/mcp/enable',
       { method: 'POST', body: { externalUserId: 'u', appSlug: 'slack' }, scope: 'test1' }
     ])
   })
 
-  it('builds namespace-relative REST paths', async () => {
-    const calls: Array<[string, unknown]> = []
-
-    const rest = vi.fn(async (path: string, options?: unknown) => {
-      calls.push([path, options])
-
-      return {}
-    })
-
-    const api = plugin.createPipedreamApi(rest)
-
+  it('sends catalog searches to the cloud proxy', async () => {
+    vi.spyOn(host.clerk, 'getToken').mockResolvedValue('session-token')
+    const fetchMock = vi.fn(async (_url: string, _options: RequestInit) => ({ ok: true, json: async () => ({}) }))
+    vi.stubGlobal('fetch', fetchMock)
+    const api = plugin.createPipedreamApi(vi.fn())
     await api.apps({ q: 'slack', limit: 24, category: 'appcat_1', after: 'c1' })
-    await api.connect({ externalUserId: 'u1', appSlug: 'slack' })
-    await api.accounts('u1')
-    await api.disconnect({ externalUserId: 'u1', accountId: 'apn_1' })
-    await api.mcpEnable({ externalUserId: 'u1', appSlug: 'slack' })
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
+      body: JSON.stringify({ action: 'apps', q: 'slack', limit: 24, category: 'appcat_1', after: 'c1' })
+    })
+  })
 
-    expect(calls[0][0]).toBe('/apps?q=slack&limit=24&category=appcat_1&after=c1')
-    expect(calls[1]).toEqual(['/connect', { method: 'POST', body: { externalUserId: 'u1', appSlug: 'slack' } }])
-    expect(calls[2][0]).toBe('/accounts?externalUserId=u1')
-    expect(calls[3]).toEqual(['/accounts/apn_1?externalUserId=u1', { method: 'DELETE' }])
-    expect(calls[4]).toEqual(['/mcp/enable', { method: 'POST', body: { externalUserId: 'u1', appSlug: 'slack' } }])
+  it('requires a session before making cloud requests', async () => {
+    vi.spyOn(host.clerk, 'getToken').mockResolvedValue(null)
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const api = plugin.createPipedreamApi(vi.fn())
+
+    await expect(api.categories()).rejects.toThrow('Sign in to use Pipedream apps')
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('opens the Connect Link in a tab and closes it once the account appears', async () => {

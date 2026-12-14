@@ -38,10 +38,10 @@ plugins:
 
 ## Configuration
 
-The project credentials and MCP proxy base are baked into the backend as module
-constants in `plugins/pipedream-apps/dashboard/plugin_api.py`, so no gateway
-environment or `~/.hermes/.env` entry is required. The configured `_MCP_BASE`
-enables MCP server configuration after a successful connect.
+Project credentials stay on the Unitalk server. Desktop uses its signed-in Clerk
+session to access `https://unitalk.ai/api/desktop/pipedream`. The gateway needs
+no Pipedream credentials. The backend's `_MCP_BASE` enables MCP server
+configuration after a successful connect.
 
 ## Behaviour
 
@@ -65,8 +65,8 @@ enables MCP server configuration after a successful connect.
   fallback.
 - Shows the Capabilities profile selector at the top right of the tab so another
   profile's connectors can be viewed and managed without changing the app's
-  active profile. The selected scope rides on every connect/accounts/disconnect/
-  MCP-enable call. Builds without the SDK's `useCapabilityScope` /
+  active profile. Account calls use the selected profile's external-user ID,
+  while MCP configuration is routed to that profile's gateway. Builds without the SDK's `useCapabilityScope` /
   `CapabilityScopeSelector` exports hide the selector; connections still follow
   the active profile.
 - After a connect, calls the plugin backend (`POST /mcp/enable`), which configures
