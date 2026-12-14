@@ -273,7 +273,8 @@ export function SimplifiedNewSession({
                 className="portal-new-session-picker"
                 variant="ghost"
               >
-                {selected && <AgentTag label={selected.label} />}
+                {/* {selected && <AgentTag label={selected.label} />} */}
+                {selected && <span className="portal-new-session-picker-name">{selected.label}</span>}
                 <ChevronDown aria-hidden className="portal-section-chevron" />
               </Button>
             </SelectPrimitive.Trigger>

@@ -220,10 +220,8 @@
     --theme-elevated-seed: #ffffff;
     --theme-bubble-seed: color-mix(in srgb, #0053fd 6%, #ffffff);
     --theme-neutral-chrome: #f3f3f3;
-    --theme-neutral-sidebar: #f3f3f3;
     --theme-neutral-card: #fcfcfc;
     --theme-mix-chrome: 92%;
-    --theme-mix-sidebar: 100%;
     --theme-mix-card: 22%;
     --theme-mix-elevated: 28%;
     --theme-mix-bubble: 0%;
@@ -310,11 +308,7 @@
       var(--theme-background-seed) var(--theme-mix-chrome),
       var(--theme-neutral-chrome)
     );
-    --ui-bg-sidebar: color-mix(
-      in srgb,
-      var(--theme-sidebar-seed) var(--theme-mix-sidebar),
-      var(--theme-neutral-sidebar)
-    );
+    --ui-bg-sidebar: var(--theme-sidebar-seed);
     --ui-bg-editor: color-mix(in srgb, var(--theme-card-seed) var(--theme-mix-card), var(--theme-neutral-card));
     --ui-bg-elevated: color-mix(
       in srgb,
@@ -616,7 +610,6 @@
     --theme-mix-elevated: 46%;
     --theme-mix-bubble: 46%;
     --theme-neutral-chrome: #0d0d0e;
-    --theme-neutral-sidebar: #0a0a0b;
     --theme-neutral-card: #161618;
 
     /* Dark-only accent palette overrides. */

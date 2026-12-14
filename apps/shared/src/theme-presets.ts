@@ -617,7 +617,7 @@ export const THEME_PRESET_PALETTES = {
       composerRing: '#d10e63',
       destructive: '#dc2626',
       destructiveForeground: '#ffffff',
-      sidebarBackground: '#eee8dd',
+      sidebarBackground: '#F3EFE6',
       sidebarBorder: '#e4e4e5',
       userBubble: '#f8e2eb',
       userBubbleBorder: '#efbfd1'
