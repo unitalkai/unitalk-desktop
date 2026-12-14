@@ -6,17 +6,18 @@ independent halves:
 | Half | Path | Responsibility |
 | --- | --- | --- |
 | Desktop plugin | `desktop-plugins/pipedream-apps/plugin.js` | App catalog, search, categories, Connect dialogs, connected accounts |
-| Backend | `plugins/pipedream-apps/dashboard/plugin_api.py` | Project OAuth token, Connect token minting, app/account proxy, ownership-checked delete |
+| Backend | `plugins/pipedream-apps/dashboard/plugin_api.py` | Profile-local MCP configuration |
+| Unitalk API | `unitalk-personal/app/api/desktop/pipedream/route.ts` | Authenticated Pipedream catalog, Connect links, and account management |
 
-The renderer never receives the Pipedream client secret or the server OAuth access
-token. It only receives the short-lived Connect Link it opens in the browser.
+The Pipedream client secret and server OAuth access token stay on the Unitalk server.
+Desktop authenticates to the Unitalk API with the signed-in Clerk session.
 
 ## Configuration
 
-The project credentials and MCP proxy base are baked into the backend as module
-constants in `dashboard/plugin_api.py` (`_CLIENT_ID`, `_CLIENT_SECRET`,
-`_PROJECT_ID`, `_ENVIRONMENT`, `_MCP_BASE`). No gateway environment or `.env`
-entry is required, so source and the production Docker image behave the same.
+Unitalk's server uses `PIPEDREAM_CLIENT_ID`, `PIPEDREAM_CLIENT_SECRET`,
+`PIPEDREAM_PROJECT_ID`, and `PIPEDREAM_ENVIRONMENT`. Use the same Pipedream
+project as the previous plugin to preserve existing connections. No Pipedream
+credentials are required on the Desktop gateway.
 
 `_MCP_BASE` is a base app URL (e.g. `https://agent.unitalk.ai`) from which the
 `.../api/pipedream/mcp` prefix is derived. When set, a successful connect ensures
@@ -59,18 +60,15 @@ The Apps tab requires the Desktop core build that includes the
 
 Mounted under `/api/plugins/pipedream-apps/` and authenticated by the gateway:
 
-- `GET /config` → `{ configured, environment, mcpBaseUrl }` (no secrets)
-- `GET /apps?q=&limit=&after=&before=&category=` → one page of the full Pipedream
-  app catalog (including apps without actions/triggers) + cursors
-- `GET /categories`
-- `GET /apps/{slug}`
-- `POST /connect` `{ externalUserId, appSlug }` → `{ token, connectLinkUrl, expiresAt }`
+- `GET /config` → `{ configured, environment, mcpBaseUrl }`
 - `POST /mcp/enable` `{ externalUserId, appSlug }` → ensures `pipedream_<slug>` exists and is
   enabled via the Dashboard MCP API; replaces a stale plugin-owned URL, never touches a
   foreign same-name entry
-- `GET /accounts?externalUserId=` → safe accounts (credentials stripped)
-- `DELETE /accounts/{accountId}?externalUserId=` → ownership check, then delete; disables
-  `pipedream_<slug>` when this was the last account for that app
+- `POST /mcp/disable` `{ externalUserId, appSlug }` → disables a matching owned MCP entry
+
+The Desktop plugin calls `POST https://unitalk.ai/api/desktop/pipedream` for the
+catalog, Connect links and accounts. The Unitalk API verifies the session and
+derives the permitted user and organization from it.
 
 ## Identity
 
@@ -90,6 +88,6 @@ pnpm --filter unitalk-desktop lint
 pnpm --filter unitalk-desktop test:ui
 ```
 
-Manual: configure the env vars, install both halves, restart the gateway/Desktop, open
+Manual: configure Unitalk's server credentials, install both halves, restart the gateway/Desktop, open
 **Capabilities → Apps**, search/connect an app, finish the browser sign-in, confirm the
 account appears, and disconnect it.
