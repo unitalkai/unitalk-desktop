@@ -1606,12 +1606,19 @@ button.portal-section-title:hover {
   width: calc(100% - 1px);
   height: calc(100% - 1px);
   fill: none;
-  stroke: var(--portal-text-brand);
+  stroke: var(--portal-sidebar-agent-rule);
   stroke-width: 1;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   opacity: 0;
   vector-effect: non-scaling-stroke;
+}
+
+.portal-sidebar
+  [data-slot="agent-heading"][data-active-agent]
+  .portal-agent-outline
+  rect {
+  stroke: var(--portal-sidebar-agent-rule-open);
 }
 
 /* The SVG rule replaces the card's own rule while it is painted: one 1px border, never two. */
@@ -1631,20 +1638,6 @@ button.portal-section-title:hover {
   --portal-agent-card-fill: var(--portal-sidebar-agent-fill);
   --portal-agent-card-rule: var(--portal-sidebar-agent-rule);
   --portal-agent-card-hover: transparent;
-  /* The card's own layers, named so the CRT texture (below) can dodge into an identical ground
-     inside its own paint rather than into a compositor backdrop it does not own. The fill is
-     see-through, so the sidebar's opaque colour stays the dodge's floor: a dodge over a see-through
-     backdrop leaves the raw texture showing (grey metal in light). */
-  --portal-agent-card-ground:
-    linear-gradient(
-      var(--portal-agent-card-hover),
-      var(--portal-agent-card-hover)
-    ),
-    linear-gradient(
-      var(--portal-agent-card-fill),
-      var(--portal-agent-card-fill)
-    ),
-    var(--portal-sidebar-background);
 
   position: relative;
   display: flex;
@@ -1656,33 +1649,21 @@ button.portal-section-title:hover {
     calc(var(--portal-sidebar-agent-pad-end) - 0.5rem)
     var(--portal-sidebar-agent-pad-block) var(--portal-sidebar-agent-pad-start);
   border-radius: var(--portal-sidebar-agent-radius);
-  background: var(--portal-agent-card-ground);
+  /* The card's fill is see-through, so the sidebar's opaque colour stays the floor. */
+  background:
+    linear-gradient(
+      var(--portal-agent-card-hover),
+      var(--portal-agent-card-hover)
+    ),
+    linear-gradient(
+      var(--portal-agent-card-fill),
+      var(--portal-agent-card-fill)
+    ),
+    var(--portal-sidebar-background);
   box-shadow: var(--portal-sidebar-agent-shadow);
-  /* The card's 1px rule (HADESK-554) is an inset outline: outlines paint above the card's content,
-     where an inset box-shadow paints under the CRT texture's ::before and vanishes. */
+  /* The card's 1px rule (HADESK-554) is an inset outline. */
   outline: 1px solid var(--portal-agent-card-rule);
   outline-offset: -1px;
-}
-
-/* The CRT texture (Nous / Wallpaper / CRT / Dark, 16292:15600) dodges into the card's fill at
-   Figma's 306px width. The dodge is this pseudo's own `background-blend-mode` over a copy of the
-   card's ground: a `mix-blend-mode` layer instead takes its backdrop from the compositor, and when
-   the card's collapse/expand animation promotes a layer inside the isolated heading (its `will-change`
-   caret, its WAAPI outline and height) the backdrop can drop for a frame — that frame paints the raw
-   texture, the dark brushed-metal flash seen on the agent card in light mode. Both sides of a
-   `background-blend-mode` live in one paint, so no frame can lose its ground. */
-.portal-sidebar [data-slot="agent-heading"]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    url("../../../../assets/sidebar-agent-crt.avif") center / 19.125rem auto
-      no-repeat,
-    var(--portal-agent-card-ground);
-  background-blend-mode: color-dodge, normal, normal, normal;
-  opacity: var(--portal-sidebar-agent-texture-opacity);
-  pointer-events: none;
 }
 
 .portal-sidebar [data-slot="agent-heading"][data-active-agent] {

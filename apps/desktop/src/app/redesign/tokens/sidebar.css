@@ -94,10 +94,9 @@
   --portal-sidebar-machine-pad: 0.3125rem;
   --portal-sidebar-machine-head: 2.5rem;
   /* Agent cards (16292:15592): radius 9, 6px leading pad (12 to the name past the 32px tile), 16px
-     trailing, 12px over and under, a soft drop shadow. The open agent is the brand slab, white .10 /
-     black .40 / blue (#2E2EA8); the others white .10 / black .60 / blue .30 (16292:15630). Both carry
-     the CRT texture at 5% colour-dodge. Light draws both as blue .10 on white .80 under a 1px brand
-     rule, the open one solid brand, the others brand .10 (16292:25188, 16292:25226), the texture at 90%. */
+     trailing, 12px over and under, a soft drop shadow. Cards use white .10 / black .60 / blue .30
+     (16292:15630). Light draws them as blue .10 on white .80 under a 1px brand rule, solid for the
+     open one (16292:25188, 16292:25226). */
   --portal-sidebar-agent-inset: 0.25rem;
   --portal-sidebar-agent-radius: 9px;
   --portal-sidebar-agent-pad-block: 0.75rem;
@@ -115,15 +114,14 @@
   );
   --portal-sidebar-agent-fill-open: color-mix(
     in srgb,
-    var(--portal-raw-pure-white) 10%,
-    color-mix(in srgb, var(--portal-raw-black) 40%, var(--portal-raw-blue))
+    var(--portal-sidebar-background) 80%,
+    var(--portal-raw-pure-white)
   );
-  --portal-sidebar-agent-rule: transparent;
-  --portal-sidebar-agent-rule-open: transparent;
+  --portal-sidebar-agent-rule: var(--portal-stroke-control);
+  --portal-sidebar-agent-rule-open: var(--portal-text-brand);
   --portal-sidebar-agent-hover: var(--portal-raw-ink-4);
-  --portal-sidebar-agent-texture-opacity: 0.05;
   --portal-sidebar-agent-subtitle: var(--ui-text-quaternary);
-  /* On the open agent's brand slab the floor needs .7 to hold 4.5:1. */
+  /* On the open agent's card the floor needs .7 to hold 4.5:1. */
   --portal-sidebar-agent-subtitle-open: var(--ui-text-secondary);
   /* An agent's chats (list 1250:37633): 6px over and under, rows as wide as the agent's card, the
      dot 24px into the row, the title 22px after it, the age 14px from the row's end. */
@@ -229,11 +227,7 @@
     var(--portal-raw-blue) 10%,
     color-mix(in srgb, var(--portal-raw-pure-white) 80%, transparent)
   );
-  --portal-sidebar-agent-fill-open: var(--portal-sidebar-agent-fill);
-  --portal-sidebar-agent-rule: color-mix(in srgb, var(--portal-raw-blue) 10%, transparent);
-  --portal-sidebar-agent-rule-open: var(--portal-raw-blue);
   --portal-sidebar-agent-shadow: 0 0 transparent;
-  --portal-sidebar-agent-texture-opacity: 0.9;
   --portal-sidebar-agent-subtitle-open: var(--ui-text-quaternary);
   --portal-sidebar-count-fill: var(--portal-raw-brand-10);
   --portal-sidebar-offer-art-blend: multiply;
@@ -247,7 +241,4 @@
 /* Custom skins (Noir, VS Code, YAML skins) drop Portal's blue tint from sidebar agent cards. */
 :root[data-shell='portal'][data-custom-skin] {
   --portal-sidebar-agent-fill: var(--ui-bg-card);
-  --portal-sidebar-agent-fill-open: color-mix(in srgb, var(--ui-base) 8%, var(--ui-bg-card));
-  --portal-sidebar-agent-rule: var(--portal-stroke-hairline);
-  --portal-sidebar-agent-rule-open: var(--portal-stroke-control);
 }
