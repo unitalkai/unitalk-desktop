@@ -1,0 +1,6 @@
+name: unitalk-mailbox
+version: 0.1.0
+description: "The agent's own Unitalk mailbox: the email agent tool (send, list, read over the EMAIL_* IMAP/SMTP account) and the Desktop's Access webmail sign-in."
+author: Unitalk
+provides_tools:
+  - email

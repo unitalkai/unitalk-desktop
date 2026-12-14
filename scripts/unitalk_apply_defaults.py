@@ -6,8 +6,8 @@ default added to the template never reaches an instance created earlier. This fi
 in only where the home has not made its own choice; a section already chosen is never touched.
 
 Video generation is default-off upstream; Unitalk turns it on for the CLI/desktop toolset list.
-The knowledge-base plugin is opt-in like every bundled plugin; Unitalk enables it. Both happen
-ONCE per home (a marker file records each): a saved list cannot tell "never enabled" from "turned
+The knowledge-base and unitalk-mailbox plugins are opt-in like every bundled plugin; Unitalk
+enables them. Each happens ONCE per home (a marker file records each): a saved list cannot tell "never enabled" from "turned
 off", so re-adding them every boot would undo a user's choice to switch one off.
 
 The original Unitalk TTS template omitted its gateway URL. Repair that seeded configuration once,
@@ -40,6 +40,8 @@ VIDEO_TOOLSET = "video_gen"
 VIDEO_ENABLED_MARKER = ".unitalk-video-enabled"
 KB_PLUGIN = "knowledge-base"
 KB_ENABLED_MARKER = ".unitalk-kb-enabled"
+MAILBOX_PLUGIN = "unitalk-mailbox"
+MAILBOX_ENABLED_MARKER = ".unitalk-mailbox-enabled"
 TTS_GATEWAY_MARKER = ".unitalk-tts-gateway"
 TTS_GATEWAY_URL = "https://llmgateway.unitalk.ai/v1"
 TTS_DEFAULT_MARKER = ".unitalk-tts-default"
@@ -103,16 +105,16 @@ def _awaits_plugin_opt_in_migration(config: dict) -> bool:
     return isinstance(version, int) and version < PLUGIN_OPT_IN_VERSION
 
 
-def _with_knowledge_base_plugin(config: dict) -> dict:
-    """``config`` with the knowledge-base plugin added to ``plugins.enabled`` unless disabled there."""
+def _with_plugin(config: dict, name: str) -> dict:
+    """``config`` with plugin ``name`` added to ``plugins.enabled`` unless disabled there."""
     plugins = config.get("plugins")
     plugins = plugins if isinstance(plugins, dict) else {}
     enabled = plugins.get("enabled")
     enabled = enabled if isinstance(enabled, list) else []
     disabled = plugins.get("disabled")
-    if KB_PLUGIN in enabled or (isinstance(disabled, list) and KB_PLUGIN in disabled):
+    if name in enabled or (isinstance(disabled, list) and name in disabled):
         return config
-    return {**config, "plugins": {**plugins, "enabled": [*enabled, KB_PLUGIN]}}
+    return {**config, "plugins": {**plugins, "enabled": [*enabled, name]}}
 
 
 def _with_tts_gateway(config: dict) -> dict:
@@ -185,12 +187,14 @@ def _with_gpt_live_gateway(config: dict) -> dict:
     return {**config, "voice": {**voice, "gpt_live": {**live, "base_url": GPT_LIVE_GATEWAY_URL}}}
 
 
-def with_unitalk_defaults(config: dict, *, enable_video: bool, enable_kb: bool) -> dict:
+def with_unitalk_defaults(config: dict, *, enable_video: bool, enable_kb: bool,
+                          enable_mailbox: bool) -> dict:
     """``config`` with every Unitalk default applied that this home has not chosen against."""
     updated = _with_backend_default(config, "image_gen", IMAGE_GEN_DEFAULT)
     updated = _with_backend_default(updated, "video_gen", VIDEO_GEN_DEFAULT)
     updated = _with_video_toolset(updated) if enable_video else updated
-    return _with_knowledge_base_plugin(updated) if enable_kb else updated
+    updated = _with_plugin(updated, KB_PLUGIN) if enable_kb else updated
+    return _with_plugin(updated, MAILBOX_PLUGIN) if enable_mailbox else updated
 
 
 def _homes() -> list[Path]:
@@ -204,14 +208,18 @@ def _apply(home: Path) -> None:
     path = home / "config.yaml"
     marker = home / VIDEO_ENABLED_MARKER
     kb_marker = home / KB_ENABLED_MARKER
+    mailbox_marker = home / MAILBOX_ENABLED_MARKER
     tts_marker = home / TTS_GATEWAY_MARKER
     tts_default_marker = home / TTS_DEFAULT_MARKER
     tts_model_marker = home / TTS_MODEL_MARKER
     tts_legacy_route_marker = home / TTS_LEGACY_ROUTE_MARKER
     live_marker = home / GPT_LIVE_GATEWAY_MARKER
     config = require_readable_config_before_write(path)
-    enable_kb = not kb_marker.exists() and not _awaits_plugin_opt_in_migration(config)
-    updated = with_unitalk_defaults(config, enable_video=not marker.exists(), enable_kb=enable_kb)
+    plugins_settled = not _awaits_plugin_opt_in_migration(config)
+    enable_kb = not kb_marker.exists() and plugins_settled
+    enable_mailbox = not mailbox_marker.exists() and plugins_settled
+    updated = with_unitalk_defaults(config, enable_video=not marker.exists(), enable_kb=enable_kb,
+                                    enable_mailbox=enable_mailbox)
     if not tts_marker.exists() or not tts_default_marker.exists():
         candidate = updated
         if not tts_marker.exists():
@@ -241,6 +249,9 @@ def _apply(home: Path) -> None:
     if enable_kb:
         kb_marker.write_text("knowledge-base plugin enabled once by scripts/unitalk_apply_defaults.py\n",
                              encoding="utf-8")
+    if enable_mailbox:
+        mailbox_marker.write_text("unitalk-mailbox plugin enabled once by scripts/unitalk_apply_defaults.py\n",
+                                  encoding="utf-8")
     if not tts_marker.exists():
         tts_marker.write_text("Unitalk TTS gateway checked once by scripts/unitalk_apply_defaults.py\n",
                               encoding="utf-8")

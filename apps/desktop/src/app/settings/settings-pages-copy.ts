@@ -47,7 +47,15 @@ export interface SettingsPagesCopy {
   schedules: { scheduled: string; scheduledDesc: string }
   model: { fallbacks: string; fallbacksDesc: string }
   providers: { addKey: string }
-  messaging: { channels: string; channelsDesc: string; addChannel: string; manage: string; reconnect: string }
+  messaging: {
+    channels: string
+    channelsDesc: string
+    addChannel: string
+    manage: string
+    reconnect: string
+    accessWebmail: string
+    webmailFailed: string
+  }
   /** `offline`: the vault is read over the gateway socket, so nothing loads until it reconnects. */
   vault: { credentials: string; credentialsDesc: string; managers: string; managersDesc: string; offline: string }
   /** Export / import / reset of the profile's config, which classic keeps as rail-footer icons. */
@@ -144,7 +152,9 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
       channelsDesc: 'Messages sent here reach this agent.',
       addChannel: 'Add channel',
       manage: 'Manage',
-      reconnect: 'Reconnect'
+      reconnect: 'Reconnect',
+      accessWebmail: 'Access webmail',
+      webmailFailed: 'Could not open webmail'
     },
     vault: {
       credentials: 'Saved credentials',
@@ -235,7 +245,9 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
       channelsDesc: 'Les messages envoyés ici parviennent à cet agent.',
       addChannel: 'Ajouter un canal',
       manage: 'Gérer',
-      reconnect: 'Reconnecter'
+      reconnect: 'Reconnecter',
+      accessWebmail: 'Accéder au webmail',
+      webmailFailed: "Impossible d'ouvrir le webmail"
     },
     vault: {
       credentials: 'Identifiants enregistrés',
@@ -322,7 +334,9 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
       channelsDesc: 'Nachrichten hier erreichen diesen Agenten.',
       addChannel: 'Kanal hinzufügen',
       manage: 'Verwalten',
-      reconnect: 'Neu verbinden'
+      reconnect: 'Neu verbinden',
+      accessWebmail: 'Webmail öffnen',
+      webmailFailed: 'Webmail konnte nicht geöffnet werden'
     },
     vault: {
       credentials: 'Gespeicherte Zugangsdaten',
@@ -409,7 +423,9 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
       channelsDesc: 'Los mensajes enviados aquí llegan a este agente.',
       addChannel: 'Añadir canal',
       manage: 'Gestionar',
-      reconnect: 'Reconectar'
+      reconnect: 'Reconectar',
+      accessWebmail: 'Acceder al webmail',
+      webmailFailed: 'No se pudo abrir el webmail'
     },
     vault: {
       credentials: 'Credenciales guardadas',
@@ -492,7 +508,9 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
       channelsDesc: 'ここに送ったメッセージはこのエージェントに届きます。',
       addChannel: 'チャネルを追加',
       manage: '管理',
-      reconnect: '再接続'
+      reconnect: '再接続',
+      accessWebmail: 'Webメールを開く',
+      webmailFailed: 'Webメールを開けませんでした'
     },
     vault: {
       credentials: '保存済みの認証情報',
@@ -574,7 +592,9 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
       channelsDesc: '发送到这里的消息会到达此智能体。',
       addChannel: '添加渠道',
       manage: '管理',
-      reconnect: '重新连接'
+      reconnect: '重新连接',
+      accessWebmail: '访问网页邮箱',
+      webmailFailed: '无法打开网页邮箱'
     },
     vault: {
       credentials: '已保存的凭据',
@@ -656,7 +676,9 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
       channelsDesc: '傳送到這裡的訊息會送達此智慧體。',
       addChannel: '新增頻道',
       manage: '管理',
-      reconnect: '重新連線'
+      reconnect: '重新連線',
+      accessWebmail: '存取網頁郵件',
+      webmailFailed: '無法開啟網頁郵件'
     },
     vault: {
       credentials: '已儲存的憑證',
@@ -745,7 +767,9 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
       channelsDesc: 'Сообщения, отправленные сюда, получает этот агент.',
       addChannel: 'Добавить канал',
       manage: 'Управлять',
-      reconnect: 'Переподключить'
+      reconnect: 'Переподключить',
+      accessWebmail: 'Открыть веб-почту',
+      webmailFailed: 'Не удалось открыть веб-почту'
     },
     vault: {
       credentials: 'Сохранённые данные входа',
@@ -831,7 +855,9 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
       channelsDesc: 'الرسائل المرسلة هنا تصل إلى هذا الوكيل.',
       addChannel: 'إضافة قناة',
       manage: 'إدارة',
-      reconnect: 'إعادة الاتصال'
+      reconnect: 'إعادة الاتصال',
+      accessWebmail: 'فتح البريد على الويب',
+      webmailFailed: 'تعذّر فتح البريد على الويب'
     },
     vault: {
       credentials: 'بيانات الدخول المحفوظة',

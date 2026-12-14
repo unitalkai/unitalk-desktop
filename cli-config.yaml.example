@@ -66,12 +66,14 @@ attachments:
 # =============================================================================
 # Plugin Installation
 # =============================================================================
-# Existing homes get knowledge-base enabled once on boot from scripts/unitalk_apply_defaults.py.
+# Existing homes get knowledge-base and unitalk-mailbox enabled once on boot from
+# scripts/unitalk_apply_defaults.py.
 plugins:
   enabled:
     - browser-browser-use
     - unitalk
     - knowledge-base
+    - unitalk-mailbox
   disabled: []
   # Deadline for each Git clone, fetch or checkout during plugin install. Default: 300
   # seconds. Subdirectory installs download only that folder.

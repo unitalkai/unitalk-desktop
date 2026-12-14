@@ -2,7 +2,7 @@
 
 The template only seeds a volume's first boot; ``scripts/unitalk_apply_defaults.py`` runs on every
 boot and fills the image/video defaults in wherever the home has not chosen a provider itself, and
-turns video generation and the knowledge-base plugin on once per home.
+turns video generation and the knowledge-base and unitalk-mailbox plugins on once per home.
 """
 from __future__ import annotations
 
@@ -446,7 +446,8 @@ def test_existing_home_gets_the_knowledge_base_plugin_enabled(tmp_path: Path) ->
     proc = _run(tmp_path)
 
     assert proc.returncode == 0, proc.stderr
-    assert _plugins(config) == {"enabled": ["email-platform", "knowledge-base"], "disabled": ["honcho"]}
+    assert _plugins(config) == {"enabled": ["email-platform", "knowledge-base", "unitalk-mailbox"],
+                                "disabled": ["honcho"]}
 
 
 def test_a_disabled_knowledge_base_plugin_stays_disabled(tmp_path: Path) -> None:
@@ -456,7 +457,7 @@ def test_a_disabled_knowledge_base_plugin_stays_disabled(tmp_path: Path) -> None
     proc = _run(tmp_path)
 
     assert proc.returncode == 0, proc.stderr
-    assert _plugins(config)["enabled"] == []
+    assert _plugins(config)["enabled"] == ["unitalk-mailbox"]
 
 
 def test_knowledge_base_switched_off_after_the_first_boot_stays_off(tmp_path: Path) -> None:
@@ -464,7 +465,7 @@ def test_knowledge_base_switched_off_after_the_first_boot_stays_off(tmp_path: Pa
     config.write_text(yaml.safe_dump({"plugins": {"enabled": []}}), encoding="utf-8")
     assert _run(tmp_path).returncode == 0
     switched_off = yaml.safe_load(config.read_text(encoding="utf-8"))
-    assert switched_off["plugins"]["enabled"] == ["knowledge-base"]
+    assert switched_off["plugins"]["enabled"] == ["knowledge-base", "unitalk-mailbox"]
     switched_off["plugins"]["enabled"] = []
     config.write_text(yaml.safe_dump(switched_off), encoding="utf-8")
 
@@ -481,7 +482,7 @@ def test_stamped_home_without_a_plugins_section_gets_knowledge_base(tmp_path: Pa
     proc = _run(tmp_path)
 
     assert proc.returncode == 0, proc.stderr
-    assert _plugins(config) == {"enabled": ["knowledge-base"]}
+    assert _plugins(config) == {"enabled": ["knowledge-base", "unitalk-mailbox"]}
 
 
 def test_home_awaiting_the_plugin_opt_in_migration_gets_knowledge_base_after_it(tmp_path: Path) -> None:
@@ -496,4 +497,28 @@ def test_home_awaiting_the_plugin_opt_in_migration_gets_knowledge_base_after_it(
     proc = _run(tmp_path)
 
     assert proc.returncode == 0, proc.stderr
-    assert _plugins(config)["enabled"] == ["my-plugin", "knowledge-base"]
+    assert _plugins(config)["enabled"] == ["my-plugin", "knowledge-base", "unitalk-mailbox"]
+
+
+def test_a_disabled_mailbox_plugin_stays_disabled(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"plugins": {"enabled": [], "disabled": ["unitalk-mailbox"]}}),
+                      encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _plugins(config)["enabled"] == ["knowledge-base"]
+
+
+def test_mailbox_switched_off_after_the_first_boot_stays_off(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    config.write_text(yaml.safe_dump({"plugins": {"enabled": ["knowledge-base"]}}), encoding="utf-8")
+    assert _run(tmp_path).returncode == 0
+    assert _plugins(config)["enabled"] == ["knowledge-base", "unitalk-mailbox"]
+    config.write_text(yaml.safe_dump({"plugins": {"enabled": ["knowledge-base"]}}), encoding="utf-8")
+
+    proc = _run(tmp_path)
+
+    assert proc.returncode == 0, proc.stderr
+    assert _plugins(config)["enabled"] == ["knowledge-base"]

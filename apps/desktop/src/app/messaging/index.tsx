@@ -77,6 +77,7 @@ import { RelayLinkSetup } from './relay-link'
 import { MessagingField, PlatformHint } from './sheets'
 import { TelegramQrSetup } from './telegram-qr-setup'
 import { usePendingRestart } from './use-pending-restart'
+import { openWebmail, useWebmail, type WebmailStatus } from './webmail'
 
 interface MessagingViewProps extends React.ComponentProps<'section'> {
   /** Mounted inside Capabilities' Messaging tab: suppress the duplicate page header. */
@@ -150,6 +151,7 @@ interface AgentMessagingProps extends React.ComponentProps<'section'> {
   platformContent: React.ReactNode
   platformActions: React.ReactNode
   revokeDialog: React.ReactNode
+  scope: ProfileScope
 }
 
 /** Agent › Settings › Messaging (Figma 895:17703): the channels this agent is set up on as one list
@@ -163,6 +165,7 @@ function AgentMessaging({
   platformContent,
   platformActions,
   revokeDialog,
+  scope,
   ...props
 }: AgentMessagingProps) {
   const { t } = useI18n()
@@ -172,6 +175,10 @@ function AgentMessaging({
   const [dialogOpen, setDialogOpen] = useState(routeSearch.has('platform'))
   const channels = platforms?.filter(platform => platform.configured) ?? []
   const available = platforms?.filter(platform => !platform.configured) ?? []
+  const webmail = useWebmail(scope, channels.some(platform => platform.id === 'email'))
+
+  const accessWebmail = (status: WebmailStatus) =>
+    openWebmail(status, scope).catch(error => notifyError(error, pages.messaging.webmailFailed))
 
   const edit = (id: string) => {
     onSelectPlatform(id)
@@ -191,6 +198,9 @@ function AgentMessaging({
                 <AgentChannelRow
                   key={platform.id}
                   onEdit={() => edit(platform.id)}
+                  onOpenWebmail={
+                    platform.id === 'email' && webmail ? () => void accessWebmail(webmail) : undefined
+                  }
                   pending={pendingByPlatform[platform.id]?.length ?? 0}
                   platform={platform}
                 />
@@ -239,10 +249,12 @@ interface AgentChannelRowProps {
   platform: MessagingPlatformInfo
   pending: number
   onEdit: () => void
+  /** The agent's own Unitalk mailbox: Access webmail stands in for Manage while it is healthy. */
+  onOpenWebmail?: () => void
 }
 
 /** Name, home channel (or pending pairing requests), status, and Manage — Reconnect when it failed. */
-function AgentChannelRow({ platform, pending, onEdit }: AgentChannelRowProps) {
+function AgentChannelRow({ platform, pending, onEdit, onOpenWebmail }: AgentChannelRowProps) {
   const { t } = useI18n()
   const m = t.messaging
   const pages = useSettingsPagesCopy()
@@ -260,14 +272,20 @@ function AgentChannelRow({ platform, pending, onEdit }: AgentChannelRowProps) {
         <StatusDot className={tone === 'good' ? 'bg-(--ui-green)' : undefined} tone={tone} />
         {stateLabel(platform.state, m)}
       </span>
-      <Button
-        aria-label={`${tone === 'bad' ? pages.messaging.reconnect : pages.messaging.manage}: ${platform.name}`}
-        onClick={onEdit}
-        size="sm"
-        variant={tone === 'bad' ? 'default' : 'outline'}
-      >
-        {tone === 'bad' ? pages.messaging.reconnect : pages.messaging.manage}
-      </Button>
+      {onOpenWebmail && tone !== 'bad' ? (
+        <Button onClick={onOpenWebmail} size="sm" variant="outline">
+          {pages.messaging.accessWebmail}
+        </Button>
+      ) : (
+        <Button
+          aria-label={`${tone === 'bad' ? pages.messaging.reconnect : pages.messaging.manage}: ${platform.name}`}
+          onClick={onEdit}
+          size="sm"
+          variant={tone === 'bad' ? 'default' : 'outline'}
+        >
+          {tone === 'bad' ? pages.messaging.reconnect : pages.messaging.manage}
+        </Button>
+      )}
     </div>
   )
 }
@@ -816,6 +834,7 @@ export function MessagingView({ embedded = false, setStatusbarItemGroup: _setSta
         platforms={platforms}
         restartNotice={restartNotice}
         revokeDialog={revokeDialog}
+        scope={scopeProfile}
         selected={selected}
       />
     )
