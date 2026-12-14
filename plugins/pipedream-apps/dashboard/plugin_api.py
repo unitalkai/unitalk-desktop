@@ -9,7 +9,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, HTTPException
 
 router = APIRouter()
-_MCP_BASE = "https://agent.unitalk.ai"
+_MCP_BASE = "https://unitalk.ai"
 _APP_SLUG_RE = re.compile(r"^[A-Za-z0-9._-]{1,100}$")
 
 
