@@ -383,10 +383,9 @@ card at 2% ink (set 16292:15581) under a 52px header, its dot in the machine's s
 label at the end. Closing it folds the card down to that header at the same width and height; open, the
 header sticks to the top of the list while its agents scroll under it. Agents are cards inside it (16292:15592): radius 9, the agent's 32px colour tile (in its
 snapped Figma primary, `lib/portal-profile-color.ts`; Figma's character avatars are not adopted) over
-the name and a mono second line (roster description, else the chat count), the caret at the end and the
-CRT texture dodged into the fill. The open agent is the brand slab (white .10 / black .40 / blue), the
-others a navy card; light draws both as a pale brand card under a 1px brand rule, solid for the open
-one. An agent's chats are 40px rows across the machine card with the dot slot 30px in; no fill marks the
+the name and a mono second line (roster description, else the chat count), and the caret at the end.
+Light draws the card as a pale brand card under a 1px brand rule, solid for the open one; the active
+card keeps that flat rule and subtitle cue with no separate background. An agent's chats are 40px rows across the machine card with the dot slot 30px in; no fill marks the
 open chat, its title takes full ink (no dot when settled) while the agent's other chats sit at the ladder's floor.
 An agent's card lists its three most recent chats (plus the open one and any running or unread)
 over a "Show all (N)" / "Show less" row remembered per agent; search lists every match. A row under
@@ -1283,7 +1282,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-machine-radius` | `12px` | ″ |  |
 | `--portal-sidebar-machine-pad` | `0.3125rem` | ″ |  |
 | `--portal-sidebar-machine-head` | `2.5rem` | ″ |  |
-| `--portal-sidebar-agent-inset` | `0.25rem` | ″ | Agent cards (16292:15592): radius 9, 6px leading pad (12 to the name past the 32px tile), 16px trailing, 12px over and under, a soft drop shadow. The open agent is the brand slab, white .10 / black .40 / blue (#2E2EA8); the others white .10 / black .60 / blue .30 (16292:15630). Both carry the CRT texture at 5% colour-dodge. Light draws both as blue .10 on white .80 under a 1px brand rule, the open one solid brand, the others brand .10 (16292:25188, 16292:25226), the texture at 90%. |
+| `--portal-sidebar-agent-inset` | `0.25rem` | ″ | Agent cards (16292:15592): radius 9, 6px leading pad (12 to the name past the 32px tile), 16px trailing, 12px over and under, a soft drop shadow. Cards use white .10 / black .60 / blue .30 (16292:15630). Light draws them as blue .10 on white .80 under a 1px brand rule, solid for the open one (16292:25188, 16292:25226). |
 | `--portal-sidebar-agent-radius` | `9px` | ″ |  |
 | `--portal-sidebar-agent-pad-block` | `0.75rem` | ″ |  |
 | `--portal-sidebar-agent-pad-start` | `0.375rem` | ″ | `(max-width: 639.98px)`: `0.5rem`. |
@@ -1294,13 +1293,12 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-agent-avatar-radius` | `var(--portal-radius-round)` | ″ |  |
 | `--portal-sidebar-agent-shadow` | `0 1px 4px var(--portal-raw-shadow-20)` | `0 0 transparent` |  |
 | `--portal-sidebar-agent-fill` | `color-mix( in srgb, var(--portal-raw-pure-white) 10%, color-mix(in srgb, var(--portal-raw-black) 60%, color-mix(in srgb, var(--portal-raw-blue) 30%, transparent)) )` | `color-mix( in srgb, var(--portal-raw-blue) 10%, color-mix(in srgb, var(--portal-raw-pure-white) 80%, transparent) )` |  |
-| `--portal-sidebar-agent-fill-open` | `color-mix( in srgb, var(--portal-raw-pure-white) 10%, color-mix(in srgb, var(--portal-raw-black) 40%, var(--portal-raw-blue)) )` | `var(--portal-sidebar-agent-fill)` |  |
-| `--portal-sidebar-agent-rule` | `transparent` | `color-mix(in srgb, var(--portal-raw-blue) 10%, transparent)` |  |
-| `--portal-sidebar-agent-rule-open` | `transparent` | `var(--portal-raw-blue)` |  |
+| `--portal-sidebar-agent-fill-open` | `color-mix( in srgb, var(--portal-sidebar-background) 80%, var(--portal-raw-pure-white) )` | ″ |  |
+| `--portal-sidebar-agent-rule` | `var(--portal-stroke-control)` | ″ |  |
+| `--portal-sidebar-agent-rule-open` | `var(--portal-text-brand)` | ″ |  |
 | `--portal-sidebar-agent-hover` | `var(--portal-raw-ink-4)` | ″ |  |
-| `--portal-sidebar-agent-texture-opacity` | `0.05` | `0.9` |  |
 | `--portal-sidebar-agent-subtitle` | `var(--ui-text-quaternary)` | ″ |  |
-| `--portal-sidebar-agent-subtitle-open` | `var(--ui-text-secondary)` | `var(--ui-text-quaternary)` | On the open agent's brand slab the floor needs .7 to hold 4.5:1. |
+| `--portal-sidebar-agent-subtitle-open` | `var(--ui-text-secondary)` | `var(--ui-text-quaternary)` | On the open agent's card the floor needs .7 to hold 4.5:1. |
 | `--portal-sidebar-chats-pad` | `0.375rem` | ″ | An agent's chats (list 1250:37633): 6px over and under, rows as wide as the agent's card, the dot 24px into the row, the title 22px after it, the age 14px from the row's end. |
 | `--portal-sidebar-chat-start` | `0.75rem` | ″ | `(max-width: 639.98px)`: `0.5rem`. |
 | `--portal-sidebar-chat-end` | `0.625rem` | ″ | `(max-width: 639.98px)`: `0.5rem`. |
