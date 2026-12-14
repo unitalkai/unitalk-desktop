@@ -1782,16 +1782,23 @@ html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-a
   position: fixed;
   inset: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
     env(safe-area-inset-left, 0px);
+  /* The base rule gives #root height: 100%, which wins over the bottom inset (a fixed box with top,
+     height and bottom all set ignores bottom) and ran the root past the screen by the top inset.
+     Size it from its insets instead, and cap it to the dynamic viewport minus both insets in case
+     the layout viewport is the large one under a bottom browser toolbar. */
+  height: auto;
+  max-height: calc(
+    100dvh / var(--browser-ui-scale, 1) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
+  );
   contain: layout;
 }
 
 /* Under resizes-content browsers with an open software keyboard, #root stays without
-   [data-browser-viewport]; it ends at the keyboard, with no home-indicator gap above it. The root's
-   100% height (styles.css) would otherwise win over its bottom inset and run it past the keyboard by
-   the top inset, so only this state sizes it from its insets. */
+   [data-browser-viewport]; it ends at the keyboard, with no home-indicator gap above it. */
 html[data-hermes-desktop-host='browser'][data-shell='portal'][data-portal-safe-area][data-virtual-keyboard='open']
   #root:not([data-browser-viewport]) {
   height: auto;
+  max-height: calc(100dvh / var(--browser-ui-scale, 1) - env(safe-area-inset-top, 0px));
   inset-block-end: 0;
 }
 

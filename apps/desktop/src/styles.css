@@ -4210,6 +4210,21 @@ body[style*='pointer-events: none'] {
   pointer-events: var(--browser-popper-pointer-events, auto);
 }
 
+/* Mobile browsers size 100vh to the large viewport (under a bottom toolbar/URL bar), so a shell
+   using it puts the docked composer below the visible area. Size the document and the outer
+   app-shell wrapper to the dynamic viewport on the browser host; CSS zoom scales viewport units
+   too, so divide by the UI scale. */
+@supports (height: 100dvh) {
+  html[data-hermes-desktop-host='browser'] {
+    height: calc(100dvh / var(--browser-ui-scale, 1));
+    max-height: calc(100dvh / var(--browser-ui-scale, 1));
+  }
+
+  html[data-hermes-desktop-host='browser'] [data-slot='sidebar-wrapper'] {
+    height: calc(100dvh / var(--browser-ui-scale, 1));
+  }
+}
+
 /* CSS zoom scales viewport units too; browser shells must fit their parent. */
 html[data-hermes-desktop-host='browser'] #root[data-browser-viewport] {
   position: relative;

@@ -131,6 +131,22 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
     await expect(html).not.toHaveAttribute('data-virtual-keyboard', /.+/)
     await expect(html).not.toHaveAttribute('data-viewport-short', /.*/)
 
+    // The shell and the docked composer follow the dynamic viewport, not the larger 100vh box.
+    const mobileFrameEdges = () =>
+      page.evaluate(() => {
+        const bottom = (selector: string) =>
+          Math.round(document.querySelector(selector)?.getBoundingClientRect().bottom ?? 0)
+
+        return {
+          composer: bottom('[data-slot="composer-dock"]'),
+          root: Math.round(document.getElementById('root')?.getBoundingClientRect().height ?? 0),
+          shell: bottom('[data-slot="sidebar-wrapper"]'),
+          viewport: window.innerHeight
+        }
+      })
+
+    await expect.poll(mobileFrameEdges).toEqual({ composer: 860, root: 860, shell: 860, viewport: 860 })
+
     // Focus composer and type a draft, then shrink viewport to 540px (> 480px / 30rem)
     // to model a tall Android phone under `interactive-widget=resizes-content`.
     await input.click()
@@ -309,6 +325,8 @@ test('tall resizes-content phone keyboard keeps Portal draft and compact dialog 
 
     await expect(notchInput).toBeVisible({ timeout: 120_000 })
     await expect(notchHtml).toHaveAttribute('data-portal-safe-area', '')
+    // Keyboard down: the fixed safe-area root is sized by both insets, not height 100% + top inset.
+    await expect.poll(rootEdges).toEqual({ bottom: 826, top: 47 })
     await notchInput.click()
     await notchPage.setViewportSize({ height: 540, width: 412 })
     await expect(notchHtml).toHaveAttribute('data-virtual-keyboard', 'open')
