@@ -51,13 +51,25 @@ def test_config_and_enable_requires_base(plugin, client, monkeypatch):
 
 def test_enable_adds_reenables_and_replaces_owned_server(plugin, client, monkeypatch):
     monkeypatch.setattr(plugin, "_MCP_BASE", "https://app.example")
-    payload = {"externalUserId": "user-1", "appSlug": "slack"}
+    token = "ut_pd.1234567890." + "a" * 43
+
+    async def provision(ticket, user, slug):
+        assert (ticket, user, slug) == ("ticket", "user-1", "slack")
+        return token
+
+    monkeypatch.setattr(plugin, "_provision_mcp_token", provision)
+    payload = {"externalUserId": "user-1", "appSlug": "slack", "ticket": "ticket"}
     url = "https://app.example/api/pipedream/mcp/user-1/slack"
     assert client.post(f"{PREFIX}/mcp/enable", json=payload).json()["action"] == "added"
     assert servers()["pipedream_slack"]["url"] == url
-    assert client.post(f"{PREFIX}/mcp/enable", json=payload).json()["action"] == "unchanged"
+    from hermes_constants import get_hermes_home
+
+    assert token not in (get_hermes_home() / "config.yaml").read_text()
+    assert token in (get_hermes_home() / ".env").read_text()
+    assert "Authorization" in servers()["pipedream_slack"]["headers"]
+    assert client.post(f"{PREFIX}/mcp/enable", json=payload).json()["action"] == "updated"
     seed(url, enabled=False)
-    assert client.post(f"{PREFIX}/mcp/enable", json=payload).json()["action"] == "enabled"
+    assert client.post(f"{PREFIX}/mcp/enable", json=payload).json()["action"] == "replaced"
     seed("https://app.example/api/pipedream/mcp/old-user/slack")
     assert client.post(f"{PREFIX}/mcp/enable", json=payload).json()["action"] == "replaced"
     assert servers()["pipedream_slack"]["url"] == url
