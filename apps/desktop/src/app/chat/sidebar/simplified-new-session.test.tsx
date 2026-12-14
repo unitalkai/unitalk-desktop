@@ -224,6 +224,11 @@ it('supports older gateways without a registry connection identity', () => {
   expect(screen.queryByRole('listbox')).toBeNull()
 })
 
+it('shows the selected agent name next to its tag on the picker trigger', () => {
+  render(<SimplifiedNewSession onFallback={vi.fn()} sessions={[]} />)
+  expect(screen.getByRole('combobox').textContent).toContain('research')
+})
+
 it('starts in the current agent with multiple agents without opening the picker', () => {
   render(<SimplifiedNewSession onFallback={vi.fn()} sessions={[]} />)
   fireEvent.click(screen.getByRole('button', { name: 'New session' }))
