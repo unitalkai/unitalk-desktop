@@ -80,8 +80,8 @@ function shouldShowCompactWorkspacePageNav(opts: {
   )
 }
 
-/** Zone header resolver for Portal (Figma 00 Â· Global / J / M):
- *  - Simple (Default) mode chat column: NO top chat bar or tabs â€” only the floating 32px right-sidebar toggle.
+/** Zone header resolver for Portal (Figma 00 · Global / J / M):
+ *  - Simple (Default) mode chat column: NO top chat bar or tabs — only the floating 32px right-sidebar toggle.
  *  - Simple (Default) mode side panel: NO tab row when Overview is alone; tab row appears once a second tab opens.
  *  - Engineer (Advanced) mode chat column: 48px chat bar with tabs (no `+` button), +N overflow, side-panel toggle, and View menu.
  *  - Engineer (Advanced) mode side panel: tab row with pinned Overview leftmost + `+` ("Open in this panel"). */
@@ -300,8 +300,8 @@ function PortalSimpleFloatingToggle({ groupId, paneId }: { groupId: string; pane
 }
 
 /** Chrome stays outside the chat host, so mode/theme changes cannot discard its draft.
- *  Engineer mode 48px chat bar trailing controls (Figma J1â€“J3 / M3): sidebar reveal (when folded),
- *  right side-panel toggle, and compact âŒ„ View menu (bottom status bar stays intact). */
+ *  Engineer mode 48px chat bar trailing controls (Figma J1–J3 / M3): sidebar reveal (when folded),
+ *  right side-panel toggle, and compact ⌄ View menu (bottom status bar stays intact). */
 export function PortalConversationHeader({ paneId }: { paneId: string }) {
   const { pathname } = useLocation()
   const page = useStore($workspaceIsPage)
@@ -320,7 +320,7 @@ export function PortalConversationHeader({ paneId }: { paneId: string }) {
 }
 
 /** Leading left menu trigger for Engineer mode at compact (<640px) widths, replacing the trailing
- *  sidebar button so mobile chat headers follow [Menu] Â· [Title/tabs] Â· [Tools] (HADESK-367). */
+ *  sidebar button so mobile chat headers follow [Menu] · [Title/tabs] · [Tools] (HADESK-367). */
 function PortalCompactNavToggle({ paneId }: { paneId: string }) {
   const { pathname } = useLocation()
   const { t } = useI18n()
@@ -426,7 +426,7 @@ export function PortalSidePanelToggle() {
   )
 }
 
-/** Engineer mode compact âŒ„ "View" menu next to the side-panel toggle (Figma J3). */
+/** Engineer mode compact ⌄ "View" menu next to the side-panel toggle (Figma J3). */
 function PortalViewMenu() {
   const { t } = useI18n()
   // const navigate = useNavigate()
