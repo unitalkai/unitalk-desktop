@@ -25,7 +25,8 @@
 
 /* Unitalk light: the chat sidebar is exactly the theme's flat sidebar color,
    with no Portal noise or translucent panel layer over it. */
-:root[data-shell="portal"][data-hermes-theme^="unitalk"]:not(.dark) .portal-sidebar {
+:root[data-shell="portal"][data-hermes-theme^="unitalk"]:not(.dark)
+  .portal-sidebar {
   background: var(--portal-sidebar-background);
   background-image: none;
 }
@@ -284,6 +285,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-transform: capitalize;
 }
 
 .portal-new-session-picker .portal-section-chevron {

@@ -45,7 +45,7 @@ import { usePortalShell } from '@/store/shell-variant'
 import { $tabStripDefault } from '@/store/tabstrip-prefs'
 
 import { $widthClass } from './breakpoints'
-import { $pageHasNavToggle } from './page-header'
+import { CompactNavButton } from './compact-nav-toggle'
 import {
   type OverflowTabEntry,
   PortalPanelAddToolMenu,
@@ -67,7 +67,6 @@ function shouldShowCompactWorkspacePageNav(opts: {
   compact: boolean
   minimized?: boolean
   page: boolean
-  pageHasNavToggle: boolean
   pathname: string
   portal: boolean
 }): boolean {
@@ -77,8 +76,7 @@ function shouldShowCompactWorkspacePageNav(opts: {
     !opts.minimized &&
     opts.active === 'workspace' &&
     opts.page &&
-    !isOverlayView(appViewForPath(opts.pathname)) &&
-    !opts.pageHasNavToggle
+    !isOverlayView(appViewForPath(opts.pathname))
   )
 }
 
@@ -93,7 +91,6 @@ export const usePortalZoneHeader: ZoneHeaderHook = (node, options) => {
   const compact = useStore($widthClass) === 'compact'
   const { pathname } = useLocation()
   const page = useStore($workspaceIsPage)
-  const pageHasNavToggle = useStore($pageHasNavToggle)
   useStore($tabStripDefault)
   const strip = tabStripVisibleForZone({ ...options, mode: node.tabStrip })
   const tree = $layoutTree.get()
@@ -214,7 +211,6 @@ export const usePortalZoneHeader: ZoneHeaderHook = (node, options) => {
         compact,
         minimized: node.minimized,
         page,
-        pageHasNavToggle,
         pathname,
         portal
       })
@@ -339,27 +335,18 @@ function PortalCompactNavToggle({ paneId }: { paneId: string }) {
 
   return (
     <div className="portal-chat-bar-leading" data-slot="portal-chat-bar-leading">
-      <Tip label={label} placement="toolbar">
-        <Button
-          aria-expanded={left.expanded}
-          aria-label={label}
-          className="portal-chrome-button"
-          data-slot="portal-compact-nav-toggle"
-          onClick={() => left.toggle()}
-          onPointerDown={event => event.stopPropagation()}
-          size="icon-titlebar"
-          type="button"
-          variant="ghost"
-        >
-          <TitlebarIcon name="menu" />
-        </Button>
-      </Tip>
+      <CompactNavButton
+        dataSlot="portal-compact-nav-toggle"
+        expanded={Boolean(left.expanded)}
+        label={label}
+        onClick={() => left.toggle()}
+      />
     </div>
   )
 }
 
-/** Leading left menu trigger for compact (<640px) full workspace pages without PageStickyBar
- *  (e.g. /kanban, GH #163341), opening the global navigation sheet so phone users are never stranded. */
+/** Leading left menu trigger for compact (<640px) full workspace pages (Capabilities, Library,
+ *  /kanban, plugin pages, …), opening the global navigation sheet so phone users are never stranded. */
 function PortalCompactPageNavToggle() {
   const { t } = useI18n()
   const navOpen = useStore($openSheet) === 'nav'
@@ -367,21 +354,12 @@ function PortalCompactPageNavToggle() {
 
   return (
     <div className="portal-chat-bar-leading" data-slot="portal-chat-bar-leading">
-      <Tip label={label} placement="toolbar">
-        <Button
-          aria-expanded={navOpen}
-          aria-label={label}
-          className="portal-chrome-button"
-          data-slot="portal-workspace-page-nav-toggle"
-          onClick={() => toggleShellSheet('nav')}
-          onPointerDown={event => event.stopPropagation()}
-          size="icon-titlebar"
-          type="button"
-          variant="ghost"
-        >
-          <TitlebarIcon name="menu" />
-        </Button>
-      </Tip>
+      <CompactNavButton
+        dataSlot="portal-workspace-page-nav-toggle"
+        expanded={navOpen}
+        label={label}
+        onClick={() => toggleShellSheet('nav')}
+      />
     </div>
   )
 }

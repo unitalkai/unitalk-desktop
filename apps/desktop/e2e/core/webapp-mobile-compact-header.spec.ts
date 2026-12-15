@@ -103,12 +103,23 @@ test('compact Engineer header puts Menu on the left and /kanban exposes navigati
       await page.mouse.click(width - 8, 200)
       await expect(page.locator('html')).not.toHaveAttribute('data-portal-sheet', /.+/)
 
-      // Workspace page with PageStickyBar (/capabilities): no duplicate toggle.
+      // Workspace page with PageStickyBar (/capabilities): the Menu sits at the top in the zone
+      // header, not in the sticky tab row, and the row carries no duplicate.
       await page.evaluate(() => {
         window.location.hash = '#/capabilities'
       })
-      await expect(page.locator('[data-slot="page-nav-toggle"]')).toBeVisible({ timeout: 30_000 })
-      await expect(page.locator('[data-slot="portal-workspace-page-nav-toggle"]')).toHaveCount(0)
+      const pageToggle = page.locator('[data-slot="portal-workspace-page-nav-toggle"]')
+      await expect(pageToggle).toBeVisible({ timeout: 30_000 })
+      await expect(pageToggle.locator('.codicon-menu')).toBeVisible()
+      await expect(page.locator('[data-slot="page-nav-toggle"]')).toHaveCount(0)
+
+      // Overlay page (Settings): the same hamburger menu lives in the compact top bar above the page.
+      await page.evaluate(() => {
+        window.location.hash = '#/settings?tab=config:appearance'
+      })
+      const overlayToggle = page.locator('[data-slot="overlay-nav-toggle"]')
+      await expect(overlayToggle).toBeVisible({ timeout: 30_000 })
+      await expect(overlayToggle.locator('.codicon-menu')).toBeVisible()
     }
 
     // Breakpoint transitions: 639 -> 640 (medium) and 1024 (wide) keep desktop chrome intact.

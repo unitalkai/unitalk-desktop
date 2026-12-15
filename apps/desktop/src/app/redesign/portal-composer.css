@@ -1599,12 +1599,12 @@
   }
 }
 
-/* ── Narrow widths (the composer's own width): the model name never drops ──────
-   The name, its chevron and its direct picker stay. Under pressure the secondary controls fold
-   into `…` first (its menu carries effort and the voice options), then the name truncates against
-   the field's floor, and at the smallest width the field takes its own row above the controls so
-   the name keeps the whole control lane. */
-@container portal-composer (max-width: 520px) {
+/* ── Small screens (viewport ≤500px): one phone layout for every compact card ──────
+   The secondary controls fold into `…` first (its menu carries effort and the voice options), the
+   field takes the whole top row, and the controls share one bottom row: `+` · model · mic · `…` ·
+   send. The model name stays visible but truncates to a few characters so a touch-sized row never
+   wraps or pushes a control off the card. Larger screens keep the full desktop layout. */
+@media (max-width: 500px) {
   :root[data-shell='portal'] [data-portal-composer] .portal-composer-model [data-testid='reasoning-pill'],
   :root[data-shell='portal'] [data-portal-composer] .portal-composer-voice-toggle {
     display: none;
@@ -1622,19 +1622,53 @@
     .portal-composer-pill-caret {
     display: block;
   }
-}
 
-@container portal-composer (max-width: 380px) {
   :root[data-shell='portal'] [data-portal-composer] .portal-composer-body:not([data-dictating], [data-voice-active]) {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
       'q q q'
       'chips chips chips'
       'field field field'
-      'add . tools';
-    /* The lane's own 2px rhythm: the empty middle column must not eat the name's room. */
+      'add tools tools';
+    /* The lane's own 2px rhythm: add on the left, the model and actions sharing the rest. */
     column-gap: 2px;
     row-gap: 2px;
+  }
+
+  :root[data-shell='portal']
+    [data-portal-composer]
+    .portal-composer-body:not([data-dictating], [data-voice-active])
+    .portal-composer-tools {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  :root[data-shell='portal']
+    [data-portal-composer]
+    .portal-composer-body:not([data-dictating], [data-voice-active])
+    .portal-composer-model {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 4.75rem;
+    gap: 1px;
+  }
+
+  :root[data-shell='portal']
+    [data-portal-composer]
+    .portal-composer-body:not([data-dictating], [data-voice-active])
+    .portal-composer-model-name {
+    max-width: 3.25rem;
+    min-width: 0;
+  }
+
+  :root[data-shell='portal']
+    [data-portal-composer]
+    .portal-composer-tools
+    :is([data-testid='model-pill'], [data-testid='reasoning-pill']) {
+    padding: 0 4px 0 6px;
+    gap: 3px;
   }
 }
 

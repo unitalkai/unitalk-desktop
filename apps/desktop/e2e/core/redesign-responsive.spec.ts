@@ -46,7 +46,7 @@ test('redesigned web app stays usable on touch screens and restores the classic 
       const ensureNavVisible = async () => {
         if (!(await nav.isVisible())) {
           await page
-            .locator('[data-slot="portal-compact-nav-toggle"], [data-slot="page-nav-toggle"]')
+            .locator('[data-slot="portal-compact-nav-toggle"], [data-slot="portal-workspace-page-nav-toggle"], [data-slot="page-nav-toggle"]')
             .filter({ visible: true })
             .first()
             .tap()
