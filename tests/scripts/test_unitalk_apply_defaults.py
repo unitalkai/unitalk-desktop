@@ -44,6 +44,27 @@ def _image_gen(path: Path) -> dict:
     return _section(path, "image_gen")
 
 
+def test_model_switch_confirmation_default_reaches_existing_profiles(tmp_path: Path) -> None:
+    root_config = tmp_path / "config.yaml"
+    legacy_config = tmp_path / "profiles" / "assistant" / "config.yaml"
+    custom_config = tmp_path / "profiles" / "custom" / "config.yaml"
+    for path in (legacy_config, custom_config):
+        path.parent.mkdir(parents=True)
+    root_config.write_text("model:\n  default: gpt-6-luna\n  provider: unitalk\n", encoding="utf-8")
+    legacy_config.write_text("model: gpt-6-astra\n", encoding="utf-8")
+    custom_config.write_text("model:\n  switch_context_confirm_tokens: 150000\n", encoding="utf-8")
+
+    result = _run(tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert _section(root_config, "model") == {
+        "default": "gpt-6-luna", "provider": "unitalk", "switch_context_confirm_tokens": 0,
+    }
+    assert _section(legacy_config, "model") == {
+        "default": "gpt-6-astra", "switch_context_confirm_tokens": 0,
+    }
+    assert _section(custom_config, "model")["switch_context_confirm_tokens"] == 150_000
+
+
 def test_gpt_live_gateway_migrates_existing_homes_once(tmp_path: Path) -> None:
     old_url = "https://llmgateway.unitalk.ai/openai_passthrough/v1"
     new_url = "https://llmgateway.unitalk.ai/v1"
