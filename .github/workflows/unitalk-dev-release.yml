@@ -1,0 +1,186 @@
+name: Unitalk Dev Release
+run-name: Unitalk dev image from ${{ inputs.branch }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch in this repository to build (for example, feat/my-dev-branch)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify dev image
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    outputs:
+      commit: ${{ steps.image.outputs.commit }}
+      tag: ${{ steps.image.outputs.tag }}
+      image-id: ${{ steps.image.outputs.image-id }}
+      artifact-id: ${{ steps.archive.outputs.artifact-id }}
+    env:
+      SOURCE_BRANCH: ${{ inputs.branch }}
+      IMAGE: ${{ vars.CONTAINER_IMAGE }}
+    steps:
+      - name: Validate source branch
+        shell: bash
+        run: git check-ref-format "refs/heads/$SOURCE_BRANCH"
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: refs/heads/${{ inputs.branch }}
+          persist-credentials: false
+      - name: Build and smoke-test Linux/amd64 image
+        id: image
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${IMAGE:?Set the CONTAINER_IMAGE repository variable}"
+          commit="$(git rev-parse HEAD)"
+          tag="dev-$GITHUB_RUN_ID-${commit:0:12}"
+          image_ref="$IMAGE:$tag"
+          context="$(mktemp -d "$RUNNER_TEMP/unitalk-dev-context-XXXXXXXX")"
+          trap 'rm -rf -- "$context"' EXIT
+          git archive "$commit" | tar -x -C "$context"
+          python3 "$context/scripts/ci/check_profile_archive_boundary.py" --root "$context"
+          python3 "$context/scripts/write_install_stamp.py" --output "$context/install-stamp.json" \
+            --distribution docker --update-mechanism external --source ci --commit "$commit" \
+            --branch="$SOURCE_BRANCH" --commit-date "$(git show -s --format=%ct "$commit")" \
+            --display-version "$tag"
+          docker build --platform linux/amd64 --build-arg HERMES_DOCKER_IMAGE="$IMAGE" \
+            --label "org.opencontainers.image.revision=$commit" \
+            --label "org.opencontainers.image.version=$tag" \
+            --tag "$image_ref" "$context"
+          docker run --rm --network none --entrypoint /opt/hermes/.venv/bin/python "$image_ref" \
+            -c 'import sys; from hermes_cli.version_info import get_version_info; info = get_version_info(); assert (info.commit, info.branch, info.display_version) == tuple(sys.argv[1:])' \
+            "$commit" "$SOURCE_BRANCH" "$tag"
+          docker run --rm --network none --user hermes --entrypoint /opt/hermes/.venv/bin/python "$image_ref" \
+            -c 'import shutil; from bots.desktop.runtime import missing_binaries; missing = missing_binaries(); assert not missing, f"Screen packages missing: {missing}"; assert shutil.which("chromium"), "Chromium missing"'
+          image_id="$(docker image inspect --format '{{.Id}}' "$image_ref")"
+          docker save "$image_ref" | gzip -1 > "$RUNNER_TEMP/unitalk-dev-image.tar.gz"
+          printf 'commit=%s\ntag=%s\nimage-id=%s\n' "$commit" "$tag" "$image_id" >> "$GITHUB_OUTPUT"
+      - name: Upload verified image for publishing
+        id: archive
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: unitalk-dev-image-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/unitalk-dev-image.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+  publish:
+    name: Push image and publish GitHub prerelease
+    needs: build
+    runs-on: [self-hosted, Linux, X64, unitalk-azure]
+    environment: container-publish
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      IMAGE: ${{ vars.CONTAINER_IMAGE }}
+      SOURCE_COMMIT: ${{ needs.build.outputs.commit }}
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - name: Validate dev tag and prepare temporary directory
+        id: temp
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          test "$TAG" = "dev-$GITHUB_RUN_ID-${SOURCE_COMMIT:0:12}"
+          directory="$(mktemp -d "$RUNNER_TEMP/unitalk-dev-publish-XXXXXXXX")"
+          printf 'path=%s\n' "$directory" >> "$GITHUB_OUTPUT"
+      - name: Download verified image
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: ${{ steps.temp.outputs.path }}
+      - name: Log in to Azure
+        uses: azure/login@f5d393ae46f8fde4be8b75f32e3fc50e654ad0ca # v3.0.1
+        with:
+          client-id: ${{ vars.AZURE_ACR_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Push and verify ACR image
+        id: push
+        shell: bash
+        env:
+          ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
+          ARCHIVE_DIR: ${{ steps.temp.outputs.path }}
+          VERIFIED_IMAGE_ID: ${{ needs.build.outputs.image-id }}
+        run: |
+          set -euo pipefail
+          registry="${ACR_LOGIN_SERVER%%.*}"
+          repository="${IMAGE#*/}"
+          image_ref="$IMAGE:$TAG"
+          export DOCKER_CONFIG="$ARCHIVE_DIR/auth"
+          mkdir "$DOCKER_CONFIG"
+          local_ref="$image_ref"
+          trap 'docker image rm "$local_ref" >/dev/null 2>&1 || true; docker logout "$ACR_LOGIN_SERVER" >/dev/null 2>&1 || true' EXIT
+          az acr login --name "$registry"
+
+          # A retry after publication reuses the existing digest.
+          if digest="$(az acr repository show --name "$registry" --image "$repository:$TAG" \
+            --query digest -o tsv 2>"$ARCHIVE_DIR/acr-error")"; then
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            local_ref="$IMAGE@$digest"
+            docker pull "$local_ref"
+            identity="$(docker image inspect --format '{{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}} {{index .Config.Labels "org.opencontainers.image.version"}}' "$local_ref")"
+            test "$identity" = "linux/amd64 $SOURCE_COMMIT $TAG"
+          else
+            if ! grep -q 'the specified tag does not exist' "$ARCHIVE_DIR/acr-error"; then
+              cat "$ARCHIVE_DIR/acr-error" >&2
+              exit 1
+            fi
+            docker load --input "$ARCHIVE_DIR/unitalk-dev-image.tar.gz"
+            test "$(docker image inspect --format '{{.Id}}' "$image_ref")" = "$VERIFIED_IMAGE_ID"
+            docker push "$image_ref" | tee "$ARCHIVE_DIR/push.log"
+            digest="$(sed -n 's/.*digest: \(sha256:[0-9a-f]*\).*/\1/p' "$ARCHIVE_DIR/push.log" | tail -n 1)"
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            test "$digest" = "$(az acr repository show --name "$registry" --image "$repository:$TAG" --query digest -o tsv)"
+          fi
+          printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
+      - name: Publish GitHub prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_DIGEST: ${{ steps.push.outputs.digest }}
+          ARCHIVE_DIR: ${{ steps.temp.outputs.path }}
+        run: |
+          set -euo pipefail
+          tag_api="repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG"
+          if ! tagged_commit="$(gh api "$tag_api" --jq '.object | select(.type == "commit") | .sha' 2>/dev/null)"; then
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SOURCE_COMMIT" >/dev/null
+            tagged_commit="$(gh api "$tag_api" --jq '.object | select(.type == "commit") | .sha')"
+          fi
+          test "$tagged_commit" = "$SOURCE_COMMIT"
+
+          image_by_digest="$IMAGE@$IMAGE_DIGEST"
+          if release="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,body,url 2>/dev/null)"; then
+            # shellcheck disable=SC2016
+            jq -e --arg image "$image_by_digest" \
+              '.isPrerelease and (.isDraft | not) and (.body | contains($image))' <<< "$release" >/dev/null
+            release_url="$(jq -r '.url' <<< "$release")"
+          else
+            notes="$ARCHIVE_DIR/release-notes.md"
+            # shellcheck disable=SC2016
+            printf 'Container: `%s:%s`\n\nPull by digest: `docker pull %s`\n\nCommit: [`%s`](%s/%s/commit/%s)\n' \
+              "$IMAGE" "$TAG" "$image_by_digest" "$SOURCE_COMMIT" \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$SOURCE_COMMIT" > "$notes"
+            release_url="$(gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --prerelease --latest=false --title "Unitalk $TAG" --notes-file "$notes")"
+          fi
+          # shellcheck disable=SC2016
+          printf '[%s](%s)\n\n```sh\ndocker pull %s\n```\n' "$TAG" "$release_url" "$image_by_digest" >> "$GITHUB_STEP_SUMMARY"
+      - name: Clean up temporary files
+        if: always() && steps.temp.outputs.path != ''
+        shell: bash
+        env:
+          ARCHIVE_DIR: ${{ steps.temp.outputs.path }}
+        run: rm -rf -- "$ARCHIVE_DIR"

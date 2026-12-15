@@ -2,8 +2,8 @@
 
 ## Unitalk versioned releases
 
-`.github/workflows/unitalk-release.yml` is the single entry point for the temporary Unitalk
-release policy. Each push to `main` builds the standard Linux/amd64 image, verifies its version
+`.github/workflows/unitalk-release.yml` handles production releases. Each push to `main`
+builds the standard Linux/amd64 image, verifies its version
 stamp and ACR digest, and publishes a GitHub release. The image and release use the same version:
 the new workflow's first run is `v2.0.0`, followed by `v2.0.1`, and so on. The patch number is
 the workflow run number minus one. Rerun a failed run to retain its version; failed or skipped
@@ -86,6 +86,20 @@ git rev-parse HEAD
 Resolve or preserve existing work before switching. Native complete builds require a clean checkout and package the selected commit. Record the full SHA, not just the branch name. A VM-only patch commit is a different revision from its upstream base and must be reported as such.
 
 ## 4. Create and inspect builds through GitHub
+
+### Dev release: Docker image only
+
+In Actions, open **Unitalk Dev Release**, select `main` under **Run workflow**, and enter the
+name of the branch to build. The branch must already be pushed to this repository.
+
+```bash
+gh workflow run unitalk-dev-release.yml --ref main -f branch=feat/my-dev-branch
+```
+
+The workflow publishes one Linux/amd64 image to ACR under `dev-<run-id>-<short-sha>` and
+creates a GitHub prerelease. The prerelease and Actions run summary include a `docker pull`
+command pinned to the published digest. No Windows installers are built. If publishing fails
+after a successful build, use **Re-run failed jobs** to reuse the verified image.
 
 ### Commit build: downloadable test artifacts, no release
 
