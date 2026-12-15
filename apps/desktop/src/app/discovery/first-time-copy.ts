@@ -203,7 +203,7 @@ const en: FirstTimeCopy = {
     lookAround: 'Look around',
     start: 'Let’s get to work',
     webApp: {
-      title: 'Hermes works in your browser too',
+      title: 'AI Collaborator works in your browser too',
       body: 'Open your cloud machine’s agents from any browser, even your phone.',
       open: 'Open in browser',
       dismiss: 'Dismiss'
@@ -368,7 +368,7 @@ const fr: FirstTimeCopy = {
     lookAround: 'Jeter un œil',
     start: 'Au travail',
     webApp: {
-      title: 'Hermes fonctionne aussi dans votre navigateur',
+      title: 'AI Collaborator fonctionne aussi dans votre navigateur',
       body: 'Ouvrez les agents de votre machine cloud depuis n’importe quel navigateur, même sur votre téléphone.',
       open: 'Ouvrir dans le navigateur',
       dismiss: 'Fermer'
@@ -533,7 +533,7 @@ const de: FirstTimeCopy = {
     lookAround: 'Umschauen',
     start: 'An die Arbeit',
     webApp: {
-      title: 'Hermes läuft auch in deinem Browser',
+      title: 'AI Collaborator läuft auch in deinem Browser',
       body: 'Öffne die Agenten deiner Cloud-Maschine in jedem Browser, sogar auf deinem Handy.',
       open: 'Im Browser öffnen',
       dismiss: 'Schließen'
@@ -699,7 +699,7 @@ const es: FirstTimeCopy = {
     lookAround: 'Echar un vistazo',
     start: 'Manos a la obra',
     webApp: {
-      title: 'Hermes también funciona en tu navegador',
+      title: 'AI Collaborator también funciona en tu navegador',
       body: 'Abre los agentes de tu máquina en la nube desde cualquier navegador, incluso desde tu teléfono.',
       open: 'Abrir en el navegador',
       dismiss: 'Descartar'
@@ -864,7 +864,7 @@ const ja: FirstTimeCopy = {
     lookAround: '見てまわる',
     start: 'さっそく始める',
     webApp: {
-      title: 'Hermes はブラウザでも使えます',
+      title: 'AI Collaborator はブラウザでも使えます',
       body: 'クラウドマシンのエージェントを、スマートフォンを含むどのブラウザからでも開けます。',
       open: 'ブラウザで開く',
       dismiss: '閉じる'
@@ -1029,7 +1029,7 @@ const zh: FirstTimeCopy = {
     lookAround: '先看看',
     start: '开始工作',
     webApp: {
-      title: 'Hermes 也能在浏览器中使用',
+      title: 'AI Collaborator 也能在浏览器中使用',
       body: '在任意浏览器中打开你云端机器上的智能体，手机也可以。',
       open: '在浏览器中打开',
       dismiss: '关闭'
@@ -1194,7 +1194,7 @@ const zhHant: FirstTimeCopy = {
     lookAround: '先看看',
     start: '開始工作',
     webApp: {
-      title: 'Hermes 也能在瀏覽器中使用',
+      title: 'AI Collaborator 也能在瀏覽器中使用',
       body: '在任何瀏覽器中開啟你雲端機器上的代理，手機也可以。',
       open: '在瀏覽器中開啟',
       dismiss: '關閉'
@@ -1359,7 +1359,7 @@ const ru: FirstTimeCopy = {
     lookAround: 'Осмотреться',
     start: 'За работу',
     webApp: {
-      title: 'Hermes работает и в браузере',
+      title: 'AI Collaborator работает и в браузере',
       body: 'Открывайте агентов своей облачной машины в любом браузере, даже на телефоне.',
       open: 'Открыть в браузере',
       dismiss: 'Закрыть'
@@ -1524,7 +1524,7 @@ const ar: FirstTimeCopy = {
     lookAround: 'ألقِ نظرة',
     start: 'لنبدأ العمل',
     webApp: {
-      title: 'يعمل Hermes في متصفحك أيضًا',
+      title: 'يعمل AI Collaborator في متصفحك أيضًا',
       body: 'افتح وكلاء جهازك السحابي من أي متصفح، حتى من هاتفك.',
       open: 'افتح في المتصفح',
       dismiss: 'إغلاق'

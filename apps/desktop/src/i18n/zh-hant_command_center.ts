@@ -148,7 +148,7 @@ export const zhHantCommandCenter = {
     maintenance: {
       debugShareConfirm: '要將偵錯報告上傳到公開貼上服務嗎？',
       debugShareConfirmDesc:
-        '將摘要上傳到公開貼上服務：Hermes、Python 與作業系統版本，已連線平台與工具集名稱，設定鍵名（不含值），以及警告/錯誤計數。不包含任何日誌行或訊息文字。貼上內容會在 6 小時後自動刪除；若 paste.rs 無法連線，備援的 dpaste.com 會將其公開保留 1 天，且無法提前刪除。'
+        '將摘要上傳到公開貼上服務：AI Collaborator、Python 與作業系統版本，已連線平台與工具集名稱，設定鍵名（不含值），以及警告/錯誤計數。不包含任何日誌行或訊息文字。貼上內容會在 6 小時後自動刪除；若 paste.rs 無法連線，備援的 dpaste.com 會將其公開保留 1 天，且無法提前刪除。'
     }
   },
 
@@ -169,14 +169,14 @@ export const zhHantCommandCenter = {
       sectionTitle: '可安裝',
       badges: { official: '官方', verified: '已驗證' },
       notInstalled: '未安裝',
-      intro: (name: string) => `${name} 是 Hermes 目錄中的外掛。安裝後即啟用，接著可在此填寫憑證。`,
+      intro: (name: string) => `${name} 是 AI Collaborator 目錄中的外掛。安裝後即啟用，接著可在此填寫憑證。`,
       disclosure: '揭露：',
       install: '安裝',
       installing: '正在安裝…',
       installed: (name: string) => `已安裝 ${name}`,
       installedDetail: '填寫憑證以完成連線。',
       installFailed: (name: string) => `無法安裝 ${name}`,
-      lazyOff: '外掛自動安裝已關閉（security.allow_lazy_installs），因此 Hermes 不會在此安裝。',
+      lazyOff: '外掛自動安裝已關閉（security.allow_lazy_installs），因此 AI Collaborator 不會在此安裝。',
       runCommand: '在終端機中安裝：',
     },
     search: '搜尋訊息平台…',
@@ -218,7 +218,7 @@ export const zhHantCommandCenter = {
       unlink: '取消連結',
       unlinkFailed: '無法取消連結這個帳號',
       unlinkConfirmTitle: '要取消連結這個帳號嗎？',
-      unlinkConfirmDesc: (account, platform) => `重新連結之前，${account} 將無法在 ${platform} 上傳訊息給 Hermes。`,
+      unlinkConfirmDesc: (account, platform) => `重新連結之前，${account} 將無法在 ${platform} 上傳訊息給 AI Collaborator。`,
       stepOpen: (platform: string) => `1. 用手機掃描 QR 碼，或在 ${platform} 開啟機器人。`,
       stepSend: '2. 用要連結的帳號傳這則訊息給機器人：',
       open: (platform: string) => `開啟 ${platform}`,
@@ -232,8 +232,8 @@ export const zhHantCommandCenter = {
       qrAlt: (platform: string) => `共用 ${platform} 機器人的 QR 碼`,
       managed: '由 Team Gateway 管理',
       managedNote: (platform: string) => `此執行個體的訊息由 Team Gateway 承載，因此閘道每次啟動都會關閉 ${platform} 的直接連線。若要與中繼同時使用，請在閘道環境中設定 GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true（直接連線會使執行個體無法縮減到零，並可能重複傳遞訊息）。`,
-      managedIntro: '此代理的帳號在 Nous Portal 中連結。',
-      openPortal: '在 Nous Portal 中連結帳號',
+      managedIntro: '此代理的帳號在 Unitalk Portal 中連結。',
+      openPortal: '在 Unitalk Portal 中連結帳號',
       noNewAccount: (platform: string) =>
         `此代碼已失效，且沒有出現新帳號。如果你的 ${platform} 帳號不在清單中，請取得新代碼後再試一次。`
     },

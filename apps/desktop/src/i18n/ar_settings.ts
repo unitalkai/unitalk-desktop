@@ -16,8 +16,8 @@ export const arSettings = {
   },
   settings: {
     connections: {
-      updateAllConfirmTitle: 'تحديث Hermes في كل مكان؟',
-      updateAllConfirmDesc: 'يُحدَّث Hermes ويُعاد تشغيله على كل واحد من هذه. تتوقف الأدوار الجارية حتى يعود.',
+      updateAllConfirmTitle: 'تحديث AI Collaborator في كل مكان؟',
+      updateAllConfirmDesc: 'يُحدَّث AI Collaborator ويُعاد تشغيله على كل واحد من هذه. تتوقف الأدوار الجارية حتى يعود.',
       updateSkippedTargetChanged: 'لم يُحدَّث: يشير الآن إلى عنوان غير الذي أكّدته'
     },
     memoryLayers: arMemoryLayers,
@@ -226,7 +226,7 @@ export const arSettings = {
       updated: 'تم تحديث العنصر المحفوظ',
       keepSecretPlaceholder: 'اتركه فارغاً للإبقاء عليه',
       editUnsupported:
-        'لا يمكن لهذا الإصدار من Hermes تعديل العناصر المحفوظة بعد. حدّث Hermes، أو احذف هذا العنصر ثم أضفه من جديد.',
+        'لا يمكن لهذا الإصدار من AI Collaborator تعديل العناصر المحفوظة بعد. حدّث AI Collaborator، أو احذف هذا العنصر ثم أضفه من جديد.',
       otpField: 'مفتاح المصادقة',
       otpPlaceholder: 'سر Base32 أو رابط otpauth://',
       otpHint: '«مفتاح الإعداد» الذي يعرضه الموقع عند تفعيل المصادقة الثنائية. بحفظه يولّد Unitalk الرموز بنفسه.',
@@ -274,7 +274,7 @@ export const arSettings = {
         serverNotConnected: (server, reason) => `خادم MCP ${server} غير متصل${reason ? `: ${reason}` : '.'}`,
         verified: 'موثّق',
         unverified: 'غير موثّق',
-        reviewedByNous: 'راجعته Nous.',
+        reviewedByNous: 'راجعته Unitalk.',
         installsAndEnables: profile => `يُثبَّت لملف ${profile} ويعمل فورًا.`,
         installsOnly: profile => `يُثبَّت لملف ${profile}.`,
         advanced: 'متقدم',
@@ -342,12 +342,12 @@ export const arSettings = {
       },
       phonePresence: {
         title: 'هذا الحاسوب لإشعارات الهاتف',
-        description: 'ما تخبر به هذه النافذة Hermes عن وجودك هنا. يقرّر مكوّن إشعارات الهاتف ما يفعله بذلك.',
+        description: 'ما تخبر به هذه النافذة AI Collaborator عن وجودك هنا. يقرّر مكوّن إشعارات الهاتف ما يفعله بذلك.',
         unsupported: 'لا تتأثر إشعارات الهاتف بنشاطك على هذه الواجهة الخلفية.',
         disconnected: 'غير متصل.',
-        watchingComputer: (time: string) => `ما دامت محادثة مفتوحة في هذه النافذة، يُبلَّغ Hermes بآخر مرة استخدمت فيها هذا الحاسوب. آخر إدخال قبل ${time}.`,
-        watchingWindow: (time: string) => `ما دامت محادثة مفتوحة في هذه النافذة، يُبلَّغ Hermes بآخر مرة استخدمت فيها هذه النافذة. آخر إدخال قبل ${time}.`,
-        watchingWindowNoInput: 'ما دامت محادثة مفتوحة في هذه النافذة، يُبلَّغ Hermes بآخر مرة استخدمت فيها هذه النافذة. لم يُرصَد أي إدخال بعد.'
+        watchingComputer: (time: string) => `ما دامت محادثة مفتوحة في هذه النافذة، يُبلَّغ AI Collaborator بآخر مرة استخدمت فيها هذا الحاسوب. آخر إدخال قبل ${time}.`,
+        watchingWindow: (time: string) => `ما دامت محادثة مفتوحة في هذه النافذة، يُبلَّغ AI Collaborator بآخر مرة استخدمت فيها هذه النافذة. آخر إدخال قبل ${time}.`,
+        watchingWindowNoInput: 'ما دامت محادثة مفتوحة في هذه النافذة، يُبلَّغ AI Collaborator بآخر مرة استخدمت فيها هذه النافذة. لم يُرصَد أي إدخال بعد.'
       },
       test: 'إرسال إشعار تجريبي',
       testTitle: 'Unitalk',
@@ -451,7 +451,7 @@ export const arSettings = {
       reactionsDesc: 'تفاعلات إيموجي بأسلوب iMessage — تفاعل مع الرسائل، ويمكن لـ Unitalk التفاعل مع رسائلك.',
       tipsTitle: 'نصائح داخل التطبيق',
       tipsDesc:
-        'نصائح تظهر أحيانًا من التطبيق وHermes. تظهر كل نصيحة مرة واحدة. تُعطّل تلقائيًا بعد أول 30 يومًا من الاستخدام، ويمكنك تفعيلها مجددًا.',
+        'نصائح تظهر أحيانًا من التطبيق وAI Collaborator. تظهر كل نصيحة مرة واحدة. تُعطّل تلقائيًا بعد أول 30 يومًا من الاستخدام، ويمكنك تفعيلها مجددًا.',
       tipsReset: count => `إظهار ${count} نصيحة مرة أخرى`,
       toursTitle: 'جولات إرشادية',
       toursDesc:
@@ -655,7 +655,7 @@ export const arSettings = {
       updates: 'التحديثات',
       channel: arUpdateChannel,
       prestageTitle: 'تحضير التحديثات في الخلفية',
-      prestageDesc: 'تنزيل تحديثات التطبيق وتجهيزها أثناء تشغيل Hermes لتسريع إعادة التشغيل خلال ثوانٍ.',
+      prestageDesc: 'تنزيل تحديثات التطبيق وتجهيزها أثناء تشغيل AI Collaborator لتسريع إعادة التشغيل خلال ثوانٍ.',
       prestageFailed: 'تعذر حفظ إعداد تحضير التحديثات في الخلفية'
     },
 
@@ -825,7 +825,7 @@ export const arSettings = {
       saveFailed: 'تعذر حفظ إعدادات البوابة',
       webAccess: {
         title: 'الوصول عبر الويب',
-        intro: 'افتح Unitalk الموجود على هذا الحاسوب من هاتفك أو من حاسوب آخر، مع تسجيل الدخول بحساب Nous. من يسجّل الدخول يمكنه تشغيل الأوامر على هذا الحاسوب.',
+        intro: 'افتح Unitalk الموجود على هذا الحاسوب من هاتفك أو من حاسوب آخر، مع تسجيل الدخول بحساب Unitalk. من يسجّل الدخول يمكنه تشغيل الأوامر على هذا الحاسوب.',
         failed: 'تعذّر تغيير الوصول عبر الويب',
         running: 'قيد التشغيل',
         stopped: 'متوقف',
@@ -834,7 +834,7 @@ export const arSettings = {
         restartNeeded: 'يلزم إعادة التشغيل',
         unavailable: 'غير متاح',
         notRunningDetail: 'شغّله لفتح Unitalk من جهاز آخر.',
-        needsNous: 'سجّل الدخول إلى حساب Nous من قسم المزوّدين أولًا.',
+        needsNous: 'سجّل الدخول إلى حساب Unitalk من قسم المزوّدين أولًا.',
         runningLan: 'افتح هذا العنوان على جهاز في الشبكة نفسها.',
         runningPublic: 'يُقدَّم عبر عنوانك.',
         runningLocal: 'يمكن فتحه من هذا الحاسوب فقط. أوقفه ثم شغّله من جديد لفتحه من أجهزة أخرى.',
@@ -850,7 +850,7 @@ export const arSettings = {
         startStages: {
           preparing: 'جارٍ تجهيز تطبيق الويب. قد يستغرق إنشاؤه بضع دقائق.',
           building: 'جارٍ إنشاء تطبيق الويب. قد يستغرق ذلك بضع دقائق.',
-          registering: 'جارٍ إعداد تسجيل الدخول عبر Nous لهذا العنوان.',
+          registering: 'جارٍ إعداد تسجيل الدخول عبر Unitalk لهذا العنوان.',
           restarting: 'جارٍ إعادة تشغيل البوابة لتقديم تطبيق الويب.'
         },
         startElapsed: time => `الوقت المنقضي: ${time}`,
@@ -865,18 +865,18 @@ export const arSettings = {
         modePublicDetail: port =>
           `عنوان HTTPS تديره بالفعل، مثل Tailscale Serve أو نفق، يحوّل إلى http://127.0.0.1:${port}.`,
         multiAccount: providers =>
-          `قد يسمح تسجيل الدخول عبر ${providers} بأكثر من حساب. كل من يسجّل الدخول يتصرّف باسمك، بالمحادثات والذاكرة والوكيل والطرفية نفسها. امنح كل شخص ملفًا شخصيًا خاصًا به أو نسخة Hermes خاصة به.`,
-        multiAccountDocs: 'مالك واحد لكل Hermes'
+          `قد يسمح تسجيل الدخول عبر ${providers} بأكثر من حساب. كل من يسجّل الدخول يتصرّف باسمك، بالمحادثات والذاكرة والوكيل والطرفية نفسها. امنح كل شخص ملفًا شخصيًا خاصًا به أو نسخة AI Collaborator خاصة به.`,
+        multiAccountDocs: 'مالك واحد لكل AI Collaborator'
       },
       userDevice: {
         section: 'حاسوبك',
         title: 'التنفيذ على هذا الحاسوب',
         description:
-          'اسمح للوكلاء على أجهزتك الأخرى وفي Hermes Cloud بتشغيل الأوامر وقراءة الملفات وتعديلها واستخدام التطبيقات على هذا الحاسوب. تظل موافقات الأوامر في Hermes سارية.',
+          'اسمح للوكلاء على أجهزتك الأخرى وفي AI Collaborator Cloud بتشغيل الأوامر وقراءة الملفات وتعديلها واستخدام التطبيقات على هذا الحاسوب. تظل موافقات الأوامر في AI Collaborator سارية.',
         modes: { off: 'إيقاف', ask: 'السؤال في كل مرة', always: 'السماح دائمًا' },
         status: (os, shell) => `${os} · ${shell}`,
         noGitBash:
-          'يلزم Git for Windows لتشغيل الأوامر هنا. ثبّته من git-scm.com ثم أعد تشغيل Hermes.',
+          'يلزم Git for Windows لتشغيل الأوامر هنا. ثبّته من git-scm.com ثم أعد تشغيل AI Collaborator.',
         computerUseOn: 'التحكم في الحاسوب متاح.',
         computerUseOff: 'التحكم في الحاسوب غير مثبّت على هذا الحاسوب.',
         failed: 'تعذر تغيير هذا الإعداد'
@@ -888,7 +888,7 @@ export const arSettings = {
       empty: 'لا يوجد شيء مضبوط في هذه الفئة بعد.',
       customTitle: 'مفاتيح مخصصة',
       customHint:
-        'متغيرات بيئة في ملف .env لا يعرّفها Hermes بنفسه. استخدمها للمهارات أو السكربتات أو خوادم MCP أو أدواتك الخاصة.',
+        'متغيرات بيئة في ملف .env لا يعرّفها AI Collaborator بنفسه. استخدمها للمهارات أو السكربتات أو خوادم MCP أو أدواتك الخاصة.',
       addCustomKey: 'إضافة مفتاح مخصص',
       customKeyName: 'اسم المتغير',
       customKeyNamePlaceholder: 'مثال: MY_SERVICE_API_KEY',
@@ -1078,7 +1078,7 @@ export const arSettings = {
       signOutLocal: 'تسجيل الخروج على هذا الجهاز',
       disconnectAccount: 'فصل الحساب',
       signOutConfirm: 'ستبقى الأجهزة الأخرى المسجّل دخولها إلى هذا الحساب متصلة.',
-      disconnectConfirm: 'سيؤدي هذا إلى إلغاء وصول Hermes لدى المزوّد وإزالة بيانات الاعتماد على هذا الجهاز.',
+      disconnectConfirm: 'سيؤدي هذا إلى إلغاء وصول AI Collaborator لدى المزوّد وإزالة بيانات الاعتماد على هذا الجهاز.',
       failedRemove: provider => `تعذّرت إزالة ${provider}`,
       noProviderKeys: 'لا توجد مفاتيح API متاحة للمزودين.',
       searchKeys: 'البحث عن مزوّدين...',
@@ -1123,9 +1123,9 @@ export const arSettings = {
     toolsets: {
       browserRealProfile: {
         unavailable:
-          'غير متاح: لا يحتوي الجهاز الذي يشغّل Hermes على Chrome أو Edge أو Brave أو Chromium كمتصفح افتراضي، فلا يوجد ملف تعريف لنسخه. وكلاء السحابة لا يملكون واحدًا أبدًا.',
+          'غير متاح: لا يحتوي الجهاز الذي يشغّل AI Collaborator على Chrome أو Edge أو Brave أو Chromium كمتصفح افتراضي، فلا يوجد ملف تعريف لنسخه. وكلاء السحابة لا يملكون واحدًا أبدًا.',
         unavailableNoProfile:
-          'غير متاح بعد: لم يُفتح المتصفح الافتراضي على الجهاز الذي يشغّل Hermes من قبل، لذا لا يوجد ملف تعريف لنسخه. افتحه مرة واحدة لإنشاء ملف تعريف، ثم عُد إلى هنا.',
+          'غير متاح بعد: لم يُفتح المتصفح الافتراضي على الجهاز الذي يشغّل AI Collaborator من قبل، لذا لا يوجد ملف تعريف لنسخه. افتحه مرة واحدة لإنشاء ملف تعريف، ثم عُد إلى هنا.',
         reimportSignins: 'إعادة استيراد تسجيلات الدخول',
         signinsImportedTitle: 'تسجيلات الدخول في المتصفح المدمج',
         signinsImported: count =>
@@ -1151,7 +1151,7 @@ export const arSettings = {
       noProviderOptions: 'لا تحتوي مجموعة الأدوات هذه على خيارات مزوّد — فعّلها لتعمل مع إعدادك الحالي.',
       noProviders: 'لا يوجد مزوّدون متاحون لمجموعة الأدوات هذه الآن.',
       ready: 'جاهز',
-      nousIncluded: 'مُضمّن مع اشتراك Nous — سجّل الدخول إلى Nous Portal للتفعيل.',
+      nousIncluded: 'مُضمّن مع اشتراك Unitalk — سجّل الدخول إلى Unitalk Portal للتفعيل.',
       noApiKeyRequired: 'لا يلزم مفتاح API.',
       postSetupHint: step =>
         `تحتاج هذه الخلفية إلى تثبيت لمرة واحدة (${step}). يعمل على هذا الجهاز — قد يستغرق بضع دقائق.`,

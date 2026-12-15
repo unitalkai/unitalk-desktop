@@ -36,7 +36,7 @@ const UPDATE_BACKEND = 'Update the Unitalk backend to support Desktop MCP OAuth 
 export function pinnedCallbackOnBackendHost(serverName: string, redirectUri: string | null, profile?: string): string {
   const flag = profile && profile !== 'default' ? `--profile ${profile} ` : ''
 
-  return `${serverName} signs in through its fixed callback ${redirectUri}, which only the machine running the Hermes backend can receive. Run \`hermes ${flag}mcp login ${serverName}\` on that machine, or update the Hermes backend if it predates Desktop MCP OAuth callbacks.`
+  return `${serverName} signs in through its fixed callback ${redirectUri}, which only the machine running the AI Collaborator backend can receive. Run \`hermes ${flag}mcp login ${serverName}\` on that machine, or update the AI Collaborator backend if it predates Desktop MCP OAuth callbacks.`
 }
 
 /** The 'local' connection still routes a profile with its own remote/SSH override to that

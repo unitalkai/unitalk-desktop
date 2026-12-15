@@ -146,14 +146,14 @@ export const en: Translations = {
       showAllMatches: 'Show all matches',
       segmentNoMatch: (segment: string) => `No match in ${segment}, so every match is shown.`,
       freeTierNote: 'Connections stay on this computer until you sign in.',
-      signInLine: 'Sign in to Nous to use managed apps.',
+      signInLine: 'Sign in to Unitalk to use managed apps.',
       signIn: 'Sign in',
       managedUnavailable: 'Managed apps are not available for this account yet.',
       writeFailed: 'That change was not saved.',
       refreshFailed: 'The tool list was not refreshed.',
       disconnectNoAccount: 'Unitalk has no account to disconnect here. Refresh the page and try again.',
       disconnectRefused:
-        'Nous could not remove this sign-in right now. Turn the app off with the switch instead, or try again later.'
+        'Unitalk could not remove this sign-in right now. Turn the app off with the switch instead, or try again later.'
     },
 
     add: {
@@ -201,7 +201,7 @@ export const en: Translations = {
       appSwitch: (name: string) => `Unitalk can use ${name}`,
       providedByPlugin: (plugin: string) => `Provided by plugin ${plugin}`,
       openPlugins: 'Open the Plugins tab',
-      nousLine: 'Nous apps follow your account, not the profile.',
+      nousLine: 'Unitalk apps follow your account, not the profile.',
       rulesReadOnly: 'Rules cannot be changed right now.',
       rulesAppOff: (name: string) => `Turn ${name} on to change its tools.`,
       rulesSignIn: 'Sign in to change what Unitalk may do here.',
@@ -257,7 +257,7 @@ export const en: Translations = {
       remove: 'Remove',
       offTitle: (name: string) => `${name} is off.`,
       offBody: 'Turn it on with the switch above to read the tools it brings.',
-      signedOutTitle: 'Sign in to Nous to read the tool list.',
+      signedOutTitle: 'Sign in to Unitalk to read the tool list.',
       signedOutBody: 'Your servers on this computer are unaffected.',
       conflictTitle: 'Someone changed this rule while you were editing.',
       // Two sentences at most, and the second says the work is still here.
@@ -440,7 +440,7 @@ export const en: Translations = {
     },
     configIssues: {
       title: 'Problems in config.yaml',
-      message: count => `Hermes found ${count} problem${count === 1 ? '' : 's'} in config.yaml. Those settings may be ignored until they are fixed.`
+      message: count => `AI Collaborator found ${count} problem${count === 1 ? '' : 's'} in config.yaml. Those settings may be ignored until they are fixed.`
     },
     errors: {
       elevenLabsNeedsKey: 'Voice input needs an ElevenLabs key. Add one in Settings → Keys.',
@@ -527,9 +527,9 @@ export const en: Translations = {
   ...enBilling,
 
   sendDiagnostics: {
-    title: 'Send diagnostics to Nous',
+    title: 'Send diagnostics to Unitalk',
     privacyNotice:
-      'This uploads a debug bundle to Nous-internal storage (not a public paste). It includes system info (OS, versions, provider, which API keys are configured — never the keys themselves) and full agent, gateway, and desktop logs (up to 512 KB each), which likely contain conversation content, tool outputs, and file paths. Secrets are redacted before upload. The bundle is viewable only by Nous staff and allowlisted Discord moderators, and auto-deletes after 14 days.',
+      'This uploads a debug bundle to Unitalk-internal storage (not a public paste). It includes system info (OS, versions, provider, which API keys are configured — never the keys themselves) and full agent, gateway, and desktop logs (up to 512 KB each), which likely contain conversation content, tool outputs, and file paths. Secrets are redacted before upload. The bundle is viewable only by Unitalk staff and allowlisted Discord moderators, and auto-deletes after 14 days.',
     upload: 'Upload',
     uploading: 'Uploading…',
     cancel: 'Cancel',
@@ -545,7 +545,7 @@ export const en: Translations = {
     handoffLead: 'Pick up the discussion in:',
     links: {
       github: 'GitHub Issues',
-      portal: 'Nous Portal Support',
+      portal: 'Unitalk Portal Support',
       discord: 'Discord'
     }
   },
@@ -851,7 +851,7 @@ export const en: Translations = {
         repoLabel: 'Repository',
         verified: 'Verified',
         unverified: 'Unverified',
-        reviewedByNous: 'Reviewed by Nous.',
+        reviewedByNous: 'Reviewed by Unitalk.',
         installsAndEnables: profile => `Installs for ${profile} and turns on right away.`,
         installsOnly: profile => `Installs for ${profile}.`,
         advanced: 'Advanced',
@@ -966,7 +966,7 @@ export const en: Translations = {
       updated: 'Saved item updated',
       keepSecretPlaceholder: 'Leave blank to keep',
       editUnsupported:
-        'This Hermes version can’t edit saved items yet. Update Hermes, or delete this item and add it again.',
+        'This AI Collaborator version can’t edit saved items yet. Update AI Collaborator, or delete this item and add it again.',
       otpField: 'Authenticator key',
       otpPlaceholder: 'Base32 secret or otpauth:// link',
       otpHint: 'The "setup key" the site shows when you enable 2FA. With it saved, Unitalk generates the codes itself.',
@@ -1247,7 +1247,7 @@ export const en: Translations = {
       updates: 'Updates',
       channel: enUpdateChannel,
       prestageTitle: 'Prepare updates in the background',
-      prestageDesc: 'Download and stage app updates while Hermes runs so restarting takes seconds.',
+      prestageDesc: 'Download and stage app updates while AI Collaborator runs so restarting takes seconds.',
       prestageFailed: 'Could not save background update setting'
     },
     config: {
@@ -1572,7 +1572,7 @@ export const en: Translations = {
       empty: 'Nothing configured in this category yet.',
       customTitle: 'Custom Keys',
       customHint:
-        'Environment variables in .env that Hermes doesn\'t define itself. Use them for skills, scripts, MCP servers or your own tools.',
+        'Environment variables in .env that AI Collaborator doesn\'t define itself. Use them for skills, scripts, MCP servers or your own tools.',
       addCustomKey: 'Add a custom key',
       customKeyName: 'Variable name',
       customKeyNamePlaceholder: 'e.g. MY_SERVICE_API_KEY',
@@ -1645,13 +1645,13 @@ export const en: Translations = {
       usageLabel: label => `${label} usage`,
       freeTier: {
         signIn: 'Sign in',
-        title: "You're on the Nous free tier",
-        message: 'Sign in with a Nous account to unlock more models and tools.',
+        title: "You're on the Unitalk free tier",
+        message: 'Sign in with a Unitalk account to unlock more models and tools.',
         caption:
           'Runs on nous/welcome with connectors included. Signing in keeps your connectors and adds the tools that need an account and every other model.',
-        name: 'Nous · free tier',
+        name: 'Unitalk · free tier',
         footnote:
-          'The free tier has no balance and nothing to pay. Payment and usage appear when you sign in with a Nous account.',
+          'The free tier has no balance and nothing to pay. Payment and usage appear when you sign in with a Unitalk account.',
         plan: 'Free tier',
         model: 'Model',
         connectors: 'Connectors',
@@ -1796,8 +1796,8 @@ export const en: Translations = {
       state: {
         notice: {
           loggedOut: {
-            title: 'Connect your Nous account',
-            message: 'Sign in with your Nous account to see your balance, plan and usage here.',
+            title: 'Connect your Unitalk account',
+            message: 'Sign in with your Unitalk account to see your balance, plan and usage here.',
             action: 'Sign in'
           },
           openPortal: 'Open portal ↗',
@@ -1993,7 +1993,7 @@ export const en: Translations = {
       signOutLocal: 'Sign out on this device',
       disconnectAccount: 'Disconnect account',
       signOutConfirm: 'Other devices signed in to this account stay connected.',
-      disconnectConfirm: 'This revokes Hermes\' access with the provider and removes credentials on this device.',
+      disconnectConfirm: 'This revokes AI Collaborator\' access with the provider and removes credentials on this device.',
       failedRemove: provider => `Could not remove ${provider}`,
       noProviderKeys: 'No provider API keys available.',
       searchKeys: 'Search providers…',
@@ -2062,14 +2062,14 @@ export const en: Translations = {
       activeBackend: 'Active',
       activeBackendHint: 'This is your active backend',
       useBackend: 'Use this backend',
-      nousIncluded: 'Included with a Nous subscription — sign in with your Nous account to activate.',
-      nousAuthNeededTitle: 'Sign in with your Nous account',
+      nousIncluded: 'Included with a Unitalk subscription — sign in with your Unitalk account to activate.',
+      nousAuthNeededTitle: 'Sign in with your Unitalk account',
       nousAuthNeededMessage: provider =>
-        `${provider} is saved but will only work once you sign in with your Nous account.`,
+        `${provider} is saved but will only work once you sign in with your Unitalk account.`,
       nousAuthSignIn: 'Sign in',
-      nousAuthDoneTitle: 'Nous account connected',
+      nousAuthDoneTitle: 'Unitalk account connected',
       nousAuthDoneMessage: 'Your subscription backends are now active.',
-      nousAuthFailed: 'Nous sign-in did not complete',
+      nousAuthFailed: 'Unitalk sign-in did not complete',
       nousAuthFailedMessage: 'Try again.',
       nousAuthTryAgain: 'Try again',
       noApiKeyRequired: 'No API key required.',
@@ -2135,9 +2135,9 @@ export const en: Translations = {
       },
       browserRealProfile: {
         unavailable:
-          'Not available: the machine running Hermes has no Chrome, Edge, Brave or Chromium set as its default browser, so there is no profile to copy. Cloud agents never have one.',
+          'Not available: the machine running AI Collaborator has no Chrome, Edge, Brave or Chromium set as its default browser, so there is no profile to copy. Cloud agents never have one.',
         unavailableNoProfile:
-          'Not available yet: the default browser on the machine running Hermes has never been opened, so it has no profile to copy. Open it once to create one, then come back.',
+          'Not available yet: the default browser on the machine running AI Collaborator has never been opened, so it has no profile to copy. Open it once to create one, then come back.',
         label: 'Use My Real Browser Profile',
         description:
           "Copies your default browser's logins and cookies into a managed snapshot the agent browses with, and signs the in-app Browser tab in with them too. Your live profile is never opened directly. Applies to new sessions.",
@@ -2171,10 +2171,10 @@ export const en: Translations = {
   skillDeepLink: enSkillDeepLink,
   skills: {
     inventoryScopeHint:
-      'Installations are scoped to the selected agent and machine. Agent-specific tool enablement and overrides live in Agent settings. Hosted connector accounts are shared by agents using the same Nous account.',
+      'Installations are scoped to the selected agent and machine. Agent-specific tool enablement and overrides live in Agent settings. Hosted connector accounts are shared by agents using the same Unitalk account.',
     agentScopeHint: 'Changes apply only to this agent. Existing conversations keep their current tools.',
     toolSecretsHint:
-      'API keys, endpoints and providers used by this agent. Provider sign-ins can be shared across agents; hosted connector accounts are shared by agents using the same Nous account.',
+      'API keys, endpoints and providers used by this agent. Provider sign-ins can be shared across agents; hosted connector accounts are shared by agents using the same Unitalk account.',
     openAgentSettings: 'Profile settings',
     openToolLibrary: 'Browse the tool library',
     remotePluginHint:
@@ -2269,12 +2269,12 @@ export const en: Translations = {
       loadFailed: 'Could not load agent plugins',
       toggleFailed: (name: string) => `Could not toggle ${name}`,
       restartRequired: 'Restart required',
-      restartRequiredTip: 'Restart Hermes for this plugin to take effect.',
-      restartRequiredToast: (name: string) => `${name} is on. Restart Hermes for it to take effect.`,
+      restartRequiredTip: 'Restart AI Collaborator for this plugin to take effect.',
+      restartRequiredToast: (name: string) => `${name} is on. Restart AI Collaborator for it to take effect.`,
       restartRequiredBanner: (count: number, names: string) =>
         count === 1
-          ? `${names} needs a Hermes restart to take effect.`
-          : `${count} plugins need a Hermes restart to take effect: ${names}.`,
+          ? `${names} needs an AI Collaborator restart to take effect.`
+          : `${count} plugins need an AI Collaborator restart to take effect: ${names}.`,
       toolsetOn: (name: string, profile: string) => `${name} agent tools enabled for ${profile}`,
       toolsetOff: (name: string, profile: string) => `${name} agent tools disabled for ${profile}`,
       toolsetToggleFailed: (name: string) =>
@@ -2623,7 +2623,7 @@ export const en: Translations = {
       debugShareDesc: 'Upload a summary (versions, config keys, error counts; no log text), get a shareable link (auto-deletes in 6h)',
       debugShareConfirm: 'Upload debug report to a public paste?',
       debugShareConfirmDesc:
-        'Uploads a summary to a public paste service: Hermes, Python and OS versions, connected platform and toolset names, config key names (no values) and warning/error counts. It contains no log lines or message text. Pastes auto-delete after 6 hours; if paste.rs is unreachable, the dpaste.com fallback keeps them public for 1 day and they cannot be deleted early.',
+        'Uploads a summary to a public paste service: AI Collaborator, Python and OS versions, connected platform and toolset names, config key names (no values) and warning/error counts. It contains no log lines or message text. Pastes auto-delete after 6 hours; if paste.rs is unreachable, the dpaste.com fallback keeps them public for 1 day and they cannot be deleted early.',
       debugShareRunning: 'Uploading debug report...',
       debugShareLinks: 'Share links',
       debugShareFailed: 'Debug share failed',
@@ -2674,14 +2674,14 @@ export const en: Translations = {
       sectionTitle: 'Available to install',
       badges: { official: 'Official', verified: 'Verified' },
       notInstalled: 'Not installed',
-      intro: (name: string) => `${name} is a plugin from the Hermes catalog. Install turns it on, then you can enter its credentials here.`,
+      intro: (name: string) => `${name} is a plugin from the AI Collaborator catalog. Install turns it on, then you can enter its credentials here.`,
       disclosure: 'Disclosure:',
       install: 'Install',
       installing: 'Installing…',
       installed: (name: string) => `${name} installed`,
       installedDetail: 'Enter its credentials to connect it.',
       installFailed: (name: string) => `Could not install ${name}`,
-      lazyOff: 'Automatic plugin installs are off (security.allow_lazy_installs), so Hermes does not install it from here.',
+      lazyOff: 'Automatic plugin installs are off (security.allow_lazy_installs), so AI Collaborator does not install it from here.',
       runCommand: 'Install it from a terminal:',
     },
     search: 'Search messaging...',
@@ -2781,7 +2781,7 @@ export const en: Translations = {
       unlinkFailed: 'Couldn’t unlink that account',
       unlinkConfirmTitle: 'Unlink this account?',
       unlinkConfirmDesc: (account, platform) =>
-        `${account} can no longer message Hermes on ${platform} until it links again.`,
+        `${account} can no longer message AI Collaborator on ${platform} until it links again.`,
       stepOpen: (platform: string) => `1. Scan the code with your phone, or open the bot in ${platform}.`,
       stepSend: '2. Send the bot this message from the account you want to link:',
       open: (platform: string) => `Open ${platform}`,
@@ -2795,8 +2795,8 @@ export const en: Translations = {
       qrAlt: (platform: string) => `QR code for the shared ${platform} bot`,
       managed: 'Managed by Team Gateway',
       managedNote: (platform: string) => `Team Gateway carries messaging on this deployment, so the gateway turns the direct ${platform} connection off at every start. To run it alongside the relay, set GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true in the gateway's environment (a direct connection keeps the instance from scaling to zero and can deliver messages twice).`,
-      managedIntro: "This agent's accounts are linked from Nous Portal.",
-      openPortal: 'Link accounts in Nous Portal',
+      managedIntro: "This agent's accounts are linked from Unitalk Portal.",
+      openPortal: 'Link accounts in Unitalk Portal',
       noNewAccount: (platform: string) =>
         `The code is no longer active and no new account appeared. If your ${platform} account isn't listed, get a new code and try again.`
     },
@@ -3610,7 +3610,7 @@ export const en: Translations = {
       '/resume': 'Resume a saved session',
       '/details': 'control transcript detail level',
       '/copy': 'copy selection or last assistant message',
-      '/quit': 'exit hermes',
+      '/quit': 'exit AI Collaborator',
       '/start': 'Acknowledge platform start pings without a reply',
       '/new': 'Start a new desktop chat',
       '/topic': 'Enable or inspect Telegram DM topic sessions',
@@ -3745,7 +3745,7 @@ export const en: Translations = {
     snippetsDesc: 'Pick a starter prompt to drop into the composer.',
     dropFiles: 'Drop files to attach',
     dropSession: 'Drop to link this chat',
-    messageHermes: 'Message Hermes',
+    messageHermes: 'Message AI Collaborator',
     portalPlaceholders: [
       agent => `Ask ${agent} anything`,
       agent => `Give ${agent} a task`,
@@ -3758,7 +3758,7 @@ export const en: Translations = {
     dictationStarted: 'Dictation started',
     dictationAdded: 'Dictation added to your message',
     dictationCanceled: 'Dictation canceled',
-    hermesWorking: 'Hermes is working',
+    hermesWorking: 'AI Collaborator is working',
     stopAnnouncement: 'Stopped',
     hermesListening: agent => `${agent} is listening…`,
     hermesTalking: agent => `${agent} is talking…`,
@@ -4207,21 +4207,21 @@ export const en: Translations = {
   onboarding: enOnboarding,
 
   freeTier: {
-    providerRowTitle: 'Nous · free tier',
-    providerRowPitch: 'Sign in with a Nous account to unlock more models and tools.',
+    providerRowTitle: 'Unitalk · free tier',
+    providerRowPitch: 'Sign in with a Unitalk account to unlock more models and tools.',
     readyTitle: 'Unitalk is ready.',
     readyCaption: 'Free · connectors included',
     begin: 'Begin',
-    signInInstead: 'Sign in with a Nous account instead',
+    signInInstead: 'Sign in with a Unitalk account instead',
     otherProviders: 'Other providers',
-    stripTitle: 'Free Nous inference and connectors are now available.',
-    stripBody: 'Open the model picker to try them, or sign in with a Nous account.',
+    stripTitle: 'Free Unitalk inference and connectors are now available.',
+    stripBody: 'Open the model picker to try them, or sign in with a Unitalk account.',
     openModelPicker: 'Open model picker',
     dismiss: 'Dismiss',
-    providerName: 'Nous',
-    statusLabel: model => `Nous · ${model}`,
+    providerName: 'Unitalk',
+    statusLabel: model => `Unitalk · ${model}`,
     signIn: 'Sign in',
-    signInHeading: 'Sign in with a Nous account to unlock more models and tools.',
+    signInHeading: 'Sign in with a Unitalk account to unlock more models and tools.',
     settingUp: 'Setting up free inference…',
     finishInBrowser: 'Finish in your browser',
     doNotShare: 'Do not share it.',
@@ -4241,37 +4241,37 @@ export const en: Translations = {
     tryAgain: 'Try again',
     didNotComplete: "Sign-in didn't finish",
     timedOutHeading: 'That sign-in link has expired',
-    timedOutBody: "Start again whenever you're ready. You're still on the free Nous service.",
+    timedOutBody: "Start again whenever you're ready. You're still on the free Unitalk service.",
     errorBody: "Sign-in didn't finish. Try again whenever you're ready.",
     busyHeading: 'Almost there',
     busyBody: wait =>
-      `Unitalk couldn't finish signing you in because the Nous service is busy. Try again in ${wait}. Your session is still here in the meantime.`,
+      `Unitalk couldn't finish signing you in because the Unitalk service is busy. Try again in ${wait}. Your session is still here in the meantime.`,
     unreachableBody:
-      "Unitalk couldn't reach the Nous service to finish signing you in. Check your internet connection and try again. Your session is still here.",
+      "Unitalk couldn't reach the Unitalk service to finish signing you in. Check your internet connection and try again. Your session is still here.",
     alreadySignedInHeading: 'Already signed in.',
-    alreadySignedInBody: 'This Unitalk is already signed in to a Nous account.',
+    alreadySignedInBody: 'This Unitalk is already signed in to a Unitalk account.',
     offer: {
       heading: 'Keep going with Unitalk',
-      body: "You're on the free allowance. If you keep using Unitalk, you'll start running into limits. Sign in with a free Nous account for a bigger allowance.",
+      body: "You're on the free allowance. If you keep using Unitalk, you'll start running into limits. Sign in with a free Unitalk account for a bigger allowance.",
       signIn: 'Sign in',
       notNow: 'Not now'
     },
     setupFailed: {
       gateClosed:
-        "This version of Unitalk can't start without a Nous account. Sign in or create one, it's free and only takes a minute.",
+        "This version of Unitalk can't start without a Unitalk account. Sign in or create one, it's free and only takes a minute.",
       paused:
         'Using Unitalk without signing in is paused for a moment. Unitalk will keep checking. Signing in is free and gets you going right now.',
       rateLimited: wait =>
         `Lots of people are getting started right now, so Unitalk will try again in ${wait}. Signing in is free and skips the wait.`,
       unreachable:
-        "Unitalk couldn't reach the Nous service. Check your internet connection, then tap Try again. Or connect another provider for now.",
-      serverError: 'The Nous service had a hiccup. Tap Try again in a moment, or connect another provider for now.',
+        "Unitalk couldn't reach the Unitalk service. Check your internet connection, then tap Try again. Or connect another provider for now.",
+      serverError: 'The Unitalk service had a hiccup. Tap Try again in a moment, or connect another provider for now.',
       powRequired:
-        "The Nous server asked for a proof of work, but that isn't implemented in your Agent yet. Sign in or create a free Nous account to continue.",
-      locked: "This session can't continue without signing in. Sign in or create a free Nous account to keep going.",
+        "The Unitalk server asked for a proof of work, but that isn't implemented in your Agent yet. Sign in or create a free Unitalk account to continue.",
+      locked: "This session can't continue without signing in. Sign in or create a free Unitalk account to keep going.",
       generic:
         "Unitalk couldn't set up free access without signing in. Signing in is free, or connect another provider.",
-      signInBelow: 'Signing in is free. Pick Nous below.',
+      signInBelow: 'Signing in is free. Pick Unitalk below.',
       tryAgain: 'Try again',
       retrying: 'Trying again…'
     }
@@ -4290,7 +4290,7 @@ export const en: Translations = {
     localDownloadsHeading: 'Local',
     noAuthenticatedProviders: 'No authenticated providers.',
     pro: 'Pro',
-    proNeedsSubscription: 'Pro models need a paid Nous subscription.',
+    proNeedsSubscription: 'Pro models need a paid Unitalk subscription.',
     free: 'Free',
     freeTier: 'Free tier',
     priceTitle: 'Input / Output price per million tokens',
@@ -4834,7 +4834,7 @@ export const en: Translations = {
       errorOpenHermesFolderFailed: 'Could not open the Unitalk folder',
       errorUpdateApiKey: 'Update API key',
       errorSignInAgain: provider => `Sign in to ${provider} again`,
-      errorSignInFreeTier: 'Sign in or sign up for Nous Portal',
+      errorSignInFreeTier: 'Sign in or sign up for Unitalk Portal',
       errorConnectProvider: 'Use a different provider',
       errorOauthExpired: provider => `Your ${provider} sign-in expired or was revoked. Sign in again to keep chatting.`,
       errorOpenLogs: 'Open logs',
@@ -5010,7 +5010,7 @@ export const en: Translations = {
     secretSendFailed: 'Could not send secret',
     sudoTitle: 'Administrator password',
     sudoDesc:
-      'Review the command before entering your sudo password. Hermes keeps it in memory and passes it to sudo, not to the model, for this command and any later sudo command in this session. The command output still goes to the model.',
+      'Review the command before entering your sudo password. AI Collaborator keeps it in memory and passes it to sudo, not to the model, for this command and any later sudo command in this session. The command output still goes to the model.',
     sudoCommandUnavailable:
       'This agent did not provide the command. Cancel if you cannot verify it in the conversation.',
     sudoInstallDesc:
@@ -5211,7 +5211,7 @@ export const en: Translations = {
     mainModel: 'The model new chats start with, backup models if it fails, and how hard it thinks.',
     behavior: 'How your agents talk to you and what they show in a chat.',
     projectsDiscovery:
-      'Where your agents work on this computer, and which folders Hermes checks for projects.'
+      'Where your agents work on this computer, and which folders AI Collaborator checks for projects.'
   },
 
   errors: {

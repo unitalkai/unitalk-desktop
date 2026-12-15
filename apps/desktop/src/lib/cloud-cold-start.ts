@@ -12,7 +12,9 @@ import { isTimeoutError } from '@/lib/with-timeout'
  */
 const COLD_START_MARKERS = [
   'Timed out connecting to Hermes backend',
+  'Timed out connecting to AI Collaborator backend',
   'Timed out reconnecting to Hermes backend',
+  'Timed out reconnecting to AI Collaborator backend',
   'Timed out re-minting the gateway WebSocket URL',
   'the connection timed out or the host could not be resolved',
   'while refreshing its WebSocket ticket. Try reconnecting.'
@@ -39,8 +41,8 @@ export function isCloudColdStart(error: unknown): boolean {
  * hiccup. An allowlist, so a new waiting state can never read as broken.
  */
 const REAL_FAILURES = [
-  /This Hermes Cloud machine is [a-z]+\. Start it in Hermes Cloud, then try again\./,
-  /You no longer have access to this Hermes Cloud agent\.[^\n]*/
+  /This (?:Hermes|AI Collaborator) Cloud machine is [a-z]+\. Start it in (?:Hermes|AI Collaborator) Cloud, then try again\./,
+  /You no longer have access to this (?:Hermes|AI Collaborator) Cloud agent\.[^\n]*/
 ] as const
 
 export function cloudRealFailureReason(error: unknown): null | string {

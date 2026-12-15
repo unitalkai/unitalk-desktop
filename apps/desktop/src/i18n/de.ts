@@ -157,7 +157,7 @@ export const deOverrides = {
       showAllMatches: 'Alle Treffer anzeigen',
       segmentNoMatch: (segment: string) => `Kein Treffer in ${segment}, daher werden alle Treffer angezeigt.`,
       freeTierNote: 'Verbindungen bleiben auf diesem Computer, bis Sie sich anmelden.',
-      signInLine: 'Melden Sie sich bei Nous an, um verwaltete Apps zu nutzen.',
+      signInLine: 'Melden Sie sich bei Unitalk an, um verwaltete Apps zu nutzen.',
       signIn: 'Anmelden',
       managedUnavailable: 'Verwaltete Apps sind für dieses Konto noch nicht verfügbar.',
       writeFailed: 'Diese Änderung wurde nicht gespeichert.',
@@ -165,7 +165,7 @@ export const deOverrides = {
       disconnectNoAccount:
         'Unitalk hat hier kein Konto zum Trennen. Aktualisieren Sie die Seite und versuchen Sie es erneut.',
       disconnectRefused:
-        'Nous kann diese Anmeldung gerade nicht entfernen. Schalten Sie die App stattdessen mit dem Schalter aus oder versuchen Sie es später erneut.'
+        'Unitalk kann diese Anmeldung gerade nicht entfernen. Schalten Sie die App stattdessen mit dem Schalter aus oder versuchen Sie es später erneut.'
     },
     add: {
       action: 'Eigenen hinzufügen',
@@ -211,7 +211,7 @@ export const deOverrides = {
       appSwitch: (name: string) => `Unitalk darf ${name} verwenden`,
       providedByPlugin: (plugin: string) => `Bereitgestellt vom Plugin ${plugin}`,
       openPlugins: 'Tab „Plugins“ öffnen',
-      nousLine: 'Nous-Apps folgen Ihrem Konto, nicht dem Profil.',
+      nousLine: 'Unitalk-Apps folgen Ihrem Konto, nicht dem Profil.',
       rulesReadOnly: 'Die Regeln können gerade nicht geändert werden.',
       rulesAppOff: (name: string) => `Schalten Sie ${name} ein, um die Tools zu ändern.`,
       rulesSignIn: 'Melden Sie sich an, um festzulegen, was Unitalk hier darf.',
@@ -268,7 +268,7 @@ export const deOverrides = {
       remove: 'Entfernen',
       offTitle: (name: string) => `${name} ist aus.`,
       offBody: 'Schalten Sie ihn mit dem Schalter oben ein, um seine Tools zu laden.',
-      signedOutTitle: 'Melden Sie sich bei Nous an, um die Tool-Liste zu laden.',
+      signedOutTitle: 'Melden Sie sich bei Unitalk an, um die Tool-Liste zu laden.',
       signedOutBody: 'Ihre Server auf diesem Computer sind nicht betroffen.',
       conflictTitle: 'Jemand hat diese Regel geändert, während Sie sie bearbeitet haben.',
       conflictBody: (theyOff: number, theyOn: number) => {
@@ -477,7 +477,7 @@ export const deOverrides = {
     },
     configIssues: {
       title: 'Probleme in config.yaml',
-      message: (count: number) => `Hermes hat ${count} ${count === 1 ? 'Problem' : 'Probleme'} in config.yaml gefunden. Diese Einstellungen werden bis zur Korrektur eventuell ignoriert.`
+      message: (count: number) => `AI Collaborator hat ${count} ${count === 1 ? 'Problem' : 'Probleme'} in config.yaml gefunden. Diese Einstellungen werden bis zur Korrektur eventuell ignoriert.`
     },
     errors: {
       elevenLabsNeedsKey: 'ElevenLabs-STT braucht ELEVENLABS_API_KEY.',
@@ -562,9 +562,9 @@ export const deOverrides = {
   },
   ...deNotices,
   sendDiagnostics: {
-    title: 'Diagnosedaten an Nous senden',
+    title: 'Diagnosedaten an Unitalk senden',
     privacyNotice:
-      'Damit laden Sie ein Debug-Paket in den internen Nous-Speicher hoch (kein öffentliches Paste). Es enthält Systeminfos (Betriebssystem, Versionen, Provider, welche API-Keys konfiguriert sind – niemals die Keys selbst) sowie vollständige Agent-, Gateway- und Desktop-Logs (bis zu 512 KB je Datei), die sehr wahrscheinlich Gesprächsinhalte, Tool-Ausgaben und Dateipfade enthalten. Geheimnisse werden vor dem Upload geschwärzt. Das Paket ist nur für Nous-Mitarbeitende und freigeschaltete Discord-Moderatoren einsehbar und wird nach 14 Tagen automatisch gelöscht.',
+      'Damit laden Sie ein Debug-Paket in den internen Unitalk-Speicher hoch (kein öffentliches Paste). Es enthält Systeminfos (Betriebssystem, Versionen, Provider, welche API-Keys konfiguriert sind – niemals die Keys selbst) sowie vollständige Agent-, Gateway- und Desktop-Logs (bis zu 512 KB je Datei), die sehr wahrscheinlich Gesprächsinhalte, Tool-Ausgaben und Dateipfade enthalten. Geheimnisse werden vor dem Upload geschwärzt. Das Paket ist nur für Unitalk-Mitarbeitende und freigeschaltete Discord-Moderatoren einsehbar und wird nach 14 Tagen automatisch gelöscht.',
     upload: 'Hochladen',
     uploading: 'Wird hochgeladen…',
     cancel: 'Abbrechen',
@@ -580,7 +580,7 @@ export const deOverrides = {
     handoffLead: 'Diskussion hier fortsetzen:',
     links: {
       github: 'GitHub Issues',
-      portal: 'Nous-Portal-Support',
+      portal: 'Unitalk-Portal-Support',
       discord: 'Discord'
     }
   },
@@ -930,7 +930,7 @@ export const deOverrides = {
           `${name} ist installiert, benötigt aber einen Schlüssel, um zu funktionieren: ${vars}. Fügen Sie ihn jetzt hinzu, sonst schlagen die Tools des Plugins fehl.`,
         verified: 'Verifiziert',
         unverified: 'Nicht verifiziert',
-        reviewedByNous: 'Von Nous geprüft.',
+        reviewedByNous: 'Von Unitalk geprüft.',
         installsAndEnables: profile => `Wird für ${profile} installiert und sofort eingeschaltet.`,
         installsOnly: profile => `Wird für ${profile} installiert.`,
         advanced: 'Erweitert',
@@ -1012,7 +1012,7 @@ export const deOverrides = {
       updated: 'Gespeicherter Eintrag aktualisiert',
       keepSecretPlaceholder: 'Leer lassen zum Beibehalten',
       editUnsupported:
-        'Diese Hermes-Version kann gespeicherte Einträge noch nicht bearbeiten. Aktualisieren Sie Hermes oder löschen Sie den Eintrag und fügen Sie ihn neu hinzu.',
+        'Diese AI Collaborator-Version kann gespeicherte Einträge noch nicht bearbeiten. Aktualisieren Sie AI Collaborator oder löschen Sie den Eintrag und fügen Sie ihn neu hinzu.',
       otpField: 'Authentifizierungsschlüssel',
       otpPlaceholder: 'Base32-Geheimnis oder otpauth://-Link',
       otpHint:
@@ -1616,7 +1616,7 @@ export const deOverrides = {
       updates: 'Updates',
       channel: deUpdateChannel,
       prestageTitle: 'Updates im Hintergrund vorbereiten',
-      prestageDesc: 'App-Updates herunterladen und vorbereiten, während Hermes läuft, damit der Neustart nur Sekunden dauert.',
+      prestageDesc: 'App-Updates herunterladen und vorbereiten, während AI Collaborator läuft, damit der Neustart nur Sekunden dauert.',
       prestageFailed: 'Hintergrund-Update-Einstellung konnte nicht gespeichert werden'
     },
     config: {
@@ -1950,7 +1950,7 @@ export const deOverrides = {
       empty: 'In dieser Kategorie ist noch nichts konfiguriert.',
       customTitle: 'Eigene Schlüssel',
       customHint:
-        'Umgebungsvariablen in der .env, die Hermes nicht selbst definiert. Nutze sie für Skills, Skripte, MCP-Server oder eigene Tools.',
+        'Umgebungsvariablen in der .env, die AI Collaborator nicht selbst definiert. Nutze sie für Skills, Skripte, MCP-Server oder eigene Tools.',
       addCustomKey: 'Eigenen Schlüssel hinzufügen',
       customKeyName: 'Variablenname',
       customKeyNamePlaceholder: 'z. B. MY_SERVICE_API_KEY',
@@ -2052,13 +2052,13 @@ export const deOverrides = {
       usageLabel: (label: string) => `${label}-Nutzung`,
   freeTier: {
         signIn: 'Anmelden',
-        title: 'Sie nutzen den kostenlosen Nous-Tarif',
-        message: 'Melden Sie sich mit einem Nous-Konto an, um weitere Modelle und Tools freizuschalten.',
+        title: 'Sie nutzen den kostenlosen Unitalk-Tarif',
+        message: 'Melden Sie sich mit einem Unitalk-Konto an, um weitere Modelle und Tools freizuschalten.',
         caption:
           'Läuft mit nous/welcome, Konnektoren inklusive. Nach der Anmeldung bleiben Ihre Konnektoren erhalten, und Sie erhalten die kontopflichtigen Tools sowie alle weiteren Modelle.',
-        name: 'Nous · kostenloser Tarif',
+        name: 'Unitalk · kostenloser Tarif',
         footnote:
-          'Der kostenlose Tarif hat kein Guthaben und nichts zu bezahlen. Zahlung und Nutzung werden angezeigt, sobald Sie sich mit einem Nous-Konto anmelden.',
+          'Der kostenlose Tarif hat kein Guthaben und nichts zu bezahlen. Zahlung und Nutzung werden angezeigt, sobald Sie sich mit einem Unitalk-Konto anmelden.',
         plan: 'Kostenloser Tarif',
         model: 'Modell',
         connectors: 'Konnektoren',
@@ -2177,8 +2177,8 @@ export const deOverrides = {
       state: {
         notice: {
           loggedOut: {
-            title: 'Nous-Konto verbinden',
-            message: 'Melden Sie sich mit Ihrem Nous-Konto an, um hier Guthaben, Tarif und Nutzung zu sehen.',
+            title: 'Unitalk-Konto verbinden',
+            message: 'Melden Sie sich mit Ihrem Unitalk-Konto an, um hier Guthaben, Tarif und Nutzung zu sehen.',
             action: 'Anmelden'
           },
           openPortal: 'Portal öffnen ↗',
@@ -2382,7 +2382,7 @@ export const deOverrides = {
       signOutLocal: 'Auf diesem Gerät abmelden',
       disconnectAccount: 'Konto trennen',
       signOutConfirm: 'Andere mit diesem Konto angemeldete Geräte bleiben verbunden.',
-      disconnectConfirm: 'Dadurch wird der Zugriff von Hermes beim Anbieter widerrufen und die Anmeldedaten auf diesem Gerät werden entfernt.',
+      disconnectConfirm: 'Dadurch wird der Zugriff von AI Collaborator beim Anbieter widerrufen und die Anmeldedaten auf diesem Gerät werden entfernt.',
       failedRemove: provider => `${provider} konnte nicht entfernt werden`,
       noProviderKeys: 'Keine Provider-API-Keys verfügbar.',
       searchKeys: 'Provider suchen…',
@@ -2457,14 +2457,14 @@ export const deOverrides = {
       activeBackend: 'Aktiv',
       activeBackendHint: 'Das ist Ihr aktives Backend',
       useBackend: 'Dieses Backend verwenden',
-      nousIncluded: 'In einem Nous-Abo enthalten – melden Sie sich im Nous Portal an, um es zu aktivieren.',
-      nousAuthNeededTitle: 'Im Nous Portal anmelden',
+      nousIncluded: 'In einem Unitalk-Abo enthalten – melden Sie sich im Unitalk Portal an, um es zu aktivieren.',
+      nousAuthNeededTitle: 'Im Unitalk Portal anmelden',
       nousAuthNeededMessage: provider =>
-        `${provider} ist gespeichert, wird aber erst aktiviert, wenn Sie sich im Nous Portal anmelden.`,
+        `${provider} ist gespeichert, wird aber erst aktiviert, wenn Sie sich im Unitalk Portal anmelden.`,
       nousAuthSignIn: 'Anmelden',
-      nousAuthDoneTitle: 'Nous Portal verbunden',
+      nousAuthDoneTitle: 'Unitalk Portal verbunden',
       nousAuthDoneMessage: 'Ihre Abo-Backends sind jetzt aktiv.',
-      nousAuthFailed: 'Die Nous-Portal-Anmeldung wurde nicht abgeschlossen',
+      nousAuthFailed: 'Die Unitalk-Portal-Anmeldung wurde nicht abgeschlossen',
       nousAuthFailedMessage: 'Versuchen Sie es erneut.',
       nousAuthTryAgain: 'Erneut versuchen',
       noApiKeyRequired: 'Kein API-Key erforderlich.',
@@ -2530,9 +2530,9 @@ export const deOverrides = {
       },
       browserRealProfile: {
         unavailable:
-          'Nicht verfügbar: Auf dem Rechner, auf dem Hermes läuft, ist weder Chrome, Edge, Brave noch Chromium als Standardbrowser eingestellt, daher gibt es kein Profil zum Kopieren. Cloud-Agenten haben nie eines.',
+          'Nicht verfügbar: Auf dem Rechner, auf dem AI Collaborator läuft, ist weder Chrome, Edge, Brave noch Chromium als Standardbrowser eingestellt, daher gibt es kein Profil zum Kopieren. Cloud-Agenten haben nie eines.',
         unavailableNoProfile:
-          'Noch nicht verfügbar: Der Standardbrowser auf dem Rechner, auf dem Hermes läuft, wurde noch nie geöffnet und hat daher kein Profil zum Kopieren. Öffnen Sie ihn einmal, um eines anzulegen, und kommen Sie dann zurück.',
+          'Noch nicht verfügbar: Der Standardbrowser auf dem Rechner, auf dem AI Collaborator läuft, wurde noch nie geöffnet und hat daher kein Profil zum Kopieren. Öffnen Sie ihn einmal, um eines anzulegen, und kommen Sie dann zurück.',
         label: 'Mein echtes Browser-Profil verwenden',
         description:
           'Kopiert die Anmeldungen und Cookies Ihres Standardbrowsers in einen verwalteten Schnappschuss, mit dem der Agent browst, und meldet auch den In-App-Browser damit an. Ihr Live-Profil wird nie direkt geöffnet. Gilt für neue Sessions.',
@@ -2564,11 +2564,11 @@ export const deOverrides = {
   },
   skills: {
     inventoryScopeHint:
-      'Installationen gelten für den ausgewählten Agenten und Rechner. Agentenspezifische Tool-Aktivierung und Anpassungen finden Sie in den Agenten-Einstellungen. Gehostete Connector-Konten werden von Agenten geteilt, die dasselbe Nous-Konto verwenden.',
+      'Installationen gelten für den ausgewählten Agenten und Rechner. Agentenspezifische Tool-Aktivierung und Anpassungen finden Sie in den Agenten-Einstellungen. Gehostete Connector-Konten werden von Agenten geteilt, die dasselbe Unitalk-Konto verwenden.',
     agentScopeHint:
       'Änderungen gelten nur für diesen Agenten. Bestehende Unterhaltungen behalten ihre aktuellen Tools.',
     toolSecretsHint:
-      'API-Schlüssel, Endpunkte und Anbieter, die dieser Agent nutzt. Anbieter-Anmeldungen können zwischen Agenten geteilt werden; gehostete Connector-Konten werden von Agenten geteilt, die dasselbe Nous-Konto verwenden.',
+      'API-Schlüssel, Endpunkte und Anbieter, die dieser Agent nutzt. Anbieter-Anmeldungen können zwischen Agenten geteilt werden; gehostete Connector-Konten werden von Agenten geteilt, die dasselbe Unitalk-Konto verwenden.',
     openAgentSettings: 'Profileinstellungen',
     openToolLibrary: 'Tool-Bibliothek durchsuchen',
     remotePluginHint:
@@ -2663,12 +2663,12 @@ export const deOverrides = {
       loadFailed: 'Agent-Plugins konnten nicht geladen werden',
       toggleFailed: name => `${name} konnte nicht umgeschaltet werden`,
       restartRequired: 'Neustart erforderlich',
-      restartRequiredTip: 'Starten Sie Hermes neu, damit dieses Plugin wirksam wird.',
-      restartRequiredToast: (name: string) => `${name} ist aktiviert. Starten Sie Hermes neu, damit es wirksam wird.`,
+      restartRequiredTip: 'Starten Sie AI Collaborator neu, damit dieses Plugin wirksam wird.',
+      restartRequiredToast: (name: string) => `${name} ist aktiviert. Starten Sie AI Collaborator neu, damit es wirksam wird.`,
       restartRequiredBanner: (count: number, names: string) =>
         count === 1
-          ? `${names} erfordert einen Neustart von Hermes, um wirksam zu werden.`
-          : `${count} Plugins erfordern einen Neustart von Hermes, um wirksam zu werden: ${names}.`,
+          ? `${names} erfordert einen Neustart von AI Collaborator, um wirksam zu werden.`
+          : `${count} Plugins erfordern einen Neustart von AI Collaborator, um wirksam zu werden: ${names}.`,
       toolsetOn: (name: string, profile: string) => `${name}-Agent-Tools für ${profile} aktiviert`,
       toolsetOff: (name: string, profile: string) => `${name}-Agent-Tools für ${profile} deaktiviert`,
       toolsetToggleFailed: (name: string) =>
@@ -3043,7 +3043,7 @@ export const deOverrides = {
         'Eine Zusammenfassung hochladen (Versionen, Konfigurationsschlüssel, Fehlerzähler; kein Logtext), teilbaren Link erhalten (wird nach 6h automatisch gelöscht)',
       debugShareConfirm: 'Debug-Bericht in ein öffentliches Paste hochladen?',
       debugShareConfirmDesc:
-        'Lädt eine Zusammenfassung zu einem öffentlichen Paste-Dienst hoch: Hermes-, Python- und OS-Versionen, Namen verbundener Plattformen und Toolsets, Konfigurationsschlüssel (ohne Werte) und Warnungs-/Fehlerzähler. Sie enthält keine Logzeilen und keinen Nachrichtentext. Pastes werden nach 6 Stunden automatisch gelöscht; ist paste.rs nicht erreichbar, bleiben sie beim Ausweichdienst dpaste.com 1 Tag öffentlich und lassen sich nicht vorzeitig löschen.',
+        'Lädt eine Zusammenfassung zu einem öffentlichen Paste-Dienst hoch: AI Collaborator-, Python- und OS-Versionen, Namen verbundener Plattformen und Toolsets, Konfigurationsschlüssel (ohne Werte) und Warnungs-/Fehlerzähler. Sie enthält keine Logzeilen und keinen Nachrichtentext. Pastes werden nach 6 Stunden automatisch gelöscht; ist paste.rs nicht erreichbar, bleiben sie beim Ausweichdienst dpaste.com 1 Tag öffentlich und lassen sich nicht vorzeitig löschen.',
       debugShareRunning: 'Debug-Bericht wird hochgeladen...',
       debugShareLinks: 'Freigabelinks',
       debugShareFailed: 'Debug-Freigabe fehlgeschlagen',
@@ -3093,14 +3093,14 @@ export const deOverrides = {
       sectionTitle: 'Zum Installieren verfügbar',
       badges: { official: 'Offiziell', verified: 'Geprüft' },
       notInstalled: 'Nicht installiert',
-      intro: (name: string) => `${name} ist ein Plugin aus dem Hermes-Katalog. Die Installation aktiviert es, danach kannst du hier die Zugangsdaten eingeben.`,
+      intro: (name: string) => `${name} ist ein Plugin aus dem AI Collaborator-Katalog. Die Installation aktiviert es, danach kannst du hier die Zugangsdaten eingeben.`,
       disclosure: 'Offenlegung:',
       install: 'Installieren',
       installing: 'Wird installiert…',
       installed: (name: string) => `${name} installiert`,
       installedDetail: 'Gib die Zugangsdaten ein, um es zu verbinden.',
       installFailed: (name: string) => `${name} konnte nicht installiert werden`,
-      lazyOff: 'Automatische Plugin-Installationen sind aus (security.allow_lazy_installs), daher installiert Hermes es nicht von hier.',
+      lazyOff: 'Automatische Plugin-Installationen sind aus (security.allow_lazy_installs), daher installiert AI Collaborator es nicht von hier.',
       runCommand: 'Im Terminal installieren:',
     },
     search: 'Messaging durchsuchen...',
@@ -3206,7 +3206,7 @@ export const deOverrides = {
       unlinkFailed: 'Konto konnte nicht getrennt werden',
       unlinkConfirmTitle: 'Dieses Konto trennen?',
       unlinkConfirmDesc: (account, platform) =>
-        `${account} kann Hermes auf ${platform} erst wieder schreiben, nachdem es erneut verknüpft wurde.`,
+        `${account} kann AI Collaborator auf ${platform} erst wieder schreiben, nachdem es erneut verknüpft wurde.`,
       stepOpen: (platform: string) => `1. Scanne den Code mit dem Handy oder öffne den Bot in ${platform}.`,
       stepSend: '2. Sende dem Bot diese Nachricht von dem Konto, das du verknüpfen willst:',
       open: (platform: string) => `${platform} öffnen`,
@@ -3221,8 +3221,8 @@ export const deOverrides = {
       qrAlt: (platform: string) => `QR-Code für den gemeinsamen ${platform}-Bot`,
       managed: 'Von Team Gateway verwaltet',
       managedNote: (platform: string) => `Team Gateway übernimmt auf dieser Instanz das Messaging, daher schaltet das Gateway die direkte ${platform}-Verbindung bei jedem Start ab. Um sie parallel zum Relay zu betreiben, setze GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true in der Umgebung des Gateways (eine direkte Verbindung verhindert das Herunterskalieren auf null und kann Nachrichten doppelt zustellen).`,
-      managedIntro: 'Die Konten dieses Agenten werden im Nous Portal verknüpft.',
-      openPortal: 'Konten im Nous Portal verknüpfen',
+      managedIntro: 'Die Konten dieses Agenten werden im Unitalk Portal verknüpft.',
+      openPortal: 'Konten im Unitalk Portal verknüpfen',
       noNewAccount: (platform: string) =>
         `Der Code ist nicht mehr aktiv und es ist kein neues Konto erschienen. Falls dein ${platform}-Konto nicht aufgeführt ist, hol dir einen neuen Code und versuche es erneut.`
     },
@@ -4077,7 +4077,7 @@ export const deOverrides = {
       '/resume': 'Gespeicherte Session fortsetzen',
       '/details': 'Transkript-Detailgrad steuern',
       '/copy': 'Auswahl oder letzte Assistenten-Nachricht kopieren',
-      '/quit': 'hermes beenden',
+      '/quit': 'AI Collaborator beenden',
       '/start': 'Start-Pings der Plattform ohne Antwort bestätigen',
       '/new': 'Neuen Desktop-Chat starten',
       '/topic': 'Telegram-DM-Themen-Sessions aktivieren oder prüfen',
@@ -4649,24 +4649,24 @@ export const deOverrides = {
     mainModel: 'Das Modell, mit dem neue Chats starten, und wie gründlich es nachdenkt.',
     behavior: 'Wie deine Agenten mit dir sprechen und was sie in einem Chat anzeigen.',
     projectsDiscovery:
-      'Wo deine Agenten auf diesem Computer arbeiten und welche Ordner Hermes nach Projekten durchsucht.'
+      'Wo deine Agenten auf diesem Computer arbeiten und welche Ordner AI Collaborator nach Projekten durchsucht.'
   },
   freeTier: {
-    providerRowTitle: 'Nous · Gratis-Tarif',
-    providerRowPitch: 'Melden Sie sich mit einem Nous-Konto an, um mehr Modelle und Tools freizuschalten.',
+    providerRowTitle: 'Unitalk · Gratis-Tarif',
+    providerRowPitch: 'Melden Sie sich mit einem Unitalk-Konto an, um mehr Modelle und Tools freizuschalten.',
     readyTitle: 'Unitalk ist bereit.',
     readyCaption: 'Kostenlos · Verbindungen inklusive',
     begin: 'Loslegen',
-    signInInstead: 'Stattdessen mit einem Nous-Konto anmelden',
+    signInInstead: 'Stattdessen mit einem Unitalk-Konto anmelden',
     otherProviders: 'Andere Anbieter',
-    stripTitle: 'Kostenlose Nous-Inferenz und Verbindungen sind jetzt verfügbar.',
-    stripBody: 'Öffnen Sie die Modellauswahl, um sie auszuprobieren, oder melden Sie sich mit einem Nous-Konto an.',
+    stripTitle: 'Kostenlose Unitalk-Inferenz und Verbindungen sind jetzt verfügbar.',
+    stripBody: 'Öffnen Sie die Modellauswahl, um sie auszuprobieren, oder melden Sie sich mit einem Unitalk-Konto an.',
     openModelPicker: 'Modellauswahl öffnen',
     dismiss: 'Ausblenden',
-    providerName: 'Nous',
-    statusLabel: model => `Nous · ${model}`,
+    providerName: 'Unitalk',
+    statusLabel: model => `Unitalk · ${model}`,
     signIn: 'Anmelden',
-    signInHeading: 'Melden Sie sich mit einem Nous-Konto an, um mehr Modelle und Tools freizuschalten.',
+    signInHeading: 'Melden Sie sich mit einem Unitalk-Konto an, um mehr Modelle und Tools freizuschalten.',
     settingUp: 'Kostenlose Inferenz wird eingerichtet…',
     finishInBrowser: 'Im Browser abschließen',
     doNotShare: 'Diesen Code nicht weitergeben.',
@@ -4690,35 +4690,35 @@ export const deOverrides = {
     errorBody: 'Die Anmeldung wurde nicht abgeschlossen; starten Sie sie erneut.',
     busyHeading: 'Fast geschafft',
     busyBody: wait =>
-      `Unitalk konnte Ihre Anmeldung nicht abschließen, weil der Nous-Dienst ausgelastet ist. Versuchen Sie es in ${wait} erneut. Ihre Session bleibt so lange erhalten.`,
+      `Unitalk konnte Ihre Anmeldung nicht abschließen, weil der Unitalk-Dienst ausgelastet ist. Versuchen Sie es in ${wait} erneut. Ihre Session bleibt so lange erhalten.`,
     unreachableBody:
-      'Unitalk konnte den Nous-Dienst nicht erreichen, um Ihre Anmeldung abzuschließen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Ihre Session bleibt erhalten.',
+      'Unitalk konnte den Unitalk-Dienst nicht erreichen, um Ihre Anmeldung abzuschließen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Ihre Session bleibt erhalten.',
     alreadySignedInHeading: 'Bereits angemeldet.',
-    alreadySignedInBody: 'Dieses Unitalk ist bereits mit einem Nous-Konto angemeldet.',
+    alreadySignedInBody: 'Dieses Unitalk ist bereits mit einem Unitalk-Konto angemeldet.',
     offer: {
       heading: 'Mit Unitalk weitermachen',
-      body: 'Sie nutzen das kostenlose Kontingent. Wenn Sie Unitalk weiter verwenden, stoßen Sie bald an Grenzen. Melden Sie sich mit einem kostenlosen Nous-Konto an, um ein größeres Kontingent zu erhalten.',
+      body: 'Sie nutzen das kostenlose Kontingent. Wenn Sie Unitalk weiter verwenden, stoßen Sie bald an Grenzen. Melden Sie sich mit einem kostenlosen Unitalk-Konto an, um ein größeres Kontingent zu erhalten.',
       signIn: 'Anmelden',
       notNow: 'Nicht jetzt'
     },
     setupFailed: {
       gateClosed:
-        'Diese Unitalk-Version kann ohne Nous-Konto nicht starten. Melden Sie sich an oder legen Sie eines an – kostenlos und in einer Minute erledigt.',
+        'Diese Unitalk-Version kann ohne Unitalk-Konto nicht starten. Melden Sie sich an oder legen Sie eines an – kostenlos und in einer Minute erledigt.',
       paused:
         'Chatten ohne Anmeldung ist vorübergehend pausiert. Unitalk prüft weiter. Die Anmeldung ist kostenlos, und Sie können sofort weitermachen.',
       rateLimited: wait =>
         `Gerade starten sehr viele Leute, deshalb versucht Unitalk es in ${wait} erneut. Die Anmeldung ist kostenlos und überspringt das Warten.`,
       unreachable:
-        'Unitalk konnte den Nous-Dienst nicht erreichen. Prüfen Sie Ihre Internetverbindung und tippen Sie dann auf „Erneut versuchen“. Oder verbinden Sie vorerst einen anderen Anbieter.',
+        'Unitalk konnte den Unitalk-Dienst nicht erreichen. Prüfen Sie Ihre Internetverbindung und tippen Sie dann auf „Erneut versuchen“. Oder verbinden Sie vorerst einen anderen Anbieter.',
       serverError:
-        'Beim Nous-Dienst ist ein Fehler aufgetreten. Tippen Sie gleich auf „Erneut versuchen“ oder verbinden Sie vorerst einen anderen Anbieter.',
+        'Beim Unitalk-Dienst ist ein Fehler aufgetreten. Tippen Sie gleich auf „Erneut versuchen“ oder verbinden Sie vorerst einen anderen Anbieter.',
       powRequired:
-        'Der Nous-Server verlangt einen Proof of Work, den Ihr Agent noch nicht unterstützt. Melden Sie sich an oder legen Sie ein kostenloses Nous-Konto an, um fortzufahren.',
+        'Der Unitalk-Server verlangt einen Proof of Work, den Ihr Agent noch nicht unterstützt. Melden Sie sich an oder legen Sie ein kostenloses Unitalk-Konto an, um fortzufahren.',
       locked:
-        'Diese Session kann ohne Anmeldung nicht fortgesetzt werden. Melden Sie sich an oder legen Sie ein kostenloses Nous-Konto an, um weiterzumachen.',
+        'Diese Session kann ohne Anmeldung nicht fortgesetzt werden. Melden Sie sich an oder legen Sie ein kostenloses Unitalk-Konto an, um weiterzumachen.',
       generic:
         'Unitalk konnte den kostenlosen Zugang ohne Anmeldung nicht einrichten. Die Anmeldung ist kostenlos — oder verbinden Sie einen anderen Anbieter.',
-      signInBelow: 'Die Anmeldung ist kostenlos. Wählen Sie unten Nous.',
+      signInBelow: 'Die Anmeldung ist kostenlos. Wählen Sie unten Unitalk.',
       tryAgain: 'Erneut versuchen',
       retrying: 'Wird erneut versucht…'
     }
@@ -4736,7 +4736,7 @@ export const deOverrides = {
     localDownloadsHeading: 'Lokal',
     noAuthenticatedProviders: 'Keine authentifizierten Anbieter.',
     pro: 'Pro',
-    proNeedsSubscription: 'Pro-Modelle benötigen ein bezahltes Nous-Abo.',
+    proNeedsSubscription: 'Pro-Modelle benötigen ein bezahltes Unitalk-Abo.',
     free: 'Kostenlos',
     freeTier: 'Kostenlose Stufe',
     priceTitle: 'Eingabe-/Ausgabepreis pro Million Tokens',
@@ -5337,11 +5337,11 @@ export const deOverrides = {
         },
         free_tier_disabled: {
           title: 'Anmelden, um weiterzuchatten',
-          body: 'Melden Sie sich mit einem Nous-Konto an, um weiterzuschreiben – es ist kostenlos.'
+          body: 'Melden Sie sich mit einem Unitalk-Konto an, um weiterzuschreiben – es ist kostenlos.'
         },
         free_tier_rate_limited: {
           title: 'Kostenloses Kontingent aufgebraucht',
-          body: 'Melden Sie sich bei Nous Portal an oder registrieren Sie sich, um weiterzumachen, oder verbinden Sie einen anderen Anbieter.'
+          body: 'Melden Sie sich bei Unitalk Portal an oder registrieren Sie sich, um weiterzumachen, oder verbinden Sie einen anderen Anbieter.'
         },
         free_tier_at_capacity: {
           title: 'Kostenloser Zugang ist ausgelastet',
@@ -5349,11 +5349,11 @@ export const deOverrides = {
         },
         free_tier_model_not_free: {
           title: 'Dieses Modell erfordert Anmeldung',
-          body: 'Unitalk verwendet vorerst das kostenlose Modell. Melden Sie sich mit einem Nous-Konto an, um mehr Modelle zu nutzen – es ist kostenlos.'
+          body: 'Unitalk verwendet vorerst das kostenlose Modell. Melden Sie sich mit einem Unitalk-Konto an, um mehr Modelle zu nutzen – es ist kostenlos.'
         },
         free_tier_route: {
           title: 'Kostenloses Modell nicht erreichbar',
-          body: 'Melden Sie sich mit einem Nous-Konto an – es ist kostenlos – oder prüfen Sie die Einstellung NOUS_INFERENCE_BASE_URL.'
+          body: 'Melden Sie sich mit einem Unitalk-Konto an – es ist kostenlos – oder prüfen Sie die Einstellung NOUS_INFERENCE_BASE_URL.'
         },
         free_tier_outage: {
           title: 'Kostenloses Modell hat Probleme',
@@ -5361,7 +5361,7 @@ export const deOverrides = {
         },
         free_tier_refused: {
           title: 'Anmelden, um weiterzuchatten',
-          body: 'Eine Anmeldung mit einem Nous-Konto ist kostenlos.'
+          body: 'Eine Anmeldung mit einem Unitalk-Konto ist kostenlos.'
         },
         usage_window: {
           title: 'Enthaltene Nutzung aufgebraucht',
@@ -5413,7 +5413,7 @@ export const deOverrides = {
       errorOpenHermesFolderFailed: 'Der Unitalk-Ordner konnte nicht geöffnet werden',
       errorUpdateApiKey: 'API-Key aktualisieren',
       errorSignInAgain: provider => `Erneut bei ${provider} anmelden`,
-      errorSignInFreeTier: 'Bei Nous Portal anmelden oder registrieren',
+      errorSignInFreeTier: 'Bei Unitalk Portal anmelden oder registrieren',
       errorOauthExpired: provider =>
         `Ihre Anmeldung bei ${provider} ist abgelaufen oder wurde widerrufen. Melden Sie sich erneut an, um weiterzuchatten.`,
       errorOpenLogs: 'Logs öffnen',

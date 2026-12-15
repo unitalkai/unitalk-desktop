@@ -47,7 +47,7 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
   en: {
     description: {
       firstVisit:
-        'How Hermes works for you, across every agent. Settings for a single agent live on that agent’s page.',
+        'How AI Collaborator works for you, across every agent. Settings for a single agent live on that agent’s page.',
       dismissed:
         'These settings apply to all your agents. Each agent has its own settings for the model it uses and the providers it connects to.'
     },
@@ -69,11 +69,11 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
       },
       look: {
         title: 'Look and feel',
-        description: 'How Hermes looks, and how it gets your attention.'
+        description: 'How AI Collaborator looks, and how it gets your attention.'
       },
       computers: {
         title: 'Your computers',
-        description: 'Where your agents run, and whether Hermes is running well there.'
+        description: 'Where your agents run, and whether AI Collaborator is running well there.'
       },
       help: {
         title: 'Help and advanced',
@@ -82,25 +82,25 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Models & fallbacks',
     rows: {
-      billing: 'Your Nous account, plan and billing',
+      billing: 'Your Unitalk account, plan and billing',
       usage: 'How much AI you have used, by model and by agent',
       sessions: 'Archiving old chats, and where new chats start',
       models: 'Main model, fallback chain, subagent delegation, and auxiliary models',
       providers: 'Manage the accounts and API keys the active agent uses to access AI models.',
       appearance: 'Light or dark, text size, language and background',
-      notifications: 'Alerts when Hermes needs you, and its sounds',
+      notifications: 'Alerts when AI Collaborator needs you, and its sounds',
       keybinds: 'Keys for common actions, and how to change them',
       gateway: 'Computers your agents run on, and connecting more of them',
-      system: 'Check that Hermes is running well on this computer, and fix problems',
+      system: 'Check that AI Collaborator is running well on this computer, and fix problems',
       about: 'Your version, and getting the latest one',
-      documentation: 'Guides and answers on the Hermes website',
+      documentation: 'Guides and answers on the AI Collaborator website',
       advanced: 'Startup, limits, import and export, and other technical options'
     }
   },
   fr: {
     description: {
       firstVisit:
-        'Comment Hermes fonctionne pour vous, pour tous vos agents. Les réglages d’un seul agent se trouvent sur sa page.',
+        'Comment AI Collaborator fonctionne pour vous, pour tous vos agents. Les réglages d’un seul agent se trouvent sur sa page.',
       dismissed:
         'Ces réglages s’appliquent à tous vos agents. Chaque agent a ses propres réglages pour le modèle qu’il utilise et les fournisseurs auxquels il se connecte.'
     },
@@ -122,11 +122,11 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
       },
       look: {
         title: 'Apparence et alertes',
-        description: 'L’aspect de Hermes et la façon dont il attire votre attention.'
+        description: 'L’aspect de AI Collaborator et la façon dont il attire votre attention.'
       },
       computers: {
         title: 'Vos ordinateurs',
-        description: 'Où vos agents s’exécutent et si Hermes y fonctionne bien.'
+        description: 'Où vos agents s’exécutent et si AI Collaborator y fonctionne bien.'
       },
       help: {
         title: 'Aide et options avancées',
@@ -136,25 +136,25 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Modèles et secours',
     rows: {
-      billing: 'Votre compte Nous, votre forfait et votre facturation',
+      billing: 'Votre compte Unitalk, votre forfait et votre facturation',
       usage: 'La quantité d’IA utilisée, par modèle et par agent',
       sessions: 'L’archivage des anciennes conversations et le point de départ des nouvelles',
       models: 'Modèle principal, chaîne de secours, délégation et modèles auxiliaires',
       providers: 'Gérez les comptes et les clés API que l’agent actif utilise pour accéder aux modèles d’IA.',
       appearance: 'Clair ou sombre, taille du texte, langue et arrière-plan',
-      notifications: 'Les alertes quand Hermes a besoin de vous, et ses sons',
+      notifications: 'Les alertes quand AI Collaborator a besoin de vous, et ses sons',
       keybinds: 'Les raccourcis des actions courantes et comment les modifier',
       gateway: 'Les ordinateurs sur lesquels vos agents s’exécutent, et comment en connecter d’autres',
-      system: 'Vérifiez que Hermes fonctionne bien sur cet ordinateur et corrigez les problèmes',
+      system: 'Vérifiez que AI Collaborator fonctionne bien sur cet ordinateur et corrigez les problèmes',
       about: 'Votre version et comment obtenir la dernière',
-      documentation: 'Guides et réponses sur le site de Hermes',
+      documentation: 'Guides et réponses sur le site de AI Collaborator',
       advanced: 'Démarrage, limites, import et export, et autres options techniques'
     }
   },
   de: {
     description: {
       firstVisit:
-        'Wie Hermes für dich arbeitet – über alle Agenten hinweg. Einstellungen für einen einzelnen Agenten findest du auf dessen Seite.',
+        'Wie AI Collaborator für dich arbeitet – über alle Agenten hinweg. Einstellungen für einen einzelnen Agenten findest du auf dessen Seite.',
       dismissed:
         'Diese Einstellungen gelten für alle deine Agenten. Jeder Agent hat eigene Einstellungen für sein Modell und die Anbieter, mit denen er verbunden ist.'
     },
@@ -176,11 +176,11 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
       },
       look: {
         title: 'Aussehen und Hinweise',
-        description: 'Wie Hermes aussieht und wie es dich auf sich aufmerksam macht.'
+        description: 'Wie AI Collaborator aussieht und wie es dich auf sich aufmerksam macht.'
       },
       computers: {
         title: 'Deine Computer',
-        description: 'Wo deine Agenten laufen und ob Hermes dort gut funktioniert.'
+        description: 'Wo deine Agenten laufen und ob AI Collaborator dort gut funktioniert.'
       },
       help: {
         title: 'Hilfe und Erweitert',
@@ -189,26 +189,26 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Modelle & Fallbacks',
     rows: {
-      billing: 'Dein Nous-Konto, Tarif und Abrechnung',
+      billing: 'Dein Unitalk-Konto, Tarif und Abrechnung',
       usage: 'Wie viel KI du genutzt hast, nach Modell und Agent',
       sessions: 'Alte Chats archivieren und wo neue Chats beginnen',
       models: 'Hauptmodell, Fallback-Kette, Subagenten-Delegation und Hilfsmodelle',
       providers:
         'Verwalte die Konten und API-Schlüssel, die der aktive Agent für den Zugriff auf KI-Modelle verwendet.',
       appearance: 'Hell oder dunkel, Textgröße, Sprache und Hintergrund',
-      notifications: 'Hinweise, wenn Hermes dich braucht, und ihre Töne',
+      notifications: 'Hinweise, wenn AI Collaborator dich braucht, und ihre Töne',
       keybinds: 'Tasten für häufige Aktionen und wie du sie änderst',
       gateway: 'Computer, auf denen deine Agenten laufen, und wie du weitere verbindest',
-      system: 'Prüfe, ob Hermes auf diesem Computer gut läuft, und behebe Probleme',
+      system: 'Prüfe, ob AI Collaborator auf diesem Computer gut läuft, und behebe Probleme',
       about: 'Deine Version und wie du die neueste bekommst',
-      documentation: 'Anleitungen und Antworten auf der Hermes-Website',
+      documentation: 'Anleitungen und Antworten auf der AI Collaborator-Website',
       advanced: 'Start, Limits, Import und Export sowie weitere technische Optionen'
     }
   },
   es: {
     description: {
       firstVisit:
-        'Cómo funciona Hermes para ti, con todos tus agentes. Los ajustes de un agente individual están en su página.',
+        'Cómo funciona AI Collaborator para ti, con todos tus agentes. Los ajustes de un agente individual están en su página.',
       dismissed:
         'Estos ajustes se aplican a todos tus agentes. Cada agente tiene sus propios ajustes para el modelo que usa y los proveedores a los que se conecta.'
     },
@@ -230,11 +230,11 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
       },
       look: {
         title: 'Aspecto y avisos',
-        description: 'Cómo se ve Hermes y cómo llama tu atención.'
+        description: 'Cómo se ve AI Collaborator y cómo llama tu atención.'
       },
       computers: {
         title: 'Tus ordenadores',
-        description: 'Dónde se ejecutan tus agentes y si Hermes funciona bien allí.'
+        description: 'Dónde se ejecutan tus agentes y si AI Collaborator funciona bien allí.'
       },
       help: {
         title: 'Ayuda y opciones avanzadas',
@@ -244,25 +244,25 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Modelos y respaldos',
     rows: {
-      billing: 'Tu cuenta Nous, tu plan y tu facturación',
+      billing: 'Tu cuenta Unitalk, tu plan y tu facturación',
       usage: 'Cuánta IA has usado, por modelo y por agente',
       sessions: 'Archivar chats antiguos y dónde empiezan los nuevos',
       models: 'Modelo principal, cadena de respaldo, delegación y modelos auxiliares',
       providers: 'Gestiona las cuentas y claves API que el agente activo usa para acceder a los modelos de IA.',
       appearance: 'Claro u oscuro, tamaño del texto, idioma y fondo',
-      notifications: 'Avisos cuando Hermes te necesita, y sus sonidos',
+      notifications: 'Avisos cuando AI Collaborator te necesita, y sus sonidos',
       keybinds: 'Teclas para acciones comunes y cómo cambiarlas',
       gateway: 'Ordenadores donde se ejecutan tus agentes y cómo conectar más',
-      system: 'Comprueba que Hermes funciona bien en este ordenador y corrige problemas',
+      system: 'Comprueba que AI Collaborator funciona bien en este ordenador y corrige problemas',
       about: 'Tu versión y cómo obtener la última',
-      documentation: 'Guías y respuestas en el sitio de Hermes',
+      documentation: 'Guías y respuestas en el sitio de AI Collaborator',
       advanced: 'Inicio, límites, importación y exportación, y otras opciones técnicas'
     }
   },
   ja: {
     description: {
       firstVisit:
-        'すべてのエージェントに共通する Hermes の動作です。個々のエージェントの設定は、そのエージェントのページにあります。',
+        'すべてのエージェントに共通する AI Collaborator の動作です。個々のエージェントの設定は、そのエージェントのページにあります。',
       dismissed:
         'これらの設定はすべてのエージェントに適用されます。各エージェントには、使用するモデルや接続するプロバイダーの個別設定があります。'
     },
@@ -284,11 +284,11 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
       },
       look: {
         title: '外観と通知',
-        description: 'Hermes の見た目と、注意を引く方法。'
+        description: 'AI Collaborator の見た目と、注意を引く方法。'
       },
       computers: {
         title: 'コンピューター',
-        description: 'エージェントが動作する場所と、そこで Hermes が正常に動いているか。'
+        description: 'エージェントが動作する場所と、そこで AI Collaborator が正常に動いているか。'
       },
       help: {
         title: 'ヘルプと詳細設定',
@@ -297,24 +297,24 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'モデルとフォールバック',
     rows: {
-      billing: 'Nous アカウント、プラン、請求',
+      billing: 'Unitalk アカウント、プラン、請求',
       usage: 'モデル別・エージェント別の AI 使用量',
       sessions: '古いチャットのアーカイブと、新しいチャットの開始場所',
       models: 'メインモデル、フォールバック順序、サブエージェント、補助モデル',
       providers: 'アクティブなエージェントが AI モデルへのアクセスに使うアカウントと API キーを管理します。',
       appearance: 'ライトまたはダーク、文字サイズ、言語、背景',
-      notifications: 'Hermes があなたを必要とするときの通知とサウンド',
+      notifications: 'AI Collaborator があなたを必要とするときの通知とサウンド',
       keybinds: 'よく使う操作のキーと、その変更方法',
       gateway: 'エージェントが動作するコンピューターと、さらに接続する方法',
-      system: 'このコンピューターで Hermes が正常に動いているか確認し、問題を修正',
+      system: 'このコンピューターで AI Collaborator が正常に動いているか確認し、問題を修正',
       about: 'バージョンと最新版の入手方法',
-      documentation: 'Hermes のウェブサイトにあるガイドと回答',
+      documentation: 'AI Collaborator のウェブサイトにあるガイドと回答',
       advanced: '起動、制限、インポートとエクスポート、その他の技術的なオプション'
     }
   },
   zh: {
     description: {
-      firstVisit: 'Hermes 如何为你服务，适用于所有智能体。单个智能体的设置位于该智能体页面。',
+      firstVisit: 'AI Collaborator 如何为你服务，适用于所有智能体。单个智能体的设置位于该智能体页面。',
       dismissed: '这些设置适用于你的所有智能体。每个智能体都有自己的设置，用于其使用的模型和连接的提供商。'
     },
     agentSettingsLink: '前往智能体设置',
@@ -335,11 +335,11 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
       },
       look: {
         title: '外观与提醒',
-        description: 'Hermes 的外观，以及它如何引起你的注意。'
+        description: 'AI Collaborator 的外观，以及它如何引起你的注意。'
       },
       computers: {
         title: '你的计算机',
-        description: '你的智能体在哪里运行，以及 Hermes 在那里是否运行良好。'
+        description: '你的智能体在哪里运行，以及 AI Collaborator 在那里是否运行良好。'
       },
       help: {
         title: '帮助与高级选项',
@@ -348,24 +348,24 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: '模型与备用回退',
     rows: {
-      billing: '你的 Nous 账户、套餐和账单',
+      billing: '你的 Unitalk 账户、套餐和账单',
       usage: '你已使用的 AI 用量，按模型和智能体划分',
       sessions: '归档旧对话，以及新对话的起始位置',
       models: '主模型、回退链、子智能体委派与辅助模型',
       providers: '管理当前智能体用于访问 AI 模型的账户和 API 密钥。',
       appearance: '浅色或深色、文字大小、语言和背景',
-      notifications: 'Hermes 需要你时的提醒，以及提示音',
+      notifications: 'AI Collaborator 需要你时的提醒，以及提示音',
       keybinds: '常用操作的按键，以及如何更改它们',
       gateway: '智能体运行的计算机，以及如何连接更多',
-      system: '检查 Hermes 在此计算机上是否运行良好，并修复问题',
+      system: '检查 AI Collaborator 在此计算机上是否运行良好，并修复问题',
       about: '你的版本，以及如何获取最新版本',
-      documentation: 'Hermes 网站上的指南和解答',
+      documentation: 'AI Collaborator 网站上的指南和解答',
       advanced: '启动、限制、导入导出和其他技术选项'
     }
   },
   'zh-hant': {
     description: {
-      firstVisit: 'Hermes 如何為你服務，適用於所有智慧體。單一智慧體的設定位於該智慧體頁面。',
+      firstVisit: 'AI Collaborator 如何為你服務，適用於所有智慧體。單一智慧體的設定位於該智慧體頁面。',
       dismissed: '這些設定適用於你的所有智慧體。每個智慧體都有自己的設定，用於其使用的模型和連線的供應商。'
     },
     agentSettingsLink: '前往智慧體設定',
@@ -386,11 +386,11 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
       },
       look: {
         title: '外觀與提醒',
-        description: 'Hermes 的外觀，以及它如何引起你的注意。'
+        description: 'AI Collaborator 的外觀，以及它如何引起你的注意。'
       },
       computers: {
         title: '你的電腦',
-        description: '你的智慧體在哪裡執行，以及 Hermes 在那裡是否運作良好。'
+        description: '你的智慧體在哪裡執行，以及 AI Collaborator 在那裡是否運作良好。'
       },
       help: {
         title: '說明與進階選項',
@@ -399,25 +399,25 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: '模型與備用回退',
     rows: {
-      billing: '你的 Nous 帳戶、方案和帳單',
+      billing: '你的 Unitalk 帳戶、方案和帳單',
       usage: '你已使用的 AI 用量，依模型和智慧體劃分',
       sessions: '封存舊對話，以及新對話的起始位置',
       models: '主模型、回退鏈、子智慧體委派與輔助模型',
       providers: '管理目前智慧體用於存取 AI 模型的帳戶和 API 金鑰。',
       appearance: '淺色或深色、文字大小、語言和背景',
-      notifications: 'Hermes 需要你時的提醒，以及提示音',
+      notifications: 'AI Collaborator 需要你時的提醒，以及提示音',
       keybinds: '常用操作的按鍵，以及如何變更它們',
       gateway: '智慧體執行的電腦，以及如何連線更多',
-      system: '檢查 Hermes 在這台電腦上是否運作良好，並修正問題',
+      system: '檢查 AI Collaborator 在這台電腦上是否運作良好，並修正問題',
       about: '你的版本，以及如何取得最新版本',
-      documentation: 'Hermes 網站上的指南和解答',
+      documentation: 'AI Collaborator 網站上的指南和解答',
       advanced: '啟動、限制、匯入匯出和其他技術選項'
     }
   },
   ru: {
     description: {
       firstVisit:
-        'Как Hermes работает для вас — со всеми агентами. Настройки отдельного агента находятся на его странице.',
+        'Как AI Collaborator работает для вас — со всеми агентами. Настройки отдельного агента находятся на его странице.',
       dismissed:
         'Эти настройки применяются ко всем вашим агентам. У каждого агента есть свои настройки для используемой модели и подключённых провайдеров.'
     },
@@ -439,11 +439,11 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
       },
       look: {
         title: 'Внешний вид и уведомления',
-        description: 'Как выглядит Hermes и как он привлекает ваше внимание.'
+        description: 'Как выглядит AI Collaborator и как он привлекает ваше внимание.'
       },
       computers: {
         title: 'Ваши компьютеры',
-        description: 'Где работают ваши агенты и хорошо ли там работает Hermes.'
+        description: 'Где работают ваши агенты и хорошо ли там работает AI Collaborator.'
       },
       help: {
         title: 'Справка и дополнительные параметры',
@@ -453,24 +453,24 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'Модели и резервы',
     rows: {
-      billing: 'Ваш аккаунт Nous, тариф и оплата',
+      billing: 'Ваш аккаунт Unitalk, тариф и оплата',
       usage: 'Сколько ИИ вы использовали, по моделям и агентам',
       sessions: 'Архивирование старых чатов и место начала новых',
       models: 'Основная модель, цепочка резервов, делегирование и вспомогательные модели',
       providers: 'Управляйте аккаунтами и ключами API, которые активный агент использует для доступа к моделям ИИ.',
       appearance: 'Светлая или тёмная тема, размер текста, язык и фон',
-      notifications: 'Уведомления, когда Hermes нужен вам, и их звуки',
+      notifications: 'Уведомления, когда AI Collaborator нужен вам, и их звуки',
       keybinds: 'Клавиши для частых действий и способы их изменения',
       gateway: 'Компьютеры, на которых работают ваши агенты, и подключение новых',
-      system: 'Проверьте, что Hermes хорошо работает на этом компьютере, и устраните проблемы',
+      system: 'Проверьте, что AI Collaborator хорошо работает на этом компьютере, и устраните проблемы',
       about: 'Ваша версия и способ получить последнюю',
-      documentation: 'Руководства и ответы на сайте Hermes',
+      documentation: 'Руководства и ответы на сайте AI Collaborator',
       advanced: 'Запуск, лимиты, импорт и экспорт, а также другие технические параметры'
     }
   },
   ar: {
     description: {
-      firstVisit: 'كيف يعمل Hermes من أجلك، عبر كل الوكلاء. توجد إعدادات الوكيل الواحد في صفحة ذلك الوكيل.',
+      firstVisit: 'كيف يعمل AI Collaborator من أجلك، عبر كل الوكلاء. توجد إعدادات الوكيل الواحد في صفحة ذلك الوكيل.',
       dismissed:
         'تنطبق هذه الإعدادات على كل وكلائك. لكل وكيل إعداداته الخاصة للنموذج الذي يستخدمه والمزوّدين الذين يتصل بهم.'
     },
@@ -492,11 +492,11 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
       },
       look: {
         title: 'المظهر والتنبيهات',
-        description: 'كيف يبدو Hermes وكيف يلفت انتباهك.'
+        description: 'كيف يبدو AI Collaborator وكيف يلفت انتباهك.'
       },
       computers: {
         title: 'أجهزة الكمبيوتر',
-        description: 'أين يعمل وكلاؤك، وما إذا كان Hermes يعمل جيدًا هناك.'
+        description: 'أين يعمل وكلاؤك، وما إذا كان AI Collaborator يعمل جيدًا هناك.'
       },
       help: {
         title: 'المساعدة والخيارات المتقدمة',
@@ -506,18 +506,18 @@ const COPY: Record<BundledLocale, SettingsHomeCopy> = {
     },
     modelsRowLabel: 'النماذج والبدائل',
     rows: {
-      billing: 'حساب Nous وخطتك وفوترتك',
+      billing: 'حساب Unitalk وخطتك وفوترتك',
       usage: 'مقدار الذكاء الاصطناعي الذي استخدمته، حسب النموذج والوكيل',
       sessions: 'أرشفة المحادثات القديمة وأين تبدأ المحادثات الجديدة',
       models: 'النموذج الرئيسي وسلسلة البدائل وتفويض الوكلاء الفرعيين والنماذج المساعدة',
       providers: 'إدارة الحسابات ومفاتيح API التي يستخدمها الوكيل النشط للوصول إلى نماذج الذكاء الاصطناعي.',
       appearance: 'فاتح أو داكن، وحجم النص، واللغة، والخلفية',
-      notifications: 'التنبيهات عندما يحتاجك Hermes، وأصواتها',
+      notifications: 'التنبيهات عندما يحتاجك AI Collaborator، وأصواتها',
       keybinds: 'مفاتيح الإجراءات الشائعة وكيفية تغييرها',
       gateway: 'أجهزة الكمبيوتر التي يعمل عليها وكلاؤك، وكيفية توصيل المزيد منها',
-      system: 'تحقق من أن Hermes يعمل جيدًا على هذا الكمبيوتر، وأصلح المشكلات',
+      system: 'تحقق من أن AI Collaborator يعمل جيدًا على هذا الكمبيوتر، وأصلح المشكلات',
       about: 'إصدارك وكيفية الحصول على أحدث إصدار',
-      documentation: 'الأدلة والإجابات على موقع Hermes',
+      documentation: 'الأدلة والإجابات على موقع AI Collaborator',
       advanced: 'بدء التشغيل والحدود والاستيراد والتصدير وخيارات تقنية أخرى'
     }
   }

@@ -7,7 +7,7 @@ export const portalComposerCopy: Record<
   PortalComposerCopy
 > = {
   ar: {
-      messageHermes: 'راسل Hermes',
+      messageHermes: 'راسل AI Collaborator',
       portalPlaceholders: [
         agent => `اسأل ${agent} أي شيء`,
         agent => `أعطِ ${agent} مهمة`,
@@ -20,7 +20,7 @@ export const portalComposerCopy: Record<
       dictationStarted: 'بدأ الإملاء',
       dictationAdded: 'أُضيف الإملاء إلى رسالتك',
       dictationCanceled: 'أُلغي الإملاء',
-      hermesWorking: 'Hermes يعمل',
+      hermesWorking: 'AI Collaborator يعمل',
       stopAnnouncement: 'تم الإيقاف',
       hermesListening: agent => `${agent} يستمع…`,
       hermesTalking: agent => `${agent} يتحدث…`,
@@ -43,7 +43,7 @@ export const portalComposerCopy: Record<
       queuedForRun: 'في الانتظار · يُرسل عند انتهاء التشغيل',
   },
   de: {
-      messageHermes: 'Nachricht an Hermes',
+      messageHermes: 'Nachricht an AI Collaborator',
       portalPlaceholders: [
         agent => `Frag ${agent} alles`,
         agent => `Gib ${agent} eine Aufgabe`,
@@ -56,7 +56,7 @@ export const portalComposerCopy: Record<
       dictationStarted: 'Diktat gestartet',
       dictationAdded: 'Diktat zur Nachricht hinzugefügt',
       dictationCanceled: 'Diktat abgebrochen',
-      hermesWorking: 'Hermes arbeitet',
+      hermesWorking: 'AI Collaborator arbeitet',
       stopAnnouncement: 'Gestoppt',
       hermesListening: agent => `${agent} hört zu…`,
       hermesTalking: agent => `${agent} spricht…`,
@@ -79,7 +79,7 @@ export const portalComposerCopy: Record<
       queuedForRun: 'In Warteschlange · sendet am Ende des Laufs',
   },
   es: {
-      messageHermes: 'Mensaje a Hermes',
+      messageHermes: 'Mensaje a AI Collaborator',
       portalPlaceholders: [
         agent => `Pregunta lo que quieras a ${agent}`,
         agent => `Dale una tarea a ${agent}`,
@@ -92,7 +92,7 @@ export const portalComposerCopy: Record<
       dictationStarted: 'Dictado iniciado',
       dictationAdded: 'Dictado añadido a tu mensaje',
       dictationCanceled: 'Dictado cancelado',
-      hermesWorking: 'Hermes está trabajando',
+      hermesWorking: 'AI Collaborator está trabajando',
       stopAnnouncement: 'Detenido',
       hermesListening: agent => `${agent} está escuchando…`,
       hermesTalking: agent => `${agent} está hablando…`,
@@ -115,7 +115,7 @@ export const portalComposerCopy: Record<
       queuedForRun: 'En cola · se envía al terminar este turno',
   },
   fr: {
-      messageHermes: 'Message à Hermes',
+      messageHermes: 'Message à AI Collaborator',
       portalPlaceholders: [
         agent => `Demandez tout à ${agent}`,
         agent => `Donnez une tâche à ${agent}`,
@@ -128,7 +128,7 @@ export const portalComposerCopy: Record<
       dictationStarted: 'Dictée démarrée',
       dictationAdded: 'Dictée ajoutée au message',
       dictationCanceled: 'Dictée annulée',
-      hermesWorking: 'Hermes travaille',
+      hermesWorking: 'AI Collaborator travaille',
       stopAnnouncement: 'Arrêté',
       hermesListening: agent => `${agent} écoute…`,
       hermesTalking: agent => `${agent} parle…`,
@@ -151,7 +151,7 @@ export const portalComposerCopy: Record<
       queuedForRun: 'En file · envoyé à la fin de ce tour',
   },
   ja: {
-      messageHermes: 'Hermes へのメッセージ',
+      messageHermes: 'AI Collaborator へのメッセージ',
       portalPlaceholders: [
         agent => `${agent} に何でも聞く`,
         agent => `${agent} にタスクを渡す`,
@@ -164,7 +164,7 @@ export const portalComposerCopy: Record<
       dictationStarted: '音声入力を開始しました',
       dictationAdded: '音声入力をメッセージに追加しました',
       dictationCanceled: '音声入力をキャンセルしました',
-      hermesWorking: 'Hermes が作業中です',
+      hermesWorking: 'AI Collaborator が作業中です',
       stopAnnouncement: '停止しました',
       hermesListening: agent => `${agent} が聞いています…`,
       hermesTalking: agent => `${agent} が話しています…`,
@@ -187,7 +187,7 @@ export const portalComposerCopy: Record<
       queuedForRun: 'キュー済み · この実行の終了後に送信',
   },
   ru: {
-      messageHermes: 'Сообщение Hermes',
+      messageHermes: 'Сообщение AI Collaborator',
       portalPlaceholders: [
         agent => `Спросите ${agent} о чём угодно`,
         agent => `Дайте ${agent} задачу`,
@@ -200,7 +200,7 @@ export const portalComposerCopy: Record<
       dictationStarted: 'Диктовка начата',
       dictationAdded: 'Диктовка добавлена в сообщение',
       dictationCanceled: 'Диктовка отменена',
-      hermesWorking: 'Hermes работает',
+      hermesWorking: 'AI Collaborator работает',
       stopAnnouncement: 'Остановлено',
       hermesListening: agent => `${agent} слушает…`,
       hermesTalking: agent => `${agent} говорит…`,
@@ -223,7 +223,7 @@ export const portalComposerCopy: Record<
       queuedForRun: 'В очереди · отправится по завершении',
   },
   zh: {
-      messageHermes: '给 Hermes 发消息',
+      messageHermes: '给 AI Collaborator 发消息',
       portalPlaceholders: [
         agent => `向 ${agent} 提问`,
         agent => `给 ${agent} 一个任务`,
@@ -236,7 +236,7 @@ export const portalComposerCopy: Record<
       dictationStarted: '已开始听写',
       dictationAdded: '听写已添加到消息',
       dictationCanceled: '已取消听写',
-      hermesWorking: 'Hermes 正在工作',
+      hermesWorking: 'AI Collaborator 正在工作',
       stopAnnouncement: '已停止',
       hermesListening: agent => `${agent} 正在聆听…`,
       hermesTalking: agent => `${agent} 正在说话…`,
@@ -259,7 +259,7 @@ export const portalComposerCopy: Record<
       queuedForRun: '已排队 · 本轮结束后发送',
   },
   zhhant: {
-      messageHermes: '傳訊息給 Hermes',
+      messageHermes: '傳訊息給 AI Collaborator',
       portalPlaceholders: [
         agent => `向 ${agent} 提問`,
         agent => `給 ${agent} 一個任務`,
@@ -272,7 +272,7 @@ export const portalComposerCopy: Record<
       dictationStarted: '已開始聽寫',
       dictationAdded: '聽寫已加入訊息',
       dictationCanceled: '已取消聽寫',
-      hermesWorking: 'Hermes 正在工作',
+      hermesWorking: 'AI Collaborator 正在工作',
       stopAnnouncement: '已停止',
       hermesListening: agent => `${agent} 正在聆聽…`,
       hermesTalking: agent => `${agent} 正在說話…`,

@@ -41,7 +41,7 @@ export const jaNotices = {
     title: '無料枠を使い切りました',
     body: time =>
       (time ? `無料枠は${time}にリセットされます。` : '') +
-      '月額20米ドルからのプランには、どのモデルでも使える利用枠と、クラウドで動く Hermes が含まれます。パソコンの電源を切っても Hermes は作業を続けます。',
+      '月額20米ドルからのプランには、どのモデルでも使える利用枠と、クラウドで動く AI Collaborator が含まれます。パソコンの電源を切っても AI Collaborator は作業を続けます。',
     status: time => (time ? `無料枠の上限に到達 · ${time}にリセット` : '無料枠の上限に到達'),
     viewPlans: 'プランを見る',
     sendWhenResets: 'リセット時に送信',
@@ -50,7 +50,7 @@ export const jaNotices = {
     sendPrompt: '先ほどのメッセージを送信'
   },
   billingBlock: {
-    titleNous: 'Nous クレジットが不足しています',
+    titleNous: 'Unitalk クレジットが不足しています',
     titleProvider: provider => `クレジット不足 — ${provider}`,
     fallbackMessage: 'アカウントのクレジットが不足しています。続行するにはクレジットを追加してください。',
     openBilling: '請求を開く',

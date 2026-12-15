@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const jaFirstRun: FirstRunCopy = {
   guide: {
-    title: 'Hermes を設定',
+    title: 'AI Collaborator を設定',
     resume: 'セットアップを再開',
     upgradeRequired:
-      'セッションなしのセットアップには、このマシン上の Hermes の更新が必要です。そのマシンで hermes update を実行し、Hermes を再起動してから再試行してください。チャットは変更されません。',
+      'セッションなしのセットアップには、このマシン上の AI Collaborator の更新が必要です。そのマシンで hermes update を実行し、AI Collaborator を再起動してから再試行してください。チャットは変更されません。',
     intro: '任意の設定をいくつか選ぶと、いつものチャットを使えます。セットアップで会話が作成されることはありません。',
     appearance: '外観',
     model: 'モデルを選択',

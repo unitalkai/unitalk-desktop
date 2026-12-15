@@ -31,7 +31,7 @@ export const jaPluginSettings = {
         `MCP サーバー ${server} は接続されていません${reason ? `: ${reason}` : '。'}`,
       verified: '確認済み',
       unverified: '未確認',
-      reviewedByNous: 'Nous がレビュー済み。',
+      reviewedByNous: 'Unitalk がレビュー済み。',
       installsAndEnables: profile => `${profile} にインストールし、すぐに有効になります。`,
       installsOnly: profile => `${profile} にインストールします。`,
       advanced: '詳細設定',
@@ -59,12 +59,12 @@ export const jaPluginsTab = {
   pageBlurb:
     'プラグインはこのアプリ、エージェント、または両方を拡張できます。それぞれに独立したスイッチがあります。',
   restartRequired: '再起動が必要',
-  restartRequiredTip: 'このプラグインを有効にするには Hermes を再起動してください。',
-  restartRequiredToast: (name: string) => `${name} をオンにしました。反映するには Hermes を再起動してください。`,
+  restartRequiredTip: 'このプラグインを有効にするには AI Collaborator を再起動してください。',
+  restartRequiredToast: (name: string) => `${name} をオンにしました。反映するには AI Collaborator を再起動してください。`,
   restartRequiredBanner: (count: number, names: string) =>
     count === 1
-      ? `${names} を反映するには Hermes の再起動が必要です。`
-      : `${count} 個のプラグインを反映するには Hermes の再起動が必要です：${names}。`,
+      ? `${names} を反映するには AI Collaborator の再起動が必要です。`
+      : `${count} 個のプラグインを反映するには AI Collaborator の再起動が必要です：${names}。`,
   folderAccess: {
     title: 'フォルダーへのアクセス',
     hint: (name: string) => `${name} はこれらのフォルダー内のファイルを読み取り、変更できます。取り消しはすぐに反映されます。`,

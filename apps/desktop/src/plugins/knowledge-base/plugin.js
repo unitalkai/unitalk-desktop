@@ -149,7 +149,7 @@ export const LOCALES = {
     backendTitle: 'Knowledge base backend unavailable',
     backendHint: 'Install the knowledge-base plugin package and restart the gateway.',
     notConfiguredTitle: 'Knowledge base not configured',
-    notConfiguredHint: 'Set KB_CONVEX_SITE_URL for this Hermes profile, then restart the gateway.',
+    notConfiguredHint: 'Set KB_CONVEX_SITE_URL for this AI Collaborator profile, then restart the gateway.',
     unsupportedTitle: 'Update Unitalk Desktop',
     unsupportedHint: 'This version of the app cannot share your Unitalk session with plugins yet.',
     composerLabel: 'Knowledge',
@@ -163,7 +163,7 @@ export const LOCALES = {
     composerManage: 'Manage knowledge bases',
     composerSaveFailed: 'Could not update the active knowledge bases',
     errors: {
-      kb_not_configured: 'The knowledge base is not configured on this Hermes instance.',
+      kb_not_configured: 'The knowledge base is not configured on this AI Collaborator instance.',
       kb_session_required: 'Sign in to Unitalk to use your knowledge bases.',
       kb_session_invalid: 'Your Unitalk session expired. Sign in again.',
       kb_organization_unavailable: 'You no longer have access to this organization. Switch organization and try again.',
@@ -284,7 +284,7 @@ export const LOCALES = {
     backendTitle: 'Service des bases de connaissances indisponible',
     backendHint: 'Installez le paquet du plugin knowledge-base puis redémarrez la passerelle.',
     notConfiguredTitle: 'Base de connaissances non configurée',
-    notConfiguredHint: 'Définissez KB_CONVEX_SITE_URL pour ce profil Hermes, puis redémarrez la passerelle.',
+    notConfiguredHint: 'Définissez KB_CONVEX_SITE_URL pour ce profil AI Collaborator, puis redémarrez la passerelle.',
     unsupportedTitle: 'Mettez à jour Unitalk Desktop',
     unsupportedHint:
       'Cette version de l’application ne peut pas encore partager votre session Unitalk avec les plugins.',
@@ -299,7 +299,7 @@ export const LOCALES = {
     composerManage: 'Gérer les bases de connaissances',
     composerSaveFailed: 'Impossible de mettre à jour les bases actives',
     errors: {
-      kb_not_configured: 'La base de connaissances n’est pas configurée sur cette instance Hermes.',
+      kb_not_configured: 'La base de connaissances n’est pas configurée sur cette instance AI Collaborator.',
       kb_session_required: 'Connectez-vous à Unitalk pour utiliser vos bases de connaissances.',
       kb_session_invalid: 'Votre session Unitalk a expiré. Reconnectez-vous.',
       kb_organization_unavailable: "Vous n'avez plus accès à cette organisation. Changez d'organisation et réessayez.",

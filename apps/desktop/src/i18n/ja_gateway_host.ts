@@ -16,7 +16,7 @@ export const jaGatewayHost: GatewayHostTranslations = {
   },
   webAccess: {
     title: 'Web アクセス',
-    intro: 'スマートフォンや別のコンピューターから、Nous アカウントでサインインしてこのコンピューターの Unitalk を開きます。サインインした人はこのコンピューターでコマンドを実行できます。',
+    intro: 'スマートフォンや別のコンピューターから、Unitalk アカウントでサインインしてこのコンピューターの Unitalk を開きます。サインインした人はこのコンピューターでコマンドを実行できます。',
     failed: 'Web アクセスを変更できませんでした',
     running: '実行中',
     stopped: '停止中',
@@ -25,7 +25,7 @@ export const jaGatewayHost: GatewayHostTranslations = {
     restartNeeded: '再起動が必要',
     unavailable: '利用できません',
     notRunningDetail: '起動すると、別のデバイスから Unitalk を開けます。',
-    needsNous: '先に「プロバイダー」で Nous アカウントにサインインしてください。',
+    needsNous: '先に「プロバイダー」で Unitalk アカウントにサインインしてください。',
     runningLan: '同じネットワーク上のデバイスでこのアドレスを開いてください。',
     runningPublic: 'あなたの URL 経由で提供中です。',
     runningLocal: 'このコンピューターからのみ開けます。他のデバイスから開くには、停止してからもう一度起動してください。',
@@ -40,7 +40,7 @@ export const jaGatewayHost: GatewayHostTranslations = {
     startStages: {
       preparing: 'Web アプリを準備しています。ビルドには数分かかることがあります。',
       building: 'Web アプリをビルドしています。数分かかることがあります。',
-      registering: 'このアドレスの Nous サインインを設定しています。',
+      registering: 'このアドレスの Unitalk サインインを設定しています。',
       restarting: 'Web アプリを提供するためにゲートウェイを再起動しています。'
     },
     startElapsed: time => `経過時間 ${time}`,
@@ -54,18 +54,18 @@ export const jaGatewayHost: GatewayHostTranslations = {
     modePublic: '独自の URL',
     modePublicDetail: port => `Tailscale Serve やトンネルなど、すでに運用している HTTPS アドレスで、http://127.0.0.1:${port} に転送するもの。`,
     multiAccount: providers =>
-      `${providers} によるサインインでは複数のアカウントが入れる場合があります。サインインした人は全員あなたとして動作し、同じチャット、メモリー、エージェント、ターミナルを使います。一人ひとりに専用のプロファイルまたは Hermes インスタンスを用意してください。`,
-    multiAccountDocs: 'Hermes の所有者は一人'
+      `${providers} によるサインインでは複数のアカウントが入れる場合があります。サインインした人は全員あなたとして動作し、同じチャット、メモリー、エージェント、ターミナルを使います。一人ひとりに専用のプロファイルまたは AI Collaborator インスタンスを用意してください。`,
+    multiAccountDocs: 'AI Collaborator の所有者は一人'
   },
   userDevice: {
     section: 'あなたのコンピューター',
     title: 'このコンピューターでの実行',
     description:
-      '他のマシンや Hermes Cloud のエージェントが、このコンピューターでコマンドの実行、ファイルの読み取りと編集、アプリの操作を行えるようにします。Hermes のコマンド承認は引き続き適用されます。',
+      '他のマシンや AI Collaborator Cloud のエージェントが、このコンピューターでコマンドの実行、ファイルの読み取りと編集、アプリの操作を行えるようにします。AI Collaborator のコマンド承認は引き続き適用されます。',
     modes: { off: 'オフ', ask: '毎回確認する', always: '常に許可' },
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:
-      'ここでコマンドを実行するには Git for Windows が必要です。git-scm.com からインストールし、Hermes を再起動してください。',
+      'ここでコマンドを実行するには Git for Windows が必要です。git-scm.com からインストールし、AI Collaborator を再起動してください。',
     computerUseOn: 'コンピューター操作を利用できます。',
     computerUseOff: 'このコンピューターにはコンピューター操作がインストールされていません。',
     failed: 'この設定を変更できませんでした'

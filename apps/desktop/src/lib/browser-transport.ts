@@ -15,7 +15,7 @@ export interface BrowserBootstrap {
   token: string
 }
 
-const SESSION_HEADER = 'X-Hermes-Session-Token'
+const SESSION_HEADER = 'X-AI Collaborator-Session-Token'
 const DEFAULT_TIMEOUT_MS = 30_000
 // Exceeds Cloud's 15s webappWakeBudget so waking instances are not aborted early.
 export const GATEWAY_TICKET_MINT_TIMEOUT_MS = 20_000
@@ -496,13 +496,13 @@ export class CloudMachineAsleepError extends Error {
     readonly connectionId: string,
     label: string
   ) {
-    super(`The Hermes Cloud machine "${label}" is asleep; open it to wake it.`)
+    super(`The AI Collaborator Cloud machine "${label}" is asleep; open it to wake it.`)
     this.name = 'CloudMachineAsleepError'
   }
 }
 
 /** Marks a background read; the relay answers `machine_asleep` instead of waking a sleeping machine. */
-export const BACKGROUND_HEADER = 'X-Hermes-Background'
+export const BACKGROUND_HEADER = 'X-AI Collaborator-Background'
 
 /** The relay's answer to a background read of a sleeping Hermes Cloud machine (nothing was sent). */
 export function isMachineAsleep(error: unknown): boolean {

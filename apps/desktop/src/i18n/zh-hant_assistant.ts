@@ -149,7 +149,7 @@ export const zhHantAssistant = {
         data_policy_denied: {
           title: '此聊天需要不使用你的資料訓練的模型',
           body: (provider, model) =>
-            `此聊天包含來自已連接應用程式的結果。${provider} 上的${model ? ` ${model}` : '此模型'}可能會用你的資料進行訓練，因此 Hermes 沒有傳送。請選擇不訓練的模型，或開始新的聊天。`
+            `此聊天包含來自已連接應用程式的結果。${provider} 上的${model ? ` ${model}` : '此模型'}可能會用你的資料進行訓練，因此 AI Collaborator 沒有傳送。請選擇不訓練的模型，或開始新的聊天。`
         },
         provider_policy_blocked: {
           title: (provider, model) => `${provider} 設定封鎖了${model ? ` ${model}` : '此模型'}`,
@@ -195,11 +195,11 @@ export const zhHantAssistant = {
         },
         free_tier_disabled: {
           title: '登入以繼續聊天',
-          body: '使用 Nous 帳戶登入即可繼續聊天，完全免費。'
+          body: '使用 Unitalk 帳戶登入即可繼續聊天，完全免費。'
         },
         free_tier_rate_limited: {
           title: '免費額度已用完',
-          body: '登入或註冊 Nous Portal 以繼續，或連接其他服務商。'
+          body: '登入或註冊 Unitalk Portal 以繼續，或連接其他服務商。'
         },
         free_tier_at_capacity: {
           title: '免費方案忙碌中',
@@ -207,11 +207,11 @@ export const zhHantAssistant = {
         },
         free_tier_model_not_free: {
           title: '此模型需要登入',
-          body: 'Unitalk 目前改用免費模型。使用 Nous 帳戶登入即可使用更多模型，完全免費。'
+          body: 'Unitalk 目前改用免費模型。使用 Unitalk 帳戶登入即可使用更多模型，完全免費。'
         },
         free_tier_route: {
           title: '無法連線到免費模型',
-          body: '請使用 Nous 帳戶登入（完全免費），或檢查 NOUS_INFERENCE_BASE_URL 設定。'
+          body: '請使用 Unitalk 帳戶登入（完全免費），或檢查 NOUS_INFERENCE_BASE_URL 設定。'
         },
         free_tier_outage: {
           title: '免費模型發生問題',
@@ -219,7 +219,7 @@ export const zhHantAssistant = {
         },
         free_tier_refused: {
           title: '登入以繼續聊天',
-          body: '使用 Nous 帳戶登入完全免費。'
+          body: '使用 Unitalk 帳戶登入完全免費。'
         },
         cron_session_read_only: {
           title: '此聊天屬於一個排程工作',

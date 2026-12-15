@@ -177,7 +177,7 @@ export const arCommandCenter = {
     maintenance: {
       debugShareConfirm: 'رفع تقرير التصحيح إلى خدمة لصق عامة؟',
       debugShareConfirmDesc:
-        'يرفع ملخصا إلى خدمة لصق عامة: إصدارات Hermes وPython ونظام التشغيل، وأسماء المنصات المتصلة ومجموعات الأدوات، وأسماء مفاتيح الإعداد (دون قيمها)، وأعداد التحذيرات والأخطاء. لا يحتوي على أي أسطر من السجلات أو نصوص الرسائل. تُحذف اللصقات تلقائيا بعد 6 ساعات؛ وإذا تعذّر الوصول إلى paste.rs فإن البديل dpaste.com يبقيها عامة ليوم واحد ولا يمكن حذفها قبل ذلك.'
+        'يرفع ملخصا إلى خدمة لصق عامة: إصدارات AI Collaborator وPython ونظام التشغيل، وأسماء المنصات المتصلة ومجموعات الأدوات، وأسماء مفاتيح الإعداد (دون قيمها)، وأعداد التحذيرات والأخطاء. لا يحتوي على أي أسطر من السجلات أو نصوص الرسائل. تُحذف اللصقات تلقائيا بعد 6 ساعات؛ وإذا تعذّر الوصول إلى paste.rs فإن البديل dpaste.com يبقيها عامة ليوم واحد ولا يمكن حذفها قبل ذلك.'
     }
   },
   messaging: {
@@ -197,14 +197,14 @@ export const arCommandCenter = {
       sectionTitle: 'متاح للتثبيت',
       badges: { official: 'رسمي', verified: 'موثّق' },
       notInstalled: 'غير مثبّت',
-      intro: (name: string) => `${name} إضافة من كتالوج Hermes. يفعّلها التثبيت، ثم يمكنك إدخال بيانات اعتمادها هنا.`,
+      intro: (name: string) => `${name} إضافة من كتالوج AI Collaborator. يفعّلها التثبيت، ثم يمكنك إدخال بيانات اعتمادها هنا.`,
       disclosure: 'إفصاح:',
       install: 'تثبيت',
       installing: 'جارٍ التثبيت…',
       installed: (name: string) => `تم تثبيت ${name}`,
       installedDetail: 'أدخل بيانات الاعتماد لربطها.',
       installFailed: (name: string) => `تعذّر تثبيت ${name}`,
-      lazyOff: 'التثبيت التلقائي للإضافات متوقف (security.allow_lazy_installs)، لذا لا يثبّتها Hermes من هنا.',
+      lazyOff: 'التثبيت التلقائي للإضافات متوقف (security.allow_lazy_installs)، لذا لا يثبّتها AI Collaborator من هنا.',
       runCommand: 'ثبّتها من الطرفية:',
     },
     search: 'بحث',
@@ -246,7 +246,7 @@ export const arCommandCenter = {
       unlink: 'إلغاء الربط',
       unlinkFailed: 'تعذر إلغاء ربط هذا الحساب',
       unlinkConfirmTitle: 'إلغاء ربط هذا الحساب؟',
-      unlinkConfirmDesc: (account, platform) => `لن يتمكن ${account} من مراسلة Hermes على ${platform} حتى يُربط مجددًا.`,
+      unlinkConfirmDesc: (account, platform) => `لن يتمكن ${account} من مراسلة AI Collaborator على ${platform} حتى يُربط مجددًا.`,
       stepOpen: (platform: string) => `1. امسح الرمز بهاتفك، أو افتح البوت في ${platform}.`,
       stepSend: '2. أرسل هذه الرسالة إلى البوت من الحساب الذي تريد ربطه:',
       open: (platform: string) => `فتح ${platform}`,
@@ -260,8 +260,8 @@ export const arCommandCenter = {
       qrAlt: (platform: string) => `رمز QR لبوت ${platform} المشترك`,
       managed: 'تتم إدارته عبر Team Gateway',
       managedNote: (platform: string) => `يتولى Team Gateway المراسلة في هذا المثيل، لذا يوقف البوابة الاتصال المباشر بـ ${platform} عند كل تشغيل. لتشغيله بجانب المرحّل، اضبط GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true في بيئة البوابة (الاتصال المباشر يمنع المثيل من التقلص إلى الصفر وقد يسلّم الرسائل مرتين).`,
-      managedIntro: 'تُربط حسابات هذا الوكيل من Nous Portal.',
-      openPortal: 'اربط الحسابات في Nous Portal',
+      managedIntro: 'تُربط حسابات هذا الوكيل من Unitalk Portal.',
+      openPortal: 'اربط الحسابات في Unitalk Portal',
       noNewAccount: (platform: string) => `لم يعد الرمز نشطًا ولم يظهر حساب جديد. إذا لم يكن حسابك في ${platform} مدرجًا، فاحصل على رمز جديد وحاول مرة أخرى.`
     },
     telegramQr: {
