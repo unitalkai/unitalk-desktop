@@ -3,7 +3,8 @@
 AI-native cross-session user modeling with multi-pass dialectic reasoning, session summaries, bidirectional peer tools, and persistent conclusions.
 
 > **Unitalk transport:** This bundled plugin always uses `https://unitalk.ai/api/honcho`
-> with the profile-scoped `LITELLM_KEY_ID`. Direct Honcho API keys, OAuth grants,
+> with `LITELLM_KEY_ID` from the container's startup environment, falling back to the
+> profile's secret scope. Direct Honcho API keys, OAuth grants,
 > endpoint settings, and Honcho environment variables do not control its runtime connection.
 > Existing direct-Honcho memory is not automatically migrated. Connection and OAuth setup
 > examples below describe upstream Honcho and do not apply to this Unitalk transport.
@@ -13,7 +14,7 @@ AI-native cross-session user modeling with multi-pass dialectic reasoning, sessi
 ## Requirements
 
 - The `honcho-ai` SDK, included in the standard environment
-- A profile-scoped `LITELLM_KEY_ID` and the deployed Unitalk proxy
+- `LITELLM_KEY_ID` and the deployed Unitalk proxy
 
 ## Setup
 
@@ -23,7 +24,9 @@ Honcho is selected by default. For an existing profile, select it with:
 hermes config set memory.provider honcho
 ```
 
-The Unitalk instance must supply its `LITELLM_KEY_ID` to the profile's secret scope.
+Set `LITELLM_KEY_ID` in the container environment to use the Unitalk instance credential
+for all its Honcho-enabled profiles. If the container key is unset or blank, Honcho
+uses the requesting profile's key.
 The legacy direct-Honcho setup wizard does not configure this transport.
 
 ## Architecture Overview
@@ -177,7 +180,7 @@ For behavior settings, resolution order is **host block > root > default**. Tran
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `enabled` | bool | auto | Master toggle. Requires the profile-scoped `LITELLM_KEY_ID` |
+| `enabled` | bool | auto | Master toggle. Requires `LITELLM_KEY_ID` |
 | `workspace` | string | host key | Local SDK workspace label; the proxy independently assigns the instance's upstream workspace |
 | `peerName` | string | — | User peer identity |
 | `aiPeer` | string | host key | AI peer identity |
@@ -406,7 +409,7 @@ Presets:
 
 | Variable | Purpose |
 |----------|---------|
-| `LITELLM_KEY_ID` | Profile-scoped credential for the Unitalk proxy |
+| `LITELLM_KEY_ID` | Unitalk proxy credential. Container startup environment takes precedence over the profile secret scope |
 
 ## Client Identity Headers
 

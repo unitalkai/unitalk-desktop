@@ -59,7 +59,7 @@ AI-native cross-session user modeling with dialectic reasoning, session-scoped c
 | | |
 |---|---|
 | **Best for** | Multi-agent systems with cross-session context, user-agent alignment |
-| **Requires** | Profile-scoped `LITELLM_KEY_ID` and the Unitalk proxy |
+| **Requires** | `LITELLM_KEY_ID` (container startup environment first, then profile secret scope) and the Unitalk proxy |
 | **Data storage** | Honcho through the Unitalk proxy |
 | **Cost** | Depends on the Unitalk deployment |
 

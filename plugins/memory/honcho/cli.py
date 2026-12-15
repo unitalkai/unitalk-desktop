@@ -898,7 +898,7 @@ def cmd_unitalk_setup() -> None:
     config = HonchoClientConfig.from_global_config()
     print("\n  Memory provider: honcho (Unitalk proxy)")
     if not config.enabled:
-        print("  Set LITELLM_KEY_ID in the profile's secret scope and check Honcho is enabled.")
+        print("  Set LITELLM_KEY_ID in the container environment or profile secret scope and check Honcho is enabled.")
     print("  Start a new session to activate.\n")
 
 

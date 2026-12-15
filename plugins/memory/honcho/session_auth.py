@@ -40,7 +40,7 @@ def _is_auth_error(exc: BaseException) -> bool:
 
 def _auth_error_message(exc: BaseException) -> str:
     return (f"Unitalk's Honcho proxy rejected the instance credential: {_redact_sensitive_text(str(exc), force=True)}. "
-            "Check the profile's LITELLM_KEY_ID.")
+            "Check LITELLM_KEY_ID in the container environment or profile secret scope.")
 
 
 class SessionAuthMixin:

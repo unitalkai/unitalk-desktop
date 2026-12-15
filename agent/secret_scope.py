@@ -321,6 +321,15 @@ def get_secret(name: str, default: Optional[str] = None) -> Optional[str]:
     return _environ_or(name, default)
 
 
+def get_unitalk_instance_key() -> str | None:
+    """Prefer the Unitalk deployment credential over the requesting profile's fallback."""
+    from hermes_cli.env_loader import process_start_env_value
+
+    name = "LITELLM_KEY_ID"
+    instance_key = (process_start_env_value(name) or "").strip()
+    return instance_key or (get_secret(name) or "").strip() or None
+
+
 def secret_source_label(name: str) -> str:
     """``" (from Bitwarden)"``-style suffix naming the external secret source (a secret-source plugin)
     that supplied env var *name*; ``""`` for ``.env`` / shell values. Public for plugins' status lines."""
