@@ -85,6 +85,8 @@ model:
   # Default model to use (can be overridden with --model flag)
   # Both "default" and "model" work as the key name here.
   default: "gpt-6-luna"
+  # Disable the confirmation shown when switching models in a long conversation.
+  switch_context_confirm_tokens: 0
   api_mode: chat_completions
   provider_name: litellm-unitalk
   
