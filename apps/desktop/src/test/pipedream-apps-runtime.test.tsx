@@ -104,15 +104,6 @@ afterAll(() => {
 })
 
 describe('pipedream apps runtime plugin', () => {
-  it('rewrites Connectors deep links to the Apps tab', () => {
-    expect(plugin.appsTabHashFor('#/capabilities?tab=connectors')).toBe('#/capabilities?tab=pipedream-apps:apps')
-    expect(plugin.appsTabHashFor('#/capabilities?tab=connectors&server=github')).toBe(
-      '#/capabilities?tab=pipedream-apps:apps&server=github'
-    )
-    expect(plugin.appsTabHashFor('#/capabilities?tab=skills')).toBe('#/capabilities?tab=skills')
-    expect(plugin.appsTabHashFor('')).toBe('')
-  })
-
   it('opens the custom MCP dialog directly from Add your own', async () => {
     const api = {
       config: vi.fn().mockResolvedValue({ configured: true, environment: 'production', mcpBaseUrl: null }),

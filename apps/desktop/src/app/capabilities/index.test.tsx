@@ -1089,33 +1089,38 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     }
   })
 
-  it('renders the actual bundled Pipedream contribution on the redesigned Connections route', async () => {
-    // The plugin host namespaces its actual contribution, just as it does at startup.
-    const { default: pipedream } = await import('../../plugins/pipedream-apps/plugin.js')
-    const disposers: Array<() => void> = []
-    const context = createPluginContext(pipedream.id, dispose => disposers.push(dispose))
-    vi.spyOn(context, 'rest').mockResolvedValue({ configured: false, categories: [], apps: [] })
-    pipedream.register(context)
-    $shellChoice.set(true)
+  it.each(['/connections', '/connections?tab=connectors', '/connections?tab=pipedream-apps:apps'])(
+    'uses Pipedream for the Apps tab at %s',
+    async route => {
+      // The plugin host namespaces its actual contribution, just as it does at startup.
+      const { default: pipedream } = await import('../../plugins/pipedream-apps/plugin.js')
+      const disposers: Array<() => void> = []
+      const context = createPluginContext(pipedream.id, dispose => disposers.push(dispose))
+      vi.spyOn(context, 'rest').mockResolvedValue({ configured: false, categories: [], apps: [] })
+      pipedream.register(context)
+      $shellChoice.set(true)
 
-    try {
-      await act(async () => {
-        render(
-          <QueryClientProvider client={queryClient}>
-            <MemoryRouter initialEntries={['/connections?tab=pipedream-apps:apps']}>
-              <ConnectionsView />
-            </MemoryRouter>
-          </QueryClientProvider>
-        )
-      })
-      expect(registry.getArea(CAPABILITIES_TABS_AREA).some(tab => tab.id === 'pipedream-apps:apps')).toBe(true)
-      const tab = document.querySelector<HTMLElement>('[data-tour="tab-pipedream-apps:apps"]')
-      expect(tab?.getAttribute('aria-selected')).toBe('true')
-      expect(await screen.findByText('Pipedream is not configured')).toBeTruthy()
-    } finally {
-      disposers.reverse().forEach(dispose => dispose())
+      try {
+        await act(async () => {
+          render(
+            <QueryClientProvider client={queryClient}>
+              <MemoryRouter initialEntries={[route]}>
+                <ConnectionsView />
+              </MemoryRouter>
+            </QueryClientProvider>
+          )
+        })
+        expect(registry.getArea(CAPABILITIES_TABS_AREA).some(tab => tab.id === 'pipedream-apps:apps')).toBe(true)
+        const tab = window.document.querySelector<HTMLElement>('[data-tour="tab-connectors"]')
+        expect(tab?.getAttribute('aria-selected')).toBe('true')
+        expect(await screen.findByText('Pipedream is not configured')).toBeTruthy()
+        expect(screen.queryByTestId('connectors-tab')).toBeNull()
+        expect(window.document.querySelector('[data-tour="tab-pipedream-apps:apps"]')).toBeNull()
+      } finally {
+        disposers.reverse().forEach(dispose => dispose())
+      }
     }
-  })
+  )
 
   it('renders the actual bundled knowledge-base contribution on the redesigned Capabilities route', async () => {
     const { default: knowledgeBase } = await import('../../plugins/knowledge-base/plugin.js')
