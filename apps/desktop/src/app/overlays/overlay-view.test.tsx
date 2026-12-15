@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { $widthClass } from '@/app/redesign/breakpoints'
+import { $openSheet, closeOpenSheet } from '@/app/shell/shell-sheet'
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import type { HermesConnection } from '@/global'
 import { $connection } from '@/store/session'
@@ -12,6 +14,8 @@ afterEach(() => {
   cleanup()
   $connection.set(null)
   $shellChoice.set(null)
+  closeOpenSheet()
+  $widthClass.set('wide')
 })
 
 function renderOverlay() {
@@ -75,6 +79,25 @@ it('keeps full-page destinations open on background clicks and closes explicitly
   expect(container.querySelector('[data-slot="page-toolbar"]')).toBeNull()
   fireEvent.keyDown(window, { key: 'Escape' })
   expect(close).toHaveBeenCalledOnce()
+})
+
+it('puts the compact hamburger menu in an in-flow top bar above the page content', () => {
+  $shellChoice.set(true)
+  $widthClass.set('compact')
+  const { container } = render(
+    <OverlayView onClose={vi.fn()}>
+      <div data-testid="page-body">Settings</div>
+    </OverlayView>
+  )
+  const bar = container.querySelector<HTMLElement>('[data-slot="overlay-compact-bar"]')!
+  const toggle = bar.querySelector<HTMLButtonElement>('[data-slot="overlay-nav-toggle"]')!
+  const body = screen.getByTestId('page-body')
+
+  expect(toggle.querySelector('.codicon-menu')).not.toBeNull()
+  expect(bar.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+  fireEvent.click(toggle)
+  expect($openSheet.get()).toBe('nav')
 })
 
 it('restores backdrop dismissal when switching back to the classic layout', () => {

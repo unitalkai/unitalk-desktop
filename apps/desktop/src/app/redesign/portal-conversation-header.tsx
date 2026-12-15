@@ -45,7 +45,7 @@ import { usePortalShell } from '@/store/shell-variant'
 import { $tabStripDefault } from '@/store/tabstrip-prefs'
 
 import { $widthClass } from './breakpoints'
-import { $pageHasNavToggle } from './page-header'
+import { CompactNavButton } from './compact-nav-toggle'
 import {
   type OverflowTabEntry,
   PortalPanelAddToolMenu,
@@ -67,7 +67,6 @@ function shouldShowCompactWorkspacePageNav(opts: {
   compact: boolean
   minimized?: boolean
   page: boolean
-  pageHasNavToggle: boolean
   pathname: string
   portal: boolean
 }): boolean {
@@ -77,13 +76,12 @@ function shouldShowCompactWorkspacePageNav(opts: {
     !opts.minimized &&
     opts.active === 'workspace' &&
     opts.page &&
-    !isOverlayView(appViewForPath(opts.pathname)) &&
-    !opts.pageHasNavToggle
+    !isOverlayView(appViewForPath(opts.pathname))
   )
 }
 
-/** Zone header resolver for Portal (Figma 00 · Global / J / M):
- *  - Simple (Default) mode chat column: NO top chat bar or tabs — only the floating 32px right-sidebar toggle.
+/** Zone header resolver for Portal (Figma 00 Â· Global / J / M):
+ *  - Simple (Default) mode chat column: NO top chat bar or tabs â€” only the floating 32px right-sidebar toggle.
  *  - Simple (Default) mode side panel: NO tab row when Overview is alone; tab row appears once a second tab opens.
  *  - Engineer (Advanced) mode chat column: 48px chat bar with tabs (no `+` button), +N overflow, side-panel toggle, and View menu.
  *  - Engineer (Advanced) mode side panel: tab row with pinned Overview leftmost + `+` ("Open in this panel"). */
@@ -93,7 +91,6 @@ export const usePortalZoneHeader: ZoneHeaderHook = (node, options) => {
   const compact = useStore($widthClass) === 'compact'
   const { pathname } = useLocation()
   const page = useStore($workspaceIsPage)
-  const pageHasNavToggle = useStore($pageHasNavToggle)
   useStore($tabStripDefault)
   const strip = tabStripVisibleForZone({ ...options, mode: node.tabStrip })
   const tree = $layoutTree.get()
@@ -214,7 +211,6 @@ export const usePortalZoneHeader: ZoneHeaderHook = (node, options) => {
         compact,
         minimized: node.minimized,
         page,
-        pageHasNavToggle,
         pathname,
         portal
       })
@@ -304,8 +300,8 @@ function PortalSimpleFloatingToggle({ groupId, paneId }: { groupId: string; pane
 }
 
 /** Chrome stays outside the chat host, so mode/theme changes cannot discard its draft.
- *  Engineer mode 48px chat bar trailing controls (Figma J1–J3 / M3): sidebar reveal (when folded),
- *  right side-panel toggle, and compact ⌄ View menu (bottom status bar stays intact). */
+ *  Engineer mode 48px chat bar trailing controls (Figma J1â€“J3 / M3): sidebar reveal (when folded),
+ *  right side-panel toggle, and compact âŒ„ View menu (bottom status bar stays intact). */
 export function PortalConversationHeader({ paneId }: { paneId: string }) {
   const { pathname } = useLocation()
   const page = useStore($workspaceIsPage)
@@ -324,7 +320,7 @@ export function PortalConversationHeader({ paneId }: { paneId: string }) {
 }
 
 /** Leading left menu trigger for Engineer mode at compact (<640px) widths, replacing the trailing
- *  sidebar button so mobile chat headers follow [Menu] · [Title/tabs] · [Tools] (HADESK-367). */
+ *  sidebar button so mobile chat headers follow [Menu] Â· [Title/tabs] Â· [Tools] (HADESK-367). */
 function PortalCompactNavToggle({ paneId }: { paneId: string }) {
   const { pathname } = useLocation()
   const { t } = useI18n()
@@ -339,27 +335,18 @@ function PortalCompactNavToggle({ paneId }: { paneId: string }) {
 
   return (
     <div className="portal-chat-bar-leading" data-slot="portal-chat-bar-leading">
-      <Tip label={label} placement="toolbar">
-        <Button
-          aria-expanded={left.expanded}
-          aria-label={label}
-          className="portal-chrome-button"
-          data-slot="portal-compact-nav-toggle"
-          onClick={() => left.toggle()}
-          onPointerDown={event => event.stopPropagation()}
-          size="icon-titlebar"
-          type="button"
-          variant="ghost"
-        >
-          <TitlebarIcon name="menu" />
-        </Button>
-      </Tip>
+      <CompactNavButton
+        dataSlot="portal-compact-nav-toggle"
+        expanded={Boolean(left.expanded)}
+        label={label}
+        onClick={() => left.toggle()}
+      />
     </div>
   )
 }
 
-/** Leading left menu trigger for compact (<640px) full workspace pages without PageStickyBar
- *  (e.g. /kanban, GH #163341), opening the global navigation sheet so phone users are never stranded. */
+/** Leading left menu trigger for compact (<640px) full workspace pages (Capabilities, Library,
+ *  /kanban, plugin pages, …), opening the global navigation sheet so phone users are never stranded. */
 function PortalCompactPageNavToggle() {
   const { t } = useI18n()
   const navOpen = useStore($openSheet) === 'nav'
@@ -367,21 +354,12 @@ function PortalCompactPageNavToggle() {
 
   return (
     <div className="portal-chat-bar-leading" data-slot="portal-chat-bar-leading">
-      <Tip label={label} placement="toolbar">
-        <Button
-          aria-expanded={navOpen}
-          aria-label={label}
-          className="portal-chrome-button"
-          data-slot="portal-workspace-page-nav-toggle"
-          onClick={() => toggleShellSheet('nav')}
-          onPointerDown={event => event.stopPropagation()}
-          size="icon-titlebar"
-          type="button"
-          variant="ghost"
-        >
-          <TitlebarIcon name="menu" />
-        </Button>
-      </Tip>
+      <CompactNavButton
+        dataSlot="portal-workspace-page-nav-toggle"
+        expanded={navOpen}
+        label={label}
+        onClick={() => toggleShellSheet('nav')}
+      />
     </div>
   )
 }
@@ -448,7 +426,7 @@ export function PortalSidePanelToggle() {
   )
 }
 
-/** Engineer mode compact ⌄ "View" menu next to the side-panel toggle (Figma J3). */
+/** Engineer mode compact âŒ„ "View" menu next to the side-panel toggle (Figma J3). */
 function PortalViewMenu() {
   const { t } = useI18n()
   // const navigate = useNavigate()

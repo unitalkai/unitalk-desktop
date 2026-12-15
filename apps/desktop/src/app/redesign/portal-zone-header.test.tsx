@@ -301,13 +301,15 @@ it('compact workspace pages without PageStickyBar (e.g. /kanban) expose a leadin
     const pageHdr = bar.querySelector('[data-panel-page-header]')
 
     expect(toggle).not.toBeNull()
+    expect(toggle!.querySelector('.codicon-menu')).not.toBeNull()
     expect(pageHdr).not.toBeNull()
     expect(toggle!.compareDocumentPosition(pageHdr!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
 
     fireEvent.click(toggle!)
     expect($openSheet.get()).toBe('nav')
 
-    // A workspace page with PageStickyBar already owns its compact nav button: never render a second one.
+    // A workspace page with PageStickyBar keeps the one leading Menu in the zone header; the bar's
+    // tabs row no longer carries a duplicate nav button.
     rerender(
       <MemoryRouter initialEntries={['/capabilities']}>
         <TreeGroup node={group(['workspace'], { id: 'main' })} parentAxis="column" topEdge />
@@ -316,8 +318,8 @@ it('compact workspace pages without PageStickyBar (e.g. /kanban) expose a leadin
         </WorkspacePageHeaderHostContext.Provider>
       </MemoryRouter>
     )
-    expect(container.querySelector('[data-slot="portal-workspace-page-nav-toggle"]')).toBeNull()
-    expect(container.querySelector('[data-slot="page-nav-toggle"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="portal-workspace-page-nav-toggle"]')).not.toBeNull()
+    expect(container.querySelector('[data-slot="page-nav-toggle"]')).toBeNull()
 
     // Wide widths never show the compact workspace page toggle.
     rerender(

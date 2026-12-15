@@ -1,4 +1,4 @@
-import { useStore } from '@nanostores/react'
+import { useStore } from "@nanostores/react";
 import {
   createContext,
   type CSSProperties,
@@ -6,26 +6,31 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
-  useRef
-} from 'react'
+  useRef,
+} from "react";
 
-import { useNativeWindowControlsReserve } from '@/app/shell/hooks/use-window-controls-overlay-width'
-import { $openSheet, toggleShellSheet } from '@/app/shell/shell-sheet'
-import { ShellSheetScrim } from '@/app/shell/shell-sheet-view'
-import { TITLEBAR_HEIGHT } from '@/app/shell/titlebar'
-import { TitlebarIcon } from '@/app/shell/titlebar-icon'
-import { useTitlebarHeight } from '@/app/shell/use-touch-titlebar'
-import { Button } from '@/components/ui/button'
-import { translateNow, useI18n } from '@/i18n'
-import { ESCAPE_PRIORITY, isTopEscapeLayer, pushEscapeLayer } from '@/lib/escape-layers'
-import { triggerHaptic } from '@/lib/haptics'
-import { cn } from '@/lib/utils'
-import { usePortalShell } from '@/store/shell-variant'
+import { CompactNavButton } from "@/app/redesign/compact-nav-toggle";
+import { useNativeWindowControlsReserve } from "@/app/shell/hooks/use-window-controls-overlay-width";
+import { $openSheet, toggleShellSheet } from "@/app/shell/shell-sheet";
+import { ShellSheetScrim } from "@/app/shell/shell-sheet-view";
+import { TITLEBAR_HEIGHT } from "@/app/shell/titlebar";
+import { TitlebarIcon } from "@/app/shell/titlebar-icon";
+import { useTitlebarHeight } from "@/app/shell/use-touch-titlebar";
+import { Button } from "@/components/ui/button";
+import { translateNow, useI18n } from "@/i18n";
+import {
+  ESCAPE_PRIORITY,
+  isTopEscapeLayer,
+  pushEscapeLayer,
+} from "@/lib/escape-layers";
+import { triggerHaptic } from "@/lib/haptics";
+import { cn } from "@/lib/utils";
+import { usePortalShell } from "@/store/shell-variant";
 
-import { $pageHasSidebar } from './page-sidebar'
+import { $pageHasSidebar } from "./page-sidebar";
 /** True when an OverlayView-backed page (Routines, Agents, Settings) is mounted inside a split
  *  route tile rather than covering the full viewport. */
-export const RouteTileContext = createContext(false)
+export const RouteTileContext = createContext(false);
 
 // Shared top clearance for overlay content that sits *beside* the floating
 // close button (which is absolute at `0.1875rem + titlebar/2`, -translate-y-1/2,
@@ -33,7 +38,8 @@ export const RouteTileContext = createContext(false)
 // sidebar links. They ride up next to the X on the same line across every
 // overlay (settings, system, agents, cron, …) — change it here, not per-surface.
 // Main content sits *under* the X (top-right) and keeps its own taller pad.
-export const OVERLAY_TOP_CLEARANCE = 'pt-[calc(var(--titlebar-height)/2-0.4375rem)]'
+export const OVERLAY_TOP_CLEARANCE =
+  "pt-[calc(var(--titlebar-height)/2-0.4375rem)]";
 
 /** A redesign page overlay takes keyboard focus on mount so Tab enters the page's own controls. The
  *  live global-nav rail sits earlier in the DOM (the layout tree beside it is inert), so without
@@ -42,74 +48,82 @@ export const OVERLAY_TOP_CLEARANCE = 'pt-[calc(var(--titlebar-height)/2-0.4375re
  *  is gone or now inert. Classic's floating card dims the shell it leaves interactive, so it must not
  *  move focus — gate the whole thing on `page`. */
 function usePageOverlayFocus(page: boolean) {
-  const ref = useRef<HTMLDivElement>(null)
-  const restoreTo = useRef<HTMLElement | null>(null)
+  const ref = useRef<HTMLDivElement>(null);
+  const restoreTo = useRef<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
-    const root = ref.current
+    const root = ref.current;
 
     if (!page || !root) {
-      return
+      return;
     }
 
-    const active = document.activeElement
+    const active = document.activeElement;
 
-    if (active instanceof HTMLElement && active !== document.body && !root.contains(active)) {
-      restoreTo.current = active
+    if (
+      active instanceof HTMLElement &&
+      active !== document.body &&
+      !root.contains(active)
+    ) {
+      restoreTo.current = active;
     }
 
     // A descendant that already autofocused itself owns focus; don't yank it back to the container.
     if (!root.contains(document.activeElement)) {
-      root.focus({ preventScroll: true })
+      root.focus({ preventScroll: true });
     }
 
     return () => {
-      const target = restoreTo.current
-      restoreTo.current = null
+      const target = restoreTo.current;
+      restoreTo.current = null;
 
       // Hand focus back unless the user has since moved it somewhere real. The overlay's own
       // container counts as ours to give up: browsers drop focus to `<body>` when the focused node is
       // removed, and jsdom may leave the (now detached) node named.
-      const active = document.activeElement
-      const ours = !active || !active.isConnected || active === document.body || root.contains(active)
+      const active = document.activeElement;
+      const ours =
+        !active ||
+        !active.isConnected ||
+        active === document.body ||
+        root.contains(active);
 
-      if (target?.isConnected && !target.closest('[inert]') && ours) {
-        target.focus({ preventScroll: true })
+      if (target?.isConnected && !target.closest("[inert]") && ours) {
+        target.focus({ preventScroll: true });
       }
-    }
-  }, [page])
+    };
+  }, [page]);
 
-  return ref
+  return ref;
 }
 
 interface OverlayViewProps {
-  children: ReactNode
-  onClose: () => void
-  closeLabel?: string
-  contentClassName?: string
+  children: ReactNode;
+  onClose: () => void;
+  closeLabel?: string;
+  contentClassName?: string;
   /** Chrome pinned to the card's top edge, horizontally centered and riding
    *  the border half-in half-out (e.g. the Settings search pill). Rendered
    *  beside the card, not inside it — the card clips its own overflow. */
-  edgeBadge?: ReactNode
-  headerContent?: ReactNode
+  edgeBadge?: ReactNode;
+  headerContent?: ReactNode;
   /** Top-level rail pages (e.g. Routines) omit the floating top-right close button in Portal shell. */
-  hideClose?: boolean
-  rootClassName?: string
+  hideClose?: boolean;
+  rootClassName?: string;
   /** Controls rendered on the close button's row, to its left. They ride the
    *  titlebar strip, so keep them titlebar-sized and quiet. */
-  titlebarActions?: ReactNode
+  titlebarActions?: ReactNode;
 }
 
 function ClassicOverlayTitlebar({
   closeLabel,
   headerContent,
   onClose,
-  titlebarActions
+  titlebarActions,
 }: {
-  closeLabel: string
-  headerContent?: ReactNode
-  onClose: () => void
-  titlebarActions?: ReactNode
+  closeLabel: string;
+  headerContent?: ReactNode;
+  onClose: () => void;
+  titlebarActions?: ReactNode;
 }) {
   return (
     <div
@@ -134,7 +148,29 @@ function ClassicOverlayTitlebar({
         </Button>
       </div>
     </div>
-  )
+  );
+}
+
+function PortalOverlayCompactBar() {
+  const { t } = useI18n();
+  const hasSidebar = useStore($pageHasSidebar);
+  const openSheet = useStore($openSheet);
+  const targetSheet = hasSidebar ? "page" : "nav";
+  const sheetOpen = openSheet === targetSheet;
+
+  return (
+    <div
+      className="pointer-events-auto flex shrink-0 items-center gap-2 px-2 [-webkit-app-region:no-drag] sm:hidden"
+      data-slot="overlay-compact-bar"
+    >
+      <CompactNavButton
+        dataSlot="overlay-nav-toggle"
+        expanded={sheetOpen}
+        label={sheetOpen ? t.titlebar.hideSidebar : t.titlebar.showSidebar}
+        onClick={() => toggleShellSheet(targetSheet)}
+      />
+    </div>
+  );
 }
 
 function PortalOverlayChrome({
@@ -142,37 +178,17 @@ function PortalOverlayChrome({
   edgeBadge,
   hideClose = false,
   onClose,
-  titlebarActions
+  titlebarActions,
 }: {
-  closeLabel: string
-  edgeBadge?: ReactNode
-  hideClose?: boolean
-  onClose: () => void
-  titlebarActions?: ReactNode
+  closeLabel: string;
+  edgeBadge?: ReactNode;
+  hideClose?: boolean;
+  onClose: () => void;
+  titlebarActions?: ReactNode;
 }) {
-  const { t } = useI18n()
-  const hasSidebar = useStore($pageHasSidebar)
-  const openSheet = useStore($openSheet)
-  const targetSheet = hasSidebar ? 'page' : 'nav'
-  const sheetOpen = openSheet === targetSheet
-
   return (
     <>
       <ShellSheetScrim />
-      <div className="pointer-events-auto absolute start-[var(--portal-space-tight)] top-[var(--portal-space-tight)] z-20 flex items-center sm:hidden [-webkit-app-region:no-drag] rtl:start-[max(var(--portal-space-tight),var(--window-controls-right,0px))]">
-        <Button
-          aria-expanded={sheetOpen}
-          aria-label={sheetOpen ? t.titlebar.hideSidebar : t.titlebar.showSidebar}
-          className="portal-chrome-button"
-          data-slot="overlay-nav-toggle"
-          onClick={() => toggleShellSheet(targetSheet)}
-          size="icon-titlebar"
-          type="button"
-          variant="ghost"
-        >
-          <TitlebarIcon name={sheetOpen ? 'layout-sidebar-left' : 'layout-sidebar-left-off'} />
-        </Button>
-      </div>
       {(titlebarActions || !hideClose) && (
         // The close rides the window's end edge, where Windows/Linux paint their native caption
         // buttons: clear their real footprint (--window-controls-right) rather than sitting on the
@@ -197,79 +213,85 @@ function PortalOverlayChrome({
         </div>
       )}
       {edgeBadge && (
-        <div className="absolute left-1/2 top-[var(--portal-space-tight)] z-20 -translate-x-1/2">{edgeBadge}</div>
+        <div className="absolute left-1/2 top-[var(--portal-space-tight)] z-20 -translate-x-1/2">
+          {edgeBadge}
+        </div>
       )}
     </>
-  )
+  );
 }
 
 export function OverlayView({
   children,
   onClose,
-  closeLabel = translateNow('common.close'),
+  closeLabel = translateNow("common.close"),
   contentClassName,
   edgeBadge,
   headerContent,
   hideClose = false,
   rootClassName,
-  titlebarActions
+  titlebarActions,
 }: OverlayViewProps) {
-  const page = usePortalShell()
-  const inTile = useContext(RouteTileContext)
-  const titlebarHeight = useTitlebarHeight()
-  const surfaceRef = usePageOverlayFocus(page && !inTile)
+  const page = usePortalShell();
+  const inTile = useContext(RouteTileContext);
+  const titlebarHeight = useTitlebarHeight();
+  const surfaceRef = usePageOverlayFocus(page && !inTile);
   // The shell publishes the native caption buttons' footprint only to its own subtree, and an
   // overlay renders beside that subtree, not inside it — so a page that runs flush to the window's
   // end (below) would read 0 and put its close button on top of the native X on Windows/Linux.
   // Re-pin the real footprint here, exactly as --titlebar-height is re-pinned.
-  const nativeControlsReserve = useNativeWindowControlsReserve()
+  const nativeControlsReserve = useNativeWindowControlsReserve();
 
   const closeOverlay = () => {
-    triggerHaptic('close')
-    onClose()
-  }
+    triggerHaptic("close");
+    onClose();
+  };
 
   // Esc dismisses every full-viewport OverlayView-based overlay. Inside a split tile the user is
   // working beside chat, so bare Escape must not dismiss the tile.
   useEffect(() => {
     if (inTile) {
-      return
+      return;
     }
 
-    const releaseLayer = pushEscapeLayer(ESCAPE_PRIORITY.overlay)
+    const releaseLayer = pushEscapeLayer(ESCAPE_PRIORITY.overlay);
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || !isTopEscapeLayer(ESCAPE_PRIORITY.overlay)) {
-        return
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        !isTopEscapeLayer(ESCAPE_PRIORITY.overlay)
+      ) {
+        return;
       }
 
-      event.preventDefault()
-      triggerHaptic('close')
-      onClose()
-    }
+      event.preventDefault();
+      triggerHaptic("close");
+      onClose();
+    };
 
-    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      releaseLayer()
-    }
-  }, [inTile, onClose])
+      window.removeEventListener("keydown", onKeyDown);
+      releaseLayer();
+    };
+  }, [inTile, onClose]);
 
   return (
     <div
       className={cn(
         inTile
-          ? 'relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-background outline-none'
+          ? "relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-background outline-none"
           : [
-              'fixed z-50',
+              "fixed z-50",
               // The redesign's page card sits in the workspace frame: flush at the rail's edge and
               // 6px from the window's top, end and floor (portal-shell.css insets the surface). The
               // classic overlay keeps its floating card under the compact band.
               page
-                ? 'bottom-0 start-(--global-nav-width) end-0 top-0 bg-background outline-none'
-                : 'inset-0 bg-black/22 px-0 py-[calc(var(--titlebar-height)+0.625rem)] backdrop-blur-[0.125rem] min-[47.5rem]:p-[calc(var(--titlebar-height)+0.875rem)]'
-            ]
+                ? "bottom-0 start-(--global-nav-width) end-0 top-0 bg-background outline-none"
+                : "inset-0 bg-black/22 px-0 py-[calc(var(--titlebar-height)+0.625rem)] backdrop-blur-[0.125rem] min-[47.5rem]:p-[calc(var(--titlebar-height)+0.875rem)]",
+            ],
       )}
       // Every OverlayView-based overlay (settings, command-center, agents, cron,
       // profiles, star map, …) covers the chat while the composer stays mounted
@@ -280,9 +302,9 @@ export function OverlayView({
       data-in-tile={inTile || undefined}
       data-overlay-surface=""
       data-page-surface={page || undefined}
-      onClick={event => {
+      onClick={(event) => {
         if (!page && event.target === event.currentTarget) {
-          closeOverlay()
+          closeOverlay();
         }
       }}
       ref={surfaceRef}
@@ -299,8 +321,10 @@ export function OverlayView({
         inTile
           ? undefined
           : ({
-              '--titlebar-height': `${page ? titlebarHeight : TITLEBAR_HEIGHT}px`,
-              ...(page ? { '--window-controls-right': nativeControlsReserve } : null)
+              "--titlebar-height": `${page ? titlebarHeight : TITLEBAR_HEIGHT}px`,
+              ...(page
+                ? { "--window-controls-right": nativeControlsReserve }
+                : null),
             } as CSSProperties)
       }
       // A redesign page's container is programmatically focused (usePageOverlayFocus) so Tab enters
@@ -310,9 +334,11 @@ export function OverlayView({
       <div className="relative h-full min-h-0">
         <div
           className={cn(
-            'relative flex h-full min-h-0 flex-col overflow-hidden bg-(--ui-chat-surface-background)',
-            !page && !inTile && 'rounded-none border border-(--ui-stroke-secondary) shadow-md min-[47.5rem]:rounded-xl',
-            rootClassName
+            "relative flex h-full min-h-0 flex-col overflow-hidden bg-(--ui-chat-surface-background)",
+            !page &&
+              !inTile &&
+              "rounded-none border border-(--ui-stroke-secondary) shadow-md min-[47.5rem]:rounded-xl",
+            rootClassName,
           )}
           // Marks the card as a RAISED surface for window glass: while the field
           // behind it thins to show the desktop, this card stays near-opaque
@@ -328,10 +354,18 @@ export function OverlayView({
             />
           )}
 
+          {page && !inTile && <PortalOverlayCompactBar />}
+
           {/* No top padding here: the split-layout columns own their own
               titlebar clearance so their backgrounds run flush to the card top
               (otherwise the card surface shows as a gap above the sidebar). */}
-          <div className={cn('min-h-0 flex flex-1 flex-col', contentClassName)}>{children}</div>
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div
+              className={cn("min-h-0 flex flex-1 flex-col", contentClassName)}
+            >
+              {children}
+            </div>
+          </div>
         </div>
 
         {/* Sibling of the card, not a child: the card clips its own overflow
@@ -344,8 +378,9 @@ export function OverlayView({
           </div>
         )}
 
-        {/* The redesign page has no band: its own header scrolls with the content. A quiet close
-            control floats at the card's top-end corner, clear of the scrolling page. */}
+        {/* The redesign page has no band: its own header scrolls with the content. On compact the
+            hamburger sits in an in-flow top row inside the card; a quiet close control floats at
+            the card's top-end corner, clear of the scrolling page. */}
         {page && !inTile && (
           <PortalOverlayChrome
             closeLabel={closeLabel}
@@ -357,5 +392,5 @@ export function OverlayView({
         )}
       </div>
     </div>
-  )
+  );
 }
