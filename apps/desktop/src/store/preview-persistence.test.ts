@@ -27,7 +27,22 @@ describe('persisted preview migration', () => {
     expect(restored?.target.previewKind).toBe('pdf')
   })
 
-  it('leaves a persisted non-PDF binary tab unchanged', () => {
+  it.each(['docx', 'pptx', 'xlsx'])('upgrades a persisted %s tab without changing its identity', kind => {
+    const label = `status.${kind.toUpperCase()}`
+    const path = `/work/${label}`
+    const url = `file://${path}`
+    const id = `file:${url}`
+    const [restored] = decodePreviewTabs(
+      JSON.stringify([
+        { id, target: { kind: 'file', label, path, previewKind: 'text', source: path, url } }
+      ])
+    )
+
+    expect(restored?.id).toBe(id)
+    expect(restored?.target.previewKind).toBe(kind)
+  })
+
+  it('leaves a persisted ZIP binary tab unchanged', () => {
     const source = '/work/archive.zip'
 
     const [restored] = decodePreviewTabs(
