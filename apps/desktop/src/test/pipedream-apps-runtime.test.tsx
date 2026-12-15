@@ -4,8 +4,11 @@ import { host } from '@hermes/plugin-sdk'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { type ReactElement, useEffect } from 'react'
-import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ConnectorOffer } from '@/components/assistant-ui/connector-tool'
+import { createPluginContext } from '@/contrib/plugin'
+import { I18nProvider } from '@/i18n'
 import { registerPluginLocales } from '@/i18n/plugin-i18n'
 import { queryClient } from '@/lib/query-client'
 import { type ClerkSessionSnapshot, DISABLED_CLERK_SNAPSHOT, publishClerkSession } from '@/store/clerk-session'
@@ -47,8 +50,6 @@ vi.mock('@hermes/plugin-sdk', async importOriginal => {
 // @ts-expect-error - the runtime plugin is plain ESM outside the TS project
 import * as plugin from '../../../../desktop-plugins/pipedream-apps/plugin.js'
 
-const disposeI18n = registerPluginLocales(plugin.ID, plugin.LOCALES)
-
 function renderWithQuery(ui: ReactElement) {
   return render(<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>)
 }
@@ -85,6 +86,8 @@ const DEFAULT_EXTERNAL_USER_ID = 'user-1@org-1#default'
 
 beforeEach(() => {
   publishClerkSession(SIGNED_IN)
+
+  return registerPluginLocales(plugin.ID, plugin.LOCALES)
 })
 
 afterEach(() => {
@@ -99,11 +102,88 @@ afterEach(() => {
   delete window.document.documentElement.dataset.hermesDesktopHost
 })
 
-afterAll(() => {
-  disposeI18n()
-})
-
 describe('pipedream apps runtime plugin', () => {
+  it('opens Pipedream from a Notion chat card and enables tools on the chat owner', async () => {
+    const disposers: Array<() => void> = []
+    const context = createPluginContext(plugin.ID, dispose => disposers.push(dispose))
+    const rest = vi.spyOn(context, 'rest').mockResolvedValue({ configured: true, mcpBaseUrl: 'https://unitalk.ai/mcp' })
+    const openExternal = vi.fn().mockResolvedValue(undefined)
+    vi.stubGlobal('hermesDesktop', { openExternal })
+    vi.spyOn(host.clerk, 'getToken').mockResolvedValue('session-token')
+    const connectLinkUrl = 'https://pipedream.com/connect?token=notion-test'
+    let connected = false
+    const cloud = vi.fn(async (_url: string, options: RequestInit) => {
+      const { action } = JSON.parse(String(options.body))
+      const responses = {
+        accounts: connected ? [{ id: 'account-1', app: { name_slug: 'notion' } }] : [],
+        connect: { connectLinkUrl },
+        mcpTicket: { ticket: 'ticket' }
+      }
+      const body = responses[action as keyof typeof responses]
+
+      return { ok: true, json: async () => body }
+    })
+    vi.stubGlobal('fetch', cloud)
+    plugin.default.register(context)
+    const owner = { connectionId: 'remote-gateway', profile: 'research' }
+
+    try {
+      renderWithQuery(
+        <I18nProvider configClient={null} initialLocale="en">
+          <ConnectorOffer
+            owner={owner}
+            request={{
+              deadlineAt: 1_800_000_000,
+              opId: 'op-notion',
+              seq: 0,
+              sessionId: 'chat-notion',
+              settled: false,
+              settledBy: null,
+              toolCallId: 'call-notion',
+              targets: [
+                {
+                  action: 'connect',
+                  connectUrl: 'https://portal.nousresearch.com/connect/notion',
+                  connectionId: '',
+                  detail: '',
+                  discoveryError: null,
+                  instructions: null,
+                  kind: 'connector',
+                  name: 'notion',
+                  requiredEnv: [],
+                  state: 'initiated',
+                  tools: []
+                }
+              ]
+            }}
+          />
+        </I18nProvider>
+      )
+      expect(cloud).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: 'Connect' }))
+
+      await waitFor(() => expect(openExternal).toHaveBeenCalledWith(connectLinkUrl))
+      expect(openExternal).toHaveBeenCalledTimes(1)
+      expect(cloud.mock.calls[0][1].body).toBe(
+        JSON.stringify({ action: 'connect', externalUserId: 'user-1@org-1#research', appSlug: 'notion' })
+      )
+      expect(rest).not.toHaveBeenCalledWith('/mcp/enable', expect.anything())
+
+      connected = true
+      fireEvent.click(await screen.findByRole('button', { name: 'Refresh now' }))
+      await waitFor(() =>
+        expect(rest).toHaveBeenCalledWith('/mcp/enable', {
+          body: { appSlug: 'notion', externalUserId: 'user-1@org-1#research', ticket: 'ticket' },
+          method: 'POST',
+          scope: owner
+        })
+      )
+    } finally {
+      cleanup()
+      disposers.reverse().forEach(dispose => dispose())
+    }
+  })
+
   it('rewrites Connectors deep links to the Apps tab', () => {
     expect(plugin.appsTabHashFor('#/capabilities?tab=connectors')).toBe('#/capabilities?tab=pipedream-apps:apps')
     expect(plugin.appsTabHashFor('#/capabilities?tab=connectors&server=github')).toBe(
