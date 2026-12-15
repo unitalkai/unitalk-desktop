@@ -148,10 +148,6 @@ describe('the full-page Settings home (HADESK-440)', () => {
 
     try {
       renderSettings('/settings')
-      fireEvent.click(within(home()).getByRole('button', { name: 'Organization' }))
-      expect(openOrganization).toHaveBeenCalledWith(undefined)
-      fireEvent.click(within(home()).getByRole('button', { name: 'Members' }))
-      expect(openOrganization).toHaveBeenLastCalledWith('/organization-members')
       fireEvent.click(within(home()).getByRole('button', { name: 'Plans' }))
       expect(openExternalLink).toHaveBeenCalledWith('https://unitalk.ai/home/tarifs')
       await waitFor(() => expect(fetchPortal).toHaveBeenCalled())
@@ -159,6 +155,40 @@ describe('the full-page Settings home (HADESK-440)', () => {
       await waitFor(() => expect(openExternalLink).toHaveBeenCalledWith('https://billing.example.test/portal'))
       fireEvent.click(within(home()).getByRole('button', { name: 'Buy credits' }))
       expect(await screen.findByRole('dialog', { name: 'Buy AI credits' })).toBeTruthy()
+    } finally {
+      unregister()
+    }
+  })
+
+  it('opens Members as a settings page instead of the Clerk popup', () => {
+    const org = { id: 'org_1', imageUrl: null, membersCount: 1, name: 'Acme', role: 'org:admin', slug: 'acme' }
+    publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT, enabled: true, status: 'signed-in', activeOrganization: org })
+    const openOrganization = vi.fn()
+    const unregister = registerClerkOrganizationProfileAction(openOrganization)
+    try {
+      renderSettings('/settings')
+      fireEvent.click(within(home()).getByRole('button', { name: 'Members' }))
+      expect(location().params.get('tab')).toBe('members')
+      expect(openOrganization).not.toHaveBeenCalled()
+      expect(screen.getByRole('heading', { level: 1, name: 'Members' })).toBeTruthy()
+      expect(screen.getByText(/example data/i)).toBeTruthy()
+    } finally {
+      unregister()
+    }
+  })
+
+  it('opens native organization settings rather than the Clerk modal', () => {
+    const org = { id: 'org_1', imageUrl: null, membersCount: 1, name: 'Acme', role: 'org:admin', slug: 'acme' }
+    publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT, enabled: true, status: 'signed-in', activeOrganization: org })
+    const openOrganization = vi.fn()
+    const unregister = registerClerkOrganizationProfileAction(openOrganization)
+    try {
+      renderSettings('/settings')
+      fireEvent.click(within(home()).getByRole('button', { name: 'Organization' }))
+      expect(location().params.get('tab')).toBe('organization')
+      expect(openOrganization).not.toHaveBeenCalled()
+      expect(screen.getByRole('heading', { level: 1, name: 'Organization' })).toBeTruthy()
+      expect(within(screen.getByRole('navigation', { name: 'Settings' })).getByText('Organization')).toBeTruthy()
     } finally {
       unregister()
     }
