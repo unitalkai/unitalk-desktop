@@ -799,7 +799,9 @@
   --composer-control-size: 2.25rem;
   /* The glyph box every composer icon fills: a step up from the old 14–16px glyphs so a
      control reads at a glance on desktop and touch alike (touch takes 20px below). */
-  --portal-composer-glyph-size: 1.125rem;
+  --composer-glyph-size: 1.125rem;
+  /* The voice split chevron is a step smaller than the action glyphs. */
+  --composer-chevron-size: 1rem;
 }
 
 /* The shell is the prototype's `.cmp`: it owns the stacking context the voice glow
@@ -960,21 +962,21 @@
   [data-portal-composer]
   :is([data-slot='composer-leading-actions'], .portal-composer-actions)
   :is(svg, .codicon) {
-  width: var(--portal-composer-glyph-size);
-  height: var(--portal-composer-glyph-size);
+  width: var(--composer-glyph-size);
+  height: var(--composer-glyph-size);
 }
 
 :root[data-shell='portal']
   [data-portal-composer]
   :is([data-slot='composer-leading-actions'], .portal-composer-actions)
   .codicon {
-  font-size: var(--portal-composer-glyph-size) !important;
+  font-size: var(--composer-glyph-size) !important;
 }
 
 /* The stop square is a solid block, so it sits just inside the shared box. */
 :root[data-shell='portal'] [data-portal-composer] .portal-composer-stop svg {
-  width: calc(var(--portal-composer-glyph-size) * 0.85);
-  height: calc(var(--portal-composer-glyph-size) * 0.85);
+  width: calc(var(--composer-glyph-size) * 0.85);
+  height: calc(var(--composer-glyph-size) * 0.85);
 }
 
 /* The card's row is clipped to its content box (the fade layer is `overflow: hidden`), so the
@@ -1147,9 +1149,9 @@
 /* The split chevron is a step smaller than the action glyphs so it stays tucked
    beside the mic instead of competing with it. */
 :root[data-shell='portal'] [data-portal-composer] .portal-composer-voice-toggle :is(svg, .codicon) {
-  width: 1rem;
-  height: 1rem;
-  font-size: 1rem !important;
+  width: var(--composer-chevron-size);
+  height: var(--composer-chevron-size);
+  font-size: var(--composer-chevron-size) !important;
 }
 
 /* Model + effort pills: 32px tall inside the 36px row, Mona Sans 14/20 Medium,
@@ -1709,7 +1711,7 @@
   }
 
   :root[data-shell='portal'] [data-portal-composer] {
-    --portal-composer-glyph-size: 1.25rem;
+    --composer-glyph-size: 1.25rem;
   }
 }
 
