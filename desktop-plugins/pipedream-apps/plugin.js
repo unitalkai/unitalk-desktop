@@ -254,14 +254,6 @@ const CSS = `
   .pd-search-actions { flex-wrap:wrap; }
   .pd-dialog-body { padding:1rem; }
 }
-
-/* Apps replaces the built-in Connectors tab in Capabilities. Keep the tab row
-   visible at every width so the collapsed dropdown never lists Connectors. */
-[data-tour="page-tabs"]:has([data-tour="tab-connectors"]) > div:first-child { display:flex !important; }
-[data-tour="page-tabs"]:has([data-tour="tab-connectors"]) > div:last-child { display:none !important; }
-[data-tour="tab-connectors"] { display:none !important; }
-[data-tour="page-tabs"]:has([data-tour="tab-connectors"]) [data-tour="tab-pipedream-apps:apps"] { order:40; }
-[data-tour="page-tabs"]:has([data-tour="tab-connectors"]) [data-tour="tab-toolsets"] { order:50; }
 `
 
 export function appSlugOf(app) {
@@ -305,10 +297,6 @@ export function errorMessage(error) {
 export function isPluginUnavailable(error) {
   const message = errorMessage(error)
   return /plugin not found/i.test(message) || /\b404\b/.test(message)
-}
-
-export function appsTabHashFor(hash) {
-  return String(hash).replace(/([?&])tab=connectors(?=&|$)/, (_, prefix) => `${prefix}tab=${ID}:apps`)
 }
 
 export function createPipedreamApi(rest) {
@@ -1637,16 +1625,6 @@ export default {
     style.textContent = CSS
     document.head.append(style)
     ctx.onDispose(() => style.remove())
-
-    const showAppsForConnectors = () => {
-      const current = window.location.hash
-      const next = appsTabHashFor(current)
-
-      if (next !== current) host.navigate(next)
-    }
-
-    showAppsForConnectors()
-    ctx.addEventListener(window, 'hashchange', showAppsForConnectors)
 
     const api = createPipedreamApi(ctx.rest)
     const toast = {

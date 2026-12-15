@@ -67,6 +67,7 @@ const CONNECTIONS_MODES = ['connectors', 'messaging'] as const
 const CAPABILITIES_MODES = ['plugins', 'skills'] as const
 /** Old Hub links named the Skills tab; a bare `?tab=` value is not in `values`, so map it here. */
 const CAPABILITY_TAB_ALIASES = { hub: 'skills' } as const
+const PIPEDREAM_APPS_TAB = 'pipedream-apps:apps'
 
 type CapabilityMode = (typeof CAPABILITY_MODES)[number] | (typeof CONNECTIONS_MODES)[number]
 type CapabilitySurface = 'all' | 'capabilities' | 'connections'
@@ -117,17 +118,12 @@ export function CapabilitiesView({
   const agentControls = !useStore($capabilitiesManagedPerAgent) || Boolean(fixedProfile)
   const surface = requestedSurface ?? 'all'
   const modes = capabilityModes(redesign, Boolean(fixedProfile), surface)
-  const tabContributions = useContributions(CAPABILITIES_TABS_AREA)
-
-  const pluginTabs = useMemo(
-    () => tabContributions.filter(contribution => typeof contribution.render === 'function'),
-    [tabContributions]
+  const { mode, setMode, pipedreamApps, pluginTab, pluginTabs } = useCapabilityTabs(
+    modes,
+    embedded,
+    fixedMode,
+    fixedProfile
   )
-
-  const selectableModes = useMemo(() => [...modes, ...pluginTabs.map(tab => tab.id)], [modes, pluginTabs])
-  const [selectedMode, setMode] = useSelectedMode(selectableModes, embedded)
-  const mode = fixedMode ?? selectedMode
-  const pluginTab = pluginTabs.find(tab => tab.id === mode) ?? null
   const connCopy = useConnectionsCopy()
   const [query, setQuery] = useState('')
   const [connectorsSubview, setConnectorsSubview] = useState(false)
@@ -136,10 +132,10 @@ export function CapabilitiesView({
 
   // A drill-down belongs to the tab it was opened on; leaving Connectors forgets it.
   useEffect(() => {
-    if (mode !== 'connectors') {
+    if (mode !== 'connectors' || pluginTab) {
       setConnectorsSubview(false)
     }
-  }, [mode])
+  }, [mode, pluginTab])
 
   const scope = useCapabilityScope({ fixedConnection, fixedProfile })
   const connectorsGateway = useConnectorsGateway(scope, mode)
@@ -303,7 +299,7 @@ export function CapabilitiesView({
     redesignedInventory,
     surface === 'connections',
     mode,
-    connectorsSubview
+    connectorsSubview && !pluginTab
   )
 
   const meta = capabilitiesShellMeta({
@@ -341,10 +337,7 @@ export function CapabilitiesView({
     searchHidden: true,
     searchTrailingAction: pluginTab ? undefined : searchTrailingAction,
     secondaryAction: pluginTab ? undefined : secondaryAction,
-    tabs:
-      fixedMode || connectorsDrilldown || catalogDrilldown
-        ? meta.tabs
-        : [...meta.tabs, ...pluginTabs.map(tab => ({ id: tab.id, label: tab.title ?? tab.id }))],
+    tabs: fixedMode || connectorsDrilldown || catalogDrilldown ? meta.tabs : [...meta.tabs, ...pluginTabs],
     tabsAlign: 'start',
     children: (
       <CapabilitiesBody agentLayout={presentation.agentLayout}>
@@ -368,13 +361,19 @@ export function CapabilitiesView({
   }
 
   return presentation.pageFrame ? (
-    <CountedCapabilitiesShell {...shellProps} pluginsReachable={pluginsReachable} scope={scope.profile} />
+    <CountedCapabilitiesShell
+      {...shellProps}
+      countHostedConnectors={!pipedreamApps}
+      pluginsReachable={pluginsReachable}
+      scope={scope.profile}
+    />
   ) : (
     <PageSearchShell {...shellProps} />
   )
 }
 
 interface CountedCapabilitiesShellProps extends React.ComponentProps<typeof PageSearchShell> {
+  countHostedConnectors: boolean
   scope: ProfileScope
   pluginsReachable: boolean
 }
@@ -382,9 +381,15 @@ interface CountedCapabilitiesShellProps extends React.ComponentProps<typeof Page
 /** The redesigned page also counts Plugins and Connectors on their tabs (919:9095); `null` reserves a
  *  count still loading. Their reads mount with this frame only, so classic and embedded views,
  *  which show no such counts, never fetch them. */
-function CountedCapabilitiesShell({ pluginsReachable, scope, tabs, ...props }: CountedCapabilitiesShellProps) {
+function CountedCapabilitiesShell({
+  countHostedConnectors,
+  pluginsReachable,
+  scope,
+  tabs,
+  ...props
+}: CountedCapabilitiesShellProps) {
   const hasPluginsTab = Boolean(tabs?.some(tab => tab.id === 'plugins'))
-  const hasConnectorsTab = Boolean(tabs?.some(tab => tab.id === 'connectors'))
+  const hasConnectorsTab = countHostedConnectors && Boolean(tabs?.some(tab => tab.id === 'connectors'))
   const hasMessagingTab = Boolean(tabs?.some(tab => tab.id === 'messaging'))
   const plugins = usePluginsCount(scope, pluginsReachable && hasPluginsTab)
   const connectors = useConnectorsCount(scope, hasConnectorsTab)
@@ -707,13 +712,35 @@ function usePluginCatalogWarmup(mode: string, installedOnly: boolean) {
   useEffect(() => (warms ? prefetchCatalogWhenIdle('plugins') : undefined), [warms])
 }
 
-/** The tab the page is on, and its setter. Both hooks run unconditionally (rules of hooks); embedded
- *  picks the local one so tab clicks inside a dialog don't rewrite the page URL. */
-function useSelectedMode(modes: readonly string[], embedded?: boolean) {
-  const routeTab = useRouteEnumParam('tab', modes, modes[0], CAPABILITY_TAB_ALIASES)
-  const localTab = useState<string>(modes[0])
+function useCapabilityTabs(
+  modes: readonly CapabilityMode[],
+  embedded: boolean,
+  fixedMode?: CapabilityMode,
+  fixedProfile?: string
+) {
+  const contributions = useContributions(CAPABILITIES_TABS_AREA)
+  const renderableTabs = useMemo(
+    () => contributions.filter(contribution => typeof contribution.render === 'function'),
+    [contributions]
+  )
+  const selectableModes = useMemo(() => [...modes, ...renderableTabs.map(tab => tab.id)], [modes, renderableTabs])
+  const routeTab = useRouteEnumParam('tab', selectableModes, selectableModes[0], CAPABILITY_TAB_ALIASES)
+  const localTab = useState<string>(selectableModes[0])
+  // Tab clicks inside a dialog don't rewrite the page URL.
+  const [selectedMode, setMode] = embedded ? localTab : routeTab
 
-  return embedded ? localTab : routeTab
+  // Keep the Connectors tab id and both deep links when Pipedream supplies its content.
+  const pipedreamApps =
+    !fixedMode && !fixedProfile && modes.includes('connectors')
+      ? renderableTabs.find(tab => tab.id === PIPEDREAM_APPS_TAB)
+      : undefined
+  const mode = fixedMode ?? (pipedreamApps?.id === selectedMode ? 'connectors' : selectedMode)
+  const pluginTab = mode === 'connectors' ? pipedreamApps : renderableTabs.find(tab => tab.id === mode)
+  const pluginTabs = renderableTabs
+    .filter(tab => tab !== pipedreamApps)
+    .map(tab => ({ id: tab.id, label: tab.title ?? tab.id }))
+
+  return { mode, setMode, pipedreamApps, pluginTab, pluginTabs }
 }
 
 /** The page's tabs; the two installed lists count on theirs (`null` reserves a count still loading). */
