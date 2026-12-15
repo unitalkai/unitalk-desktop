@@ -1,6 +1,7 @@
-"""The hosted Honcho transport uses the profile's Unitalk instance credential."""
+"""The hosted Honcho transport prefers the container's Unitalk instance credential."""
 
 import json
+import os
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,6 +13,7 @@ from agent.secret_scope import (
     reset_multiplex_context, reset_secret_scope, set_multiplex_context, set_secret_scope,
 )
 from hermes_cli.config import load_config_readonly, seed_config_file
+from hermes_cli.env_loader import load_hermes_dotenv
 from plugins.memory import load_memory_provider
 from plugins.memory.honcho.client import HonchoClientConfig, _build_client, get_honcho_client, reset_honcho_client
 
@@ -69,7 +71,13 @@ def test_existing_settings_without_connection_use_proxy(home):
         reset_secret_scope(token)
 
 
-def test_real_sdk_sends_bearer_to_proxy_without_network(home, monkeypatch):
+@pytest.mark.parametrize(("launch_key", "profile_key", "expected_key"), [
+    ("container-key", None, "container-key"),
+    ("container-key", "profile-key", "container-key"),
+    (" ", "profile-key", "profile-key"),
+])
+@pytest.mark.parametrize("with_settings", [False, True])
+def test_real_sdk_uses_container_key_first(home, monkeypatch, launch_key, profile_key, expected_key, with_settings):
     calls = []
 
     def request(_client, method, url, **kwargs):
@@ -80,18 +88,27 @@ def test_real_sdk_sends_bearer_to_proxy_without_network(home, monkeypatch):
         )
 
     monkeypatch.setattr(httpx.Client, "request", request)
-    token = set_secret_scope({"LITELLM_KEY_ID": "instance-secret"})
+    monkeypatch.setenv("LITELLM_KEY_ID", launch_key)
+    (home / ".env").write_text("LITELLM_KEY_ID=launch-profile-key\n", encoding="utf-8")
+    load_hermes_dotenv(hermes_home=home, load_external_secrets=False)
+    assert os.environ["LITELLM_KEY_ID"] == "launch-profile-key"
+    if with_settings:
+        (home / "honcho.json").write_text('{"workspace":"test"}', encoding="utf-8")
+    mode = set_multiplex_context(True)
+    token = set_secret_scope({"LITELLM_KEY_ID": profile_key} if profile_key else {})
     client = None
     try:
+        assert load_memory_provider("honcho").is_available()
         client = _build_client(HonchoClientConfig.from_global_config())
         client.get_configuration()
         method, url, kwargs = calls[0]
         assert (method, url) == ("POST", f"{PROXY}/v3/workspaces")
-        assert kwargs["headers"]["Authorization"] == "Bearer instance-secret"
+        assert kwargs["headers"]["Authorization"] == f"Bearer {expected_key}"
     finally:
         if client is not None:
             client._http.close()
         reset_secret_scope(token)
+        reset_multiplex_context(mode)
 
 
 @pytest.mark.parametrize("settings", [
@@ -150,8 +167,10 @@ def test_unreadable_honcho_config_uses_proxy(home):
         reset_secret_scope(token)
 
 
-def test_other_profile_does_not_inherit_launch_instance_credential(home, monkeypatch):
-    monkeypatch.setenv("LITELLM_KEY_ID", "launch-secret")
+def test_other_profile_does_not_inherit_launch_profile_dotenv(home):
+    (home / ".env").write_text("LITELLM_KEY_ID=launch-profile-key\n", encoding="utf-8")
+    load_hermes_dotenv(hermes_home=home, load_external_secrets=False)
+    assert os.environ["LITELLM_KEY_ID"] == "launch-profile-key"
     context = set_multiplex_context(True)
     token = set_secret_scope({})
     try:
@@ -176,13 +195,11 @@ def test_no_instance_credential_does_not_enable_honcho(home):
         reset_secret_scope(token)
 
 
-def test_explicit_disabled_setting_remains_disabled(home):
+def test_explicit_disabled_setting_remains_disabled(home, monkeypatch):
+    monkeypatch.setenv("LITELLM_KEY_ID", "container-key")
+    load_hermes_dotenv(hermes_home=home, load_external_secrets=False)
     (home / "honcho.json").write_text('{"enabled": false}', encoding="utf-8")
-    token = set_secret_scope({"LITELLM_KEY_ID": "instance-secret"})
-    try:
-        assert not HonchoClientConfig.from_global_config().enabled
-    finally:
-        reset_secret_scope(token)
+    assert not load_memory_provider("honcho").is_available()
 
 
 def test_status_reports_missing_instance_key_not_saved_oauth(home, capsys):

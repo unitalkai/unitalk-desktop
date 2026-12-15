@@ -92,6 +92,8 @@ _DOTENV_LOCK = threading.RLock()
 # ``environ_before_dotenv`` cannot serve: it peels back only what dotenv passes published, so a value
 # code or a save wrote later would read as launch-supplied and a deleted .env line would never drop.
 _LAUNCH_ENVIRON: dict[str, str] | None = None
+# Reload can relinquish ownership without changing what the process actually started with.
+_DISOWNED_LAUNCH_NAMES: set[str] = set()
 
 # Per-process credentials a parent mints and injects into the child's environment (the Desktop shell /
 # a link-style launcher spawns `hermes dashboard` with a fresh HERMES_DASHBOARD_SESSION_TOKEN and keeps
@@ -510,6 +512,13 @@ def _capture_launch_environ() -> None:
     with _DOTENV_LOCK:
         if _LAUNCH_ENVIRON is None:
             _LAUNCH_ENVIRON = dict(os.environ)
+            _DISOWNED_LAUNCH_NAMES.clear()
+
+
+def process_start_env_value(name: str) -> str | None:
+    """Read the startup snapshot, before dotenv, secret sources, or reloads changed the environment."""
+    with _DOTENV_LOCK:
+        return (_LAUNCH_ENVIRON or {}).get(name)
 
 
 def disown_launch_value(name: str) -> None:
@@ -517,8 +526,8 @@ def disown_launch_value(name: str) -> None:
     even when the value matches what the process was launched with — or deleting the line later would
     keep it, unlike the same line present at startup (``_LOADED_DOTENV_KEYS``)."""
     with _DOTENV_LOCK:
-        if _LAUNCH_ENVIRON is not None:
-            _LAUNCH_ENVIRON.pop(name, None)
+        if _LAUNCH_ENVIRON is not None and name in _LAUNCH_ENVIRON:
+            _DISOWNED_LAUNCH_NAMES.add(name)
 
 
 def launch_supplied(name: str) -> bool:
@@ -528,7 +537,7 @@ def launch_supplied(name: str) -> bool:
     defined (``_LOADED_DOTENV_KEYS``): ``.env`` owns it, even when the launch environment already held the
     same value, as in the ``hermes --tui`` gateway child, which inherits its parent's loaded ``.env``."""
     with _DOTENV_LOCK:
-        if name in _LOADED_DOTENV_KEYS:
+        if name in _LOADED_DOTENV_KEYS or name in _DISOWNED_LAUNCH_NAMES:
             return False
         launch = (_LAUNCH_ENVIRON or {}).get(name)
         return launch is not None and os.environ.get(name) in (launch, _cleaned_credential(name, launch))

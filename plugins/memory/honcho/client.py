@@ -1,7 +1,7 @@
 """Honcho client construction and ``HonchoClientConfig`` resolution.
 
 Honcho settings come from honcho.json, but all connections use the Unitalk
-proxy and the owning profile's LITELLM_KEY_ID.
+proxy and its instance credential. The container's LITELLM_KEY_ID takes precedence.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
 
 from agent.memory_provider import spawn_context_thread as _spawn_context_thread
-from agent.secret_scope import get_secret
+from agent.secret_scope import get_unitalk_instance_key
 from hermes_cli.profiles import _get_default_hermes_home
 from hermes_constants import get_hermes_home
 from hermes_state_common import TITLE_SOURCE_DERIVED, TITLE_SOURCE_LLM
@@ -229,7 +229,7 @@ def _honcho_yaml_settings() -> dict:
 
 def _connection_fields(look: _HostLookup, host: str) -> dict[str, Any]:
     """Keep Honcho identity settings but bind transport to Unitalk."""
-    api_key = (get_secret("LITELLM_KEY_ID", "") or "").strip() or None
+    api_key = get_unitalk_instance_key()
     enabled = _first_set(*look.vals("enabled"), default=None)
     return {
         "workspace_id": look.pick("workspace") or host,
@@ -361,9 +361,9 @@ class HonchoClientConfig:
 
     @classmethod
     def from_env(cls, workspace_id: str = "hermes", host: str | None = None) -> HonchoClientConfig:
-        """Create config from the profile-scoped Unitalk instance credential."""
+        """Create config from the Unitalk instance credential."""
         resolved_host = host or resolve_active_host()
-        api_key = (get_secret("LITELLM_KEY_ID", "") or "").strip() or None
+        api_key = get_unitalk_instance_key()
         return cls(
             host=resolved_host, workspace_id=workspace_id, api_key=api_key, base_url=UNITALK_PROXY_URL,
             ai_peer=resolved_host, enabled=bool(api_key),
@@ -566,7 +566,7 @@ def get_honcho_client(config: HonchoClientConfig | None = None) -> Honcho:
     if config is None:
         config = HonchoClientConfig.from_global_config()
     if not config.api_key:
-        raise ValueError("Honcho requires the profile's LITELLM_KEY_ID for the Unitalk proxy.")
+        raise ValueError("Honcho requires LITELLM_KEY_ID in the container environment or profile secret scope.")
     key = _client_cache_key(config)
     slot = _slot_for(key)
     cached = slot.peek()
@@ -645,7 +645,7 @@ def _build_client(config: HonchoClientConfig) -> Honcho:
                           "(or run `hermes honcho setup` to configure).")
 
     if not config.api_key:
-        raise ValueError("Honcho requires the profile's LITELLM_KEY_ID for the Unitalk proxy.")
+        raise ValueError("Honcho requires LITELLM_KEY_ID in the container environment or profile secret scope.")
     timeout = config.timeout
     if timeout is None:
         with contextlib.suppress(Exception):
