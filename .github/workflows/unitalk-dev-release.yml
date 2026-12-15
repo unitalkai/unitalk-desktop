@@ -21,7 +21,7 @@ jobs:
     outputs:
       commit: ${{ steps.image.outputs.commit }}
       tag: ${{ steps.image.outputs.tag }}
-      image-id: ${{ steps.image.outputs.image-id }}
+      archive-sha256: ${{ steps.image.outputs.archive-sha256 }}
       artifact-id: ${{ steps.archive.outputs.artifact-id }}
     env:
       SOURCE_BRANCH: ${{ inputs.branch }}
@@ -60,9 +60,11 @@ jobs:
             "$commit" "$SOURCE_BRANCH" "$tag"
           docker run --rm --network none --user hermes --entrypoint /opt/hermes/.venv/bin/python "$image_ref" \
             -c 'import shutil; from bots.desktop.runtime import missing_binaries; missing = missing_binaries(); assert not missing, f"Screen packages missing: {missing}"; assert shutil.which("chromium"), "Chromium missing"'
-          image_id="$(docker image inspect --format '{{.Id}}' "$image_ref")"
-          docker save "$image_ref" | gzip -1 > "$RUNNER_TEMP/unitalk-dev-image.tar.gz"
-          printf 'commit=%s\ntag=%s\nimage-id=%s\n' "$commit" "$tag" "$image_id" >> "$GITHUB_OUTPUT"
+          archive="$RUNNER_TEMP/unitalk-dev-image.tar.gz"
+          docker save "$image_ref" | gzip -1 > "$archive"
+          archive_sha256="$(sha256sum < "$archive")"
+          printf 'commit=%s\ntag=%s\narchive-sha256=%s\n' \
+            "$commit" "$tag" "${archive_sha256%% *}" >> "$GITHUB_OUTPUT"
       - name: Upload verified image for publishing
         id: archive
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -113,7 +115,7 @@ jobs:
         env:
           ACR_LOGIN_SERVER: ${{ vars.ACR_LOGIN_SERVER }}
           ARCHIVE_DIR: ${{ steps.temp.outputs.path }}
-          VERIFIED_IMAGE_ID: ${{ needs.build.outputs.image-id }}
+          VERIFIED_ARCHIVE_SHA256: ${{ needs.build.outputs.archive-sha256 }}
         run: |
           set -euo pipefail
           registry="${ACR_LOGIN_SERVER%%.*}"
@@ -131,15 +133,24 @@ jobs:
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
             local_ref="$IMAGE@$digest"
             docker pull "$local_ref"
-            identity="$(docker image inspect --format '{{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}} {{index .Config.Labels "org.opencontainers.image.version"}}' "$local_ref")"
-            test "$identity" = "linux/amd64 $SOURCE_COMMIT $TAG"
           else
             if ! grep -q 'the specified tag does not exist' "$ARCHIVE_DIR/acr-error"; then
               cat "$ARCHIVE_DIR/acr-error" >&2
               exit 1
             fi
-            docker load --input "$ARCHIVE_DIR/unitalk-dev-image.tar.gz"
-            test "$(docker image inspect --format '{{.Id}}' "$image_ref")" = "$VERIFIED_IMAGE_ID"
+            # Classic and containerd image stores report different local image IDs.
+            archive="$ARCHIVE_DIR/unitalk-dev-image.tar.gz"
+            [[ "$VERIFIED_ARCHIVE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+            printf '%s  %s\n' "$VERIFIED_ARCHIVE_SHA256" "$archive" | sha256sum --check
+            docker load --input "$archive"
+          fi
+
+          identity="$(docker image inspect --format '{{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}} {{index .Config.Labels "org.opencontainers.image.version"}}' "$local_ref")"
+          if [ "$identity" != "linux/amd64 $SOURCE_COMMIT $TAG" ]; then
+            printf 'Unexpected image identity for %s: %s\n' "$local_ref" "$identity" >&2
+            exit 1
+          fi
+          if [ "$local_ref" = "$image_ref" ]; then
             docker push "$image_ref" | tee "$ARCHIVE_DIR/push.log"
             digest="$(sed -n 's/.*digest: \(sha256:[0-9a-f]*\).*/\1/p' "$ARCHIVE_DIR/push.log" | tail -n 1)"
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
