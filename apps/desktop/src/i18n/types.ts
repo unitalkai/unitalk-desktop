@@ -1616,6 +1616,12 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
         added: (amount: string) => string
         retry: string
         openPortal: string
+        dialogTitle: string
+        dialogDescription: string
+        viewDetails: string
+        creditsLabel: (credits: string) => string
+        custom: string
+        customPlaceholder: (min: string, max: string) => string
       }
       plan: {
         title: string

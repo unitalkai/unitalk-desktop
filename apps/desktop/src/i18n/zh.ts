@@ -1781,10 +1781,17 @@ export const zhOverrides = {
         customAmount: '自定义充值金额',
         title: '立即购买额度',
         buyButton: '购买',
+        portalAction: '购买额度',
         processing: '处理中…正在确认结算',
         added: amount => `已添加 ${amount}，正在刷新余额。`,
         retry: '重试',
-        openPortal: '打开门户'
+        openPortal: '打开门户',
+        dialogTitle: '购买 AI 额度',
+        dialogDescription: '额度是你在 Unitalk 中用于聊天、搜索网页、与你的应用对话，或使用任意模型生成图像和视频的货币',
+        viewDetails: '查看详情',
+        creditsLabel: credits => `${credits} AI 额度`,
+        custom: '自定义',
+        customPlaceholder: (min, max) => `输入金额（${min} – ${max}）`
       },
       plan: {
         title: '套餐',

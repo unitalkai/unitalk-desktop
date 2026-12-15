@@ -1745,7 +1745,14 @@ export const en: Translations = {
         processing: 'Processing… checking settlement',
         added: amount => `${amount} added. Balance is refreshing.`,
         retry: 'Retry',
-        openPortal: 'Open portal'
+        openPortal: 'Open portal',
+        dialogTitle: 'Buy AI credits',
+        dialogDescription:
+          'Credits are the currency you use to chat, search the web, talk with your apps or generate images and video with any model in Unitalk',
+        viewDetails: 'View details',
+        creditsLabel: credits => `${credits} AI credits`,
+        custom: 'Custom',
+        customPlaceholder: (min, max) => `Enter an amount (${min} – ${max})`
       },
       plan: {
         title: 'Plans',

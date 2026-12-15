@@ -2125,10 +2125,18 @@ export const frOverrides = {
         customAmount: 'Montant de crédits personnalisé',
         title: 'Acheter des crédits maintenant',
         buyButton: 'Acheter',
+        portalAction: 'Acheter des crédits',
         processing: 'Traitement… vérification du règlement',
         added: (amount: string) => `${amount} ajoutés. Actualisation du solde.`,
         retry: 'Réessayer',
-        openPortal: 'Ouvrir le portail'
+        openPortal: 'Ouvrir le portail',
+        dialogTitle: 'Acheter des crédits IA',
+        dialogDescription:
+          'Les crédits sont la monnaie que vous utilisez pour discuter, effectuer des recherches sur le web, parler avec vos applications ou générer des images et des vidéos avec n’importe quel modèle dans Unitalk',
+        viewDetails: 'Voir les détails',
+        creditsLabel: credits => `${credits} crédits IA`,
+        custom: 'Personnalisé',
+        customPlaceholder: (min, max) => `Saisissez un montant (${min} – ${max})`
       },
       plan: {
         title: 'Forfaits',

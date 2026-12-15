@@ -61,6 +61,17 @@ export const arSettings = {
         approvedRetry: 'تمت الموافقة على الإنفاق عن بُعد، لكن لم يُحفظ التغيير.',
         tryAgain: 'إعادة المحاولة'
       },
+      buyCredits: {
+        customAmount: 'مبلغ الرصيد المخصص',
+        portalAction: 'شراء الأرصدة',
+        dialogTitle: 'شراء أرصدة الذكاء الاصطناعي',
+        dialogDescription:
+          'الأرصدة هي العملة التي تستخدمها للدردشة أو البحث على الويب أو التحدث مع تطبيقاتك أو إنشاء الصور والفيديو باستخدام أي نموذج في Unitalk',
+        viewDetails: 'عرض التفاصيل',
+        creditsLabel: credits => `${credits} رصيد ذكاء اصطناعي`,
+        custom: 'مخصص',
+        customPlaceholder: (min, max) => `أدخل مبلغًا (${min} – ${max})`
+      },
       state: {
         usage: {
           window: {

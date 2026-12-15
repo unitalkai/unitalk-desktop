@@ -2115,10 +2115,18 @@ export const esOverrides = {
         customAmount: 'Importe de créditos personalizado',
         title: 'Comprar créditos ahora',
         buyButton: 'Comprar',
+        portalAction: 'Comprar créditos',
         processing: 'Procesando… comprobando la liquidación',
         added: (amount: string) => `Se añadieron ${amount}. El saldo se está actualizando.`,
         retry: 'Reintentar',
-        openPortal: 'Abrir el portal'
+        openPortal: 'Abrir el portal',
+        dialogTitle: 'Comprar créditos de IA',
+        dialogDescription:
+          'Los créditos son la moneda que usas para chatear, buscar en la web, hablar con tus aplicaciones o generar imágenes y vídeos con cualquier modelo de Unitalk',
+        viewDetails: 'Ver detalles',
+        creditsLabel: credits => `${credits} créditos de IA`,
+        custom: 'Personalizado',
+        customPlaceholder: (min, max) => `Introduce un importe (${min} – ${max})`
       },
       plan: {
         title: 'Planes',
