@@ -797,6 +797,11 @@
 :root[data-shell='portal'] [data-portal-composer] {
   /* 36px icon buttons (`+`, mic, ×, ■, Mute, …). */
   --composer-control-size: 2.25rem;
+  /* The glyph box every composer icon fills: a step up from the old 14–16px glyphs so a
+     control reads at a glance on desktop and touch alike (touch takes 20px below). */
+  --composer-glyph-size: 1.125rem;
+  /* The voice split chevron is a step smaller than the action glyphs. */
+  --composer-chevron-size: 1rem;
 }
 
 /* The shell is the prototype's `.cmp`: it owns the stacking context the voice glow
@@ -951,8 +956,27 @@
   gap: 2px;
 }
 
-:root[data-shell='portal'] [data-portal-composer] .portal-composer-attach .codicon-add {
-  scale: calc(20 / 14);
+/* One glyph box across the composer: the attach/leading controls and the voice/trail lane
+   (mic, mobile chevron, steer, queue, send/stop/talk) all draw at the same visual weight. */
+:root[data-shell='portal']
+  [data-portal-composer]
+  :is([data-slot='composer-leading-actions'], .portal-composer-actions)
+  :is(svg, .codicon) {
+  width: var(--composer-glyph-size);
+  height: var(--composer-glyph-size);
+}
+
+:root[data-shell='portal']
+  [data-portal-composer]
+  :is([data-slot='composer-leading-actions'], .portal-composer-actions)
+  .codicon {
+  font-size: var(--composer-glyph-size) !important;
+}
+
+/* The stop square is a solid block, so it sits just inside the shared box. */
+:root[data-shell='portal'] [data-portal-composer] .portal-composer-stop svg {
+  width: calc(var(--composer-glyph-size) * 0.85);
+  height: calc(var(--composer-glyph-size) * 0.85);
 }
 
 /* The card's row is clipped to its content box (the fade layer is `overflow: hidden`), so the
@@ -1108,18 +1132,26 @@
   border-radius: var(--portal-radius-composer-control) !important;
 }
 
-/* The split `▾` beside the mic tucks under it. The mic's 14px glyph is centred in the
-   36px action button, so its own 11px inset would leave the chevron 11px off the icon —
-   past the 6px the model and effort pills keep between their label and chevron (the pills'
-   `gap: 6px`). Pull the trigger left by its half of that inset: the 0.125rem is the target
-   6px less the chevron's own 0.25rem glyph inset, and `--composer-control-size` keeps it
-   exact when a coarse pointer promotes the button to 44px. */
+/* The split `▾` beside the mic tucks under it. The mic's glyph is centred in the control
+   button, so its own inset would leave the chevron off the icon — past the 6px the model and
+   effort pills keep between their label and chevron (the pills' `gap: 6px`). Pull the trigger
+   left by its half of that inset: the 0.125rem is the target 6px less the 1.5rem trigger's
+   inset around a 1rem chevron, and `--composer-control-size` keeps it exact when a coarse
+   pointer promotes the button to 44px. */
 :root[data-shell='portal'] [data-portal-composer] .portal-composer-voice-toggle {
-  width: 1.25rem;
-  margin-inline-start: calc(0.125rem - (var(--composer-control-size) - 0.875rem) / 2);
+  width: 1.5rem;
+  margin-inline-start: calc(0.125rem - (var(--composer-control-size) - 1.125rem) / 2);
   padding: 0;
   border-radius: var(--portal-radius-floating) !important;
   color: var(--portal-text-tertiary);
+}
+
+/* The split chevron is a step smaller than the action glyphs so it stays tucked
+   beside the mic instead of competing with it. */
+:root[data-shell='portal'] [data-portal-composer] .portal-composer-voice-toggle :is(svg, .codicon) {
+  width: var(--composer-chevron-size);
+  height: var(--composer-chevron-size);
+  font-size: var(--composer-chevron-size) !important;
 }
 
 /* Model + effort pills: 32px tall inside the 36px row, Mona Sans 14/20 Medium,
@@ -1676,6 +1708,10 @@
 @media (hover: none), (pointer: coarse) {
   :root[data-shell='portal'] :is([data-portal-composer], [data-room-composer-surface]) {
     --composer-control-size: var(--portal-touch-target);
+  }
+
+  :root[data-shell='portal'] [data-portal-composer] {
+    --composer-glyph-size: 1.25rem;
   }
 }
 

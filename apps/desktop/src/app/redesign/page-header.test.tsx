@@ -142,6 +142,29 @@ it('keeps the tab roles and keys on the segmented tab bar', () => {
   expect(tab(/Skills/).tabIndex).toBe(-1)
 })
 
+it('collapses overflowing tabs behind an icon-only More trigger whose menu lists them', () => {
+  const offsetWidth = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100)
+  const clientWidth = vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(260)
+
+  try {
+    render(<PageTabs label="Capabilities" onChange={() => {}} tabs={TABS} value="skills" />)
+
+    const trigger = screen.getByRole('button', { name: 'Show more' })
+    expect(trigger.textContent).toBe('')
+    expect(trigger.querySelector('svg')).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /Skills/ })).toBeTruthy()
+    expect(screen.queryByRole('tab', { name: /Plugins/ })).toBeNull()
+    expect(screen.queryByRole('tab', { name: /Tools/ })).toBeNull()
+
+    fireEvent.pointerDown(trigger, { button: 0, pointerType: 'mouse' })
+    expect(screen.getByRole('menuitem', { name: /Plugins/ })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: /Tools/ })).toBeTruthy()
+  } finally {
+    offsetWidth.mockRestore()
+    clientWidth.mockRestore()
+  }
+})
+
 it('pins the tabs without repeating the page title in the sticky bar (HADESK-236)', () => {
   const tabs = <PageTabs label="Capabilities" onChange={() => {}} tabs={TABS} value="skills" />
   const { container, rerender } = render(<PageStickyBar tabs={tabs} title="Capabilities" />)

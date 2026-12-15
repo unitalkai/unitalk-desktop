@@ -281,7 +281,7 @@ function errorAndCause(error: unknown): unknown[] {
 
 // Main names a stopped or failed Cloud machine (its listing's lifecycle; no dial wakes it) in this
 // sentence; an IPC rejection wraps it, so it is matched out of the message.
-const CLOUD_NOT_RUNNING = /This Hermes Cloud machine is [a-z]+\. Start it in Hermes Cloud, then try again\./
+const CLOUD_NOT_RUNNING = /This (?:Hermes|AI Collaborator) Cloud machine is [a-z]+\. Start it in (?:Hermes|AI Collaborator) Cloud, then try again\./
 
 function cloudMachineNotRunningReason(error: unknown): null | string {
   const message = error instanceof Error ? error.message : typeof error === 'string' ? error : ''
@@ -317,7 +317,7 @@ export function botOpenReason(error: unknown, bot: RosterRow, botName: string, s
   // answers code 4000, which other refusals share, so its own sentence is the only mark. A missing
   // method never reaches here: notifyBotOpenFailure answers that first.
   if (/out of sync \(different versions\)/i.test(text)) {
-    return b.openNeedsUpdateMessage(bot.connectionLabel || bot.connectionId || 'Hermes')
+    return b.openNeedsUpdateMessage(bot.connectionLabel || bot.connectionId || 'AI Collaborator')
   }
 
   // The RPC client's own deadline (`request timed out after Ns: method`) carries no code.

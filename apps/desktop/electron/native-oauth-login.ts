@@ -61,7 +61,7 @@ const closePage = (heading: string) =>
   '<p>You can close this window and return to the app.</p>' +
   '<script>setTimeout(()=>window.close(),800)</script>'
 
-const DONE_HTML = closePage('&#10003; Signed in to Hermes')
+const DONE_HTML = closePage('&#10003; Signed in to AI Collaborator')
 const CANCELLED_HTML = closePage('Sign-in cancelled')
 const INCOMPLETE_HTML = closePage('Sign-in did not complete')
 

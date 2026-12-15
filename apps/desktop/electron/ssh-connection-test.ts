@@ -53,7 +53,7 @@ export async function testDesktopSshConnection(
           return {
             reachable: false,
             sshError: 'update-required',
-            error: 'Update Hermes on the remote host before connecting with Desktop SSH.'
+            error: 'Update AI Collaborator on the remote host before connecting with Desktop SSH.'
           }
         }
 

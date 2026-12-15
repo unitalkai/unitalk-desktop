@@ -15,7 +15,7 @@ export const ruRedesign: RedesignOverlay = {
     collectedMilestones:
       'Настройка: какие шаги завершены, подключения провайдеров, сколько навыков, плагинов и регулярных задач',
     sending:
-      'Если вы делитесь, Unitalk раз в день отправляет статистику в Nous со случайным идентификатором этого агента. Кроме разовой отметки об установке Unitalk, статистика до вашего согласия никогда не отправляется. Изменить это можно в любой момент в настройках.',
+      'Если вы делитесь, Unitalk раз в день отправляет статистику в Unitalk со случайным идентификатором этого агента. Кроме разовой отметки об установке Unitalk, статистика до вашего согласия никогда не отправляется. Изменить это можно в любой момент в настройках.',
     sendDesc:
       'Только счётчики, раз в день со случайным идентификатором этого агента. Никогда — ваши сообщения, файлы, пути или тексты ошибок.',
     consentBody:
@@ -25,7 +25,7 @@ export const ruRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'Для настройки без чата необходимо обновить Hermes на этом компьютере. Выполните на нём hermes update, перезапустите Hermes и повторите попытку. Ваши чаты не изменены.'
+        'Для настройки без чата необходимо обновить AI Collaborator на этом компьютере. Выполните на нём hermes update, перезапустите AI Collaborator и повторите попытку. Ваши чаты не изменены.'
     }
   },
   common: {
@@ -42,7 +42,7 @@ export const ruRedesign: RedesignOverlay = {
     },
     failure: {
       description:
-        'Фоновая служба Hermes не запустилась. Попробуйте один из шагов восстановления ниже. Ничто из этого не удаляет ваши чаты и настройки.',
+        'Фоновая служба AI Collaborator не запустилась. Попробуйте один из шагов восстановления ниже. Ничто из этого не удаляет ваши чаты и настройки.',
       remoteTitle: 'Требуется вход на удалённый компьютер',
       remoteDescription:
         'Сессия на удалённом компьютере истекла. Войдите снова, чтобы переподключиться. Ничто из этого не удаляет ваши чаты и настройки.',
@@ -57,7 +57,7 @@ export const ruRedesign: RedesignOverlay = {
   },
   notifications: {
     sharedProfileWarning:
-      'Другая установка Hermes использует этого агента. Обе установки используют общие настройки и данные, поэтому изменения могут конфликтовать. Можно продолжить работу или закрыть другую установку перед внесением изменений.',
+      'Другая установка AI Collaborator использует этого агента. Обе установки используют общие настройки и данные, поэтому изменения могут конфликтовать. Можно продолжить работу или закрыть другую установку перед внесением изменений.',
     errors: {
       gatewayAuthFailed: 'Аутентификация на компьютере не удалась — проверьте API_SERVER_KEY.'
     },
@@ -83,7 +83,7 @@ export const ruRedesign: RedesignOverlay = {
         'Меняйте настройки в «Настройках» или редактируйте config.yaml командой `hermes config edit` на подключённом компьютере.',
       historyHermes: 'Агент',
       saveLegacyRefused:
-        'Не сохранено: Hermes на этом компьютере не умеет экспортировать скрытую, именованную или не-JSON копию. Обновите Hermes или выполните /save без параметров, чтобы записать исходный JSON на подключённом компьютере.',
+        'Не сохранено: AI Collaborator на этом компьютере не умеет экспортировать скрытую, именованную или не-JSON копию. Обновите AI Collaborator или выполните /save без параметров, чтобы записать исходный JSON на подключённом компьютере.',
       savedOnHost: (path: string) => `Сохранено на подключённом компьютере: ${path}`,
       exportRemote:
         '/export упаковывает агента с подключённого компьютера, а не с этого устройства. Выполните `hermes profile export` на подключённом компьютере.',
@@ -197,13 +197,13 @@ export const ruRedesign: RedesignOverlay = {
     about: {
       channel: {
         heldBody: (v: string) =>
-          `Эта сборка новее стабильного релиза ${v}, и ваши чаты уже используют её среду выполнения Hermes, которую ${v} не может открыть. Hermes останется на этой сборке до выхода нового стабильного релиза.`
+          `Эта сборка новее стабильного релиза ${v}, и ваши чаты уже используют её среду выполнения AI Collaborator, которую ${v} не может открыть. AI Collaborator останется на этой сборке до выхода нового стабильного релиза.`
       }
     },
     connections: {
       title: 'Зарегистрированные компьютеры',
       intro:
-        'Управляйте этим устройством и всеми компьютерами с Hermes, доступными через удалённые, SSH или Cloud-соединения.',
+        'Управляйте этим устройством и всеми компьютерами с AI Collaborator, доступными через удалённые, SSH или Cloud-соединения.',
       stagedNote:
         'Все компьютеры остаются подключёнными. Агенты, чаты, мессенджеры и регулярные задачи остаются на своих компьютерах, а «Чаты» могут показывать их все сразу.',
       launchModeTitle: 'При запуске возвращаться к «Чатам» на последнем компьютере',
@@ -211,11 +211,11 @@ export const ruRedesign: RedesignOverlay = {
       searchPlaceholder: 'Поиск компьютеров…',
       noSearchResults: 'Компьютеры, подходящие под поиск, не найдены.',
       kindRemote: 'Удалённый компьютер',
-      kindRemoteDesc: 'Компьютер с Hermes, доступный по HTTP(S) — LAN, Tailscale или интернет.',
+      kindRemoteDesc: 'Компьютер с AI Collaborator, доступный по HTTP(S) — LAN, Tailscale или интернет.',
       urlTitle: 'URL компьютера',
       headersTitle: 'Дополнительные заголовки соединения',
       headersDesc:
-        'Отправляются с каждым HTTP- и WebSocket-запросом к этому компьютеру — например, для прокси доступа вроде Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Значения хранятся зашифрованными. Заголовки, которыми управляет Hermes (Authorization, Cookie, Host…), игнорируются.',
+        'Отправляются с каждым HTTP- и WebSocket-запросом к этому компьютеру — например, для прокси доступа вроде Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Значения хранятся зашифрованными. Заголовки, которыми управляет AI Collaborator (Authorization, Cookie, Host…), игнорируются.',
       duplicateUrl: label => `Соединение с этим URL компьютера уже есть («${label}»).`
     },
     gateway: {
@@ -226,31 +226,31 @@ export const ruRedesign: RedesignOverlay = {
         'Webapp всегда работает на компьютере, который её обслуживает. Сохранённые подключения ниже — список этого компьютера, общий с приложением Unitalk; другие компьютеры доступны через этот.',
       webappOauthPaste: {
         description:
-          'Если вкладка входа остановилась на адресе, который не открывается (этот браузер не на компьютере с Hermes), вставьте этот адрес сюда.'
+          'Если вкладка входа остановилась на адресе, который не открывается (этот браузер не на компьютере с AI Collaborator), вставьте этот адрес сюда.'
       },
       webAccess: {
-        pendingOn: 'Сохранено. Hermes откроет доступ к веб-приложению после перезапуска.',
-        pendingOff: 'Выключено, но Hermes продолжает предоставлять доступ к веб-приложению до перезапуска.',
-        unavailableDetail: reason => `Hermes не удалось открыть доступ к веб-приложению: ${reason}`,
+        pendingOn: 'Сохранено. AI Collaborator откроет доступ к веб-приложению после перезапуска.',
+        pendingOff: 'Выключено, но AI Collaborator продолжает предоставлять доступ к веб-приложению до перезапуска.',
+        unavailableDetail: reason => `AI Collaborator не удалось открыть доступ к веб-приложению: ${reason}`,
         restartBusy:
-          'Сохранено. Идёт чат, поэтому Hermes не перезапущен. Когда чат закончится, нажмите «Перезапустить Hermes».',
+          'Сохранено. Идёт чат, поэтому AI Collaborator не перезапущен. Когда чат закончится, нажмите «Перезапустить AI Collaborator».',
         restartFailed:
-          'Сохранено, но Hermes не удалось перезапустить. Нажмите «Перезапустить Hermes», чтобы попробовать снова.',
-        restartFailedBecause: reason => `Не удалось перезапустить Hermes: ${reason}`,
-        startTimedOut: 'Hermes не открыл доступ к веб-приложению за 90 секунд.',
-        stopTimedOut: 'Hermes не прекратил предоставлять доступ к веб-приложению за 90 секунд.',
+          'Сохранено, но AI Collaborator не удалось перезапустить. Нажмите «Перезапустить AI Collaborator», чтобы попробовать снова.',
+        restartFailedBecause: reason => `Не удалось перезапустить AI Collaborator: ${reason}`,
+        startTimedOut: 'AI Collaborator не открыл доступ к веб-приложению за 90 секунд.',
+        stopTimedOut: 'AI Collaborator не прекратил предоставлять доступ к веб-приложению за 90 секунд.',
         startStages: {
-          restarting: 'Перезапускаем Hermes, чтобы открыть веб-приложение.'
+          restarting: 'Перезапускаем AI Collaborator, чтобы открыть веб-приложение.'
         },
-        restartGateway: 'Перезапустить Hermes'
+        restartGateway: 'Перезапустить AI Collaborator'
       },
       title: 'Подключение компьютера',
       intro:
-        'По умолчанию — локальный. Используйте удалённый, когда приложение должно управлять бэкендом Hermes в другом месте. Подключения компьютеров сохраняются на этом устройстве; агенты обнаруживаются на подключённых компьютерах.',
+        'По умолчанию — локальный. Используйте удалённый, когда приложение должно управлять бэкендом AI Collaborator в другом месте. Подключения компьютеров сохраняются на этом устройстве; агенты обнаруживаются на подключённых компьютерах.',
       localTitle: 'Локальный компьютер',
-      localDesc: 'Hermes работает на этом компьютере.',
+      localDesc: 'AI Collaborator работает на этом компьютере.',
       cloudDesc: 'Размещено для вас. Ничего не нужно устанавливать.',
-      remoteDesc: 'Hermes на сервере, которым управляете вы.',
+      remoteDesc: 'AI Collaborator на сервере, которым управляете вы.',
       sshDesc: 'Подключение к компьютеру по SSH.',
       remoteTitle: 'Удалённый компьютер',
       remoteAuthHint:
@@ -264,7 +264,7 @@ export const ruRedesign: RedesignOverlay = {
       authNeedsOauth: provider =>
         `Этот компьютер использует OAuth. Войдите через ${provider}, чтобы авторизовать это приложение.`,
       plainTextConfirmTitle: 'Хранить токен подключения в открытом виде?',
-      diagnosticsDesc: 'Показать desktop.log в файловом менеджере — полезно, если Hermes не запускается.',
+      diagnosticsDesc: 'Показать desktop.log в файловом менеджере — полезно, если AI Collaborator не запускается.',
       incompleteTitle: 'Настройки удалённого компьютера неполные',
       restartingTitle: 'Восстановление подключения к компьютеру',
       savedTitle: 'Настройки компьютера сохранены',
@@ -274,7 +274,7 @@ export const ruRedesign: RedesignOverlay = {
       testFailed: 'Проверка подключения к удалённому компьютеру не удалась',
       applyFailed: 'Не удалось применить настройки компьютера',
       saveFailed: 'Не удалось сохранить настройки компьютера',
-      webappHostTitle: 'Компьютер Hermes',
+      webappHostTitle: 'Компьютер AI Collaborator',
       plainTextConfirmDesc:
         'Служба системного хранилища ключей на этом компьютере не найдена, поэтому токен будет сохранён без шифрования в файле настроек соединения приложения, и его сможет прочитать любой процесс, работающий от вашего имени. Для шифрованного хранилища установите и включите системное хранилище ключей (в Linux — GNOME Keyring или KWallet).'
     },
@@ -351,7 +351,7 @@ export const ruRedesign: RedesignOverlay = {
     plugins: {
       halfAgentIn: (profile: string) => `Агент: ${profile}`,
       autoUpdateTip: (hours: number) =>
-        `Автоматически применять обновления плагинов при проверке Hermes (каждые ${hours} ч). Новый код загружается в новых чатах.`
+        `Автоматически применять обновления плагинов при проверке AI Collaborator (каждые ${hours} ч). Новый код загружается в новых чатах.`
     },
     remotePluginHint:
       'Откройте этого агента на его компьютере, чтобы управлять плагинами. Для установки плагинов используется подключённый компьютер.',
@@ -379,11 +379,11 @@ export const ruRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'Обмен сообщениями работает',
     gatewayStopped: 'Обмен сообщениями остановлен',
-    restartGateway: 'Перезапустить Hermes',
-    gatewayRestartFailed: 'Не удалось перезапустить Hermes.',
-    sharedGatewayRestartTitle: 'Перезапустить Hermes для всех агентов?',
+    restartGateway: 'Перезапустить AI Collaborator',
+    gatewayRestartFailed: 'Не удалось перезапустить AI Collaborator.',
+    sharedGatewayRestartTitle: 'Перезапустить AI Collaborator для всех агентов?',
     sharedGatewayRestartDescription: bots => `Все агенты на этом устройстве переподключатся: ${bots}`,
-    sharedGatewayRestarted: count => `Hermes перезапущен (агентов: ${count})`,
+    sharedGatewayRestarted: count => `AI Collaborator перезапущен (агентов: ${count})`,
     searchPlaceholder: 'Поиск чатов, представлений и действий',
     goToSession: 'Перейти к чату',
     newSessionInProject: project => `Новый чат в ${project}`,
@@ -405,7 +405,7 @@ export const ruRedesign: RedesignOverlay = {
     exportSession: 'Экспортировать чат',
     deleteSession: 'Удалить чат',
     noSessions: 'Чатов пока нет.',
-    hermesActiveSessions: (version, count) => `Hermes ${version} · Активные чаты: ${count}`,
+    hermesActiveSessions: (version, count) => `AI Collaborator ${version} · Активные чаты: ${count}`,
     statSessions: 'Чаты',
     maintenance: {
       backupDesc: 'Сжатие конфигурации, памяти, навыков и чатов в zip',
@@ -416,23 +416,23 @@ export const ruRedesign: RedesignOverlay = {
     states: {
       gateway_stopped: 'Обмен сообщениями остановлен'
     },
-    hintPendingRestart: 'Перезапустите Hermes из строки состояния, чтобы применить это изменение.',
-    sharedListenerUrl: 'Обслуживается общим слушателем Hermes по адресу',
-    hintGatewayStopped: 'Запустите Hermes из строки состояния для подключения.',
+    hintPendingRestart: 'Перезапустите AI Collaborator из строки состояния, чтобы применить это изменение.',
+    sharedListenerUrl: 'Обслуживается общим слушателем AI Collaborator по адресу',
+    hintGatewayStopped: 'Запустите AI Collaborator из строки состояния для подключения.',
     gatewayStopped: 'Обмен сообщениями остановлен',
-    restartToApply: 'Это изменение вступит в силу после перезапуска Hermes.',
-    restartToReconnect: 'Новые учётные данные вступят в силу после перезапуска Hermes.',
-    appliedLive: 'Применено к работающему Hermes.',
-    connectingLive: 'Hermes подключается с новыми учётными данными.',
-    restartNeeded: 'Сохранено. Перезапустите Hermes, чтобы применить новые настройки.',
-    restartFailedManual: 'Не удалось перезапустить Hermes — перезапустите его вручную и проверьте журналы.',
+    restartToApply: 'Это изменение вступит в силу после перезапуска AI Collaborator.',
+    restartToReconnect: 'Новые учётные данные вступят в силу после перезапуска AI Collaborator.',
+    appliedLive: 'Применено к работающему AI Collaborator.',
+    connectingLive: 'AI Collaborator подключается с новыми учётными данными.',
+    restartNeeded: 'Сохранено. Перезапустите AI Collaborator, чтобы применить новые настройки.',
+    restartFailedManual: 'Не удалось перезапустить AI Collaborator — перезапустите его вручную и проверьте журналы.',
     relayLink: {
       managedNote: (platform: string) =>
-        `На этом экземпляре сообщения идут через Team Gateway, поэтому Hermes отключает прямое подключение ${platform} при каждом запуске. Чтобы использовать его вместе с ретранслятором, задайте GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true в окружении Hermes (прямое подключение не даёт экземпляру масштабироваться до нуля и может доставлять сообщения дважды).`
+        `На этом экземпляре сообщения идут через Team Gateway, поэтому AI Collaborator отключает прямое подключение ${platform} при каждом запуске. Чтобы использовать его вместе с ретранслятором, задайте GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true в окружении AI Collaborator (прямое подключение не даёт экземпляру масштабироваться до нуля и может доставлять сообщения дважды).`
     },
     telegramQr: {
-      savedRestarting: 'Telegram сохранён; Hermes перезапускается…',
-      savedRestartFailed: detail => `Telegram сохранён; перезапуск Hermes не удался${detail}`
+      savedRestarting: 'Telegram сохранён; AI Collaborator перезапускается…',
+      savedRestartFailed: detail => `Telegram сохранён; перезапуск AI Collaborator не удался${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -445,12 +445,12 @@ export const ruRedesign: RedesignOverlay = {
   },
   webhooks: {
     disabledBody:
-      'Вебхуки — это отдельная платформа Hermes. Включите их здесь, чтобы принимать входящие HTTP-события; чат-каналы нужны только когда подписка доставляет в Telegram, Discord, Slack или другой канал.',
-    restarting: 'Перезапуск Hermes...',
-    restartNeeded: 'Вебхуки включены, но Hermes всё ещё нужно перезапустить, чтобы приёмник заработал.',
-    restartGateway: 'Перезапустить Hermes',
-    restartFailed: detail => `Не удалось перезапустить Hermes${detail}`,
-    enabledRestarting: 'Вебхуки включены; Hermes перезапускается...'
+      'Вебхуки — это отдельная платформа AI Collaborator. Включите их здесь, чтобы принимать входящие HTTP-события; чат-каналы нужны только когда подписка доставляет в Telegram, Discord, Slack или другой канал.',
+    restarting: 'Перезапуск AI Collaborator...',
+    restartNeeded: 'Вебхуки включены, но AI Collaborator всё ещё нужно перезапустить, чтобы приёмник заработал.',
+    restartGateway: 'Перезапустить AI Collaborator',
+    restartFailed: detail => `Не удалось перезапустить AI Collaborator${detail}`,
+    enabledRestarting: 'Вебхуки включены; AI Collaborator перезапускается...'
   },
   profiles: {
     close: 'Закрыть агентов',
@@ -466,13 +466,13 @@ export const ruRedesign: RedesignOverlay = {
     failedImport: 'Не удалось импортировать агента',
     failedExport: 'Не удалось экспортировать агента',
     exportNeedsHost: name =>
-      `Браузер не может сохранить архив агента. На компьютере с Hermes выполните: hermes profile export ${name}`,
+      `Браузер не может сохранить архив агента. На компьютере с AI Collaborator выполните: hermes profile export ${name}`,
     allProfiles: 'Все агенты',
     showAllProfiles: 'Показать всех агентов',
     manageProfiles: 'Управлять агентами…',
     connectGateway: 'Управлять компьютерами…',
     defaultProfile: 'Агент по умолчанию',
-    defaultDescription: 'Используется при запуске Hermes и для новых чатов. Агенты существующих чатов не меняются.',
+    defaultDescription: 'Используется при запуске AI Collaborator и для новых чатов. Агенты существующих чатов не меняются.',
     failedSetDefault: 'Не удалось установить агента по умолчанию',
     noProfiles: 'Агентов пока нет.',
     selectPrompt: 'Выберите агента, чтобы посмотреть его детали.',
@@ -500,9 +500,9 @@ export const ruRedesign: RedesignOverlay = {
     failedCreate: 'Не удалось создать агента',
     failedRename: 'Не удалось переименовать агента',
     fleet: {
-      localDevice: 'Это устройство (локальный бэкенд — установит Hermes, если его нет, иначе откроет новый чат)',
+      localDevice: 'Это устройство (локальный бэкенд — установит AI Collaborator, если его нет, иначе откроет новый чат)',
       installDeviceDesc:
-        'Hermes будет установлен локально, затем откроется новый чат на этом компьютере. Установка не начнётся, пока вы не подтвердите.'
+        'AI Collaborator будет установлен локально, затем откроется новый чат на этом компьютере. Установка не начнётся, пока вы не подтвердите.'
     }
   },
   cron: {
@@ -614,7 +614,7 @@ export const ruRedesign: RedesignOverlay = {
     },
     attachUrlDesc: 'Агент загрузит страницу и добавит её как контекст для этого хода.',
     queueLostDiscardTip:
-      'Hermes перезапустился посреди хода и не может его завершить. Отбросьте его, чтобы очередь продолжилась.',
+      'AI Collaborator перезапустился посреди хода и не может его завершить. Отбросьте его, чтобы очередь продолжилась.',
     newSessionPlaceholders: [
       'Что будем делать?',
       'Дайте агенту задачу',
@@ -643,23 +643,23 @@ export const ruRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      'Рантайм Hermes обновлён, но само приложение — ещё старая сборка: новые функции интерфейса (например, режим агента) не появятся до обновления. Запустите обновление ниже, чтобы пересобрать приложение. Если предупреждение не исчезнет, переустановите с последнего установщика.',
+      'Рантайм AI Collaborator обновлён, но само приложение — ещё старая сборка: новые функции интерфейса (например, режим агента) не появятся до обновления. Запустите обновление ниже, чтобы пересобрать приложение. Если предупреждение не исчезнет, переустановите с последнего установщика.',
     applyStatus: {
       noReturn:
-        'Бэкенд не вернулся в сеть. Обновление могло не завершиться — проверьте компьютер, на котором работает Hermes.'
+        'Бэкенд не вернулся в сеть. Обновление могло не завершиться — проверьте компьютер, на котором работает AI Collaborator.'
     }
   },
   install: {
     setupChoiceDesc:
-      'Подключите это приложение к компьютеру, на котором уже работает Hermes, или установите Hermes локально на этот компьютер.',
+      'Подключите это приложение к компьютеру, на котором уже работает AI Collaborator, или установите AI Collaborator локально на этот компьютер.',
     remoteSetupDesc: 'Введите URL вашего компьютера. Unitalk определит, нужен токен или вход через браузер.',
     remoteUrlTitle: 'URL компьютера',
-    remoteUrlDesc: 'Используйте базовый URL Hermes на компьютере, включая https:// для удалённых подключений.',
+    remoteUrlDesc: 'Используйте базовый URL AI Collaborator на компьютере, включая https:// для удалённых подключений.',
     probing: 'Определяем способ аутентификации на компьютере...',
-    probeError: 'Не удалось подключиться к этому компьютеру с Hermes.',
+    probeError: 'Не удалось подключиться к этому компьютеру с AI Collaborator.',
     authNeedsOauth: provider => `Сначала войдите через ${provider}, чтобы проверить подключение к этому компьютеру.`,
     enterUrlFirst: 'Сначала введите URL компьютера.',
-    tokenDesc: 'Вставьте сессионный токен из файла .env Hermes на удалённом компьютере.',
+    tokenDesc: 'Вставьте сессионный токен из файла .env AI Collaborator на удалённом компьютере.',
     incompleteSignInTest: 'Войдите, чтобы проверить подключение с OAuth-защитой к этому компьютеру.',
     incompleteTokenTest: 'Введите сессионный токен, чтобы проверить подключение к этому компьютеру.',
     connectExistingDesc:
@@ -680,10 +680,10 @@ export const ruRedesign: RedesignOverlay = {
       gateway: 'Компьютер',
       reconnectGateway: 'Переподключить компьютер',
       machineSettings: 'Компьютеры',
-      restartTitle: 'Перезапустить Hermes на этом компьютере?',
+      restartTitle: 'Перезапустить AI Collaborator на этом компьютере?',
       switchToMachine: 'Переключиться на этот компьютер',
       restartBody:
-        'Выполняющиеся ответы на этом компьютере остановятся. Через несколько секунд Hermes вернётся и переподключится сам.'
+        'Выполняющиеся ответы на этом компьютере остановятся. Через несколько секунд AI Collaborator вернётся и переподключится сам.'
     },
     approvalMode: {
       perProfile: 'Для каждого агента',
@@ -692,7 +692,7 @@ export const ruRedesign: RedesignOverlay = {
     statusbar: {
       gateway: 'Компьютер',
       messagingStopped: 'обмен сообщениями остановлен',
-      gatewayRestarting: 'перезапуск Hermes…',
+      gatewayRestarting: 'перезапуск AI Collaborator…',
       gatewayTitle: 'Компьютер',
       cron: 'Регулярные задачи',
       openCron: 'Открыть регулярные задачи',
@@ -752,19 +752,19 @@ export const ruRedesign: RedesignOverlay = {
     },
     approval: {
       access: {
-        alwaysDescription: 'Папка добавляется в песочницу этого агента. Hermes больше не спросит о ней ни в одном чате.'
+        alwaysDescription: 'Папка добавляется в песочницу этого агента. AI Collaborator больше не спросит о ней ни в одном чате.'
       },
       network: {
         alwaysDescription:
-          'Сайт добавляется в разрешённые сайты этого агента. Hermes больше не спросит о нём ни в одном чате.'
+          'Сайт добавляется в разрешённые сайты этого агента. AI Collaborator больше не спросит о нём ни в одном чате.'
       },
-      gatewayDisconnected: 'Hermes не подключён',
+      gatewayDisconnected: 'AI Collaborator не подключён',
       alwaysDescription: pattern =>
         `Это добавит паттерн «${pattern}» в ваш постоянный список разрешений (~/.hermes/config.yaml). Агент больше не будет спрашивать о подобных командах — ни в этом чате, ни в будущих.`,
       allowSession: 'Разрешить в этом чате'
     },
     clarify: {
-      gatewayDisconnected: 'Hermes не подключён'
+      gatewayDisconnected: 'AI Collaborator не подключён'
     },
     themePicker: {
       basicDetail: 'Для общения с агентом.'
@@ -773,7 +773,7 @@ export const ruRedesign: RedesignOverlay = {
       targetProfile: profile => `Установка для вашего агента ${profile}`
     },
     mcpSetup: {
-      gatewayDisconnected: 'Hermes не подключён',
+      gatewayDisconnected: 'AI Collaborator не подключён',
       reloadFailed: 'Сервер сохранён, но перезагрузка MCP-инструментов не удалась — они загрузятся в следующем чате'
     },
     tool: {
@@ -791,7 +791,7 @@ export const ruRedesign: RedesignOverlay = {
     }
   },
   prompts: {
-    gatewayDisconnected: 'Hermes не подключён',
+    gatewayDisconnected: 'AI Collaborator не подключён',
     sudoInstallDesc:
       'Нужен ваш пароль sudo, чтобы установить пакеты экрана агента (TigerVNC + Xfce) на подключённом компьютере. Он отправляется только на этот компьютер.',
     secretDesc: 'Агенту нужны учётные данные, чтобы продолжить.',
@@ -806,11 +806,11 @@ export const ruRedesign: RedesignOverlay = {
     newChatsProfile: name => `Новые чаты будут использовать агента ${name}.`,
     setProfileFailed: 'Не удалось выбрать агента',
     resumeStrandedBody:
-      'Соединение с этим чатом оборвалось, и автоматические повторные попытки исчерпаны. Проверьте, что Hermes работает на компьютере, и попробуйте снова.',
+      'Соединение с этим чатом оборвалось, и автоматические повторные попытки исчерпаны. Проверьте, что AI Collaborator работает на компьютере, и попробуйте снова.',
     poolSlotTimeoutBody:
       'Все слоты локальных бэкендов агентов заняты. Увеличьте лимит готовых бэкендов агентов в «Настройки» → «Дополнительно» или повторите попытку после освобождения неактивного бэкенда.',
     handoff: {
-      timedOut: 'Превышено время ожидания Hermes. Выполняется ли `hermes gateway`?'
+      timedOut: 'Превышено время ожидания AI Collaborator. Выполняется ли `hermes gateway`?'
     },
     sessionUnavailable: 'Чат недоступен',
     createSessionFailed: 'Не удалось создать новый чат',
@@ -833,7 +833,7 @@ export const ruRedesign: RedesignOverlay = {
     emptyHelp: 'Здесь появятся чаты Claude Code и Codex с этого компьютера.',
     searchHelp: 'Попробуйте другой заголовок или папку либо загрузите ещё чаты.',
     more: 'Загрузить ещё чаты',
-    chooseHelp: 'Выберите чат, чтобы прочитать историю перед импортом в Hermes.'
+    chooseHelp: 'Выберите чат, чтобы прочитать историю перед импортом в AI Collaborator.'
   },
   titlebar: {
     searchTitle: 'Поиск чатов, видов и действий',

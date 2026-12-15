@@ -19,8 +19,8 @@ export const zhHantSettings = {
 
   settings: {
     connections: {
-      updateAllConfirmTitle: '要在所有地方更新 Hermes 嗎？',
-      updateAllConfirmDesc: 'Hermes 會在以下每一項上更新並重新啟動。正在執行的回合會停止，直到它恢復。',
+      updateAllConfirmTitle: '要在所有地方更新 AI Collaborator 嗎？',
+      updateAllConfirmDesc: 'AI Collaborator 會在以下每一項上更新並重新啟動。正在執行的回合會停止，直到它恢復。',
       updateSkippedTargetChanged: '未更新：它現在指向的位址與你確認的不同'
     },
     memoryLayers: zhHantMemoryLayers,
@@ -94,7 +94,7 @@ export const zhHantSettings = {
         serverNotConnected: (server, reason) => `MCP 伺服器 ${server} 未連線${reason ? `：${reason}` : '。'}`,
         verified: '已驗證',
         unverified: '未驗證',
-        reviewedByNous: '已由 Nous 審核。',
+        reviewedByNous: '已由 Unitalk 審核。',
         installsAndEnables: profile => `安裝到 ${profile}，並立即啟用。`,
         installsOnly: profile => `安裝到 ${profile}。`,
         advanced: '進階',
@@ -208,7 +208,7 @@ export const zhHantSettings = {
       saving: '正在儲存…',
       updated: '已更新儲存項目',
       keepSecretPlaceholder: '留空則保持不變',
-      editUnsupported: '此版本的 Hermes 尚無法編輯已儲存項目。請更新 Hermes，或刪除此項目後重新新增。',
+      editUnsupported: '此版本的 AI Collaborator 尚無法編輯已儲存項目。請更新 AI Collaborator，或刪除此項目後重新新增。',
       otpField: '驗證器金鑰',
       otpPlaceholder: 'Base32 金鑰或 otpauth:// 連結',
       otpHint: '啟用兩步驟驗證時網站顯示的「設定金鑰」。儲存後 Unitalk 會自動產生驗證碼。',
@@ -291,12 +291,12 @@ export const zhHantSettings = {
       },
       phonePresence: {
         title: '此電腦（手機通知）',
-        description: '此視窗告訴 Hermes 你是否在這裡。如何處理由手機通知外掛決定。',
+        description: '此視窗告訴 AI Collaborator 你是否在這裡。如何處理由手機通知外掛決定。',
         unsupported: '在此後端上，手機通知不受你的活動影響。',
         disconnected: '未連線。',
-        watchingComputer: (time: string) => `當此視窗中開啟對話時，Hermes 會得知你上次使用這台電腦的時間。上次輸入在 ${time} 前。`,
-        watchingWindow: (time: string) => `當此視窗中開啟對話時，Hermes 會得知你上次使用此視窗的時間。上次輸入在 ${time} 前。`,
-        watchingWindowNoInput: '當此視窗中開啟對話時，Hermes 會得知你上次使用此視窗的時間。尚未偵測到任何輸入。'
+        watchingComputer: (time: string) => `當此視窗中開啟對話時，AI Collaborator 會得知你上次使用這台電腦的時間。上次輸入在 ${time} 前。`,
+        watchingWindow: (time: string) => `當此視窗中開啟對話時，AI Collaborator 會得知你上次使用此視窗的時間。上次輸入在 ${time} 前。`,
+        watchingWindowNoInput: '當此視窗中開啟對話時，AI Collaborator 會得知你上次使用此視窗的時間。尚未偵測到任何輸入。'
       },
       test: '傳送測試通知',
       testTitle: 'Unitalk',
@@ -844,7 +844,7 @@ export const zhHantSettings = {
       updates: '更新',
       channel: zhHantUpdateChannel,
       prestageTitle: '在背景準備更新',
-      prestageDesc: '在 Hermes 執行時下載並準備應用程式更新，讓重新啟動只需幾秒鐘。',
+      prestageDesc: '在 AI Collaborator 執行時下載並準備應用程式更新，讓重新啟動只需幾秒鐘。',
       prestageFailed: '無法儲存背景更新設定'
     },
     config: {
@@ -1061,7 +1061,7 @@ export const zhHantSettings = {
       sshErrUnknown: 'SSH 連線失敗。',
       webAccess: {
         title: '網頁存取',
-        intro: '用手機或其他電腦，以你的 Nous 帳戶登入並開啟這台電腦上的 Unitalk。登入的人可以在這台電腦上執行指令。',
+        intro: '用手機或其他電腦，以你的 Unitalk 帳戶登入並開啟這台電腦上的 Unitalk。登入的人可以在這台電腦上執行指令。',
         failed: '無法變更網頁存取',
         running: '執行中',
         stopped: '已停止',
@@ -1070,7 +1070,7 @@ export const zhHantSettings = {
         restartNeeded: '需要重新啟動',
         unavailable: '無法使用',
         notRunningDetail: '啟動後即可從其他裝置開啟 Unitalk。',
-        needsNous: '請先在「供應商」中登入你的 Nous 帳戶。',
+        needsNous: '請先在「供應商」中登入你的 Unitalk 帳戶。',
         runningLan: '在同一網路中的裝置上開啟此網址。',
         runningPublic: '透過你的網址提供服務。',
         runningLocal: '只有這台電腦可以開啟。要從其他裝置開啟，請先停止，再重新啟動。',
@@ -1085,7 +1085,7 @@ export const zhHantSettings = {
         startStages: {
           preparing: '正在準備網頁應用程式。建置可能需要幾分鐘。',
           building: '正在建置網頁應用程式，可能需要幾分鐘。',
-          registering: '正在為此位址設定 Nous 登入。',
+          registering: '正在為此位址設定 Unitalk 登入。',
           restarting: '正在重新啟動閘道以提供網頁應用程式。'
         },
         startElapsed: time => `已經過 ${time}`,
@@ -1100,18 +1100,18 @@ export const zhHantSettings = {
         modePublicDetail: port =>
           `你已有的 HTTPS 網址（例如 Tailscale Serve 或通道），並轉送到 http://127.0.0.1:${port}。`,
         multiAccount: providers =>
-          `透過 ${providers} 登入可能允許多個帳戶進入。每個登入的人都以你的身分操作，使用相同的聊天、記憶、代理和終端機。請為每個人提供獨立的設定檔或 Hermes 執行個體。`,
-        multiAccountDocs: '每個 Hermes 只有一個擁有者'
+          `透過 ${providers} 登入可能允許多個帳戶進入。每個登入的人都以你的身分操作，使用相同的聊天、記憶、代理和終端機。請為每個人提供獨立的設定檔或 AI Collaborator 執行個體。`,
+        multiAccountDocs: '每個 AI Collaborator 只有一個擁有者'
       },
       userDevice: {
         section: '你的電腦',
         title: '在此電腦上執行',
         description:
-          '允許你其他機器上和 Hermes Cloud 中的代理在這台電腦上執行命令、讀取和編輯檔案以及使用應用程式。Hermes 的命令核准仍然適用。',
+          '允許你其他機器上和 AI Collaborator Cloud 中的代理在這台電腦上執行命令、讀取和編輯檔案以及使用應用程式。AI Collaborator 的命令核准仍然適用。',
         modes: { off: '關閉', ask: '每次詢問', always: '一律允許' },
         status: (os, shell) => `${os} · ${shell}`,
         noGitBash:
-          '需要 Git for Windows 才能在此執行命令。請從 git-scm.com 安裝，然後重新啟動 Hermes。',
+          '需要 Git for Windows 才能在此執行命令。請從 git-scm.com 安裝，然後重新啟動 AI Collaborator。',
         computerUseOn: '電腦操控可用。',
         computerUseOff: '此電腦未安裝電腦操控。',
         failed: '無法變更此設定'
@@ -1123,7 +1123,7 @@ export const zhHantSettings = {
       empty: '此類別尚未有任何設定。',
       customTitle: '自訂金鑰',
       customHint:
-        '.env 中、Hermes 本身未定義的環境變數。可用於技能、指令碼、MCP 伺服器或你自己的工具。',
+        '.env 中、AI Collaborator 本身未定義的環境變數。可用於技能、指令碼、MCP 伺服器或你自己的工具。',
       addCustomKey: '新增自訂金鑰',
       customKeyName: '變數名稱',
       customKeyNamePlaceholder: '例如 MY_SERVICE_API_KEY',
@@ -1405,11 +1405,11 @@ export const zhHantSettings = {
       usageLabel: label => `${label}用量`,
       freeTier: {
         signIn: '登入',
-        title: '你正在使用 Nous 免費服務',
-        message: '登入 Nous 帳戶以解鎖更多模型和工具。',
+        title: '你正在使用 Unitalk 免費服務',
+        message: '登入 Unitalk 帳戶以解鎖更多模型和工具。',
         caption: '使用 nous/welcome，包含連接器。登入後會保留連接器，並增加需要帳戶的工具和其他所有模型。',
-        name: 'Nous · 免費服務',
-        footnote: '免費服務沒有餘額，無需付款。登入 Nous 帳戶後才會顯示支付與用量。',
+        name: 'Unitalk · 免費服務',
+        footnote: '免費服務沒有餘額，無需付款。登入 Unitalk 帳戶後才會顯示支付與用量。',
         plan: '免費服務',
         model: '模型',
         connectors: '連接器',
@@ -1517,8 +1517,8 @@ export const zhHantSettings = {
       state: {
         notice: {
           loggedOut: {
-            title: '連接你的 Nous 帳戶',
-            message: '登入你的 Nous 帳戶，即可在此查看餘額、方案和用量。',
+            title: '連接你的 Unitalk 帳戶',
+            message: '登入你的 Unitalk 帳戶，即可在此查看餘額、方案和用量。',
             action: '登入'
           },
           openPortal: '開啟入口網站 ↗',
@@ -1665,7 +1665,7 @@ export const zhHantSettings = {
       signOutLocal: '在此裝置上登出',
       disconnectAccount: '中斷帳戶連結',
       signOutConfirm: '登入此帳戶的其他裝置將保持連線。',
-      disconnectConfirm: '這會在服務提供者處撤銷 Hermes 的存取權，並移除此裝置上的憑證。',
+      disconnectConfirm: '這會在服務提供者處撤銷 AI Collaborator 的存取權，並移除此裝置上的憑證。',
       failedRemove: provider => `無法移除 ${provider}`,
       noProviderKeys: '沒有可用的提供方 API 金鑰。',
       searchKeys: '搜尋提供方…',
@@ -1735,13 +1735,13 @@ export const zhHantSettings = {
       activeBackend: '目前後端',
       activeBackendHint: '這是你目前使用的後端',
       useBackend: '使用此後端',
-      nousIncluded: '包含在 Nous 訂閱中；登入 Nous Portal 即可啟用。',
-      nousAuthNeededTitle: '登入 Nous Portal',
-      nousAuthNeededMessage: provider => `已儲存 ${provider}，但在登入 Nous Portal 之前不會啟用。`,
+      nousIncluded: '包含在 Unitalk 訂閱中；登入 Unitalk Portal 即可啟用。',
+      nousAuthNeededTitle: '登入 Unitalk Portal',
+      nousAuthNeededMessage: provider => `已儲存 ${provider}，但在登入 Unitalk Portal 之前不會啟用。`,
       nousAuthSignIn: '登入',
-      nousAuthDoneTitle: '已連接 Nous Portal',
+      nousAuthDoneTitle: '已連接 Unitalk Portal',
       nousAuthDoneMessage: '訂閱後端現已啟用。',
-      nousAuthFailed: 'Nous Portal 登入未完成',
+      nousAuthFailed: 'Unitalk Portal 登入未完成',
       noApiKeyRequired: '不需要 API 金鑰。',
       postSetupHint: step => `此後端需要一次性安裝 (${step})。將在此機器上執行，可能需要幾分鐘。`,
       postSetupInstalledHint: '已安裝。僅在出現問題時才需要重新執行安裝。',
@@ -1786,9 +1786,9 @@ export const zhHantSettings = {
       },
       browserRealProfile: {
         unavailable:
-          '無法使用：執行 Hermes 的機器沒有將 Chrome、Edge、Brave 或 Chromium 設為預設瀏覽器，因此沒有可複製的設定檔。雲端代理永遠不會有。',
+          '無法使用：執行 AI Collaborator 的機器沒有將 Chrome、Edge、Brave 或 Chromium 設為預設瀏覽器，因此沒有可複製的設定檔。雲端代理永遠不會有。',
         unavailableNoProfile:
-          '尚無法使用：執行 Hermes 的機器上的預設瀏覽器從未開啟過，因此沒有可複製的設定檔。請先開啟一次以建立設定檔，再回來。',
+          '尚無法使用：執行 AI Collaborator 的機器上的預設瀏覽器從未開啟過，因此沒有可複製的設定檔。請先開啟一次以建立設定檔，再回來。',
         label: '使用我的真實瀏覽器設定檔',
         description:
           '將預設瀏覽器的登入資訊與 Cookie 複製到受管理的快照中，代理使用該快照進行瀏覽，應用程式內瀏覽器也會用它們登入。絕不會直接開啟你的真實設定檔。將套用於新工作階段。',
@@ -1828,7 +1828,7 @@ export const zhHantSettings = {
     localDownloadsHeading: '本地',
     noAuthenticatedProviders: '沒有已驗證的提供方。',
     pro: 'Pro',
-    proNeedsSubscription: 'Pro 模型需要付費 Nous 訂閱。',
+    proNeedsSubscription: 'Pro 模型需要付費 Unitalk 訂閱。',
     free: '免費',
     freeTier: '免費層',
     priceTitle: '每百萬 Token 的輸入/輸出價格',

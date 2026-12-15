@@ -17,6 +17,7 @@ import { PortalAttachMenu } from './portal-attach-menu'
 import { PortalComposerBelowCard } from './portal-composer-below-card'
 import { PortalComposerHost } from './portal-composer-host'
 import { PortalDictationStrip } from './portal-dictation-strip'
+import { PortalMoreMenu } from './portal-more-menu'
 import { PortalPlaceholder } from './portal-placeholder'
 import { PortalVoiceOptionsMenu } from './portal-voice-options-menu'
 import { PortalVoiceStrip } from './portal-voice-strip'
@@ -181,6 +182,25 @@ describe('simplified composer (HADESK-378)', () => {
     expect(screen.getByRole('menuitemcheckbox', { name: /Read replies aloud/ })).toBeTruthy()
     expect(screen.getByRole('menuitem', { name: /Voice settings/ })).toBeTruthy()
     expect(screen.queryByText(/GPT-Live/)).toBeNull()
+  })
+
+  it('folds effort and voice options behind the same chevron-down the desktop voice menu uses', async () => {
+    wrap(
+      <PortalMoreMenu
+        autoSpeak={false}
+        disabled={false}
+        model={{ canSwitch: false, model: '', provider: '' }}
+        onToggleAutoSpeak={() => {}}
+      />
+    )
+
+    const trigger = screen.getByRole('button', { name: 'More options' })
+
+    expect(trigger.querySelector('.codicon-chevron-down')).toBeTruthy()
+    expect(trigger.querySelector('.codicon-ellipsis')).toBeNull()
+
+    fireEvent.pointerDown(trigger)
+    await waitFor(() => expect(screen.getAllByRole('menuitemcheckbox').length).toBe(2))
   })
 
   it('mounts the voice glow outside the card during Talk and nothing below it', () => {

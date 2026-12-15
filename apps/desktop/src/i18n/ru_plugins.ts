@@ -67,7 +67,7 @@ export const ruPluginSettings = {
       serverNotConnected: (server, reason) => `MCP-сервер ${server} не подключён${reason ? `: ${reason}` : '.'}`,
       verified: 'Проверен',
       unverified: 'Не проверен',
-      reviewedByNous: 'Проверен Nous.',
+      reviewedByNous: 'Проверен Unitalk.',
       installsAndEnables: profile => `Устанавливается для ${profile} и сразу включается.`,
       installsOnly: profile => `Устанавливается для ${profile}.`,
       advanced: 'Дополнительно',
@@ -95,12 +95,12 @@ export const ruPluginsTab = {
   pageBlurb:
     'Плагин может расширять приложение, агента или оба сразу — у каждой части свой переключатель.',
   restartRequired: 'Нужен перезапуск',
-  restartRequiredTip: 'Перезапустите Hermes, чтобы этот плагин начал действовать.',
-  restartRequiredToast: (name: string) => `Плагин ${name} включён. Перезапустите Hermes, чтобы он начал действовать.`,
+  restartRequiredTip: 'Перезапустите AI Collaborator, чтобы этот плагин начал действовать.',
+  restartRequiredToast: (name: string) => `Плагин ${name} включён. Перезапустите AI Collaborator, чтобы он начал действовать.`,
   restartRequiredBanner: (count: number, names: string) =>
     count === 1
-      ? `Чтобы плагин ${names} начал действовать, перезапустите Hermes.`
-      : `Чтобы плагины (${count}) начали действовать, перезапустите Hermes: ${names}.`,
+      ? `Чтобы плагин ${names} начал действовать, перезапустите AI Collaborator.`
+      : `Чтобы плагины (${count}) начали действовать, перезапустите AI Collaborator: ${names}.`,
   folderAccess: {
     title: 'Доступ к папкам',
     hint: (name: string) => `${name} может читать и изменять файлы в этих папках. Отзыв доступа действует сразу.`,

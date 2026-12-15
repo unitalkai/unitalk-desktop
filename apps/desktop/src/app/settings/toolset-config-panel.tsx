@@ -610,7 +610,15 @@ export function ToolsetConfigPanel({ toolset, onConfiguredChange, profile }: Too
     void refresh()
   }, [refresh])
 
-  const providers = useMemo(() => cfg?.providers ?? [], [cfg])
+  const providers = useMemo(() => {
+    const rows = cfg?.providers ?? []
+
+    return [...rows].sort(
+      (a, b) =>
+        Number(b.name.trim().toLowerCase() === 'unitalk') -
+        Number(a.name.trim().toLowerCase() === 'unitalk')
+    )
+  }, [cfg])
 
   // Default the expanded provider to the one actually active in config
   // (`is_active` / `cfg.active_provider`, mirroring the CLI picker), then the

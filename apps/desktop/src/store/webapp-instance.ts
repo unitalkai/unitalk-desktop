@@ -98,7 +98,7 @@ export function createWebappInstanceSession(options: WebappInstanceOptions) {
     }
 
     if (!response.ok) {
-      throw new Error(`Could not check the Hermes session (${response.status})`)
+      throw new Error(`Could not check the AI Collaborator session (${response.status})`)
     }
 
     return true

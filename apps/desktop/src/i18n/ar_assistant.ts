@@ -128,7 +128,7 @@ export const arAssistant = {
         data_policy_denied: {
           title: 'تحتاج هذه المحادثة إلى نموذج لا يتدرّب على بياناتك',
           body: (provider, model) =>
-            `تحتوي هذه المحادثة على نتيجة من تطبيق متصل. قد يتدرّب ${model || 'هذا النموذج'} لدى ${provider} على بياناتك، لذا لم يرسلها Hermes. اختر نموذجًا لا يفعل ذلك، أو ابدأ محادثة جديدة.`
+            `تحتوي هذه المحادثة على نتيجة من تطبيق متصل. قد يتدرّب ${model || 'هذا النموذج'} لدى ${provider} على بياناتك، لذا لم يرسلها AI Collaborator. اختر نموذجًا لا يفعل ذلك، أو ابدأ محادثة جديدة.`
         },
         provider_policy_blocked: {
           title: (provider, model) => `إعدادات ${provider} تحظر ${model || 'هذا النموذج'}`,
@@ -176,11 +176,11 @@ export const arAssistant = {
         },
         free_tier_disabled: {
           title: 'سجّل الدخول لمتابعة المحادثة',
-          body: 'سجّل الدخول بحساب Nous لمتابعة المحادثة، فهو مجاني.'
+          body: 'سجّل الدخول بحساب Unitalk لمتابعة المحادثة، فهو مجاني.'
         },
         free_tier_rate_limited: {
           title: 'نفدت الحصة المجانية',
-          body: 'سجّل الدخول أو أنشئ حسابًا في Nous Portal للمتابعة، أو اربط مزوّدًا آخر.'
+          body: 'سجّل الدخول أو أنشئ حسابًا في Unitalk Portal للمتابعة، أو اربط مزوّدًا آخر.'
         },
         free_tier_at_capacity: {
           title: 'الفئة المجانية مزدحمة',
@@ -188,11 +188,11 @@ export const arAssistant = {
         },
         free_tier_model_not_free: {
           title: 'هذا النموذج يتطلب تسجيل الدخول',
-          body: 'يستخدم Unitalk النموذج المجاني حاليًا. سجّل الدخول بحساب Nous للوصول إلى نماذج أكثر، فهو مجاني.'
+          body: 'يستخدم Unitalk النموذج المجاني حاليًا. سجّل الدخول بحساب Unitalk للوصول إلى نماذج أكثر، فهو مجاني.'
         },
         free_tier_route: {
           title: 'تعذّر الوصول إلى النموذج المجاني',
-          body: 'سجّل الدخول بحساب Nous، فهو مجاني، أو تحقّق من إعداد NOUS_INFERENCE_BASE_URL.'
+          body: 'سجّل الدخول بحساب Unitalk، فهو مجاني، أو تحقّق من إعداد NOUS_INFERENCE_BASE_URL.'
         },
         free_tier_outage: {
           title: 'النموذج المجاني يواجه مشكلة',
@@ -200,7 +200,7 @@ export const arAssistant = {
         },
         free_tier_refused: {
           title: 'سجّل الدخول لمتابعة المحادثة',
-          body: 'تسجيل الدخول بحساب Nous مجاني.'
+          body: 'تسجيل الدخول بحساب Unitalk مجاني.'
         },
         cron_session_read_only: {
           title: 'هذه المحادثة تابعة لمهمة مجدولة',
@@ -323,23 +323,23 @@ export const arAssistant = {
       allow: 'السماح',
       allowHint: 'حتى إيقاف بيئة العزل',
       denyReason: 'سبب الرفض',
-      denyReasonPlaceholder: 'أخبر Hermes بالسبب (اختياري)',
+      denyReasonPlaceholder: 'أخبر AI Collaborator بالسبب (اختياري)',
       access: {
         title: 'الوصول إلى المجلد',
         readOnly: 'قراءة فقط',
         readWrite: 'قراءة وكتابة',
         timedOut: folder =>
-          `انتهت مهلة الطلب — لم يُمنح الوصول إلى المجلد ${folder}. اطلب من Hermes المحاولة مرة أخرى.`,
+          `انتهت مهلة الطلب — لم يُمنح الوصول إلى المجلد ${folder}. اطلب من AI Collaborator المحاولة مرة أخرى.`,
         alwaysTitle: 'السماح دائمًا بهذا المجلد؟',
         alwaysDescription:
-          'تتم إضافة المجلد إلى بيئة العزل لهذا الملف الشخصي. لن يسأل Hermes عنه مرة أخرى في أي محادثة.'
+          'تتم إضافة المجلد إلى بيئة العزل لهذا الملف الشخصي. لن يسأل AI Collaborator عنه مرة أخرى في أي محادثة.'
       },
       network: {
         title: 'الوصول إلى موقع',
-        timedOut: site => `انتهت مهلة الطلب — لم يُمنح الوصول إلى ${site}. اطلب من Hermes المحاولة مرة أخرى.`,
+        timedOut: site => `انتهت مهلة الطلب — لم يُمنح الوصول إلى ${site}. اطلب من AI Collaborator المحاولة مرة أخرى.`,
         alwaysTitle: 'السماح دائمًا بهذا الموقع؟',
         alwaysDescription:
-          'تتم إضافة الموقع إلى المواقع المسموح بها لهذا الملف الشخصي. لن يسأل Hermes عنه مرة أخرى في أي محادثة.'
+          'تتم إضافة الموقع إلى المواقع المسموح بها لهذا الملف الشخصي. لن يسأل AI Collaborator عنه مرة أخرى في أي محادثة.'
       },
       device: {
         title: 'هل تريد التشغيل على حاسوبك؟',

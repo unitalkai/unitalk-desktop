@@ -78,7 +78,7 @@ export const enErrorCodes: ThreadCopy['errorCodes'] = {
   data_policy_denied: {
     title: "This chat needs a model that doesn't train on your data",
     body: (provider, model) =>
-      `This chat holds a result from a connected app. ${model || 'This model'} on ${provider} may train on your data, so Hermes didn't send it. Choose a model that doesn't, or start a new chat.`
+      `This chat holds a result from a connected app. ${model || 'This model'} on ${provider} may train on your data, so AI Collaborator didn't send it. Choose a model that doesn't, or start a new chat.`
   },
   content_policy_blocked: {
     title: provider => `${provider} declined this message`,
@@ -153,11 +153,11 @@ export const enErrorCodes: ThreadCopy['errorCodes'] = {
   // and the way forward); these bodies stand in for an older backend that sent none.
   free_tier_disabled: {
     title: 'Sign in to keep chatting',
-    body: "Sign in with a Nous account to keep chatting, it's free."
+    body: "Sign in with a Unitalk account to keep chatting, it's free."
   },
   free_tier_rate_limited: {
     title: 'Free allowance used up',
-    body: 'Sign in or sign up for Nous Portal to keep going, or connect a different provider.'
+    body: 'Sign in or sign up for Unitalk Portal to keep going, or connect a different provider.'
   },
   free_tier_at_capacity: {
     title: 'Free tier is busy',
@@ -165,11 +165,11 @@ export const enErrorCodes: ThreadCopy['errorCodes'] = {
   },
   free_tier_model_not_free: {
     title: 'This model needs a sign-in',
-    body: "Unitalk uses the free model for now. Sign in with a Nous account for more models, it's free."
+    body: "Unitalk uses the free model for now. Sign in with a Unitalk account for more models, it's free."
   },
   free_tier_route: {
     title: "Can't reach the free model",
-    body: "Sign in with a Nous account, it's free, or check the NOUS_INFERENCE_BASE_URL setting."
+    body: "Sign in with a Unitalk account, it's free, or check the NOUS_INFERENCE_BASE_URL setting."
   },
   free_tier_outage: {
     title: 'Free model is having trouble',
@@ -177,7 +177,7 @@ export const enErrorCodes: ThreadCopy['errorCodes'] = {
   },
   free_tier_refused: {
     title: 'Sign in to keep chatting',
-    body: 'Signing in with a Nous account is free.'
+    body: 'Signing in with a Unitalk account is free.'
   },
   usage_window: {
     title: 'Included usage used up',

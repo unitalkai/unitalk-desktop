@@ -42,7 +42,7 @@ export const esNotices = {
     title: 'Has agotado tu cuota gratuita',
     body: time =>
       (time ? `Próxima renovación de tu cuota gratuita: ${time}. ` : '') +
-      'Los planes cuestan desde 20 USD al mes e incluyen una cuota que puedes usar con cualquier modelo. Hermes sigue trabajando en la nube aunque apagues el ordenador.',
+      'Los planes cuestan desde 20 USD al mes e incluyen una cuota que puedes usar con cualquier modelo. AI Collaborator sigue trabajando en la nube aunque apagues el ordenador.',
     status: time => (time ? `Cuota gratuita agotada · Próxima renovación: ${time}` : 'Cuota gratuita agotada'),
     viewPlans: 'Ver planes',
     sendWhenResets: 'Enviar cuando se renueve la cuota',
@@ -51,7 +51,7 @@ export const esNotices = {
     sendPrompt: 'Enviar el mensaje anterior'
   },
   billingBlock: {
-    titleNous: 'Sin créditos de Nous',
+    titleNous: 'Sin créditos de Unitalk',
     titleProvider: provider => `Sin créditos — ${provider}`,
     fallbackMessage: 'Tu cuenta se quedó sin créditos. Añade créditos para continuar.',
     openBilling: 'Abrir facturación',

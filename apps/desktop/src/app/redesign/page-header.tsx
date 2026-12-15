@@ -20,7 +20,7 @@ import { $openSheet, toggleShellSheet } from '@/app/shell/shell-sheet'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { tabMetaContent } from '@/components/ui/tab-dropdown'
 import { useI18n } from '@/i18n'
-import { ChevronDown } from '@/lib/icons'
+import { MoreHorizontal } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 
 import { CompactNavButton } from './compact-nav-toggle'
@@ -276,7 +276,7 @@ const STEP: Record<string, (index: number, count: number) => number> = {
 
 const MIRRORED: Record<string, string> = { ArrowLeft: 'ArrowRight', ArrowRight: 'ArrowLeft' }
 
-const MORE_RESERVE_PX = 84
+const MORE_RESERVE_PX = 44
 const TAB_GAP_PX = 24
 
 /** Pick which tabs stay visible in the row when space is tight; the selected tab always stays visible. */
@@ -486,10 +486,10 @@ export function PageTabs({ label, onChange, tabs, value, variant = 'underline' }
               aria-label={t.catalog.more}
               className="portal-page-tabs-more"
               data-slot="page-tabs-more"
+              title={t.catalog.more}
               type="button"
             >
-              <span>{t.catalog.more}</span>
-              <ChevronDown aria-hidden className="size-3.5" />
+              <MoreHorizontal aria-hidden className="size-4" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="portal-page-tabs-more-menu">

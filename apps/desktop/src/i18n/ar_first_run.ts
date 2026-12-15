@@ -2,10 +2,10 @@ import type { FirstRunCopy } from './types_first_run'
 
 export const arFirstRun: FirstRunCopy = {
   guide: {
-    title: 'إعداد Hermes',
+    title: 'إعداد AI Collaborator',
     resume: 'استئناف الإعداد',
     upgradeRequired:
-      'يحتاج Hermes على هذا الجهاز إلى تحديث للإعداد دون جلسة. شغّل hermes update على ذلك الجهاز، وأعد تشغيل Hermes، ثم أعد المحاولة. محادثاتك لم تتغير.',
+      'يحتاج AI Collaborator على هذا الجهاز إلى تحديث للإعداد دون جلسة. شغّل hermes update على ذلك الجهاز، وأعد تشغيل AI Collaborator، ثم أعد المحاولة. محادثاتك لم تتغير.',
     intro: 'بعض التفضيلات الاختيارية، ثم محادثتك المعتادة. لا يؤدي الإعداد إلى إنشاء محادثة.',
     appearance: 'المظهر',
     model: 'اختر نموذجًا',

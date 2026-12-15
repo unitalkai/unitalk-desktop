@@ -83,7 +83,7 @@ async function requestJson(
 
 function instanceOrigin(webDomain: unknown): string {
   if (typeof webDomain !== 'string') {
-    throw new Error('Invalid Hermes web domain')
+    throw new Error('Invalid AI Collaborator web domain')
   }
 
   const destination = new URL(`https://${webDomain}`)
@@ -98,7 +98,7 @@ function instanceOrigin(webDomain: unknown): string {
     destination.search ||
     destination.hash
   ) {
-    throw new Error('Invalid Hermes web domain')
+    throw new Error('Invalid AI Collaborator web domain')
   }
 
   return destination.origin
@@ -120,7 +120,7 @@ export async function getUnitalkInstance(fetcher: typeof fetch, signal: AbortSig
     typeof instance.userId !== 'string' ||
     typeof instance.status !== 'string'
   ) {
-    throw new Error('Invalid Hermes instance response')
+    throw new Error('Invalid AI Collaborator instance response')
   }
 
   const account = {
@@ -186,7 +186,7 @@ export async function getUnitalkAgentIdentity(
     (instance.agentAvatar != null && typeof instance.agentAvatar !== 'string') ||
     (instance.agentLanguage != null && typeof instance.agentLanguage !== 'string')
   ) {
-    throw new Error('Invalid Hermes instance response')
+    throw new Error('Invalid AI Collaborator instance response')
   }
 
   const name = typeof instance.agentName === 'string' ? instance.agentName.trim() : ''

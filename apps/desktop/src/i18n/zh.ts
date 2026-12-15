@@ -228,10 +228,10 @@ export const zhOverrides = {
         `先退出已保存的远程浏览器会话，然后打开${signInLabel}。也可以使用本地网关切换到随应用提供的后端。`,
       signOutAndSignIn: '退出并重新登录',
       remoteFailureHint: '在“网关设置”中检查网关 URL 和登录，或切换到本地网关。',
-      cloudDownTitle: 'Nous Cloud 代理已宕机',
+      cloudDownTitle: 'Unitalk Cloud 代理已宕机',
       cloudDownDescription:
-        '此网关连接的 Nous 托管云代理正在返回服务器错误。无法在此处重启——请检查其状态、切换到本地网关或获取支持。',
-      cloudDownHint: '使用下方按钮打开 Nous Portal（查看实例状态与操作）或加入 Discord 获取支持。',
+        '此网关连接的 Unitalk 托管云代理正在返回服务器错误。无法在此处重启——请检查其状态、切换到本地网关或获取支持。',
+      cloudDownHint: '使用下方按钮打开 Unitalk Portal（查看实例状态与操作）或加入 Discord 获取支持。',
       cloudDownCheckPortal: '查看 Portal 状态',
       cloudDownDiscord: '在 Discord 获取帮助',
       hideRecentLogs: '隐藏最近日志',
@@ -284,7 +284,7 @@ export const zhOverrides = {
     },
     configIssues: {
       title: 'config.yaml 存在问题',
-      message: (count: number) => `Hermes 在 config.yaml 中发现 ${count} 个问题。修复前这些设置可能会被忽略。`
+      message: (count: number) => `AI Collaborator 在 config.yaml 中发现 ${count} 个问题。修复前这些设置可能会被忽略。`
     },
     errors: {
       elevenLabsNeedsKey: 'ElevenLabs STT 需要 ELEVENLABS_API_KEY。',
@@ -354,9 +354,9 @@ export const zhOverrides = {
   ...zhNotices,
 
   sendDiagnostics: {
-    title: '向 Nous 发送诊断信息',
+    title: '向 Unitalk 发送诊断信息',
     privacyNotice:
-      '这会将调试包上传到 Nous 内部存储（并非公开粘贴板）。内容包括系统信息（操作系统、版本、服务商、已配置的 API 密钥种类 — 绝不包含密钥本身）以及完整的 agent、gateway 和桌面端日志（每个最多 512 KB，很可能包含对话内容、工具输出与文件路径）。上传前会先脱敏。仅 Nous 员工与获准的 Discord 版主可查看，14 天后自动删除。',
+      '这会将调试包上传到 Unitalk 内部存储（并非公开粘贴板）。内容包括系统信息（操作系统、版本、服务商、已配置的 API 密钥种类 — 绝不包含密钥本身）以及完整的 agent、gateway 和桌面端日志（每个最多 512 KB，很可能包含对话内容、工具输出与文件路径）。上传前会先脱敏。仅 Unitalk 员工与获准的 Discord 版主可查看，14 天后自动删除。',
     upload: '上传',
     uploading: '上传中…',
     cancel: '取消',
@@ -371,7 +371,7 @@ export const zhOverrides = {
     handoffLead: '在以下位置继续讨论:',
     links: {
       github: 'GitHub Issues',
-      portal: 'Nous Portal 支持',
+      portal: 'Unitalk Portal 支持',
       discord: 'Discord'
     }
   },
@@ -675,7 +675,7 @@ export const zhOverrides = {
       saving: '正在保存…',
       updated: '已更新保存项',
       keepSecretPlaceholder: '留空则保持不变',
-      editUnsupported: '此版本的 Hermes 尚不能编辑已保存项。请更新 Hermes，或删除此项后重新添加。',
+      editUnsupported: '此版本的 AI Collaborator 尚不能编辑已保存项。请更新 AI Collaborator，或删除此项后重新添加。',
       otpField: '验证器密钥',
       otpPlaceholder: 'Base32 密钥或 otpauth:// 链接',
       otpHint: '启用两步验证时网站显示的“设置密钥”。保存后 Unitalk 会自动生成验证码。',
@@ -761,7 +761,7 @@ export const zhOverrides = {
         missingEnv: (_name, vars) => `缺少环境变量：${vars}。请在设置 → 密钥中添加。`,
         verified: '已验证',
         unverified: '未验证',
-        reviewedByNous: '已由 Nous 审核。',
+        reviewedByNous: '已由 Unitalk 审核。',
         installsAndEnables: profile => `安装到 ${profile}，并立即启用。`,
         installsOnly: profile => `安装到 ${profile}。`,
         advanced: '高级',
@@ -1316,7 +1316,7 @@ export const zhOverrides = {
       updates: '更新',
       channel: zhUpdateChannel,
       prestageTitle: '在后台准备更新',
-      prestageDesc: '在 Hermes 运行时下载并准备应用更新，以便数秒内完成重启更新。',
+      prestageDesc: '在 AI Collaborator 运行时下载并准备应用更新，以便数秒内完成重启更新。',
       prestageFailed: '无法保存后台更新设置'
     },
     config: {
@@ -1624,7 +1624,7 @@ export const zhOverrides = {
       empty: '此类别暂时没有配置项。',
       customTitle: '自定义密钥',
       customHint:
-        '.env 中、Hermes 本身未定义的环境变量。可用于技能、脚本、MCP 服务器或你自己的工具。',
+        '.env 中、AI Collaborator 本身未定义的环境变量。可用于技能、脚本、MCP 服务器或你自己的工具。',
       addCustomKey: '添加自定义密钥',
       customKeyName: '变量名',
       customKeyNamePlaceholder: '例如 MY_SERVICE_API_KEY',
@@ -1723,11 +1723,11 @@ export const zhOverrides = {
       usageLabel: label => `${label}用量`,
   freeTier: {
         signIn: '登录',
-        title: '你正在使用 Nous 免费服务',
-        message: '登录 Nous 账户以解锁更多模型和工具。',
+        title: '你正在使用 Unitalk 免费服务',
+        message: '登录 Unitalk 账户以解锁更多模型和工具。',
         caption: '使用 nous/welcome，包含连接器。登录后会保留连接器，并增加需要账户的工具和其他所有模型。',
-        name: 'Nous · 免费服务',
-        footnote: '免费服务没有余额，无需支付。登录 Nous 账户后才会显示支付与用量。',
+        name: 'Unitalk · 免费服务',
+        footnote: '免费服务没有余额，无需支付。登录 Unitalk 账户后才会显示支付与用量。',
         plan: '免费服务',
         model: '模型',
         connectors: '连接器',
@@ -1835,8 +1835,8 @@ export const zhOverrides = {
       state: {
         notice: {
           loggedOut: {
-            title: '连接你的 Nous 账户',
-            message: '登录你的 Nous 账户，即可在此查看余额、套餐和用量。',
+            title: '连接你的 Unitalk 账户',
+            message: '登录你的 Unitalk 账户，即可在此查看余额、套餐和用量。',
             action: '登录'
           },
           openPortal: '打开门户 ↗',
@@ -1988,7 +1988,7 @@ export const zhOverrides = {
       signOutLocal: '在此设备上退出登录',
       disconnectAccount: '断开账户连接',
       signOutConfirm: '登录此账户的其他设备将保持连接。',
-      disconnectConfirm: '这将在服务提供方处撤销 Hermes 的访问权限，并移除此设备上的凭据。',
+      disconnectConfirm: '这将在服务提供方处撤销 AI Collaborator 的访问权限，并移除此设备上的凭据。',
       failedRemove: provider => `无法移除 ${provider}`,
       noProviderKeys: '没有可用的提供方 API 密钥。',
       searchKeys: '搜索提供方…',
@@ -2058,13 +2058,13 @@ export const zhOverrides = {
       activeBackend: '当前后端',
       activeBackendHint: '这是你当前使用的后端',
       useBackend: '使用此后端',
-      nousIncluded: '包含在 Nous 订阅中；登录 Nous Portal 即可激活。',
-      nousAuthNeededTitle: '登录 Nous Portal',
-      nousAuthNeededMessage: provider => `已保存 ${provider}，但在登录 Nous Portal 之前不会激活。`,
+      nousIncluded: '包含在 Unitalk 订阅中；登录 Unitalk Portal 即可激活。',
+      nousAuthNeededTitle: '登录 Unitalk Portal',
+      nousAuthNeededMessage: provider => `已保存 ${provider}，但在登录 Unitalk Portal 之前不会激活。`,
       nousAuthSignIn: '登录',
-      nousAuthDoneTitle: '已连接 Nous Portal',
+      nousAuthDoneTitle: '已连接 Unitalk Portal',
       nousAuthDoneMessage: '订阅后端现已激活。',
-      nousAuthFailed: 'Nous Portal 登录未完成',
+      nousAuthFailed: 'Unitalk Portal 登录未完成',
       noApiKeyRequired: '不需要 API 密钥。',
       postSetupHint: step => `此后端需要一次性安装 (${step})。将在此机器上执行，可能需要几分钟。`,
       postSetupInstalledHint: '已安装。仅在出现问题时才需要重新运行安装。',
@@ -2117,9 +2117,9 @@ export const zhOverrides = {
       },
       browserRealProfile: {
         unavailable:
-          '不可用：运行 Hermes 的机器没有将 Chrome、Edge、Brave 或 Chromium 设为默认浏览器，因此没有可复制的配置文件。云端智能体始终没有。',
+          '不可用：运行 AI Collaborator 的机器没有将 Chrome、Edge、Brave 或 Chromium 设为默认浏览器，因此没有可复制的配置文件。云端智能体始终没有。',
         unavailableNoProfile:
-          '暂不可用：运行 Hermes 的机器上的默认浏览器从未打开过，因此没有可复制的配置文件。请先打开一次以创建配置文件，然后再回来。',
+          '暂不可用：运行 AI Collaborator 的机器上的默认浏览器从未打开过，因此没有可复制的配置文件。请先打开一次以创建配置文件，然后再回来。',
         label: '使用我的真实浏览器配置文件',
         description:
           '将默认浏览器的登录信息和 Cookie 复制到托管快照中，代理使用该快照进行浏览，应用内浏览器也会用它们登录。绝不会直接打开你的真实配置文件。将应用于新会话。',
@@ -2150,10 +2150,10 @@ export const zhOverrides = {
   skillDeepLink: zhSkillDeepLink,
   skills: {
     inventoryScopeHint:
-      '安装项适用于所选智能体及机器。各智能体的工具启用状态和覆盖设置在智能体设置中管理。使用同一 Nous 账户的智能体会共享托管连接器账户。',
+      '安装项适用于所选智能体及机器。各智能体的工具启用状态和覆盖设置在智能体设置中管理。使用同一 Unitalk 账户的智能体会共享托管连接器账户。',
     agentScopeHint: '更改仅适用于此智能体。现有对话会保留当前工具。',
     toolSecretsHint:
-      '此智能体使用的 API 密钥、端点和提供商。提供商登录凭据可能在智能体之间共享；使用同一 Nous 账户的智能体会共享托管连接器账户。',
+      '此智能体使用的 API 密钥、端点和提供商。提供商登录凭据可能在智能体之间共享；使用同一 Unitalk 账户的智能体会共享托管连接器账户。',
     openAgentSettings: '配置档案设置',
     openToolLibrary: '浏览工具库',
     remotePluginHint: '在此配置档案所属的网关上打开它以管理插件。插件安装使用已连接的网关。',
@@ -2560,7 +2560,7 @@ export const zhOverrides = {
       debugShareDesc: '上传摘要（版本、配置键名、错误计数；不含日志文本），获取可分享链接（6 小时后自动删除）',
       debugShareConfirm: '将调试报告上传到公开粘贴服务？',
       debugShareConfirmDesc:
-        '将摘要上传到公开粘贴服务：Hermes、Python 和操作系统版本，已连接平台与工具集名称，配置键名（不含值），以及警告/错误计数。不包含任何日志行或消息文本。粘贴内容 6 小时后自动删除；若 paste.rs 不可用，备用的 dpaste.com 会将其公开保留 1 天，且无法提前删除。',
+        '将摘要上传到公开粘贴服务：AI Collaborator、Python 和操作系统版本，已连接平台与工具集名称，配置键名（不含值），以及警告/错误计数。不包含任何日志行或消息文本。粘贴内容 6 小时后自动删除；若 paste.rs 不可用，备用的 dpaste.com 会将其公开保留 1 天，且无法提前删除。',
       debugShareRunning: '正在上传调试报告…',
       debugShareLinks: '分享链接',
       debugShareFailed: '调试分享失败',
@@ -2611,14 +2611,14 @@ export const zhOverrides = {
       sectionTitle: '可安装',
       badges: { official: '官方', verified: '已验证' },
       notInstalled: '未安装',
-      intro: (name: string) => `${name} 是 Hermes 目录中的插件。安装后即启用，然后可在此填写凭据。`,
+      intro: (name: string) => `${name} 是 AI Collaborator 目录中的插件。安装后即启用，然后可在此填写凭据。`,
       disclosure: '披露：',
       install: '安装',
       installing: '正在安装…',
       installed: (name: string) => `已安装 ${name}`,
       installedDetail: '填写凭据以完成连接。',
       installFailed: (name: string) => `无法安装 ${name}`,
-      lazyOff: '插件自动安装已关闭（security.allow_lazy_installs），因此 Hermes 不会在此安装。',
+      lazyOff: '插件自动安装已关闭（security.allow_lazy_installs），因此 AI Collaborator 不会在此安装。',
       runCommand: '在终端中安装：',
     },
     search: '搜索消息平台…',
@@ -2714,7 +2714,7 @@ export const zhOverrides = {
       unlink: '取消关联',
       unlinkFailed: '无法取消关联该账号',
       unlinkConfirmTitle: '要取消关联此账号吗？',
-      unlinkConfirmDesc: (account, platform) => `重新关联之前，${account} 将无法在 ${platform} 上给 Hermes 发消息。`,
+      unlinkConfirmDesc: (account, platform) => `重新关联之前，${account} 将无法在 ${platform} 上给 AI Collaborator 发消息。`,
       stepOpen: (platform: string) => `1. 用手机扫描二维码，或在 ${platform} 中打开机器人。`,
       stepSend: '2. 用要关联的账号向机器人发送这条消息：',
       open: (platform: string) => `打开 ${platform}`,
@@ -2728,8 +2728,8 @@ export const zhOverrides = {
       qrAlt: (platform: string) => `共享 ${platform} 机器人的二维码`,
       managed: '由 Team Gateway 管理',
       managedNote: (platform: string) => `此实例的消息由 Team Gateway 承载，因此网关每次启动都会关闭 ${platform} 的直连。若要与中继同时使用，请在网关环境中设置 GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true（直连会使实例无法缩容到零，并可能重复投递消息）。`,
-      managedIntro: '此代理的账号在 Nous Portal 中关联。',
-      openPortal: '在 Nous Portal 中关联账号',
+      managedIntro: '此代理的账号在 Unitalk Portal 中关联。',
+      openPortal: '在 Unitalk Portal 中关联账号',
       noNewAccount: (platform: string) =>
         `该代码已失效，且没有出现新账号。如果你的 ${platform} 账号不在列表中，请获取新代码后重试。`
     },
@@ -3514,7 +3514,7 @@ export const zhOverrides = {
       '/resume': '恢复已保存的会话',
       '/details': '控制对话记录的详细程度',
       '/copy': '复制所选内容或最后一条助手消息',
-      '/quit': '退出 hermes',
+      '/quit': '退出 AI Collaborator',
       '/start': '确认平台启动请求，不发送回复',
       '/new': '开始新的桌面对话',
       '/topic': '启用或查看 Telegram 私聊话题会话',
@@ -4060,27 +4060,27 @@ export const zhOverrides = {
     toolsKeys: '让你的智能体使用外部工具（如网页搜索或语音）的密钥。',
     mainModel: '新对话开始使用的模型，以及它的思考强度。',
     behavior: '你的智能体如何与你交流，以及在对话中显示什么。',
-    projectsDiscovery: '你的智能体在这台电脑上的工作位置，以及 Hermes 检查哪些文件夹来查找项目。'
+    projectsDiscovery: '你的智能体在这台电脑上的工作位置，以及 AI Collaborator 检查哪些文件夹来查找项目。'
   },
 
   // Not yet translated — English fallbacks so the free-tier surfaces stay
   // readable until a zh pass lands.
   freeTier: {
-    providerRowTitle: 'Nous · 免费层',
-    providerRowPitch: '登录 Nous 账户以解锁更多模型和工具。',
+    providerRowTitle: 'Unitalk · 免费层',
+    providerRowPitch: '登录 Unitalk 账户以解锁更多模型和工具。',
     readyTitle: 'Unitalk 已就绪。',
     readyCaption: '免费 · 含连接器',
     begin: '开始',
-    signInInstead: '改为登录 Nous 账户',
+    signInInstead: '改为登录 Unitalk 账户',
     otherProviders: '其他提供方',
-    stripTitle: '免费的 Nous 推理和连接器现已可用。',
-    stripBody: '打开模型选择器试用，或登录 Nous 账户。',
+    stripTitle: '免费的 Unitalk 推理和连接器现已可用。',
+    stripBody: '打开模型选择器试用，或登录 Unitalk 账户。',
     openModelPicker: '打开模型选择器',
     dismiss: '关闭',
-    providerName: 'Nous',
-    statusLabel: model => `Nous · ${model}`,
+    providerName: 'Unitalk',
+    statusLabel: model => `Unitalk · ${model}`,
     signIn: '登录',
-    signInHeading: '登录 Nous 账户以解锁更多模型和工具。',
+    signInHeading: '登录 Unitalk 账户以解锁更多模型和工具。',
     settingUp: '正在设置免费推理…',
     finishInBrowser: '在浏览器中完成',
     doNotShare: '请勿分享此代码。',
@@ -4103,10 +4103,10 @@ export const zhOverrides = {
     timedOutBody: '代码未在有效期内使用。你仍在免费层。',
     errorBody: '登录未完成；请重试。',
     alreadySignedInHeading: '已登录。',
-    alreadySignedInBody: '此 Unitalk 已登录 Nous 账户。',
+    alreadySignedInBody: '此 Unitalk 已登录 Unitalk 账户。',
     offer: {
       heading: '继续使用 Unitalk',
-      body: '你正在使用免费额度。继续使用 Unitalk 的话，你会开始遇到限制。登录免费的 Nous 账户，即可获得更多额度。',
+      body: '你正在使用免费额度。继续使用 Unitalk 的话，你会开始遇到限制。登录免费的 Unitalk 账户，即可获得更多额度。',
       signIn: '登录',
       notNow: '暂不'
     }
@@ -4125,7 +4125,7 @@ export const zhOverrides = {
     localDownloadsHeading: '本地',
     noAuthenticatedProviders: '没有已认证的提供方。',
     pro: 'Pro',
-    proNeedsSubscription: 'Pro 模型需要付费 Nous 订阅。',
+    proNeedsSubscription: 'Pro 模型需要付费 Unitalk 订阅。',
     free: '免费',
     freeTier: '免费层',
     priceTitle: '每百万 token 的输入/输出价格',
@@ -4878,7 +4878,7 @@ export const zhOverrides = {
     sudoRequestClosed: '命令已不再等待密码。请再运行一次。',
     secretSendFailed: '无法发送密钥',
     sudoTitle: '管理员密码',
-    sudoDesc: '输入 sudo 密码前，请先检查命令。Hermes 将密码保存在内存中，并传给 sudo 而不是模型，用于此命令及本次会话中之后的任何 sudo 命令。命令的输出仍会发送给模型。',
+    sudoDesc: '输入 sudo 密码前，请先检查命令。AI Collaborator 将密码保存在内存中，并传给 sudo 而不是模型，用于此命令及本次会话中之后的任何 sudo 命令。命令的输出仍会发送给模型。',
     sudoCommandUnavailable: '此 agent 未提供命令。如果无法在对话中确认，请取消。',
     sudoInstallDesc:
       'Unitalk 需要你的 sudo 密码，以在网关主机上安装 Bot Screen 软件包（TigerVNC + Xfce）。它只会发送到该主机。',

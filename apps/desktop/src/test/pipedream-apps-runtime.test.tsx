@@ -147,7 +147,7 @@ describe('pipedream apps runtime plugin', () => {
 
     const addButton = await screen.findByRole('button', { name: 'Add your own' })
 
-    expect(addButton.closest('.pd-search')).toBeTruthy()
+    expect(addButton.closest('.pd-toolbar-actions')).toBeTruthy()
     fireEvent.click(addButton)
 
     expect(await screen.findByTestId('custom-mcp-dialog')).toBeTruthy()

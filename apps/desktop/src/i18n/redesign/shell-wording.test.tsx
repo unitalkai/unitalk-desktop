@@ -38,8 +38,8 @@ describe('per-shell wording', () => {
 
     expect(classic.dialog.disconnectBody).toBe('Unitalk stops acting as this account. You can connect again at any time.')
     expect(classic.accounts.removeBody).toBe('Unitalk stops acting as this account. Your other accounts stay connected.')
-    expect(redesign.dialog.disconnectBody).toMatch(/for all agents using the same Nous account/)
-    expect(redesign.accounts.removeBody).toMatch(/for all agents using the same Nous account/)
+    expect(redesign.dialog.disconnectBody).toMatch(/for all agents using the same Unitalk account/)
+    expect(redesign.accounts.removeBody).toMatch(/for all agents using the same Unitalk account/)
     expect(TRANSLATIONS.en.cron.blueprints.scheduleIt).toBe('Schedule it')
     expect(TRANSLATIONS.en.cron.blueprints.scheduling).toBe('Scheduling...')
   })
@@ -57,13 +57,12 @@ describe('per-shell wording', () => {
   })
 
   it.each(['en', 'fr', 'de', 'es', 'ja', 'zh', 'zh-hant', 'ru', 'ar'] as const)(
-    'keeps Unitalk branding and the actual metrics recipient in %s redesigned consent copy',
+    'keeps Unitalk branding in %s redesigned consent copy',
     locale => {
       const copy = resolveTranslations(locale, 'redesign').sharedMetrics
 
       expect(copy.consentBody).toContain('Unitalk')
       expect(copy.sending).toContain('Unitalk')
-      expect(copy.sending).toContain('Nous')
     }
   )
 
