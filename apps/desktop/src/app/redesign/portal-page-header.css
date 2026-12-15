@@ -311,16 +311,14 @@
 
 :where(:root[data-shell='portal']) .portal-page-tabs-more {
   display: inline-flex;
+  width: 2.75rem;
   height: 3rem;
   flex: none;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: center;
   padding: 0;
   color: var(--portal-tab-ink);
-  font-family: var(--portal-font-body);
-  font-size: var(--portal-type-body-size);
-  font-weight: var(--portal-weight-regular);
-  white-space: nowrap;
+  cursor: pointer;
 }
 
 :where(:root[data-shell='portal']) .portal-page-tabs-more:hover {
