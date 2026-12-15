@@ -8,7 +8,7 @@ import {
   readDesktopFileText
 } from '@/lib/desktop-fs'
 import { isWindowsAbsolutePath } from '@/lib/path-compare'
-import { classifyLocalPreviewFile, fileBasename } from '@/lib/preview-file-target'
+import { classifyLocalPreviewFile, fileBasename, officePreviewKind } from '@/lib/preview-file-target'
 import type { PreviewTarget } from '@/store/preview'
 
 // Mirrors `_FS_DATA_URL_MAX_BYTES` in the backend filesystem endpoint.
@@ -795,7 +795,7 @@ export function localPreviewTarget(rawTarget: string, cwd?: string | null): Prev
     language: classified.language,
     path,
     // Renderer fallback can't stat/sniff without reading; assume text unless
-    // image/html/pdf extension says otherwise. LocalFilePreview still guards
+    // a known preview extension says otherwise. LocalFilePreview still guards
     // binary/large files when readFileText/readFileDataUrl returns metadata.
     previewKind: classified.previewKind,
     source: raw,
@@ -819,6 +819,13 @@ export async function prepareRemoteHtmlTarget(
 }
 
 async function enrichPreviewTarget(target: PreviewTarget | null, scope?: DesktopFsSessionScope): Promise<PreviewTarget | null> {
+  const officeKind = target?.kind === 'file' ? officePreviewKind(target) : undefined
+
+  if (target && officeKind) {
+    // Older native bridges return Office documents as generic binary files.
+    return target.previewKind === officeKind ? target : { ...target, previewKind: officeKind }
+  }
+
   if (
     !isDesktopFsRemoteMode() ||
     !target ||

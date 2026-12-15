@@ -1866,7 +1866,7 @@ export interface HermesPreviewTarget {
   language?: string
   mimeType?: string
   path?: string
-  previewKind?: 'binary' | 'directory' | 'html' | 'image' | 'missing' | 'pdf' | 'text'
+  previewKind?: 'binary' | 'directory' | 'docx' | 'html' | 'image' | 'missing' | 'pdf' | 'pptx' | 'text' | 'xlsx'
   renderMode?: 'preview' | 'source'
   source: string
   url: string

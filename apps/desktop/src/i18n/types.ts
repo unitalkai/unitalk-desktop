@@ -3977,6 +3977,12 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     diff: string
     unknownSize: string
     binaryTitle: string
+    officePartialSheet: string
+    officeSlide: string
+    officeTimedOut: string
+    officeTooLarge: string
+    officeUnreadable: string
+    officeWorksheet: string
     binaryBody: (label: string) => string
     largeTitle: string
     largeBody: (label: string, size: string) => string

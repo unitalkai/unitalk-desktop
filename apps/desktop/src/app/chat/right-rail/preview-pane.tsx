@@ -32,6 +32,7 @@ import {
 } from '@/lib/preview-annotate'
 import { handoffPreviewAnnotateStack } from '@/lib/preview-annotate/handoff'
 import { admitPreviewExternalUrl, PREVIEW_EXTERNAL_CHANNEL } from '@/lib/preview-external'
+import { officePreviewKind } from '@/lib/preview-file-target'
 import { reachablePreviewUrl } from '@/lib/preview-reach'
 import { rafCoalesce } from '@/lib/raf-coalesce'
 import { cn } from '@/lib/utils'
@@ -56,6 +57,7 @@ import { canOpenBrowserWindow, isBrowserWindow } from '@/store/windows'
 
 import { previewPartitionForProfile } from '../../../../electron/preview-guest-throttle'
 
+import { OfficeFilePreview } from './office-file-preview'
 import { placeAnnotateCard, PreviewAnnotateCard } from './preview-annotate-card'
 import {
   captureAnnotateCrop,
@@ -288,11 +290,14 @@ export function PreviewLoadError({
 
 /** The body of a tab that is not a web page: a generated artifact or a file. */
 function PreviewDocumentBody(props: ComponentProps<typeof LocalFilePreview>) {
-  return props.target.kind === 'artifact' ? (
-    <ArtifactPreview onClose={props.onClose} target={props.target} />
-  ) : (
-    <LocalFilePreview {...props} />
-  )
+  const { onClose, target } = props
+  const officeKind = target.kind === 'file' ? officePreviewKind(target) : undefined
+
+  if (officeKind) {
+    return <OfficeFilePreview {...props} format={officeKind} key={target.url} />
+  }
+
+  return target.kind === 'artifact' ? <ArtifactPreview onClose={onClose} target={target} /> : <LocalFilePreview {...props} />
 }
 
 /** The in-app browser cookie jar for the tab owned by `sessionId`: its owning profile's partition,
