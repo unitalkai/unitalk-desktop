@@ -69,7 +69,7 @@ export function PortalMoreMenu({
             type="button"
             variant="ghost"
           >
-            <Codicon name="ellipsis" size="1rem" />
+            <Codicon name="chevron-down" size="1.125rem" />
           </Button>
         </DropdownMenuTrigger>
       </Tip>

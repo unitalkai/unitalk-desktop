@@ -69,7 +69,7 @@ export function PortalVoiceOptionsMenu({ autoSpeak, disabled, onToggleAutoSpeak,
             type="button"
             variant="ghost"
           >
-            <Codicon name="chevron-down" size="0.75rem" />
+            <Codicon name="chevron-down" size="1rem" />
           </Button>
         </DropdownMenuTrigger>
       </Tip>

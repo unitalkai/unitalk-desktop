@@ -40,11 +40,11 @@ const PILLS = `${ROOT} .portal-composer-tools :is([data-testid='model-pill'], [d
 const PX = 16
 const rem = (value: string) => Number.parseFloat(value) * PX
 
-// The two glyphs the split control frames: the mic button centres its 14px icon
-// (`iconSize.sm` — `size-3.5`, asserted on the rendered DOM below), and the toggle centres
-// its 12px `chevron-down` codicon (0.75rem, the size portal-voice-options-menu.tsx passes).
-const MIC_GLYPH = 0.875 * PX
-const CHEVRON_GLYPH = 0.75 * PX
+// The two glyphs the split control frames: the mic button draws at the composer's shared
+// 18px glyph size (portal-composer.css), and the toggle centres its 16px `chevron-down`
+// codicon (1rem, the size portal-voice-options-menu.tsx passes).
+const MIC_GLYPH = 1.125 * PX
+const CHEVRON_GLYPH = 1 * PX
 
 const state: ChatBarState = {
   model: { canSwitch: false, model: '', provider: '' },
@@ -98,7 +98,7 @@ describe('the split mic dropdown chevron (HADESK-448)', () => {
     expect(voice!.querySelector('.portal-composer-voice-toggle')).toBeTruthy()
   })
 
-  it('centres the mic icon the toggle is pulled against (14px) and a 12px chevron', () => {
+  it('draws the mic at the composer glyph size and the split chevron beside it', () => {
     const { container } = render(<Harness />)
     const mic = container.querySelector<HTMLElement>('.portal-composer-mic')
     const toggle = container.querySelector<HTMLElement>('.portal-composer-voice-toggle')
@@ -118,14 +118,16 @@ describe('the split mic dropdown chevron (HADESK-448)', () => {
 
     expect(margin).toBeTruthy()
     expect(ruleBody(PILLS)).toMatch(/gap:\s*6px/)
-    expect(ruleBody(TOGGLE)).toMatch(/width:\s*1\.25rem/)
+    expect(ruleBody(TOGGLE)).toMatch(/width:\s*1\.5rem/)
 
     const target = rem(margin![1])
     const glyphRem = rem(margin![2])
 
+    expect(glyphRem).toBe(MIC_GLYPH)
+
     for (const control of [rem('2.25'), rem('2.75')]) {
       const marginValue = target - (control - glyphRem) / 2
-      const gap = (control - MIC_GLYPH) / 2 + marginValue + (rem('1.25') - CHEVRON_GLYPH) / 2
+      const gap = (control - MIC_GLYPH) / 2 + marginValue + (rem('1.5') - CHEVRON_GLYPH) / 2
 
       expect(gap).toBeCloseTo(6)
     }
