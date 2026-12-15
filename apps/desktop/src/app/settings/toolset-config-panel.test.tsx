@@ -343,6 +343,37 @@ describe('ToolsetConfigPanel', () => {
     await waitFor(() => expect(selectToolsetModel).toHaveBeenCalledWith('image_gen', 'flux-2-pro', 'FAL.ai'))
   })
 
+  it.each(['image_gen', 'video_gen'] as const)(
+    'puts Unitalk first in the %s provider list without disturbing the others',
+    async toolset => {
+      const order = ['Nous Subscription', 'DeepInfra', 'FAL.ai', 'Unitalk', 'OpenAI']
+      getToolsetConfig.mockResolvedValue(
+        config({
+          name: toolset,
+          active_provider: 'Unitalk',
+          providers: order.map(name => ({
+            name,
+            badge: name === 'Nous Subscription' ? 'subscription' : 'paid',
+            tag: `${name} tag`,
+            env_vars: [],
+            post_setup: null,
+            requires_nous_auth: false,
+            is_active: name === 'Unitalk'
+          }))
+        })
+      )
+
+      const { container } = render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset={toolset} />)
+
+      await screen.findByRole('button', { name: /OpenAI/ })
+      const rendered = [...container.querySelectorAll<HTMLButtonElement>('button[aria-expanded]')].map(row =>
+        order.find(name => row.textContent?.includes(name))
+      )
+
+      expect(rendered).toEqual(['Unitalk', 'Nous Subscription', 'DeepInfra', 'FAL.ai', 'OpenAI'])
+    }
+  )
+
   it('saves an API key for a provider env var', async () => {
     render(<ToolsetConfigPanel onConfiguredChange={vi.fn()} toolset="tts" />)
 
