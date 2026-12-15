@@ -163,19 +163,22 @@ const CSS = `
   --pd-shadow-floating: var(--portal-shadow-floating, 0 24px 60px -20px rgb(0 0 0 / 0.45));
 }
 .pd-apps { display:flex; flex-direction:column; gap:1.25rem; height:100%; min-height:0; padding-block:1.25rem 0.5rem; color:var(--pd-text); font-family:var(--pd-font-body); }
+.page-redesigned .capabilities-page.pd-apps { padding-block-start:4px; }
 .pd-directory { display:flex; flex-direction:column; gap:1.25rem; min-height:0; flex:1; }
 .pd-scope-row { display:flex; justify-content:flex-end; padding-top:0.25rem; }
-.pd-toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; min-width:0; }
-.pd-search { display:flex; align-items:center; gap:0.75rem; flex:1 1 20rem; min-width:0; }
-.pd-apps .pd-search-field { flex:1 1 auto; min-width:0; height:2.5rem; gap:0.625rem; padding:0 0.75rem; border:1px solid var(--pd-stroke); border-radius:var(--pd-radius-surface); background:var(--pd-field); color:var(--pd-text-2); transition:border-color var(--pd-motion-fast) var(--pd-ease); }
+.pd-toolbar { display:flex; flex-wrap:nowrap; align-items:center; gap:0.75rem; min-width:0; }
+.pd-apps .pd-search-field { flex:0 1 24rem; width:100%; max-width:24rem; min-width:0; height:2.25rem; gap:0.5rem; padding:0 0.75rem; border:1px solid var(--pd-stroke); border-radius:var(--pd-radius-control); background:var(--pd-field); color:var(--pd-text-2); transition:border-color var(--pd-motion-fast) var(--pd-ease); }
 .pd-apps .pd-search-field:focus-within { border-color:var(--pd-brand); }
-.pd-apps .pd-search-field input { height:100%; font-size:var(--pd-body-size); color:var(--pd-text); }
-.pd-search-actions { display:flex; align-items:center; gap:0.5rem; flex:0 0 auto; }
-.pd-apps .pd-category-select { height:2.5rem; min-width:10rem; border:1px solid var(--pd-stroke); border-radius:var(--pd-radius-surface); background:var(--pd-control); font-size:var(--pd-body-size); }
-.pd-apps .pd-add-btn { height:2.5rem; gap:0.375rem; padding-inline:0.875rem; border:1px solid var(--pd-stroke); border-radius:var(--pd-radius-surface); background:var(--pd-control); color:var(--pd-text); font-size:var(--pd-body-size); font-weight:var(--pd-weight-medium); }
+.pd-apps .pd-search-field input { height:100%; font-size:var(--pd-ui-size); color:var(--pd-text); }
+.pd-toolbar-actions { display:flex; flex:0 1 auto; align-items:center; justify-content:flex-end; gap:0.5rem; min-width:0; margin-left:auto; }
+.pd-apps .pd-category-select { flex:0 0 auto; width:auto; height:2.25rem; min-width:9rem; max-width:12rem; border:1px solid var(--pd-stroke); border-radius:var(--pd-radius-control); background:var(--pd-control); font-size:var(--pd-ui-size); }
+.pd-apps .pd-add-btn { height:2.25rem; flex:0 0 auto; gap:0.375rem; padding-inline:0.75rem; border:1px solid var(--pd-stroke); border-radius:var(--pd-radius-control); background:var(--pd-control); color:var(--pd-text); font-size:var(--pd-ui-size); font-weight:var(--pd-weight-medium); white-space:nowrap; }
 .pd-apps .pd-add-btn:hover { background:var(--pd-control-hover); }
+.pd-scope-control { display:flex; flex:0 1 auto; align-items:center; min-width:0; }
+.pd-apps .pd-scope-control [data-slot='select-trigger'] { width:auto; height:2.25rem; max-width:min(12rem,100%); min-width:0; gap:0.375rem; padding-inline:0.625rem; border:1px solid var(--pd-stroke); border-radius:var(--pd-radius-control); background:var(--pd-control); color:var(--pd-text-2); font-size:var(--pd-ui-size); font-weight:var(--pd-weight-regular); }
+.pd-apps .pd-scope-control [data-slot='select-trigger']:hover { background:var(--pd-control-hover); color:var(--pd-text); }
 /* The three view tabs become the redesign's rounded filter pills. */
-.pd-apps .pd-tabs { width:fit-content; gap:0.5rem; padding:0; border-radius:0; background:transparent; }
+.pd-apps .pd-tabs { width:fit-content; max-width:100%; gap:0.5rem; padding:0; border-radius:0; background:transparent; overflow-x:auto; scrollbar-width:none; }
 .pd-apps .pd-tabs button { height:2rem; padding-inline:0.75rem; border:1px solid var(--pd-stroke); border-radius:var(--pd-radius-round); background:var(--pd-control); color:var(--pd-text-2); font-size:var(--pd-meta-size); font-weight:var(--pd-weight-medium); box-shadow:none; }
 .pd-apps .pd-tabs button:hover { background:var(--pd-control-hover); color:var(--pd-text); }
 .pd-apps .pd-tabs button[aria-pressed="true"] { border-color:var(--pd-brand); background:var(--pd-brand-surface); color:var(--pd-text); box-shadow:none; }
@@ -244,12 +247,21 @@ const CSS = `
 .pd-wait-copy { color:var(--pd-text-2); font-size:var(--pd-body-size); line-height:1.5; }
 .pd-link { width:100%; padding:0.5rem; border-radius:var(--pd-radius-control); background:var(--pd-field); color:var(--pd-text-3); font-family:var(--font-mono, monospace); font-size:0.7rem; word-break:break-all; }
 .pd-actions { display:flex; align-items:center; justify-content:flex-end; gap:0.5rem; flex-wrap:wrap; }
+@media (max-width:819.98px) {
+  .pd-apps .pd-search-field { flex-basis:14rem; }
+  .pd-apps .pd-category-select { min-width:8rem; max-width:10rem; }
+  .pd-apps .pd-scope-control [data-slot='select-trigger'] { max-width:8.5rem; }
+}
 @media (max-width:639.98px) {
   .pd-grid { grid-template-columns:minmax(0,1fr); }
   .pd-card-surface { padding:1rem; }
   .pd-app-row { margin-inline:0; }
-  .pd-search { flex-basis:100%; }
-  .pd-search-actions { flex-wrap:wrap; }
+  .pd-toolbar { flex-wrap:wrap; }
+  .pd-apps .pd-search-field { flex:1 1 100%; max-width:none; }
+  .pd-toolbar-actions { flex:1 1 100%; width:100%; flex-wrap:nowrap; justify-content:flex-start; margin-left:0; }
+  .pd-apps .pd-category-select { flex:1 1 0; width:auto; min-width:0; max-width:none; overflow:hidden; }
+  .pd-apps .pd-add-btn { flex:0 0 auto; }
+  .pd-scope-control, .pd-scope-row { display:none; }
   .pd-dialog-body { padding:1rem; }
 }
 
@@ -506,11 +518,19 @@ function SectionHeading({ count, title }) {
 
 /** The profile picker for the states that render before the directory (a backend that is not
  *  enabled for the selected profile): the user must still be able to switch away from it. */
-function ScopeSelectorRow({ scope }) {
+function hasScopeSelector(scope) {
+  return Boolean(scope && sdk.CapabilityScopeSelector && (scope.options?.length ?? 0) > 1)
+}
+
+function ScopeControl({ scope }) {
   const ScopeSelector = sdk.CapabilityScopeSelector
 
-  return scope && ScopeSelector && (scope.options?.length ?? 0) > 1
-    ? jsx('div', { className: 'pd-scope-row', children: jsx(ScopeSelector, { scope }) })
+  return hasScopeSelector(scope) ? jsx(ScopeSelector, { quiet: true, scope }) : null
+}
+
+function ScopeSelectorRow({ scope }) {
+  return hasScopeSelector(scope)
+    ? jsx('div', { className: 'pd-scope-row', children: jsx(ScopeControl, { scope }) })
     : null
 }
 
@@ -714,62 +734,59 @@ export function AppsDirectory({
   return jsxs('div', {
     className: 'pd-directory',
     children: [
-      jsx(ScopeSelectorRow, { scope }),
       jsxs('div', {
         className: 'pd-toolbar',
         children: [
-          jsxs('div', {
-            className: 'pd-search',
-            children: [
-              jsx(SearchField, {
-                containerClassName: 'pd-search-field',
-                loading: appsQuery.isFetching && Boolean(appsQuery.data),
-                onChange: setSearch,
-                placeholder: t('search'),
-                value: search,
-                variant: 'box'
-              }),
-              (view !== 'onDevice' && categories.length > 0) || onAddYourOwn
-                ? jsxs('span', {
-                    className: 'pd-search-actions',
-                    children: [
-                      view !== 'onDevice' && categories.length > 0
-                        ? jsxs(Select, {
-                            value: category || ALL_CATEGORIES,
-                            onValueChange: value => selectCategory(value === ALL_CATEGORIES ? '' : value),
+          jsx(SearchField, {
+            containerClassName: 'pd-search-field',
+            loading: appsQuery.isFetching && Boolean(appsQuery.data),
+            onChange: setSearch,
+            placeholder: t('search'),
+            value: search,
+            variant: 'box'
+          }),
+          (view !== 'onDevice' && categories.length > 0) || onAddYourOwn || hasScopeSelector(scope)
+            ? jsxs('div', {
+                className: 'pd-toolbar-actions',
+                children: [
+                  view !== 'onDevice' && categories.length > 0
+                    ? jsxs(Select, {
+                        value: category || ALL_CATEGORIES,
+                        onValueChange: value => selectCategory(value === ALL_CATEGORIES ? '' : value),
+                        children: [
+                          jsx(SelectTrigger, {
+                            'aria-label': t('category'),
+                            className: 'pd-category-select',
+                            size: 'sm',
+                            children: jsx(SelectValue, { placeholder: t('allCategories') })
+                          }),
+                          jsxs(SelectContent, {
                             children: [
-                              jsx(SelectTrigger, {
-                                'aria-label': t('category'),
-                                className: 'pd-category-select',
-                                size: 'sm',
-                                children: jsx(SelectValue, { placeholder: t('allCategories') })
-                              }),
-                              jsxs(SelectContent, {
-                                children: [
-                                  jsx(SelectItem, { value: ALL_CATEGORIES, children: t('allCategories') }),
-                                  ...categories.map(item =>
-                                    jsx(SelectItem, { value: item.id, children: item.name }, item.id)
-                                  )
-                                ]
-                              })
+                              jsx(SelectItem, { value: ALL_CATEGORIES, children: t('allCategories') }),
+                              ...categories.map(item =>
+                                jsx(SelectItem, { value: item.id, children: item.name }, item.id)
+                              )
                             ]
                           })
-                        : null,
-                      onAddYourOwn
-                        ? jsx(Button, {
-                            className: 'pd-add-btn',
-                            onClick: onAddYourOwn,
-                            size: 'sm',
-                            type: 'button',
-                            variant: 'secondary',
-                            children: t('addYourOwn')
-                          })
-                        : null
-                    ]
-                  })
-                : null
-            ]
-          })
+                        ]
+                      })
+                    : null,
+                  onAddYourOwn
+                    ? jsx(Button, {
+                        className: 'pd-add-btn',
+                        onClick: onAddYourOwn,
+                        size: 'sm',
+                        type: 'button',
+                        variant: 'secondary',
+                        children: t('addYourOwn')
+                      })
+                    : null,
+                  hasScopeSelector(scope)
+                    ? jsx('div', { className: 'pd-scope-control', children: jsx(ScopeControl, { scope }) })
+                    : null
+                ]
+              })
+            : null
         ]
       }),
       jsx(SegmentedControl, {
