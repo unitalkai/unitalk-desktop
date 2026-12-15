@@ -82,7 +82,9 @@ export const LOCALES = {
     page: (page, total) => `Page ${page} of ${total}`,
     appConnected: 'Connector connected',
     appConnectedMessage: () => 'Connected successfully. Tools will be available in a new chat.',
+    chatAppConnectedMessage: 'Select Continue to resume this chat. To use the connector’s tools, start a new chat.',
     connectFailedTitle: name => `Could not connect ${name}`,
+    signInToConnect: 'Sign in to Unitalk and select an organization to connect apps.',
     missingApp: 'This connector is missing a name slug.',
     disconnectTitle: name => `Disconnect ${name}?`,
     disconnectBody: 'The agent will lose access to this account. You can reconnect it later.',
@@ -1043,6 +1045,7 @@ export function ConnectDialog({ app, api, externalUserId, openExternal, copyText
   const [copied, setCopied] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const tabRef = useRef(null)
+  const activeAttempt = useRef(null)
 
   const closeTab = useCallback(() => {
     const tab = tabRef.current
@@ -1080,7 +1083,8 @@ export function ConnectDialog({ app, api, externalUserId, openExternal, copyText
       return undefined
     }
 
-    let disposed = false
+    const currentAttempt = {}
+    activeAttempt.current = currentAttempt
 
     closeTab()
     setStatus('starting')
@@ -1092,13 +1096,13 @@ export function ConnectDialog({ app, api, externalUserId, openExternal, copyText
     void (async () => {
       try {
         const result = await api.connect({ appSlug: slug, externalUserId, scope })
-        if (disposed) return
+        if (activeAttempt.current !== currentAttempt) return
         setLink(result.connectLinkUrl)
         setDeadline(Date.now() + CONNECT_TIMEOUT_MS)
         setStatus('waiting')
         openConnectTab(result.connectLinkUrl)
       } catch (nextError) {
-        if (disposed) return
+        if (activeAttempt.current !== currentAttempt) return
         setFailureKind('connect')
         setError(errorMessage(nextError))
         setStatus('error')
@@ -1106,15 +1110,18 @@ export function ConnectDialog({ app, api, externalUserId, openExternal, copyText
     })()
 
     return () => {
-      disposed = true
+      activeAttempt.current = null
     }
   }, [api, attempt, closeTab, externalUserId, openConnectTab, scope, slug, t])
 
   const checkAccounts = useCallback(async () => {
+    const currentAttempt = activeAttempt.current
+    if (!currentAttempt) return false
     try {
       const accounts = await api.accounts(externalUserId, scope)
       const match = accounts.find(account => accountSlugOf(account) === slug)
-      if (match) {
+      if (match && activeAttempt.current === currentAttempt) {
+        activeAttempt.current = null
         closeTab()
         onConnected(slug, name)
         return true
@@ -1303,6 +1310,49 @@ export function ConnectDialog({ app, api, externalUserId, openExternal, copyText
         })
       ]
     })
+  })
+}
+
+function ChatConnectDialog({ api, copyText, name, onClose, openExternal, scope, slug, toast }) {
+  const t = usePluginI18n(ID)
+  const { orgId, userId } = useClerkIdentity()
+  const externalUserId = userId && orgId ? scopedExternalUserId(userId, orgId, profileNameOf(scope)) : ''
+  const queryClient = useQueryClient()
+  const chatApi = useMemo(
+    () => ({
+      ...api,
+      async connect(input) {
+        if (!input.externalUserId) throw new Error(t('signInToConnect'))
+        const config = await api.config(input.scope)
+        if (!config?.configured) throw new Error(t('unconfiguredHint'))
+        return api.connect(input)
+      }
+    }),
+    [api, t]
+  )
+  const onConnected = useCallback(
+    async appSlug => {
+      onClose()
+      void queryClient.invalidateQueries({ queryKey: [ID, 'accounts'] })
+      try {
+        await api.mcpEnable({ appSlug, externalUserId, scope })
+        toast.success(t('appConnected'), t('chatAppConnectedMessage'))
+      } catch (error) {
+        toast.warning(t('mcpWarningTitle'), t('mcpWarning', errorMessage(error)))
+      }
+    },
+    [api, externalUserId, onClose, queryClient, scope, t, toast]
+  )
+
+  return jsx(ConnectDialog, {
+    api: chatApi,
+    app: { name, name_slug: slug },
+    copyText,
+    externalUserId,
+    onClose,
+    onConnected,
+    openExternal,
+    scope
   })
 }
 
@@ -1653,6 +1703,11 @@ export default {
       success: (title, message) => host.notify({ kind: 'success', message, title }),
       warning: (title, message) => host.notify({ kind: 'warning', message, title })
     }
+    const copyText = text => ctx.os.writeClipboard(text)
+    const openExternal = url => ctx.os.openExternal(url)
+    const ChatConnect = props => jsx(ChatConnectDialog, { ...props, api, copyText, openExternal, toast })
+    ctx.register({ area: 'chat.pipedream-connect', id: 'connect', data: ChatConnect })
+
     const AppsPage =
       typeof sdk.useCapabilityScope === 'function' && typeof sdk.CapabilityScopeSelector === 'function'
         ? ScopedPipedreamAppsPage
@@ -1665,8 +1720,8 @@ export default {
       render: () =>
         jsx(AppsPage, {
           api,
-          copyText: text => ctx.os.writeClipboard(text),
-          openExternal: url => ctx.os.openExternal(url),
+          copyText,
+          openExternal,
           toast
         }),
       title: ctx.i18n.t('title')

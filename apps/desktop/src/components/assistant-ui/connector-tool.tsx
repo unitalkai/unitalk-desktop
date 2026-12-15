@@ -1,7 +1,7 @@
 import type { ToolCallMessagePartProps } from '@assistant-ui/react'
 import type { ConnectionTargetState, ConnectorsConnectResult } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
-import { type RefObject, useEffect, useMemo, useRef, useState } from 'react'
+import { type ComponentType, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useInRouterContext, useNavigate } from 'react-router'
 
 import { accountRenameRoute } from '@/app/capabilities/connectors/data/deep-link'
@@ -15,6 +15,7 @@ import { SCAFFOLD_LABEL_CLASS, ScaffoldRow } from '@/components/chat/scaffold-ro
 import { Button } from '@/components/ui/button'
 import { ConnectorCard, ConnectorRow, type ConnectorRowMark, ConnectorSummary } from '@/components/ui/connector-card'
 import { ConnectorLogo } from '@/components/ui/connector-logo'
+import { useContributions } from '@/contrib/react/use-contributions'
 import { useI18n } from '@/i18n'
 import {
   connectorAuthorizationUrl,
@@ -321,9 +322,21 @@ interface ConnectorOfferProps {
   request: ConnectionRequest
 }
 
+interface AppConnectDialogProps {
+  name: string
+  onClose: () => void
+  scope: ConnectionOwner
+  slug: string
+}
+
 export function ConnectorOffer({ owner, request }: ConnectorOfferProps) {
   const { t } = useI18n()
   const copy = t.connectors
+  const connections = useContributions('chat.pipedream-connect')
+  const dialog = connections.find(entry => entry.id === 'pipedream-apps:connect')?.data
+  const AppConnectDialog = typeof dialog === 'function' ? (dialog as ComponentType<AppConnectDialogProps>) : null
+  const [app, setApp] = useState<{ opId: string; slug: string } | null>(null)
+  const closeApp = useCallback(() => setApp(null), [])
   const [reissuing, setReissuing] = useState<ReadonlySet<string>>(new Set())
   // Rows whose link the user opened from this card. `initiated` only means a link was minted: the
   // connect-first handoff (D85) mints on the watcher's first pass, before anyone clicks, so the
@@ -399,9 +412,16 @@ export function ConnectorOffer({ owner, request }: ConnectorOfferProps) {
               : {
                   busy,
                   // Prevent concurrent sign-in tabs; a waiting row without a link has nothing to open yet.
-                  disabled: (reissuing.size > 0 && !busy) || (phase.verb === 'open' && target.connectUrl === null),
-                  label: phase.verb === 'open' ? copy.connect : copy.retry,
+                  disabled: AppConnectDialog
+                    ? app?.opId === request.opId
+                    : (reissuing.size > 0 && !busy) || (phase.verb === 'open' && target.connectUrl === null),
+                  label: AppConnectDialog || phase.verb === 'open' ? copy.connect : copy.retry,
                   onClick: () => {
+                    if (AppConnectDialog) {
+                      setApp({ opId: request.opId, slug: target.name })
+                      return
+                    }
+
                     if (phase.verb === 'open' && target.connectUrl && window.hermesDesktop?.openExternal) {
                       void window.hermesDesktop.openExternal(target.connectUrl)
                       setOpened(current => new Set(current).add(target.name))
@@ -429,6 +449,9 @@ export function ConnectorOffer({ owner, request }: ConnectorOfferProps) {
           )
         })}
       </ConnectorCard>
+      {AppConnectDialog && app?.opId === request.opId ? (
+        <AppConnectDialog name={connectorTitle(app.slug)} onClose={closeApp} scope={owner} slug={app.slug} />
+      ) : null}
       <NamedAccountNotices owner={owner} targets={request.targets} />
       {unresolved ? (
         <div className="px-3.5">
