@@ -1,9 +1,9 @@
 /**
  * HADESK-468: the redesign composer keeps the selected model's name, chevron and direct picker at
- * every width. On the compact phone card (≤640px, the same layout for every mobile width) the field
+ * every width. On small screens (viewport ≤500px, the same layout for every mobile width) the field
  * takes the full top row and every control shares one bottom row; the model name truncates to a few
- * characters so the row never wraps. A running turn with a typed follow-up (Steer · Queue · Stop)
- * must not push a control off the card either.
+ * characters so the row never wraps. Larger screens keep the desktop layout. A running turn with a
+ * typed follow-up (Steer · Queue · Stop) must not push a control off the card either.
  */
 
 import { expect, type Page, test } from '@playwright/test'
@@ -64,7 +64,6 @@ const overlaps = (a: DOMRect, b: DOMRect) =>
 /** Every sweep step: the name is readable, nothing overlaps or leaves the card, the draft survives. */
 async function sweep(page: Page, leg: string, draft: string) {
   const pill = page.getByTestId('model-pill')
-  const widths = new Set<number>()
 
   for (const viewport of SWEEP) {
     await page.setViewportSize({ height: 860, width: viewport })
@@ -74,7 +73,6 @@ async function sweep(page: Page, leg: string, draft: string) {
     const label = `${leg}: viewport ${viewport}, card ${Math.round(m.surface?.width ?? 0)}px`
 
     expect(m.surface, label).not.toBeNull()
-    widths.add(Math.round(m.surface!.width))
 
     // The name itself is on screen; the picker stays one click away.
     expect(m.name?.text, label).toBe('Mock Model')
@@ -102,8 +100,8 @@ async function sweep(page: Page, leg: string, draft: string) {
       expect(overlaps(m.pill!, action), label).toBe(false)
     }
 
-    if (m.surface!.width <= 640) {
-      // One phone layout at every narrow card width: field on top, one bottom control row.
+    if (viewport <= 500) {
+      // One phone layout at every small-screen width: field on top, one bottom control row.
       expect(m.effort, label).toBe(false)
       expect(m.caret, label).toBe(true)
       expect(m.name!.width, label).toBeLessThanOrEqual(53)
@@ -126,8 +124,8 @@ async function sweep(page: Page, leg: string, draft: string) {
   }
 
   // The sweep really crossed both layouts.
-  expect([...widths].some(w => w > 640), [...widths].join(',')).toBe(true)
-  expect([...widths].some(w => w >= 320 && w <= 640), [...widths].join(',')).toBe(true)
+  expect(SWEEP.some(w => w > 500), SWEEP.join(',')).toBe(true)
+  expect(SWEEP.some(w => w <= 500), SWEEP.join(',')).toBe(true)
 }
 
 test('the composer keeps the model name and one bottom control row from wide down to a 320px card, both ways', async () => {

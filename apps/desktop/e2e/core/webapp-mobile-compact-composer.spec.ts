@@ -141,6 +141,15 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
     // The short-phone cap keeps the card compact instead of growing with the transcript's room.
     expect(surfaceHeight).toBeLessThanOrEqual(240)
 
+    // Just above the small-screen cutoff the desktop composer layout stays in place.
+    await page.setViewportSize({ height: 900, width: 520 })
+    await expect(moreOptions).toBeHidden()
+    await expect(page.locator('[data-portal-composer] [data-testid="reasoning-pill"]')).toBeVisible()
+    await expect(page.getByTestId('model-pill')).toContainText('Mock Model')
+    const desktop = await phoneLayout()
+    expect(desktop.moreVisible).toBe(false)
+    expect(desktop.field.bottom).toBeGreaterThan(desktop.pill.top)
+
     // Resizing to wide desktop restores the inline model pill and hides the narrow overflow menu.
     await page.setViewportSize({ height: 900, width: 1200 })
     await expect(page.getByTestId('model-pill')).toBeVisible()

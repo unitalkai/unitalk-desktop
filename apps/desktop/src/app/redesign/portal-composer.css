@@ -1599,12 +1599,12 @@
   }
 }
 
-/* ── Narrow widths (the composer's own width): one phone layout for every compact card ──────
+/* ── Small screens (viewport ≤500px): one phone layout for every compact card ──────
    The secondary controls fold into `…` first (its menu carries effort and the voice options), the
    field takes the whole top row, and the controls share one bottom row: `+` · model · mic · `…` ·
    send. The model name stays visible but truncates to a few characters so a touch-sized row never
-   wraps or pushes a control off the card. */
-@container portal-composer (max-width: 640px) {
+   wraps or pushes a control off the card. Larger screens keep the full desktop layout. */
+@media (max-width: 500px) {
   :root[data-shell='portal'] [data-portal-composer] .portal-composer-model [data-testid='reasoning-pill'],
   :root[data-shell='portal'] [data-portal-composer] .portal-composer-voice-toggle {
     display: none;
