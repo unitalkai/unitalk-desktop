@@ -58,14 +58,83 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
     const moreOptions = page.getByRole('button', { name: 'More options', exact: true })
 
     await expect(moreOptions).toBeVisible()
+    await expect(page.getByTestId('model-pill')).toContainText('Mock Model', { timeout: 60_000 })
 
-    // Draft and layout survive the keyboard viewport collapse.
+    // One phone layout at every mobile width: the prompt owns the top row and every control sits
+    // in one bottom row (no model-above-actions wrap, no clipped control, tight gaps).
+    const phoneLayout = () =>
+      page.evaluate(() => {
+        const box = (el: Element) => el.getBoundingClientRect().toJSON() as DOMRect
+        const boxes = (selector: string) => [...document.querySelectorAll(selector)].map(box)
+        const visible = (selector: string) =>
+          boxes(selector).filter(rect => rect.width > 0 && rect.height > 0)
+        const surface = document.querySelector('[data-portal-composer] [data-slot="composer-surface"]')
+        const body = document.querySelector('[data-slot="portal-composer-body"]')
+        const tools = document.querySelector('.portal-composer-tools')
+        const name = document.querySelector('.portal-composer-model-name')
+
+        return {
+          actions: visible(
+            '.portal-composer-mic, .portal-composer-more, [data-slot="composer-trailing-actions"] button'
+          ),
+          field: box(document.querySelector('.portal-composer-field')!),
+          gaps: {
+            column: Number.parseFloat(getComputedStyle(body!).columnGap),
+            row: Number.parseFloat(getComputedStyle(body!).rowGap),
+            tools: Number.parseFloat(getComputedStyle(tools!).gap)
+          },
+          leading: visible('[data-slot="composer-leading-actions"] button'),
+          moreVisible: visible('.portal-composer-more').length === 1,
+          name: name ? { text: name.textContent ?? '', width: box(name).width } : null,
+          pill: box(document.querySelector("[data-testid='model-pill']")!),
+          surface: box(surface!),
+          viewport: { height: window.innerHeight, width: window.innerWidth }
+        }
+      })
+
+    const expectPhoneLayout = (layout: Awaited<ReturnType<typeof phoneLayout>>, label: string) => {
+      const bottomRow = [...layout.leading, layout.pill, ...layout.actions]
+      const centre = (rect: DOMRect) => (rect.top + rect.bottom) / 2
+      const pillCentre = centre(layout.pill)
+
+      expect(layout.moreVisible, label).toBe(true)
+      expect(layout.name?.text, label).toBe('Mock Model')
+      expect(layout.name!.width, label).toBeGreaterThan(0)
+      expect(layout.name!.width, label).toBeLessThanOrEqual(53)
+      expect(layout.pill.width, label).toBeLessThanOrEqual(77)
+      expect(layout.gaps.column, label).toBeLessThanOrEqual(2)
+      expect(layout.gaps.row, label).toBeLessThanOrEqual(2)
+      expect(layout.gaps.tools, label).toBeLessThanOrEqual(2)
+
+      // Field on top; one bottom control row, all centred, in `+` · model · actions order.
+      expect(layout.field.bottom, label).toBeLessThanOrEqual(Math.min(...bottomRow.map(part => part.top)) + 0.5)
+
+      for (const part of bottomRow) {
+        expect(part.left, label).toBeGreaterThanOrEqual(layout.surface.left - 0.5)
+        expect(part.right, label).toBeLessThanOrEqual(layout.surface.right + 0.5)
+        expect(Math.abs(centre(part) - pillCentre), label).toBeLessThanOrEqual(1.5)
+      }
+
+      expect(Math.max(...layout.leading.map(part => part.right)), label).toBeLessThanOrEqual(layout.pill.left + 0.5)
+      expect(layout.pill.right, label).toBeLessThanOrEqual(Math.min(...layout.actions.map(part => part.left)) + 0.5)
+    }
+
+    for (const width of [390, 430, 352]) {
+      await page.setViewportSize({ height: 844, width })
+      await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(width)
+      expectPhoneLayout(await phoneLayout(), `phone composer at ${width}px`)
+    }
+
+    await page.setViewportSize({ height: 844, width: 390 })
+
+    // Draft and layout survive the keyboard viewport collapse, in the same phone layout.
     await input.click()
     await page.keyboard.type('portal draft survives the keyboard')
     await page.setViewportSize({ height: 540, width: 390 })
 
     await expect(input).toContainText('portal draft survives the keyboard')
     await expect(input).toBeFocused()
+    expectPhoneLayout(await phoneLayout(), 'keyboard-open phone composer')
 
     const surfaceHeight = (await page.locator('[data-slot="composer-surface"]').first().boundingBox())?.height ?? 0
 

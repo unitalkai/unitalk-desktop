@@ -1,9 +1,9 @@
 /**
- * HADESK-468: the redesign composer keeps the selected model's NAME, chevron and direct picker
- * at every composer width down to 320px. Under pressure the effort pill and the voice options fold
- * into `…` first, and at the smallest widths the field moves above the controls instead of the
- * name disappearing (it used to drop to a chevron at ≤520px and vanish at ≤380px). A running turn
- * with a typed follow-up (Steer · Queue · Stop) must not squeeze the name away either.
+ * HADESK-468: the redesign composer keeps the selected model's name, chevron and direct picker at
+ * every width. On the compact phone card (≤640px, the same layout for every mobile width) the field
+ * takes the full top row and every control shares one bottom row; the model name truncates to a few
+ * characters so the row never wraps. A running turn with a typed follow-up (Steer · Queue · Stop)
+ * must not push a control off the card either.
  */
 
 import { expect, type Page, test } from '@playwright/test'
@@ -50,6 +50,7 @@ async function measure(page: Page) {
       caret: caret ? caret.getBoundingClientRect().width > 0 : false,
       effort: boxes('[data-testid="reasoning-pill"]').length > 0,
       field: boxes('.portal-composer-field')[0] ?? null,
+      leading: boxes('[data-slot="composer-leading-actions"] button'),
       name: name ? { text: name.textContent ?? '', width: name.getBoundingClientRect().width } : null,
       pill: boxes('[data-testid="model-pill"]')[0] ?? null,
       surface: boxes('[data-slot="composer-surface"]')[0] ?? null
@@ -75,9 +76,9 @@ async function sweep(page: Page, leg: string, draft: string) {
     expect(m.surface, label).not.toBeNull()
     widths.add(Math.round(m.surface!.width))
 
-    // The name itself is on screen and readable; the picker stays one click away.
+    // The name itself is on screen; the picker stays one click away.
     expect(m.name?.text, label).toBe('Mock Model')
-    expect(m.name!.width, label).toBeGreaterThan(40)
+    expect(m.name!.width, label).toBeGreaterThan(0)
     expect(m.pill, label).not.toBeNull()
     // However short the visible name gets, the accessible name keeps the full model id.
     expect(await pill.getAttribute('aria-label'), label).toContain('mock-model')
@@ -86,7 +87,7 @@ async function sweep(page: Page, leg: string, draft: string) {
     expect(m.field, label).not.toBeNull()
     expect(m.actions.length, label).toBeGreaterThanOrEqual(2)
 
-    for (const part of [m.field!, m.pill!, ...m.actions]) {
+    for (const part of [m.field!, m.pill!, ...m.leading, ...m.actions]) {
       expect(part.left, label).toBeGreaterThanOrEqual(m.surface!.left - 0.5)
       expect(part.right, label).toBeLessThanOrEqual(m.surface!.right + 0.5)
     }
@@ -97,29 +98,39 @@ async function sweep(page: Page, leg: string, draft: string) {
     // caret once Effort folds into `…` (it used to be dropped from the DOM, leaving no chevron).
     expect(m.caret, label).toBe(!m.effort)
 
-    if (m.surface!.width <= 520) {
-      expect(m.effort, label).toBe(false)
-      expect(m.caret, label).toBe(true)
-    }
-
     for (const action of m.actions) {
       expect(overlaps(m.pill!, action), label).toBe(false)
     }
 
-    if (m.surface!.width <= 380) {
-      // The smallest cards give the field its own row above the controls.
+    if (m.surface!.width <= 640) {
+      // One phone layout at every narrow card width: field on top, one bottom control row.
+      expect(m.effort, label).toBe(false)
+      expect(m.caret, label).toBe(true)
+      expect(m.name!.width, label).toBeLessThanOrEqual(53)
       expect(m.field!.bottom, label).toBeLessThanOrEqual(m.pill!.top + 0.5)
+
+      const centre = (box: DOMRect) => (box.top + box.bottom) / 2
+      const pillCentre = centre(m.pill!)
+
+      for (const part of [...m.leading, ...m.actions]) {
+        expect(Math.abs(centre(part) - pillCentre), label).toBeLessThanOrEqual(1.5)
+      }
+
+      expect(m.pill!.right, label).toBeLessThanOrEqual(Math.min(...m.actions.map(a => a.left)) + 0.5)
+    } else {
+      expect(m.effort, label).toBe(true)
+      expect(m.name!.width, label).toBeGreaterThan(40)
     }
 
     await expect(composer(page), label).toContainText(draft)
   }
 
-  // The sweep really crossed both narrow stages.
-  expect([...widths].some(w => w > 380 && w <= 520), [...widths].join(',')).toBe(true)
-  expect([...widths].some(w => w >= 320 && w <= 380), [...widths].join(',')).toBe(true)
+  // The sweep really crossed both layouts.
+  expect([...widths].some(w => w > 640), [...widths].join(',')).toBe(true)
+  expect([...widths].some(w => w >= 320 && w <= 640), [...widths].join(',')).toBe(true)
 }
 
-test('the composer keeps the model name visible from wide down to a 320px card, both ways', async () => {
+test('the composer keeps the model name and one bottom control row from wide down to a 320px card, both ways', async () => {
   test.setTimeout(180_000)
 
   await withWebapp('webapp-narrow-composer-model', async (sandbox, provider, browser) => {
