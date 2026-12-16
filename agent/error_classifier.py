@@ -122,11 +122,8 @@ _BILLING_PATTERNS = (
     "billing hard limit", "exceeded your current quota", "account is deactivated", "plan does not include",
     "out of extra usage", "out of funds", "run out of funds", "balance_depleted", "insufficient funds",
     "can only afford",
-    # OpenRouter org-level monthly cap arrives as 403 "Budget limit exceeded (monthly limit)" (#107166):
-    # account exhaustion, not a credential problem.
-    "budget limit exceeded",
-    # LiteLLM team budget caps arrive as HTTP 422 "Budget has been exceeded! Team=…".
-    "budget has been exceeded",
+    # OpenRouter 403 "Budget limit exceeded" (#107166) and LiteLLM 422 "Budget has been exceeded" are exhaustion.
+    "budget limit exceeded", "budget has been exceeded",
     *_FREE_TIER_REFUSAL_PATTERNS,
     # LiteLLM proxies word a hard cap as "hard billing limit" (structured twin:
     # ``terminal_quota_exhausted`` in _BILLING_ERROR_CODES). "terminal billing
@@ -795,7 +792,7 @@ def _first_match(error_msg: str, rules: Sequence[tuple[Sequence[str], Any]]) -> 
 # bytes need strip not shrink; image-shrink is cheaper than context compression.
 _IMAGE_TOOL_RULES = (
     (_MULTIMODAL_TOOL_CONTENT_PATTERNS, _V_MULTIMODAL), (_IMAGE_CORRUPT_PATTERNS, _V_IMAGE_CORRUPT),
-    (_IMAGE_TOO_LARGE_PATTERNS, _V_IMAGE_TOO_LARGE),
+    (_IMAGE_TOO_LARGE_PATTERNS, _V_IMAGE_TOO_LARGE), (_BILLING_PATTERNS, _billing_hints),
 )
 
 # Overflow signals arriving as 5xx (llama.cpp reports overflow as 500; busy /
@@ -1633,10 +1630,7 @@ def _classify_400(c: _Ctx) -> Verdict:
 
 
 def _classify_image_tool_422(c: _Ctx) -> Verdict:
-    """422: pydantic relays report the same content-field shapes as 400 (#104731, #112473);
-    LiteLLM budget walls can also arrive as 422 and must not become format_error."""
-    if any(p in c.msg for p in _BILLING_PATTERNS):
-        return _billing_hints(c.msg)
+    """422: pydantic relays report the same content-field shapes as 400 (#104731, #112473)."""
     if _oversized_message_content_rejection(c.body):
         return _V_IMAGE_TOO_LARGE
     if any(p in c.msg for p in _TGI_OVERFLOW_PATTERNS):

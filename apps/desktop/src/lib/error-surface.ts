@@ -580,6 +580,14 @@ const CODE_ACTIONS: Partial<Record<ErrorCodeKey, ErrorCardActions>> = {
   loop_error: { primary: 'retry', secondary: 'start_new_session' }
 }
 
+function codeActionsFor(surface: ErrorSurface, key: ErrorCardKey): ErrorCardActions | undefined {
+  if (surface.code === 'billing' && ['nous', 'unitalk'].includes((surface.provider || '').toLowerCase())) {
+    return { primary: 'open_billing' }
+  }
+
+  return 'code' in key ? CODE_ACTIONS[key.code] : undefined
+}
+
 // A window plan's limit: switch to the plan's recommended model, else spend credits
 // (Use credits when Keep going is off with a balance, else Add credits via Billing).
 // An older backend sends no structured limit: Billing, or another model.
@@ -652,11 +660,7 @@ export function errorCardActions(surface: ErrorSurface | null | undefined): Erro
     return usageWindowActions(surface)
   }
 
-  if (surface.code === 'billing' && ['nous', 'unitalk'].includes((surface.provider || '').toLowerCase())) {
-    return { primary: 'open_billing' }
-  }
-
-  const byCode = 'code' in key ? CODE_ACTIONS[key.code] : undefined
+  const byCode = codeActionsFor(surface, key)
 
   // A provider without a known settings page: choosing another model is the fix left.
   if (surface.code === 'provider_policy_blocked' && !providerSettingsUrl(surface)) {
