@@ -20,6 +20,39 @@ from tools.skills_sync import (
 from tools.skills_sync_bundled_ops import reset_bundled_skill
 
 
+@pytest.mark.parametrize("manifest", [None, "hermes-agent\n", "hermes-agent:{current}\n"])
+def test_recover_old_manual_with_incomplete_provenance(tmp_path, monkeypatch, manifest):
+    from tools import skills_sync
+
+    home = tmp_path / "profile"
+    bundle = tmp_path / "bundle"
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    monkeypatch.setenv("HERMES_BUNDLED_SKILLS", str(bundle))
+    rel = Path("autonomous-ai-agents/hermes-agent")
+    stock = bundle / rel
+    installed = home / "skills" / rel
+    (stock / "references").mkdir(parents=True)
+    (stock / "SKILL.md").write_text("# Old manual")
+    (stock / "references/native-mcp.md").write_text("Old connector guide")
+    shutil.copytree(stock, installed)
+    monkeypatch.setattr(skills_sync, "_LEGACY_HERMES_MANUAL_HASHES", {dir_hash(stock)})
+    (stock / "SKILL.md").write_text("# Current manual")
+    (stock / "references/native-mcp.md").write_text("Updated connector guide")
+    (stock / "references/unitalk-hosted-connectors.md").write_text("New guide")
+    if manifest:
+        (home / "skills/.bundled_manifest").write_text(manifest.format(current=dir_hash(stock)))
+
+    assert "hermes-agent" in sync_skills(quiet=True)["updated"]
+    assert dir_hash(installed) == dir_hash(stock)
+    assert not sync_skills(quiet=True)["updated"]
+
+    (installed / "references/native-mcp.md").write_text("My connector notes")
+    (home / "skills/.bundled_manifest").write_text("hermes-agent\n")
+    for _ in range(2):
+        sync_skills(quiet=True)
+    assert (installed / "references/native-mcp.md").read_text() == "My connector notes"
+
+
 class TestReadWriteManifest:
     def test_write_and_read_roundtrip_v2(self, tmp_path):
         manifest_file = tmp_path / ".bundled_manifest"

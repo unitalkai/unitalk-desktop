@@ -72,6 +72,13 @@ def _manifest_file() -> Path:
 # essential skills. Mirrors hermes_cli.profiles.NO_BUNDLED_SKILLS_MARKER (no CLI import here).
 NO_BUNDLED_SKILLS_MARKER = ".no-bundled-skills"
 
+# dir_hash of the shipped hermes-agent trees (POSIX and Windows path encodings).
+# Older volumes can contain the files without a matching manifest entry.
+_LEGACY_HERMES_MANUAL_HASHES = frozenset({
+    "68e17981ba718683f81cf841f0cac4e7", "33436c893aed23d8600b3f8bcaa4b898",  # v2.0.0–36
+    "29abb5c45f093569fab805c3558f7b84", "fc873022c2a72d4ea07471da818a3ed4",  # v2.0.37–38
+})
+
 
 def _get_bundled_dir() -> Path:  # HERMES_BUNDLED_SKILLS env first, then repo-relative
     from hermes_cli._startup_fast import project_root_str
@@ -331,6 +338,17 @@ def _install_new_skill(st: _SyncState, skill_name: str, skill_src: Path, dest: P
         st.say(f"  ! Failed to copy {skill_name}: {e}")  # not in manifest — next sync retries
 
 
+def _recover_manual_origin(st: _SyncState, dest: Path, bundled_hash: str) -> None:
+    """Recover provenance only for an exact released manual, references and templates included."""
+    installed = dir_hash(dest)
+    if installed in _LEGACY_HERMES_MANUAL_HASHES and _rel_skills_posix(dest) not in _read_hub_install_paths():
+        st.manifest["hermes-agent"] = installed
+    elif st.manifest.get("hermes-agent") == "":
+        # A names-only entry proves no local bytes. Baselining an edited copy
+        # as pristine here would allow the next sync to overwrite those edits.
+        st.manifest["hermes-agent"] = bundled_hash
+
+
 def _replace_skill_dir(skill_src: Path, dest: Path) -> None:
     """Replace ``dest`` with a fresh copy of ``skill_src`` via a .bak sibling; restore on failure."""
     backup = dest.with_suffix(".bak")
@@ -427,7 +445,10 @@ def sync_skills(quiet: bool = False, *, essential_only: bool = False) -> dict:
             st.relocated.append(skill_name)
         if skill_name in external_index:
             _defer_to_external(st, skill_name, dest, bundled_hash)
-        elif skill_name not in st.manifest or (skill_name in ESSENTIAL_SKILLS and not dest.exists()):
+            continue
+        if skill_name == "hermes-agent" and dest.is_dir() and not dest.is_symlink():
+            _recover_manual_origin(st, dest, bundled_hash)
+        if skill_name not in st.manifest or (skill_name in ESSENTIAL_SKILLS and not dest.exists()):
             _install_new_skill(st, skill_name, skill_src, dest, bundled_hash)
         elif dest.exists():
             _update_existing_skill(st, skill_name, skill_src, dest, bundled_hash)
