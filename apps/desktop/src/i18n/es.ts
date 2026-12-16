@@ -5045,6 +5045,8 @@ export const esOverrides = {
     largeTitle: 'Este archivo es grande',
     largeBody: (label, size) => `${label} pesa ${size}. Unitalk solo mostrará los primeros 512 KB.`,
     previewAnyway: 'Previsualizar de todos modos',
+    runInteractiveHtml: 'Iniciar vista previa interactiva',
+    showStaticHtml: 'Mostrar vista previa estática',
     truncated: 'Mostrando los primeros 512 KB.',
     noInlineTitle: 'Sin vista previa inline',
     noInlineBody: mimeType => `${mimeType || 'Este tipo de archivo'} aún puede adjuntarse como contexto.`,

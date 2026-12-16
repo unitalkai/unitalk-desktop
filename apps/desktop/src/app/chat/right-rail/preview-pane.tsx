@@ -9,7 +9,6 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { requestComposerAttachImages, requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
 import { openGuestContextMenu } from '@/app/context-menu/store'
 import { PanelEmpty } from '@/app/overlays/panel'
-import { PreviewDocumentFrame } from '@/components/ui/preview-document-frame'
 import { Tip } from '@/components/ui/tooltip'
 import { type Translations, useI18n } from '@/i18n'
 import { browserUiScale } from '@/lib/browser-zoom'
@@ -90,6 +89,7 @@ import { PREVIEW_BROWSER_ATTR, registerPreviewNav } from './preview-nav'
 import { registerPreviewPageReader } from './preview-reader'
 import { watchPreviewDocumentLifecycle } from './preview-script-runner'
 import { RealProfileConsentDialog } from './real-profile-consent-dialog'
+import { RemoteHtmlFilePreview } from './remote-html-file-preview'
 
 type PreviewWebview = HTMLElement &
   PreviewNavigationSurface & {
@@ -1502,11 +1502,10 @@ export function PreviewPane({
             ref={hostRef}
           />
           {isRemoteHtml && (
-            <PreviewDocumentFrame
-              className="absolute inset-0 size-full border-0 bg-white"
-              referrerPolicy="no-referrer"
-              sandbox=""
-              srcDoc={remoteHtml.document || ''}
+            <RemoteHtmlFilePreview
+              dataUrl={remoteHtml.dataUrl}
+              key={target.url}
+              staticDocument={remoteHtml.document || ''}
               title={target.label || copy.fallbackTitle}
             />
           )}

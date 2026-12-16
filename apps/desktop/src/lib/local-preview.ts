@@ -690,18 +690,39 @@ export function validatedRemoteHtmlDataUrl(value: string): string | null {
   }
 }
 
-export function remoteHtmlPreviewDocument(dataUrl: string): string | null {
+function decodeRemoteHtml(dataUrl: string): string | null {
   const validated = validatedRemoteHtmlDataUrl(dataUrl)
 
   if (!validated) {
     return null
   }
 
-  const csp = `default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'`
-
-  const html = new TextDecoder().decode(
+  return new TextDecoder().decode(
     Uint8Array.from(atob(validated.slice(validated.indexOf(',') + 1)), char => char.charCodeAt(0))
   )
+}
+
+export function interactiveRemoteHtmlDocument(dataUrl: string): string | null {
+  const html = decodeRemoteHtml(dataUrl)
+
+  if (html === null || !/<script(?:\s|>)/i.test(html)) {
+    return null
+  }
+
+  // Only the isolated hosted guest receives this document after a click. Keep
+  // the policy ahead of file-controlled markup so inline demos need no CDN.
+  const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:"
+  return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${policy}">${html}`
+}
+
+export function remoteHtmlPreviewDocument(dataUrl: string): string | null {
+  const html = decodeRemoteHtml(dataUrl)
+
+  if (html === null) {
+    return null
+  }
+
+  const csp = `default-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; media-src data:; font-src data:; style-src 'unsafe-inline'`
 
   const document = new DOMParser().parseFromString(
     getRemoteHtmlPurifier().sanitize(html, {

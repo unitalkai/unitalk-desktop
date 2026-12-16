@@ -4629,6 +4629,8 @@ export const en: Translations = {
     largeTitle: 'This file is large',
     largeBody: (label, size) => `${label} is ${size}. Unitalk will only show the first 512 KB.`,
     previewAnyway: 'Preview anyway',
+    runInteractiveHtml: 'Run interactive preview',
+    showStaticHtml: 'Show static preview',
     truncated: 'Showing first 512 KB.',
     noInlineTitle: 'No inline preview',
     noInlineBody: mimeType => `${mimeType || 'This file type'} can still be attached as context.`,

@@ -89,6 +89,8 @@ export const zhHantArtifacts = {
     largeTitle: '此檔案較大',
     largeBody: (label, size) => `${label} 大小為 ${size}。Unitalk 只會顯示前 512 KB。`,
     previewAnyway: '仍然預覽',
+    runInteractiveHtml: '啟動互動式預覽',
+    showStaticHtml: '顯示靜態預覽',
     truncated: '顯示前 512 KB。',
     noInlineTitle: '沒有行內預覽',
     noInlineBody: mimeType => `${mimeType || '此檔案類型'} 仍可作為脈絡附件。`,

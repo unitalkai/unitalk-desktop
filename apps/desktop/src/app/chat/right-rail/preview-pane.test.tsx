@@ -816,6 +816,37 @@ describe('PreviewPane console state', () => {
     expect(reloadIgnoringCache).toHaveBeenCalledOnce()
   })
 
+  it('runs scripts in an isolated hosted file preview only after the viewer opts in', () => {
+    globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
+    const target = {
+      dataUrl: `data:text/html;base64,${btoa('<h1>Model</h1><script>document.body.appendChild(document.createElement("canvas"))</script>')}`,
+      kind: 'file' as const,
+      label: 'model.html',
+      previewKind: 'html' as const,
+      source: '/work/model.html',
+      url: 'file:///work/model.html'
+    }
+    const { container, rerender } = render(<PreviewPane target={target} />)
+    const frame = container.querySelector('iframe')!
+    const send = vi.spyOn(frame.contentWindow!, 'postMessage')
+
+    fireEvent.load(frame)
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ scripts: false }), '*')
+    expect(send.mock.lastCall?.[0].html).not.toContain('<script>')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Run interactive preview' }))
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ scripts: true }), '*')
+    expect(send.mock.lastCall?.[0].html).toContain('<script>')
+    expect(frame.getAttribute('sandbox')).toBe('allow-scripts')
+
+    rerender(<PreviewPane target={{
+      ...target,
+      dataUrl: `data:text/html;base64,${btoa('<h1>Changed</h1><script>document.body.append("changed")</script>')}`
+    }} />)
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ scripts: false }), '*')
+    expect(screen.getByRole('button', { name: 'Run interactive preview' })).toBeTruthy()
+  })
+
   it('renders authenticated remote HTML safely and honors source mode', async () => {
     const dataUrl = `data:text/html;base64,${btoa('<h1>remote</h1>')}`
 
