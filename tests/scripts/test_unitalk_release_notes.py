@@ -78,6 +78,7 @@ def test_release_lists_every_commit_since_previous_release(repo, tmp_path):
     assert "final \\[change\\]" in body
     assert "registry/image:v2.0.3" in body
     assert "digest-v2.0.3" in body
+    assert "Windows installer" not in body
 
 
 def test_first_release_and_late_previous_release_preserve_installer_links(repo, tmp_path):

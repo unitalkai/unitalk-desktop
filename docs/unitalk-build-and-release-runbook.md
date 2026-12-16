@@ -2,9 +2,19 @@
 
 ## Unitalk versioned releases
 
-`.github/workflows/unitalk-release.yml` handles production releases. Each push to `main`
-builds the standard Linux/amd64 image, verifies its version
-stamp and ACR digest, and publishes a GitHub release. The image and release use the same version:
+Each ordinary push to `main` updates one release PR from `automation/unitalk-release`.
+Its diff records the exact candidate SHA in `.github/unitalk-release-candidate`; the PR
+description lists changes since the previous published Unitalk version. A later push
+replaces the proposal and requires a new approval. There is no minimum batch size.
+To ship, wait for `ci.yaml` on the **candidate main SHA** to succeed, then have a
+maintainer with write access approve the latest release PR head and merge the PR.
+Do not use GitHub's “Update branch” button on the proposal; rerun preparation on main.
+
+Only a push changing that marker starts `.github/workflows/unitalk-release.yml`.
+It checks the merged same-repo PR, approval, candidate ancestry and successful CI aggregate,
+then publishes the Linux/amd64 image built from that candidate (not the marker merge).
+Production releases do not build Windows installers or add download links.
+The image and release use the same version:
 the new workflow's first run is `v2.0.0`, followed by `v2.0.1`, and so on. The patch number is
 the workflow run number minus one. Rerun a failed run to retain its version; failed or skipped
 runs can leave gaps. Renaming or replacing the workflow can reset the run counter and cause tag
@@ -12,25 +22,21 @@ collisions, which must be resolved before releasing.
 
 Each release description lists every commit since the preceding published Unitalk release,
 with links to the commits. The first release lists its own commit. If releases finish out of
-order, publishing an older release updates the commit sections of later releases. Release-note
-and installer-link updates share a queue so they do not overwrite one another.
+order, publishing an older release updates the commit sections of later releases.
 
-After the image and release are published, independent signed Windows x64 and ARM64 jobs stage
-their MSIX files and immutable receipts in the existing R2 release bucket. Each successful job
-adds its download link and SHA-256 to the GitHub release. A Windows failure does not retract
-the already published image or release. These are manual downloads: this policy does not update
-the Windows App Installer feed or publish to the Microsoft Store. It does not build macOS.
-Existing installations will display their installed client version until they are updated.
+### Activation and recovery
 
-The workflow uses the `unitalk-azure`, `unitalk-win-x64`, and `unitalk-win-arm64`
-runner labels, the `container-publish` and `release-signing`
-environments, the existing Azure OIDC registry and signing configuration, and the R2 credentials
-and public URL in `release-signing`. The Windows jobs require native runners of their respective
-architectures. Verify runner availability and signing permissions before activation. Other GitHub workflows can be disabled in the Actions
-settings without deleting their files; disabling CI also disables its test and security checks.
-
-This workflow must be present on `main` before GitHub can run it. Deploying its definition or
-disabling older workflows is a separate operational step; local changes alone do neither.
+1. Configure `UNITALK_RELEASE_PR_TOKEN` for a bot with repository contents and pull-request
+   write access to update the reserved proposal branch and open PRs. Use a separate identity
+   so those pushes trigger CI. Protect `main` with required reviews, stale approval dismissal,
+   and the `All required checks pass (v2)` check; do not grant the bot a bypass.
+2. Enable `ci.yaml`, `unitalk-release-pr.yml`, and `unitalk-release.yml` in Actions. CI needs
+   its configured runners. Production image publication needs only the `unitalk-azure`
+   Linux runner and existing `container-publish` Azure OIDC configuration.
+3. Use **Prepare Unitalk release PR → Run workflow** on `main` to recreate or refresh a
+   proposal. If the candidate CI is pending or fails, fix/rerun CI first. If the approved
+   candidate's publisher failed, rerun that original release run to reuse its version.
+   A candidate already published as the latest version is a no-op.
 
 Based on the build session of **13 November 2026**. Commands run from the repository root unless noted. This report records observed results and reusable procedures; a successful build or valid signature does not prove installation, login, or application behavior.
 
