@@ -105,6 +105,29 @@ it('offers the containing folder for a damaged Office file without opening it as
   expect(readFileText).not.toHaveBeenCalled()
 })
 
+it('preserves yellow Word highlights through the preview without marking adjacent text', async () => {
+  const dataUrl = packageDataUrl('word/document.xml', {
+    '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+      <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+    </Types>`,
+    'word/document.xml': `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+      <w:body><w:p>
+        <w:r><w:t xml:space="preserve">Before </w:t></w:r>
+        <w:r><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t>[À vérifier]</w:t></w:r>
+        <w:r><w:rPr><w:highlight w:val="none"/></w:rPr><w:t xml:space="preserve"> after</w:t></w:r>
+      </w:p></w:body>
+    </w:document>`
+  })
+
+  await openFile('/tmp/highlight.docx', dataUrl)
+
+  const article = await screen.findByRole('article', { name: 'highlight.docx' })
+  const highlights = Array.from(article.querySelectorAll('mark'), mark => mark.textContent)
+
+  expect(highlights).toEqual(['[À vérifier]'])
+  expect(article.textContent).toBe('Before [À vérifier] after')
+})
+
 it.each([
   {
     ext: 'pptx',
