@@ -121,6 +121,7 @@ describe('materializing the draft profile', () => {
     fireEvent.click(screen.getByRole('button', { name: translateBots('editor.createBot') }))
     await waitFor(() => expect(createCalls()).toHaveLength(1))
     expect(createCalls()[0][1]).toMatchObject({ description: 'Late Title', name: 'late-name' })
+    expect(createCalls()[0][1]).not.toHaveProperty('soul')
   })
 
   it('honours a remote target at Create: the profile and its installs land on THAT machine', async () => {

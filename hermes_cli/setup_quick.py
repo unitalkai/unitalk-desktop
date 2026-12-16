@@ -332,8 +332,7 @@ def _run_blank_slate_setup(config: dict, hermes_home, is_existing: bool):
           "Forced on: Provider & Model, File Operations, Terminal, Vision, Skills.",
           "Everything else (web, browser, code exec, memory,",
           "delegation, cron, plugins, MCP, …) starts disabled. The",
-          "essential `hermes-agent` skill is always kept so the agent",
-          "can help you drive and configure Hermes itself.", None)
+          "`hermes-agent` and `unitalk` operating manuals are always kept.", None)
 
     # Step 1: Provider & Model (REQUIRED — the agent cannot run without it)
     print_header("Step 1 — Provider & Model (required)")
@@ -377,18 +376,16 @@ def _blank_slate_walkthrough(config: dict, hermes_home):
     )
     # Bundled skills — default to NONE, offer to seed all
     print_header("Bundled Skills", gap=True)
-    print_info("Blank Slate ships with NO bundled skills by default.")
-    seed_skills = prompt_yes_no("Seed the full bundled skill catalog? (No = start with zero skills)", default=False)
+    print_info("Blank Slate starts with only the essential operating manuals.")
+    seed_skills = prompt_yes_no("Seed the full bundled skill catalog?", default=False)
 
     def _seeded(result) -> None:
         copied = len(result.get("copied", [])) if isinstance(result, dict) else 0
         print_success(f"Seeded {copied} bundled skills.")
 
     def _opted_out(_result) -> None:
-        _info("No skills seeded (except the essential `hermes-agent`",
-              "skill). A .no-bundled-skills marker keeps future",
-              "`hermes update` runs from re-injecting them. Opt back in any",
-              "time with `hermes skills opt-in --sync`.")
+        _info("Only the `hermes-agent` and `unitalk` manuals are seeded.",
+              "Opt back into the full catalog with `hermes skills opt-in --sync`.")
 
     # Seeding first clears any stale opt-out marker; declining sets it (essential skills still seed).
     _set_bundled_skills_opt_out(

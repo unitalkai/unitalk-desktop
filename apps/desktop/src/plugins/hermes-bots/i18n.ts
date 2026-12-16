@@ -81,7 +81,7 @@ const en: BotsMessages = {
     cloneFrom: 'Clone from profile',
     freshProfile: 'Fresh profile (bundled skills)',
     inheritedModel: 'inherited from launch profile',
-    soul: 'SOUL.md (optional — replaces the generated persona)',
+    soul: 'Custom SOUL.md (optional)',
     shareKeys: 'Share keys & accounts with the main profile',
     shareKeysOn: target => `Share keys & accounts with the default profile on ${target}`,
     shareKeysHint:
@@ -512,7 +512,7 @@ const ja: BotsMessages = {
     cloneFrom: '複製元のプロファイル',
     freshProfile: '新規プロファイル（同梱スキル）',
     inheritedModel: '起動時のプロファイルから継承',
-    soul: 'SOUL.md（任意 — 生成された人格を置き換えます）',
+    soul: 'カスタム SOUL.md（任意）',
     shareKeys: 'メインプロファイルとキー・アカウントを共有',
     shareKeysOn: target => `${target} の default プロファイルとキー・アカウントを共有`,
     shareKeysHint:
@@ -944,7 +944,7 @@ const zh: BotsMessages = {
     cloneFrom: '从配置档案克隆',
     freshProfile: '新配置档案（内置技能）',
     inheritedModel: '继承启动时的配置档案',
-    soul: 'SOUL.md（可选，将替换生成的人格）',
+    soul: '自定义 SOUL.md（可选）',
     shareKeys: '与主配置档案共享密钥和账户',
     shareKeysOn: target => `与 ${target} 上的 default 配置档案共享密钥和账户`,
     shareKeysHint:
@@ -1361,7 +1361,7 @@ const zhHant: BotsMessages = {
     cloneFrom: '從設定檔複製',
     freshProfile: '新設定檔（內建技能）',
     inheritedModel: '繼承啟動時的設定檔',
-    soul: 'SOUL.md（選填，將取代產生的人格）',
+    soul: '自訂 SOUL.md（選填）',
     shareKeys: '與主要設定檔共用金鑰和帳戶',
     shareKeysOn: target => `與 ${target} 上的 default 設定檔共用金鑰和帳戶`,
     shareKeysHint:

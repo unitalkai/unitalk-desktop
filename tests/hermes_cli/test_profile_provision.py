@@ -17,7 +17,7 @@ def launch(tmp_path, monkeypatch):
     (home / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n")
     (home / ".env").write_text("OPENROUTER_API_KEY=sk-or-x\nTELEGRAM_BOT_TOKEN=1:x\n")
     (home / "auth.json").write_text('{"version": 1, "providers": {}, "credential_pool": {}}')
-    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, quiet=True, problems=None: {"copied": ["s"]})
+    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, **kw: {"copied": ["s"]})
     monkeypatch.setattr(profiles, "check_alias_collision", lambda name: None)
     monkeypatch.setattr(profiles, "create_wrapper_script", lambda name: Path("/wrapper") / name)
     return home
@@ -187,10 +187,15 @@ def test_shared_logins_with_no_launch_auth_json_still_report_shared(launch):
     assert result.mirrored["auth"] == "shared"
 
 
-def test_only_a_fresh_profile_gets_bundled_skills(launch):
+def test_clones_seed_only_the_operating_manuals(launch, monkeypatch):
+    def seed(path, *, essential_only, **kw):
+        assert essential_only
+        return {"copied": ["unitalk"]}
+
+    monkeypatch.setattr(profiles, "seed_profile_skills", seed)
     cloned = provision_profile(ProfileCreateRequest(name="a", clone_from="default", clone_config=True))
     full = provision_profile(ProfileCreateRequest(name="b", clone_all=True))
-    assert (cloned.skills_seeded, full.skills_seeded) == (None, None)
+    assert cloned.skills_seeded == full.skills_seeded == {"copied": ["unitalk"]}
 
 
 def test_a_rejected_model_pick_is_reported_and_the_create_still_succeeds(launch, monkeypatch):
@@ -209,7 +214,7 @@ def test_alias_collision_is_reported_not_written(launch, monkeypatch):
 
 
 def test_a_failing_step_is_a_warning_and_the_profile_stays(launch, monkeypatch):
-    def boom(path, quiet=True, problems=None):
+    def boom(path, **kw):
         raise OSError("disk full")
     monkeypatch.setattr(profiles, "seed_profile_skills", boom)
     result = provision_profile(ProfileCreateRequest(name="work"))

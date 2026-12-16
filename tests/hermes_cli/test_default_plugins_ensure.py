@@ -330,7 +330,7 @@ def test_profile_provision_runs_foreground_ensure_for_new_home(tmp_path, monkeyp
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     (home / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n", encoding="utf-8")
-    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, quiet=True, problems=None: {"copied": []})
+    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, **kw: {"copied": []})
     monkeypatch.setattr(default_plugins, "default_entries", lambda: [_entry("hermes-security")])
     monkeypatch.setattr(pc, "fetch_live_catalog", lambda **kwargs: {"entries": [_entry_dict("hermes-security")]})
 
@@ -356,7 +356,7 @@ def test_profile_provision_timeout_warns_and_leaves_the_child_running(tmp_path, 
     monkeypatch.setattr(default_plugins, "PROFILE_CREATE_ENSURE_TIMEOUT", 0.05)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     (home / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n", encoding="utf-8")
-    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, quiet=True, problems=None: {"copied": []})
+    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, **kw: {"copied": []})
     monkeypatch.setattr(default_plugins, "default_entries", lambda: [_entry("langfuse")])
     monkeypatch.setattr(pc, "fetch_live_catalog", lambda **kwargs: {"entries": [_entry_dict("langfuse")]})
 

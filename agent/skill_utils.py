@@ -273,9 +273,8 @@ def _home_relative(p: Path) -> Path:
     return p if p.is_absolute() else get_hermes_home() / p
 
 
-# Never disableable: `hermes-agent` is the agent's own operating manual and the
-# system prompt points at it unconditionally.
-ESSENTIAL_SKILLS: frozenset = frozenset({"hermes-agent"})
+# The system prompt and stock SOUL.md rely on both operating manuals.
+ESSENTIAL_SKILLS: frozenset = frozenset({"hermes-agent", "unitalk"})
 
 
 def get_disabled_skill_names(platform: str | None = None) -> set[str]:

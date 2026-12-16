@@ -89,7 +89,7 @@ import type { CapabilityEntry, ProfileConfigurePayload, ProfileDescribeResponse 
 import { CapabilitiesView, CheckList } from './profile-config'
 import { deleteBot } from './profile-ops'
 import { botRosterMeta } from './routing'
-import { composeSoul } from './soul'
+import { ensureMessagingProtocol } from './soul'
 import type { BotMeta, ConnectionRow, RosterRow } from './types'
 
 
@@ -900,13 +900,7 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
         // instead (single-use OAuth still read from the default profile). Older gateways
         // ignore the param and copy.
         share_auth: shareAuth,
-        soul: composeSoul({
-          name: slug,
-          title: botTitle,
-          description,
-          roster,
-          customSoul: soul
-        }),
+        ...(soul.trim() ? { soul: ensureMessagingProtocol(soul, slug, roster) } : {}),
         ...(model.trim() && provider.trim()
           ? {
               model: model.trim(),

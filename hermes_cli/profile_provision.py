@@ -112,7 +112,7 @@ class ProfileCreateReceipt:
     display_path: str
     launch_label: str
     source_label: str
-    skills_synced: Optional[int]  # bundled skills a fresh create copied; None: not seeded (clone, or it failed)
+    skills_synced: Optional[int]  # skills copied during creation; None if seeding failed
     skills_opted_out: bool        # ``--no-skills``: only the essentials were seeded
     alias_path: Optional[str]
     alias_collision: Optional[str]
@@ -245,12 +245,12 @@ def provision_profile(request: ProfileCreateRequest) -> ProvisionResult:
             result.warnings.append(f"{label}: {exc}")
             return default
 
+    problems: list[str] = []
+    result.skills_seeded = step("bundled skills", lambda: profiles.seed_profile_skills(
+        path, quiet=request.quiet, problems=problems, essential_only=not request.fresh))
+    if request.quiet:
+        result.warnings.extend(line.strip().removeprefix("⚠ ") for line in problems if line.strip())
     if request.fresh:
-        problems: list[str] = []
-        result.skills_seeded = step("bundled skills", lambda: profiles.seed_profile_skills(
-            path, quiet=request.quiet, problems=problems))
-        if request.quiet:  # nothing printed them: the caller (a gateway's client) shows them
-            result.warnings.extend(line.strip().removeprefix("⚠ ") for line in problems if line.strip())
         from hermes_cli import default_plugins
 
         def _ensure_profile_defaults() -> None:

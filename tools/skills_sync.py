@@ -396,12 +396,11 @@ def _seed_category_descriptions(bundled_dir: Path, only_dirs: Optional[set[Path]
             logger.debug("Could not copy %s: %s", desc_md, e)
 
 
-def sync_skills(quiet: bool = False) -> dict:
-    """Sync bundled skills into ~/.hermes/skills/ using the manifest; returns the per-category
-    result dict. Opted-out profiles seed ONLY ESSENTIAL_SKILLS (the system prompt always
-    points at ``hermes-agent``)."""
-    essential_only = (_hermes_home() / NO_BUNDLED_SKILLS_MARKER).exists()
-    if essential_only and not quiet:
+def sync_skills(quiet: bool = False, *, essential_only: bool = False) -> dict:
+    """Sync tracked bundles; clones and opted-out homes need only the operating manuals."""
+    opted_out = (_hermes_home() / NO_BUNDLED_SKILLS_MARKER).exists()
+    essential_only = essential_only or opted_out
+    if opted_out and not quiet:
         print("  (profile opted out of bundled skills via .no-bundled-skills — seeding essential skills only)")
     bundled_dir = _get_bundled_dir()
     if not bundled_dir.exists():
@@ -428,7 +427,7 @@ def sync_skills(quiet: bool = False) -> dict:
             st.relocated.append(skill_name)
         if skill_name in external_index:
             _defer_to_external(st, skill_name, dest, bundled_hash)
-        elif skill_name not in st.manifest:
+        elif skill_name not in st.manifest or (skill_name in ESSENTIAL_SKILLS and not dest.exists()):
             _install_new_skill(st, skill_name, skill_src, dest, bundled_hash)
         elif dest.exists():
             _update_existing_skill(st, skill_name, skill_src, dest, bundled_hash)
@@ -457,7 +456,7 @@ def sync_skills(quiet: bool = False) -> dict:
         "total_bundled": len(bundled_skills),
         "optional_provenance_backfilled": _backfill_optional_provenance(quiet=quiet),
         "shadowed_by_external": st.shadowed_by_external,
-        "skipped_opt_out": essential_only}  # lets callers report "opted out", not a normal sync
+        "skipped_opt_out": opted_out}
 
 
 def _rmtree_writable(path: Path) -> None:

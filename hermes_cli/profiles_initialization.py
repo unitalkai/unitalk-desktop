@@ -85,11 +85,18 @@ def _seed_file_if_missing(path: Path, text: str, mode: Optional[int] = None) -> 
 def finish_profile_layout(profile_dir: Path, *, no_skills: bool, clone_all: bool,
                            description: Optional[str], soul: Optional[str] = None) -> None:
     """Seed files a fresh profile owns from day one; runs on the staging tree before publish."""
+    from hermes_cli.config import _ensure_default_soul_md
     from hermes_cli.profiles import (
         _PLACEHOLDER_ENV, NO_BUNDLED_SKILLS_MARKER, _migrate_profile_config_if_outdated, write_profile_meta,
     )
+    soul_path = profile_dir / "SOUL.md"
     if soul is not None:
-        (profile_dir / "SOUL.md").write_text(soul, encoding="utf-8")
+        # A full clone can contain a link to the source's persona.
+        if soul_path.is_symlink():
+            soul_path.unlink()
+        soul_path.write_text(soul, encoding="utf-8")
+    elif not clone_all or not (soul_path.exists() or soul_path.is_symlink()):
+        _ensure_default_soul_md(profile_dir)
 
     # Seed an empty .env so the profile owns a credentials file from day one. Without it,
     # profile-scoped env writes (dashboard Channels/Keys pages, `hermes -p <name> auth add`)
@@ -101,11 +108,6 @@ def finish_profile_layout(profile_dir: Path, *, no_skills: bool, clone_all: bool
     from hermes_cli.profiles_config import _strip_update_installs
     drop_other_access(profile_dir / "config.yaml")
     _strip_update_installs(profile_dir / "config.yaml")
-
-    # Default SOUL.md to customize immediately (skipped when a clone already provided one).
-    with contextlib.suppress(Exception):  # best-effort — don't fail profile creation over this
-        from hermes_cli.default_soul import DEFAULT_SOUL_MD
-        _seed_file_if_missing(profile_dir / "SOUL.md", DEFAULT_SOUL_MD)
 
     # Opt-out marker read by seed_profile_skills() and `hermes update`'s all-profile sync
     # (the feature still works via the empty skills/ dir if this fails).

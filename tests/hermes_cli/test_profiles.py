@@ -217,6 +217,15 @@ class TestCreateProfile:
 
 
 
+    def test_clone_from_previous_stock_persona_gets_current_soul(self, profile_env):
+        from hermes_cli.default_soul import DEFAULT_SOUL_MD, _PREVIOUS_UNITALK_SOUL
+
+        source = profile_env / ".hermes" / "profiles" / "older" / "SOUL.md"
+        source.parent.mkdir(parents=True)
+        source.write_text(_PREVIOUS_UNITALK_SOUL, encoding="utf-8")
+        profile = create_profile("coder", clone_from="older", no_alias=True)
+        assert (profile / "SOUL.md").read_text(encoding="utf-8") == DEFAULT_SOUL_MD
+
     def test_clone_config_copies_files(self, profile_env):
         tmp_path = profile_env
         default_home = tmp_path / ".hermes"

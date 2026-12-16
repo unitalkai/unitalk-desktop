@@ -233,6 +233,9 @@ def remove_pristine_bundled_skills(dry_run: bool = False) -> dict:
     removed: list[str] = []
     skipped: list[dict] = []
     for name, origin_hash in sorted(manifest.items()):
+        if name in ss.ESSENTIAL_SKILLS:
+            skipped.append({"name": name, "reason": "essential operating manual (kept)"})
+            continue
         src = bundled_by_name.get(name)
         if src is None:
             skipped.append({"name": name, "reason": "no bundled source (removed upstream)"})

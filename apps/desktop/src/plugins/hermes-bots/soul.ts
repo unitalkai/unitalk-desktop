@@ -3,14 +3,13 @@
  * section every SOUL has to keep.
  *
  * Three surfaces need a piece of this and none of them can own it: the create
- * dialog composes a new SOUL, the advanced editor re-appends the protocol when
+ * dialog accepts a custom SOUL, the advanced editor re-appends the protocol when
  * a custom SOUL is saved, and the roster backfills profiles that predate it.
  */
 
 import { host } from '@hermes/plugin-sdk'
 
 import { botHandle, serverInjectsProtocol } from './data'
-import { displayName } from './labels'
 import type { RosterRow } from './types'
 
 /** The agent-to-agent messaging protocol, reusable so a CUSTOM SOUL keeps
@@ -67,7 +66,7 @@ function messagingProtocolSection(name: string, roster: RosterRow[] | null | und
 
 /** True when SOUL.md already carries the Bot Mode handoff section.
  *  #16 appends this at create-time; pre-existing profiles (especially
- *  `default`) never went through composeSoul and silently lack it. */
+ *  `default`) can lack it. */
 function hasMessagingProtocol(soul: null | string | undefined): boolean {
   return /(^|\n)## Messaging other agents(\s|$)/.test(soul || '')
 }
@@ -143,42 +142,4 @@ export function backfillMessagingProtocol(roster: RosterRow[] | null | undefined
         soulProtocolInflight.delete(name)
       })
   }
-}
-
-/** SOUL.md for a new bot: identity (or the user's custom SOUL) + the
- *  messaging protocol — which ships UNLESS the backend injects it into the
- *  system prompt itself (bot_mode_protocol capability). */
-interface ComposeSoulOptions {
-  /** The user's own SOUL text, when the create form supplied one. */
-  customSoul?: null | string
-  description?: null | string
-  name: string
-  roster?: RosterRow[] | null
-  title?: null | string
-}
-
-export function composeSoul({ name, title, description, roster, customSoul }: ComposeSoulOptions): string {
-  if (customSoul && customSoul.trim()) {
-    return ensureMessagingProtocol(customSoul, name, roster)
-  }
-
-  const lines = [
-    `# ${displayName({
-      name,
-      title
-    })}`,
-    '',
-    title ? `**Role:** ${title}` : null,
-    description ? `**Mission:** ${description}` : null,
-    '',
-    `You are ${displayName({
-      name,
-      title
-    })}, a persistent named agent (profile \`${name}\`) on this machine.`,
-    'You keep your own memory, skills, and conversation history across sessions.'
-  ]
-
-  const identity = lines.filter(line => line !== null).join('\n')
-
-  return serverInjectsProtocol ? identity : identity + '\n\n' + messagingProtocolSection(name, roster)
 }

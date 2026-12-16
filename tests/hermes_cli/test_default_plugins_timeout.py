@@ -309,7 +309,7 @@ def test_profile_create_timeout_hands_off_to_one_child_for_that_home(tmp_path, m
     monkeypatch.setattr(default_plugins, "PROFILE_CREATE_ENSURE_TIMEOUT", 0.3)
     monkeypatch.delenv("HERMES_DISABLE_LAZY_INSTALLS", raising=False)
     (root / "config.yaml").write_text("model:\n  default: m\n  provider: openrouter\n", encoding="utf-8")
-    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, quiet=True, problems=None: {"copied": []})
+    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, **kw: {"copied": []})
     monkeypatch.setattr(default_plugins, "default_entries", lambda: [entry_from_mapping(_entry_dict("langfuse"), "langfuse")])
     monkeypatch.setattr(pc, "fetch_live_catalog", lambda **kwargs: {"entries": [_entry_dict("langfuse")]})
     monkeypatch.setattr(lcm_migrate, "_install_into", lambda *_a, **_k: pytest.fail("profile create must not install in-process"))

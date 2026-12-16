@@ -4,8 +4,7 @@
  * #16: a CUSTOM SOUL silently dropped the handoff protocol, which broke
  * @mentions for every customized bot. The protocol is therefore appended
  * idempotently — at create time, on save, and as a one-shot backfill for the
- * pre-Bot-Mode personas (`default` above all) that never went through
- * `composeSoul`.
+ * pre-Bot-Mode personas (`default` above all).
  *
  * The escape hatch is the backend capability: once `profiles.list` reports
  * `bot_mode_protocol`, the gateway injects the protocol into every session's
@@ -79,24 +78,6 @@ describe('appending the protocol to an existing SOUL', () => {
   })
 })
 
-describe('composeSoul', () => {
-  it('does not double-append when the custom SOUL already carries the protocol', async () => {
-    const { composeSoul } = await loadSoul()
-
-    const withProtocol = composeSoul({
-      customSoul: '',
-      description: 'literature review',
-      name: 'researcher',
-      roster,
-      title: 'Researcher'
-    })
-
-    const cloned = composeSoul({ customSoul: withProtocol, name: 'researcher', roster })
-
-    expect(sectionCount(cloned)).toBe(1)
-  })
-})
-
 describe('one-shot backfill for profiles that predate the protocol', () => {
   it('describes every bot but only configures the ones missing the section', async () => {
     const calls: Array<{ method: string; payload: Record<string, string> }> = []
@@ -163,15 +144,5 @@ describe('the bot_mode_protocol backend capability suppresses every SOUL write',
     await Promise.resolve()
 
     expect(hostMock.request).not.toHaveBeenCalled()
-  })
-
-  it('leaves the section out of a generated identity SOUL', async () => {
-    serverInjects.value = true
-
-    const { composeSoul } = await loadSoul()
-
-    expect(composeSoul({ customSoul: '', description: 'D', name: 'newbot', roster: [], title: 'T' })).not.toMatch(
-      /## Messaging other agents/
-    )
   })
 })
