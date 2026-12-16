@@ -57,6 +57,15 @@ interface SlideTextDefaults {
   presentationStyle?: Element
 }
 
+export function slideTextClips(shape: Element, layout: Element | undefined, master: Element | undefined): boolean {
+  const overflow = [shape, layout, master]
+    .map(node => element(element(node, 'txBody'), 'bodyPr')?.getAttribute('vertOverflow'))
+    .find(Boolean)
+
+  // Auto-fit boxes can paint beyond their stored height unless the file asks to clip.
+  return overflow === 'clip' || overflow === 'ellipsis'
+}
+
 function inheritedProperties(shape: Element, paragraph: Element, defaults: SlideTextDefaults): Element[] {
   const paragraphProperties = element(paragraph, 'pPr')
   const level = Number(paragraphProperties?.getAttribute('lvl') ?? 0)
@@ -80,7 +89,7 @@ function inheritedProperties(shape: Element, paragraph: Element, defaults: Slide
 
 function runStyle(properties: (Element | undefined)[], color: SlideColor, fontRef: Element | undefined) {
   const attribute = (name: string) =>
-    properties.map(node => node?.getAttribute(name)).find(value => value !== null && value !== undefined)
+    properties.map(node => node?.getAttribute(name)).find(Boolean)
   const size = Number(attribute('sz'))
 
   return {

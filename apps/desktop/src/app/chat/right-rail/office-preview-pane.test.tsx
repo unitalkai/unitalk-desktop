@@ -169,15 +169,15 @@ it('keeps explicit, theme, and inherited text colors visible on a dark PowerPoin
     </Relationships>`,
     'ppt/slides/slide.xml': `<sld><cSld>
       <bg><bgPr><solidFill><srgbClr val="101922"/></solidFill></bgPr></bg>
-      <spTree><sp><txBody><p>
-        <pPr><defRPr><solidFill><srgbClr val="B5C4D0"/></solidFill></defRPr></pPr>
+      <spTree><sp><txBody><bodyPr><spAutoFit/></bodyPr><p>
+        <pPr><defRPr sz="1000"><solidFill><srgbClr val="B5C4D0"/></solidFill></defRPr></pPr>
         <r><rPr><solidFill><srgbClr val="FFFFFF"/></solidFill></rPr><t>White title</t></r>
         <r><rPr><solidFill><schemeClr val="accent1"/></solidFill></rPr><t>Teal accent</t></r>
         <r><rPr b="1"/><t>Inherited gray</t></r>
         <r><rPr><solidFill><srgbClr val="808080"><lumOff val="20%"/></srgbClr></solidFill></rPr><t>Lighter gray</t></r>
       </p><p><r><t>Readable fallback</t></r></p></txBody></sp>
       <sp><spPr><solidFill><srgbClr val="FFFFFF"/></solidFill></spPr>
-        <txBody><p><r><t>Dark text on white shape</t></r></p></txBody>
+        <txBody><bodyPr vertOverflow="clip"/><p><r><t>Dark text on white shape</t></r></p></txBody>
       </sp></spTree>
     </cSld></sld>`,
     'ppt/slides/_rels/slide.xml.rels': `<Relationships>
@@ -199,12 +199,18 @@ it('keeps explicit, theme, and inherited text colors visible on a dark PowerPoin
 
   await openFile('/tmp/colors.pptx', dataUrl)
 
-  expect((await screen.findByText('White title')).style.color).toBe('rgb(255, 255, 255)')
+  const title = await screen.findByText('White title')
+  expect(title.style.color).toBe('rgb(255, 255, 255)')
+  expect(title.parentElement?.style.fontSize).toBe(title.style.fontSize)
+  expect(title.parentElement?.style.fontSize).not.toBe('3cqw')
+  expect(title.parentElement?.parentElement?.style.overflowY).toBe('visible')
   expect(screen.getByText('Teal accent').style.color).toBe('rgb(71, 232, 216)')
   expect(screen.getByText('Inherited gray').style.color).toBe('rgb(181, 196, 208)')
   expect(screen.getByText('Lighter gray').style.color).toBe('rgb(179, 179, 179)')
   expect(getComputedStyle(screen.getByText('Readable fallback')).color).toBe('rgb(255, 255, 255)')
-  expect(getComputedStyle(screen.getByText('Dark text on white shape')).color).toBe('rgb(0, 0, 0)')
+  const clipped = screen.getByText('Dark text on white shape')
+  expect(getComputedStyle(clipped).color).toBe('rgb(0, 0, 0)')
+  expect(clipped.parentElement?.parentElement?.style.overflowY).toBe('clip')
 })
 
 it.each([
