@@ -1,5 +1,16 @@
 # Native MCP Client
 
+## Scope in Unitalk
+
+"Native MCP client" means Hermes's built-in MCP transport and tool-discovery
+mechanism. It does not mean Nous-hosted app connectors. This mechanism
+supports Unitalk's Pipedream MCP integrations and user-added custom MCPs.
+
+For app access, account status, or app authorization, first follow the
+`unitalk` skill. Use this reference for MCP transport, discovery, and
+technical troubleshooting. For exclusion of the separate hosted-connector
+surface, read `references/unitalk-hosted-connectors.md` in this skill.
+
 Hermes Agent has a built-in MCP client that connects to MCP servers at startup, discovers their tools, and makes them available as first-class tools the agent can call directly. No bridge CLI needed -- tools from MCP servers appear alongside built-in tools like `terminal`, `read_file`, etc.
 
 ## When to Use
@@ -9,7 +20,7 @@ Use this whenever you want to:
 - Add external capabilities (filesystem access, GitHub, databases, APIs) via MCP
 - Run local stdio-based MCP servers (npx, uvx, or any command)
 - Connect to remote HTTP/StreamableHTTP MCP servers
-- Have MCP tools auto-discovered and available in every conversation
+- Discover MCP tools and verify their availability in the intended session
 
 For ad-hoc, one-off MCP tool calls from the terminal without configuring anything, see the `mcporter` skill instead.
 
@@ -27,7 +38,11 @@ python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 ## Quick Start
 
-Add MCP servers to `~/.hermes/config.yaml` under the `mcp_servers` key:
+Resolve the active profile through `$HERMES_HOME`. Use the supported CLI,
+not manual YAML editing: `hermes mcp add <name> <url>` for HTTP, or
+`hermes mcp add <name> -- <cmd...>` for stdio (check `hermes mcp add --help`
+for the installed version). The following YAML illustrates the resulting
+`mcp_servers` structure; it is not an instruction to hand-edit configuration:
 
 ```yaml
 mcp_servers:
@@ -115,7 +130,11 @@ Examples:
 
 ### Auto-Injection
 
-After discovery, MCP tools are automatically injected into all `hermes-*` platform toolsets (CLI, Discord, Telegram, etc.). This means MCP tools are available in every conversation without any additional configuration.
+After successful discovery, MCP tools can be exposed to platform sessions
+according to their configured toolsets, filters, permissions, and deferred
+tool catalog. A configured server does not guarantee tool visibility in
+every conversation. Verify discovery and an authorized read through the
+intended integration before asserting account access.
 
 ### Connection Lifecycle
 

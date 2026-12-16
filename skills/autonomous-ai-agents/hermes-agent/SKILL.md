@@ -14,6 +14,24 @@ metadata:
 
 # Hermes Agent
 
+## Running inside Unitalk
+
+When operating in a Unitalk deployment, load the `unitalk` skill before
+applying setup, app-connection, email, memory, or model-provider guidance.
+
+This skill documents upstream Hermes behavior. Unitalk-specific product
+guidance is maintained in the `unitalk` skill; do not assume upstream
+connection flows, UI paths, or defaults apply to Unitalk.
+
+Use this skill for the underlying Hermes mechanisms, while following
+Unitalk's integration rules and applicable safety and approval requirements.
+
+For the technical exclusion of Nous-hosted app connectors, read
+`references/unitalk-hosted-connectors.md` before configuring or verifying
+`tools.connectors.enabled: false`. This is separate from Unitalk AI Gateway
+and the native MCP client used by Pipedream and custom MCPs. A skill edit
+alone does not disable a runtime service.
+
 Hermes Agent is an open-source AI agent framework by Nous Research that runs in your terminal, a native desktop app, messaging platforms, and IDEs. It's in the same category as Claude Code (Anthropic), Codex (OpenAI), and OpenClaw — autonomous coding and task-execution agents that use tool calling to interact with your system. Hermes works with any LLM provider (OpenRouter, Anthropic, OpenAI, Google, DeepSeek, xAI, local models, and 20+ others) and runs on Linux, macOS, Windows, and WSL.
 
 What makes Hermes different:
