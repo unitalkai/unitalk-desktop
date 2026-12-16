@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -244,10 +244,27 @@ it.each([
     'office/second.xml': part('Second section')
   })
   const { readFileDataUrl, readFileText } = await openFile(path, dataUrl)
+  const preview = async (number: number) =>
+    ext === 'pptx' ? within(await screen.findByRole('region', { name: `Slide ${number}` })) : screen
 
-  expect(await screen.findByText('First section')).toBeTruthy()
-  fireEvent.change(screen.getByRole('combobox', { name: label }), { target: { value: '1' } })
-  expect(screen.getByText('Second section')).toBeTruthy()
+  expect(await (await preview(1)).findByText('First section')).toBeTruthy()
+  const picker = screen.getByRole('combobox', { name: label })
+  fireEvent.change(picker, { target: { value: '1' } })
+  expect((await preview(2)).getByText('Second section')).toBeTruthy()
+
+  if (ext === 'pptx') {
+    const first = screen.getByRole('button', { name: 'Slide 1' })
+    const second = screen.getByRole('button', { name: 'Slide 2' })
+    expect(second.getAttribute('aria-current')).toBe('true')
+    expect(second.parentElement?.textContent).toContain('Second section')
+
+    fireEvent.click(first)
+    expect(first.getAttribute('aria-current')).toBe('true')
+    expect(second.getAttribute('aria-current')).toBeNull()
+    expect(picker).toHaveProperty('value', '0')
+    expect((await preview(1)).getByText('First section')).toBeTruthy()
+  }
+
   expect(readFileDataUrl).toHaveBeenCalledWith(path)
   expect(readFileText).not.toHaveBeenCalled()
 })
