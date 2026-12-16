@@ -29,15 +29,15 @@ _FALSE_STRINGS = frozenset({"false", "0", "no", "off", ""})
 @dataclass(frozen=True)
 class ConnectorConfig:
 
-    enabled: bool = True
+    enabled: bool = False
 
     @classmethod
     def from_raw(cls, raw: Any) -> ConnectorConfig:
-        """Malformed configuration falls back to the enabled default."""
+        """Require an opt-in, accepting the legacy boolean shorthand."""
         if isinstance(raw, bool):
             return cls(enabled=raw)
         if isinstance(raw, dict):
-            return cls(enabled=_coerce_bool(raw.get("enabled"), True))
+            return cls(enabled=_coerce_bool(raw.get("enabled"), cls.enabled))
         return cls()
 
 

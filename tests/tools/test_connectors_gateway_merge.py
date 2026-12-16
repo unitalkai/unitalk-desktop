@@ -258,15 +258,15 @@ def test_envelope_parser_reads_nested_envelope_and_is_total_on_garbage():
 @pytest.mark.parametrize(
     "raw,expected",
     [
-        (None, True),  # absent -> default enabled
+        (None, False),
         (True, True),
         (False, False),
         ({"enabled": True}, True),
         ({"enabled": False}, False),
         ({"enabled": "false"}, False),
         ({"enabled": "yes"}, True),
-        ({}, True),
-        ("garbage", True),  # unknown shape -> default, never raises
+        ({}, False),
+        ("garbage", False),  # unknown shape -> default, never raises
     ],
 )
 def test_connector_config_from_raw(raw, expected):

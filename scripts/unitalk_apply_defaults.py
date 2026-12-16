@@ -199,11 +199,22 @@ def _with_model_switch_default(config: dict) -> dict:
     return {**config, "model": {**model, key: MODEL_SWITCH_CONFIRM_TOKENS_DEFAULT}}
 
 
+def _with_connectors_default(config: dict) -> dict:
+    tools = config.get("tools", {})
+    if not isinstance(tools, dict):
+        return config
+    connectors = tools.get("connectors", {})
+    if not isinstance(connectors, dict) or "enabled" in connectors:
+        return config
+    return {**config, "tools": {**tools, "connectors": {**connectors, "enabled": False}}}
+
+
 def with_unitalk_defaults(config: dict, *, enable_video: bool, enable_kb: bool) -> dict:
     """``config`` with every Unitalk default applied that this home has not chosen against."""
     updated = _with_backend_default(config, "image_gen", IMAGE_GEN_DEFAULT)
     updated = _with_backend_default(updated, "video_gen", VIDEO_GEN_DEFAULT)
     updated = _with_model_switch_default(updated)
+    updated = _with_connectors_default(updated)
     updated = _with_video_toolset(updated) if enable_video else updated
     return _with_knowledge_base_plugin(updated) if enable_kb else updated
 
@@ -248,7 +259,7 @@ def _apply(home: Path) -> None:
         updated = _with_gpt_live_gateway(updated)
     if updated != config:
         atomic_config_write(path, updated)
-        changed = ", ".join(key for key in ("image_gen", "video_gen", "model", "platform_toolsets", "plugins", "tts", "voice")
+        changed = ", ".join(key for key in ("image_gen", "video_gen", "model", "tools", "platform_toolsets", "plugins", "tts", "voice")
                             if updated.get(key) != config.get(key))
         print(f"[unitalk-defaults] applied Unitalk defaults ({changed}) to {path}")
     if not marker.exists():

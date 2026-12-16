@@ -1494,6 +1494,10 @@ gateway:
 # Control which tools the agent has access to.
 # Use `hermes tools` to interactively enable/disable tools per platform.
 
+tools:
+  connectors:
+    enabled: false
+
 # =============================================================================
 # Platform Toolsets (per-platform tool configuration)
 # =============================================================================

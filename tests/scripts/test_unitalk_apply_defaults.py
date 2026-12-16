@@ -65,6 +65,19 @@ def test_model_switch_confirmation_default_reaches_existing_profiles(tmp_path: P
     assert _section(custom_config, "model")["switch_context_confirm_tokens"] == 150_000
 
 
+def test_connector_default_fills_missing_setting_and_preserves_opt_in(tmp_path: Path) -> None:
+    config = tmp_path / "config.yaml"
+    profile = tmp_path / "profiles" / "custom" / "config.yaml"
+    profile.parent.mkdir(parents=True)
+    config.write_text("tools:\n  tool_search: {enabled: off}\n", encoding="utf-8")
+    profile.write_text("tools:\n  connectors: {enabled: true}\n", encoding="utf-8")
+
+    result = _run(tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert _section(config, "tools") == {"tool_search": {"enabled": False}, "connectors": {"enabled": False}}
+    assert _section(profile, "tools")["connectors"]["enabled"] is True
+
+
 def test_gpt_live_gateway_migrates_existing_homes_once(tmp_path: Path) -> None:
     old_url = "https://llmgateway.unitalk.ai/openai_passthrough/v1"
     new_url = "https://llmgateway.unitalk.ai/v1"
