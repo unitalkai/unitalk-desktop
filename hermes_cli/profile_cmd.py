@@ -253,7 +253,7 @@ def _profile_create(args):
     else:
         # Fresh profiles only: clones already carry the source's (user-curated) skills.
         if made.skills_opted_out:
-            print("No bundled skills seeded (--no-skills). Delete .no-bundled-skills in the profile to opt back in.")
+            print(f"Only essential skills seeded (--no-skills). Use `hermes -p {name} skills opt-in --sync` for the full catalog.")
         elif made.skills_synced is not None:
             print(f"{made.skills_synced} bundled skills synced.")
         else:

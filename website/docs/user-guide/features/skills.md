@@ -43,13 +43,13 @@ same source-qualified target.
 
 ## Starting with a blank slate
 
-By default every agent is seeded with the bundled skill catalog, and each `hermes update` adds any newly bundled skills. If you want an agent with **no bundled skills** — and that stays empty across updates — you have two paths:
+By default every agent is seeded with the bundled skill catalog, and each `hermes update` adds newly bundled skills. To start with **only the `hermes-agent` and `unitalk` operating manuals**, opt out of the rest of the catalog:
 
 **At install time** (applies to the default `~/.hermes` agent): the
 installer has no `--no-skills` flag. Its setup stage asks whether to seed the
 bundled catalog when you pick the Blank Slate setup; answering no writes the
 opt-out marker described below. Non-interactive installs seed the catalog, so
-run `hermes skills opt-out` afterwards if you want the agent empty.
+run `hermes skills opt-out` afterwards to stop future catalog additions.
 
 **At agent creation time** (named agents):
 
@@ -65,7 +65,7 @@ hermes skills opt-out --remove   # also delete UNMODIFIED bundled skills (confir
 hermes skills opt-in --sync      # undo: remove the marker and re-seed now
 ```
 
-All of these paths write a `.no-bundled-skills` marker into the agent directory. While the marker is present, the installer, `hermes update`, and any skill sync all skip bundled-skill seeding for that agent. Delete the marker (or run `hermes skills opt-in`) to re-enable.
+Opting out writes a `.no-bundled-skills` marker into the agent directory. While it is present, only the two operating manuals are seeded and updated. Both stay installed even with `--remove`. Delete the marker (or run `hermes skills opt-in`) to enable the full catalog again.
 
 :::note Safe by default
 `hermes skills opt-out` only stops *future* seeding — it never deletes anything already on disk. The optional `--remove` flag deletes bundled skills **only** when they are unmodified (byte-identical to the version Hermes installed). Skills you have edited, skills installed from the hub, and skills you wrote yourself are always kept.

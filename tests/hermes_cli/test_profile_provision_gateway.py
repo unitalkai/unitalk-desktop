@@ -25,7 +25,7 @@ def root(tmp_path, monkeypatch):
     monkeypatch.delenv("HERMES_TUI_GATEWAY_URL", raising=False)
     (home / "config.yaml").write_text("model:\n  default: m-root\n  provider: openrouter\n")
     (home / ".env").write_text("OPENROUTER_API_KEY=sk-or-root\n")
-    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, quiet=True, problems=None: {"copied": []})
+    monkeypatch.setattr(profiles, "seed_profile_skills", lambda path, **kw: {"copied": []})
     monkeypatch.setattr(profiles, "check_alias_collision", lambda name: None)
     monkeypatch.setattr(profiles, "create_wrapper_script", lambda name: None)
     monkeypatch.setattr(profiles, "_notify_multiplexer", lambda canon: None)
@@ -60,7 +60,7 @@ def test_clone_config_copies_the_callers_profile_and_reports_it(root):
 
 
 def test_a_quiet_create_reports_why_seeding_failed(root, monkeypatch):
-    def failing(path, quiet=True, problems=None):
+    def failing(path, quiet=True, problems=None, **kw):
         problems.append("⚠ Skill seeding timed out (60s)")
     monkeypatch.setattr(profiles, "seed_profile_skills", failing)
     request = ProfileCreateRequest(name="slow", alias=False)

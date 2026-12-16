@@ -343,6 +343,7 @@ fi
 # above), so a restart self-heals:
 #   profiles           the hermes-run reconciler (02-reconcile-profiles) walks it
 #   cron               the scheduler reads and rewrites jobs.json
+#   skills             bundled sync replaces tracked directories and writes .bundled_manifest
 #   installs           a root-created locks/install.lock stops every supervised service, which
 #                      tears the container down into a restart loop (#159960)
 #   cache/uv           PM's shared uv cache, written by the same root-run builds; left root-owned,
@@ -350,7 +351,7 @@ fi
 #   platforms/pairing  0600 root-owned approvals leave approved users unauthorized (#10270)
 #   pairing            the legacy pairing location
 # A correctly owned tree costs one read-only walk; rootless containers warn and continue.
-for sub in profiles cron installs cache/uv platforms/pairing pairing; do
+for sub in profiles skills cron installs cache/uv platforms/pairing pairing; do
     if [ -d "$HERMES_HOME/$sub" ] && tree_has_non_hermes_owner "$HERMES_HOME/$sub"; then
         chown_hermes_tree "$HERMES_HOME/$sub"
     fi
@@ -845,14 +846,10 @@ if [ ! -f "$HERMES_HOME/gateway_state.json" ] && \
 fi
 
 # --- Sync bundled skills ---
-# Invoke the venv's python by absolute path so we don't need a `sh -c`
-# wrapper to source the activate script. This is safe because
-# skills_sync.py doesn't depend on any environment exports beyond what
-# the python binary's own bin-stub already sets up (sys.path is rooted
-# at the venv's site-packages by virtue of running .venv/bin/python).
+# Run before the dashboard lists skills from the persisted profile homes.
 if [ -d "$INSTALL_DIR/skills" ]; then
-    as_hermes "$INSTALL_DIR/.venv/bin/python" "$INSTALL_DIR/tools/skills_sync.py" \
-        || echo "[stage2] Warning: skills_sync.py failed; continuing"
+    as_hermes "$INSTALL_DIR/.venv/bin/python" "$INSTALL_DIR/docker/sync_profile_skills.py" \
+        || echo "[stage2] Warning: profile skill sync failed; continuing"
 fi
 
 # --- Check the pinned Chromium binary ---

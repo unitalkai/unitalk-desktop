@@ -1455,11 +1455,10 @@ def _live_default_multiplexer() -> bool:
         return False
 
 
-def seed_profile_skills(profile_dir: Path, quiet: bool = False, problems: Optional[list] = None) -> Optional[dict]:
-    """Seed bundled skills into a profile via subprocess (sync_skills() caches HERMES_HOME at
-    module level). Returns the sync result dict, or None on failure. ``--no-skills`` profiles
-    still run the sync: ``sync_skills()`` detects the marker and seeds only essentials.
-    ``problems`` also collects the failure lines (a gateway's quiet create hands them to its client)."""
+def seed_profile_skills(profile_dir: Path, quiet: bool = False, problems: Optional[list] = None,
+                        *, essential_only: bool = False) -> Optional[dict]:
+    """Run sync in the destination profile's environment. Clones can request only the manuals.
+    Return the sync result, or None on failure; quiet callers collect diagnostics in ``problems``."""
     def report(*lines: str) -> None:
         (problems if problems is not None else []).extend(lines)
         if not quiet:
@@ -1469,7 +1468,7 @@ def seed_profile_skills(profile_dir: Path, quiet: bool = False, problems: Option
         result = subprocess.run(
             [sys.executable, "-c",
              "import json; from tools.skills_sync import sync_skills; "
-             "r = sync_skills(quiet=True); print(json.dumps(r))"],
+             f"r = sync_skills(quiet=True, essential_only={bool(essential_only)!r}); print(json.dumps(r))"],
             env={**os.environ, "HERMES_HOME": str(profile_dir)},
             cwd=project_root_str(),
             capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=60,
