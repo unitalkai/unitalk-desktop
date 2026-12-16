@@ -5070,6 +5070,8 @@ export const frOverrides = {
     largeTitle: 'Ce fichier est volumineux',
     largeBody: (label, size) => `${label} fait ${size}. Unitalk n'affichera que les 512 Ko premiers.`,
     previewAnyway: 'Aperçu quand même',
+    runInteractiveHtml: 'Lancer l’aperçu interactif',
+    showStaticHtml: 'Afficher l’aperçu statique',
     truncated: 'Affichage des 512 Ko premiers.',
     noInlineTitle: 'Aucun aperçu en ligne',
     noInlineBody: mimeType => `${mimeType || 'Ce type de fichier'} peut tout de même être joint en tant que contexte.`,

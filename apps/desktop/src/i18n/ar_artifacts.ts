@@ -87,6 +87,8 @@ export const arArtifacts = {
     largeTitle: 'هذا الملف كبير',
     largeBody: (label, size) => `حجم ${label} هو ${size}. سيعرض Unitalk أول 512 KB فقط.`,
     previewAnyway: 'معاينة على أي حال',
+    runInteractiveHtml: 'تشغيل المعاينة التفاعلية',
+    showStaticHtml: 'عرض المعاينة الثابتة',
     truncated: 'عرض أول 512 KB.',
     noInlineTitle: 'لا توجد معاينة مضمّنة',
     noInlineBody: mimeType => `${mimeType || 'هذا النوع من الملفات'} لا يزال بالإمكان إرفاقه كسياق.`,

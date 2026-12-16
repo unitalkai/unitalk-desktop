@@ -4452,6 +4452,8 @@ export const zhOverrides = {
     largeTitle: '此文件较大',
     largeBody: (label, size) => `${label} 大小为 ${size}。Unitalk 只会显示前 512 KB。`,
     previewAnyway: '仍然预览',
+    runInteractiveHtml: '启动交互式预览',
+    showStaticHtml: '显示静态预览',
     truncated: '显示前 512 KB。',
     noInlineTitle: '没有内联预览',
     noInlineBody: mimeType => `${mimeType || '此文件类型'} 仍可作为上下文附件。`,

@@ -5061,6 +5061,8 @@ export const deOverrides = {
     largeTitle: 'Diese Datei ist groß',
     largeBody: (label, size) => `${label} ist ${size}. Unitalk zeigt nur die ersten 512 KB an.`,
     previewAnyway: 'Trotzdem anzeigen',
+    runInteractiveHtml: 'Interaktive Vorschau starten',
+    showStaticHtml: 'Statische Vorschau anzeigen',
     truncated: 'Die ersten 512 KB werden angezeigt.',
     noInlineTitle: 'Keine Inline-Vorschau',
     noInlineBody: mimeType => `${mimeType || 'Dieser Dateityp'} kann trotzdem als Kontext angehängt werden.`,

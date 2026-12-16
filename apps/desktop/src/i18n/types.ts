@@ -3987,6 +3987,8 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
     largeTitle: string
     largeBody: (label: string, size: string) => string
     previewAnyway: string
+    runInteractiveHtml: string
+    showStaticHtml: string
     truncated: string
     noInlineTitle: string
     noInlineBody: (mimeType: string) => string

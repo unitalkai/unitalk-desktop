@@ -47,6 +47,12 @@
   height: auto;
 }
 
+.preview-docx mark {
+  /* Match Word's yellow highlight even when the app uses a dark theme. */
+  background-color: yellow;
+  color: black;
+}
+
 .preview-docx > :first-child {
   margin-block-start: 0;
 }

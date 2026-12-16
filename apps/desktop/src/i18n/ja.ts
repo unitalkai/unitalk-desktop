@@ -3467,6 +3467,8 @@ export const jaOverrides = {
     largeTitle: 'このファイルは大きいです',
     largeBody: (label, size) => `${label} は ${size} です。Unitalk は最初の 512 KB のみを表示します。`,
     previewAnyway: 'とにかくプレビュー',
+    runInteractiveHtml: 'インタラクティブプレビューを開始',
+    showStaticHtml: '静的プレビューを表示',
     truncated: '最初の 512 KB を表示しています。',
     noInlineTitle: 'インラインプレビューなし',
     noInlineBody: mimeType => `${mimeType || 'このファイルタイプ'} はコンテキストとして添付できます。`,

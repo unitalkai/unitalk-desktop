@@ -26,7 +26,8 @@ export async function convertDocx(parts: OfficeParts): Promise<string> {
       return { src: `data:${image.contentType};base64,${encoded}` }
     }),
     externalFileAccess: false,
-    includeEmbeddedStyleMap: false
+    includeEmbeddedStyleMap: false,
+    styleMap: ["highlight[color='yellow'] => mark"]
   })
 
   if (value.length > 20 * 1024 * 1024) {

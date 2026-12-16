@@ -26,6 +26,7 @@ function sanitizeDocx(html: string): string {
       'hr',
       'img',
       'li',
+      'mark',
       'ol',
       'p',
       'pre',

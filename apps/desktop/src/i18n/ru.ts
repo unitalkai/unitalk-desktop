@@ -3691,6 +3691,8 @@ export const ruOverrides = {
     largeTitle: 'Этот файл большой',
     largeBody: (label, size) => `${label} — ${size}. Unitalk покажет только первые 512 КБ.`,
     previewAnyway: 'Предпросмотр всё равно',
+    runInteractiveHtml: 'Запустить интерактивный предпросмотр',
+    showStaticHtml: 'Показать статический предпросмотр',
     truncated: 'Показаны первые 512 КБ.',
     noInlineTitle: 'Нет inline-предпросмотра',
     noInlineBody: mimeType => `${mimeType || 'Этот тип файла'} всё равно можно прикрепить как контекст.`,

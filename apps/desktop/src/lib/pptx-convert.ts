@@ -10,6 +10,8 @@ import {
   readOfficeXml,
   relationshipId
 } from './office-archive'
+import { readableSlideText, readSlideTheme, solidSlideColor } from './pptx-colors'
+import { masterTextStyle, matchingPlaceholder, type SlideParagraph, slideParagraphs } from './pptx-text'
 
 interface SlideBox {
   x: number
@@ -18,18 +20,13 @@ interface SlideBox {
   height: number
 }
 
-interface SlideParagraph {
-  text: string
-  fontSize?: number
-  bold: boolean
-}
-
 export interface SlideShape {
   box: SlideBox
   image?: string
   imageAlt?: string
   paragraphs?: SlideParagraph[]
   fill?: string
+  textColor: string
 }
 
 export interface PreviewSlide {
@@ -68,32 +65,13 @@ function shapeBox(shape: Element | undefined): SlideBox | undefined {
     : undefined
 }
 
-function fillColor(properties: Element | undefined): string | undefined {
-  const rgb = element(element(properties, 'solidFill'), 'srgbClr')?.getAttribute('val') ?? ''
-  return /^[a-f0-9]{6}$/i.test(rgb) ? `#${rgb}` : undefined
-}
-
-function paragraphContent(paragraph: Element): SlideParagraph {
-  const runs = elements(paragraph).filter(
-    node => node.localName === 'r' || node.localName === 'fld' || node.localName === 'br'
-  )
-  const properties = element(runs[0], 'rPr') ?? element(element(paragraph, 'pPr'), 'defRPr')
-  const size = Number(properties?.getAttribute('sz'))
-
-  return {
-    bold: properties?.getAttribute('b') === '1',
-    fontSize: size > 0 && size <= 40_000 ? size * 127 : undefined,
-    text: runs.map(run => (run.localName === 'br' ? '\n' : (element(run, 't')?.textContent ?? ''))).join('')
-  }
-}
-
-function placeholder(shape: Element): Element | undefined {
-  const properties = elements(shape).find(node => /^nv.*Pr$/.test(node.localName))
-  return element(element(properties, 'nvPr'), 'ph')
-}
-
 function slideShapes(root: Element | undefined): Element[] {
   return elements(element(element(root, 'cSld'), 'spTree'))
+}
+
+function backgroundColor(root: Element | undefined): Element | undefined {
+  const background = element(element(root, 'cSld'), 'bg')
+  return solidSlideColor(element(background, 'bgPr')) ?? elements(element(background, 'bgRef'))[0]
 }
 
 export function convertPptx(parts: OfficeParts): PreviewSlide[] {
@@ -138,21 +116,14 @@ export function convertPptx(parts: OfficeParts): PreviewSlide[] {
 
     const root = readOfficeXml(parts, path)
     const slideRelationships = officeRelationships(parts, path)
-    const layoutPath = slideRelationships.find(relation => relation.type === 'slideLayout')?.path
-    const layoutShapes = layoutPath ? slideShapes(readOfficeXml(parts, layoutPath)) : []
+    const theme = readSlideTheme(parts, slideRelationships, root)
+    const layoutShapes = slideShapes(theme.layout)
+    const masterShapes = slideShapes(theme.master)
+    const background = [root, theme.layout, theme.master].map(node => theme.color(backgroundColor(node))).find(Boolean)
     let nextText = 0
     const shapes = slideShapes(root).flatMap(shape => {
-      const ph = placeholder(shape)
-      const layout =
-        ph &&
-        layoutShapes.find(candidate => {
-          const layoutPh = placeholder(candidate)
-          return (
-            layoutPh &&
-            (layoutPh.getAttribute('idx') ?? '') === (ph.getAttribute('idx') ?? '') &&
-            (ph.hasAttribute('idx') || layoutPh.getAttribute('type') === ph.getAttribute('type'))
-          )
-        })
+      const layout = matchingPlaceholder(shape, layoutShapes)
+      const master = matchingPlaceholder(layout ?? shape, masterShapes)
       const box = shapeBox(shape) ?? shapeBox(layout)
       const blip = element(element(shape, 'blipFill'), 'blip')
       const imagePath =
@@ -163,10 +134,19 @@ export function convertPptx(parts: OfficeParts): PreviewSlide[] {
       const imageAlt = image
         ? (element(element(shape, 'nvPicPr'), 'cNvPr')?.getAttribute('descr') ?? undefined)
         : undefined
-      const paragraphs = elements(element(shape, 'txBody'), 'p').map(paragraphContent)
-      const fill = fillColor(element(shape, 'spPr'))
+      const paragraphs = slideParagraphs(
+        shape,
+        {
+          layout,
+          master,
+          masterStyles: masterTextStyle(theme.master, shape, layout),
+          presentationStyle: element(presentation, 'defaultTextStyle')
+        },
+        theme.color
+      )
+      const fill = theme.color(solidSlideColor(element(shape, 'spPr')))
 
-      if (!image && !fill && !paragraphs.some(paragraph => paragraph.text)) {
+      if (!image && !fill && !paragraphs.some(paragraph => paragraph.runs.some(run => run.text))) {
         return []
       }
 
@@ -181,12 +161,11 @@ export function convertPptx(parts: OfficeParts): PreviewSlide[] {
           fill,
           image,
           imageAlt,
-          paragraphs
+          paragraphs,
+          textColor: readableSlideText(fill ?? background ?? '#FFFFFF')
         }
       ]
     })
-    const background = fillColor(element(element(element(root, 'cSld'), 'bg'), 'bgPr'))
-
     return [{ background, height, shapes, width }]
   })
 

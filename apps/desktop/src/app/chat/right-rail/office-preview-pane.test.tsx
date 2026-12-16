@@ -105,6 +105,75 @@ it('offers the containing folder for a damaged Office file without opening it as
   expect(readFileText).not.toHaveBeenCalled()
 })
 
+it('preserves yellow Word highlights through the preview without marking adjacent text', async () => {
+  const dataUrl = packageDataUrl('word/document.xml', {
+    '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+      <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+    </Types>`,
+    'word/document.xml': `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+      <w:body><w:p>
+        <w:r><w:t xml:space="preserve">Before </w:t></w:r>
+        <w:r><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t>[À vérifier]</w:t></w:r>
+        <w:r><w:rPr><w:highlight w:val="none"/></w:rPr><w:t xml:space="preserve"> after</w:t></w:r>
+      </w:p></w:body>
+    </w:document>`
+  })
+
+  await openFile('/tmp/highlight.docx', dataUrl)
+
+  const article = await screen.findByRole('article', { name: 'highlight.docx' })
+  const highlights = Array.from(article.querySelectorAll('mark'), mark => mark.textContent)
+
+  expect(highlights).toEqual(['[À vérifier]'])
+  expect(article.textContent).toBe('Before [À vérifier] after')
+})
+
+it('keeps explicit, theme, and inherited text colors visible on a dark PowerPoint slide', async () => {
+  const dataUrl = packageDataUrl('ppt/presentation.xml', {
+    'ppt/presentation.xml': `<presentation xmlns:r="${officeRel}"><sldIdLst><sldId r:id="slide"/></sldIdLst></presentation>`,
+    'ppt/_rels/presentation.xml.rels': `<Relationships>
+      <Relationship Id="slide" Type="${officeRel}/slide" Target="slides/slide.xml"/>
+    </Relationships>`,
+    'ppt/slides/slide.xml': `<sld><cSld>
+      <bg><bgPr><solidFill><srgbClr val="101922"/></solidFill></bgPr></bg>
+      <spTree><sp><txBody><p>
+        <pPr><defRPr><solidFill><srgbClr val="B5C4D0"/></solidFill></defRPr></pPr>
+        <r><rPr><solidFill><srgbClr val="FFFFFF"/></solidFill></rPr><t>White title</t></r>
+        <r><rPr><solidFill><schemeClr val="accent1"/></solidFill></rPr><t>Teal accent</t></r>
+        <r><rPr b="1"/><t>Inherited gray</t></r>
+        <r><rPr><solidFill><srgbClr val="808080"><lumOff val="20%"/></srgbClr></solidFill></rPr><t>Lighter gray</t></r>
+      </p><p><r><t>Readable fallback</t></r></p></txBody></sp>
+      <sp><spPr><solidFill><srgbClr val="FFFFFF"/></solidFill></spPr>
+        <txBody><p><r><t>Dark text on white shape</t></r></p></txBody>
+      </sp></spTree>
+    </cSld></sld>`,
+    'ppt/slides/_rels/slide.xml.rels': `<Relationships>
+      <Relationship Id="layout" Type="${officeRel}/slideLayout" Target="../layouts/layout.xml"/>
+    </Relationships>`,
+    'ppt/layouts/layout.xml': '<sldLayout><clrMapOvr><overrideClrMapping accent1="accent2"/></clrMapOvr></sldLayout>',
+    'ppt/layouts/_rels/layout.xml.rels': `<Relationships>
+      <Relationship Id="master" Type="${officeRel}/slideMaster" Target="../masters/master.xml"/>
+    </Relationships>`,
+    'ppt/masters/master.xml': '<sldMaster/>',
+    'ppt/masters/_rels/master.xml.rels': `<Relationships>
+      <Relationship Id="theme" Type="${officeRel}/theme" Target="../theme/theme.xml"/>
+    </Relationships>`,
+    'ppt/theme/theme.xml': `<theme><themeElements><clrScheme>
+      <accent1><srgbClr val="FFC353"/></accent1>
+      <accent2><srgbClr val="47E8D8"/></accent2>
+    </clrScheme></themeElements></theme>`
+  })
+
+  await openFile('/tmp/colors.pptx', dataUrl)
+
+  expect((await screen.findByText('White title')).style.color).toBe('rgb(255, 255, 255)')
+  expect(screen.getByText('Teal accent').style.color).toBe('rgb(71, 232, 216)')
+  expect(screen.getByText('Inherited gray').style.color).toBe('rgb(181, 196, 208)')
+  expect(screen.getByText('Lighter gray').style.color).toBe('rgb(179, 179, 179)')
+  expect(getComputedStyle(screen.getByText('Readable fallback')).color).toBe('rgb(255, 255, 255)')
+  expect(getComputedStyle(screen.getByText('Dark text on white shape')).color).toBe('rgb(0, 0, 0)')
+})
+
 it.each([
   {
     ext: 'pptx',
