@@ -4,6 +4,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import type { ReactNode } from 'react'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setClerkTokenGetter } from '@/lib/clerk-session'
+import { resetTeamCredits } from '@/store/team-credits'
+
 // @ts-expect-error - the bundled plugin is plain JavaScript without declarations.
 import plugin from './plugin.js'
 
@@ -108,11 +111,14 @@ beforeEach(() => {
   mocks.signIn.mockReset().mockResolvedValue(undefined)
   mocks.signOut.mockReset().mockResolvedValue(undefined)
   mocks.notifyError.mockReset()
+  resetTeamCredits()
+  setClerkTokenGetter(() => mocks.getToken())
   vi.stubGlobal('fetch', mocks.fetch)
 })
 
 afterEach(() => {
   cleanup()
+  setClerkTokenGetter(null)
   vi.unstubAllGlobals()
 })
 

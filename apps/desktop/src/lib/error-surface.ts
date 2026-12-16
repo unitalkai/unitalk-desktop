@@ -255,11 +255,36 @@ export function resolveAuthErrorSurface(
   return surface
 }
 
+const BUDGET_EXCEEDED_RE = /\bbudget has been exceeded\b/i
+
+/** LiteLLM's team budget cap arrives as HTTP 422 "Budget has been exceeded! …".
+ *  Older gateways classify it as format_error (or send no surface); this narrow
+ *  matcher lets the desktop show the credits wall instead of a rejected-request card. */
+export function isBudgetExceededErrorText(text?: string | null): boolean {
+  return typeof text === 'string' && BUDGET_EXCEEDED_RE.test(text)
+}
+
+function budgetExceededSurface(input?: Partial<ErrorSurface>): ErrorSurface {
+  const provider = input?.provider?.trim() || 'unitalk'
+  const providerLabel = input?.providerLabel?.trim() || (provider.toLowerCase() === 'unitalk' ? 'Unitalk' : undefined)
+
+  return {
+    layer: 'billing',
+    code: 'billing',
+    retryable: false,
+    provider,
+    ...(providerLabel ? { providerLabel } : {}),
+    ...(input?.model ? { model: input.model } : {})
+  }
+}
+
 /** Validate a wire payload into an ErrorSurface, or null when absent/garbled. */
 // health: allow CC -- usage-window: one branch for the optional usageLimit payload (parsed in parseUsageLimit); over target on main
 export function parseErrorSurface(value: unknown, errorText?: string): ErrorSurface | null {
+  const budgetFallback = isBudgetExceededErrorText(errorText)
+
   if (!value || typeof value !== 'object') {
-    return null
+    return budgetFallback ? budgetExceededSurface() : null
   }
 
   const raw = value as {
@@ -305,7 +330,13 @@ export function parseErrorSurface(value: unknown, errorText?: string): ErrorSurf
     ...freeModelField(raw)
   }
 
-  return resolveAuthErrorSurface(parsed, errorText) ?? parsed
+  const resolved = resolveAuthErrorSurface(parsed, errorText) ?? parsed
+
+  if (budgetFallback && resolved.layer !== 'billing') {
+    return budgetExceededSurface(resolved)
+  }
+
+  return resolved
 }
 
 /** "HH:mm" for a provider reset moment, in the user's local clock. */
@@ -619,6 +650,10 @@ export function errorCardActions(surface: ErrorSurface | null | undefined): Erro
 
   if (surface.code === 'usage_window') {
     return usageWindowActions(surface)
+  }
+
+  if (surface.code === 'billing' && ['nous', 'unitalk'].includes((surface.provider || '').toLowerCase())) {
+    return { primary: 'open_billing' }
   }
 
   const byCode = 'code' in key ? CODE_ACTIONS[key.code] : undefined

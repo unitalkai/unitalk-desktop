@@ -66,6 +66,13 @@ def is_nous_inference_route(provider: str, base_url: str) -> bool:
     return (provider or "").strip().lower() == "nous" or base_url_host_matches(str(base_url or ""), "inference-api.nousresearch.com")
 
 
+def is_unitalk_inference_route(provider: str, base_url: str) -> bool:
+    """True when the failing route is the Unitalk-managed inference gateway."""
+    return (provider or "").strip().lower() == "unitalk" or base_url_host_matches(
+        str(base_url or ""), "llmgateway.unitalk.ai"
+    )
+
+
 def _nous_billing_url() -> Optional[str]:
     """Best-effort Nous portal billing URL (text-surface fallback; Nous prefers the in-app flow)."""
     try:
@@ -92,5 +99,7 @@ def build_billing_block(*, provider: str, base_url: str, model: str, message: st
     model = (model or "").strip()
     if is_nous_inference_route(slug, base_url):
         return BillingBlock(slug or "nous", "Nous Portal", model, _nous_billing_url(), True, message or "")
+    if is_unitalk_inference_route(slug, base_url):
+        return BillingBlock(slug or "unitalk", "Unitalk", model, None, True, message or "")
     label, url = _resolve_provider_link(slug, base_url)
     return BillingBlock(slug, label, model, url, False, message or "")

@@ -36,6 +36,7 @@ import { AuthGate } from './app/auth'
 import { scheduleTerminalWorkspacePreload } from './app/right-sidebar/terminal/persistent'
 import { startTerminalFontPrewarm } from './app/right-sidebar/terminal/terminal-font'
 import { installTitlebarBandProperty } from './app/shell/use-touch-titlebar'
+import { CreditsGateHost } from './components/billing/credits-gate-dialog'
 import { RootErrorBoundary } from './components/error-boundary'
 import { HapticsProvider } from './components/haptics-provider'
 import { RootTooltipProvider } from './components/ui/tooltip'
@@ -162,6 +163,7 @@ if (winParam === 'overlay') {
                     Disabling transitions makes navigate() commit at default priority. */}
                     <HashRouter useTransitions={false}>
                       <App />
+                      <CreditsGateHost />
                     </HashRouter>
                   </RootTooltipProvider>
                 </HapticsProvider>

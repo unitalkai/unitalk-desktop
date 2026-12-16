@@ -1473,7 +1473,14 @@ export const zhHantSettings = {
         viewDetails: '查看詳情',
         creditsLabel: credits => `${credits} AI 額度`,
         custom: '自訂',
-        customPlaceholder: (min, max) => `輸入金額（${min} – ${max}）`
+        customPlaceholder: (min, max) => `輸入金額（${min} – ${max}）`,
+        creditsGateOutTitle: '哎呀，你的 AI 額度用完了！',
+        creditsGateOutDescription: '沒關係！想繼續使用，只需 10 € 起即可購買更多額度。',
+        creditsGateLowTitle: '額度不太夠完成此操作！',
+        creditsGateLowDescription: (required, remaining) =>
+          `此操作需要 ${required} 額度，但你只剩 ${remaining}。只需 10 € 起快速儲值，即可繼續使用！`,
+        creditsGateBuyAction: '購買 AI 額度',
+        creditsBannerMessage: '你的 AI 額度已用完。'
       },
       plan: {
         title: '方案',

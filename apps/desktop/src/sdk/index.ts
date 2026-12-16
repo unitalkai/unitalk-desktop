@@ -1905,6 +1905,9 @@ export { usePortalShell } from '@/store/shell-variant'
  *  contribution, not a `host.sidebar` verb, so it is attributed and dropped
  *  on disable. */
 export { SIDEBAR_NAV_PREFS_AREA, type SidebarNavPrefsContribution } from '@/store/sidebar-nav'
+/** Live team credits for the signed-in organization (`agent.unitalk.ai/api/team`),
+ *  shared by the account menu, the composer credits gate and the in-composer banner. */
+export { type TeamCreditsState, useTeamCredits, type UseTeamCreditsOptions } from '@/store/team-credits'
 /** Live accent override — set a hex and the ACTIVE theme repaints with its
  *  accent family re-seeded from it (see `retintTheme`); `null` restores the
  *  authored palette. Deliberately not persisted: it is an authoring knob, not

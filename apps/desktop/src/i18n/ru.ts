@@ -451,7 +451,14 @@ export const ruOverrides = {
         viewDetails: 'Подробнее',
         creditsLabel: credits => `${credits} ИИ-кредитов`,
         custom: 'Своя сумма',
-        customPlaceholder: (min, max) => `Введите сумму (${min} – ${max})`
+        customPlaceholder: (min, max) => `Введите сумму (${min} – ${max})`,
+        creditsGateOutTitle: 'Ой, у вас закончились ИИ-кредиты!',
+        creditsGateOutDescription: 'Не проблема! Чтобы продолжить, вы можете купить ещё кредиты от 10 €.',
+        creditsGateLowTitle: 'Для этого не хватает кредитов!',
+        creditsGateLowDescription: (required, remaining) =>
+          `Для этого действия нужно ${required} кредитов, а у вас осталось ${remaining}. Быстрое пополнение от 10 € вернёт вас в дело!`,
+        creditsGateBuyAction: 'Купить ИИ-кредиты',
+        creditsBannerMessage: 'У вас закончились ИИ-кредиты.'
       },
       state: {
         usage: {

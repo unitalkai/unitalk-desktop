@@ -12,6 +12,7 @@ import {
   runBillingRecovery,
   setBillingBlock
 } from './billing-block'
+import { $buyCreditsOpen, $creditsGate } from './credits-gate'
 
 function makeBlock(overrides: Partial<BillingBlock> = {}): BillingBlock {
   return {
@@ -28,6 +29,8 @@ function makeBlock(overrides: Partial<BillingBlock> = {}): BillingBlock {
 beforeEach(() => {
   $billingBlock.set(null)
   $billingSettingsRequest.set(0)
+  $buyCreditsOpen.set(false)
+  $creditsGate.set(null)
   vi.clearAllMocks()
 })
 
@@ -46,10 +49,17 @@ test('clearBillingBlock with no arg clears any active block', () => {
   expect($billingBlock.get()).toBeNull()
 })
 
-test('runBillingRecovery routes Nous to in-app Settings, never an external link', () => {
+test('runBillingRecovery opens Buy credits for managed Unitalk/Nous blocks, never an external link', () => {
   runBillingRecovery(makeBlock({ is_nous: true, provider: 'nous', provider_label: 'Nous Portal' }))
-  expect($billingSettingsRequest.get()).toBe(1)
+  expect($buyCreditsOpen.get()).toBe(true)
+  expect($billingSettingsRequest.get()).toBe(0)
   expect(openExternalLink).not.toHaveBeenCalled()
+})
+
+test('runBillingRecovery treats a Unitalk provider block as managed credits', () => {
+  runBillingRecovery(makeBlock({ billing_url: null, is_nous: false, provider: 'unitalk', provider_label: 'Unitalk' }))
+  expect($buyCreditsOpen.get()).toBe(true)
+  expect($billingSettingsRequest.get()).toBe(0)
 })
 
 test('runBillingRecovery deep-links a third-party provider to its billing page', () => {

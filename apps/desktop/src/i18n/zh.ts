@@ -1791,7 +1791,14 @@ export const zhOverrides = {
         viewDetails: '查看详情',
         creditsLabel: credits => `${credits} AI 额度`,
         custom: '自定义',
-        customPlaceholder: (min, max) => `输入金额（${min} – ${max}）`
+        customPlaceholder: (min, max) => `输入金额（${min} – ${max}）`,
+        creditsGateOutTitle: '哎呀，你的 AI 额度用完了！',
+        creditsGateOutDescription: '没关系！想继续使用，只需 10 € 起即可购买更多额度。',
+        creditsGateLowTitle: '额度不太够完成此操作！',
+        creditsGateLowDescription: (required, remaining) =>
+          `此操作需要 ${required} 额度，但你只剩 ${remaining}。只需 10 € 起快速充值，即可继续使用！`,
+        creditsGateBuyAction: '购买 AI 额度',
+        creditsBannerMessage: '你的 AI 额度已用完。'
       },
       plan: {
         title: '套餐',

@@ -362,7 +362,14 @@ export const jaOverrides = {
         viewDetails: '詳細を見る',
         creditsLabel: credits => `${credits} AIクレジット`,
         custom: 'カスタム',
-        customPlaceholder: (min, max) => `金額を入力（${min} – ${max}）`
+        customPlaceholder: (min, max) => `金額を入力（${min} – ${max}）`,
+        creditsGateOutTitle: 'おっと、AIクレジットがなくなりました！',
+        creditsGateOutDescription: 'ご安心ください！続けるには、10 € からクレジットを追加購入できます。',
+        creditsGateLowTitle: 'この操作にはクレジットが少し足りません！',
+        creditsGateLowDescription: (required, remaining) =>
+          `この操作には ${required} クレジットが必要ですが、残りは ${remaining} です。10 € からのクイックチャージですぐに再開できます！`,
+        creditsGateBuyAction: 'AIクレジットを購入',
+        creditsBannerMessage: 'AIクレジットがなくなりました。'
       },
       state: {
         usage: {

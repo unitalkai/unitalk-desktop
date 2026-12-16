@@ -2136,7 +2136,15 @@ export const frOverrides = {
         viewDetails: 'Voir les détails',
         creditsLabel: credits => `${credits} crédits IA`,
         custom: 'Personnalisé',
-        customPlaceholder: (min, max) => `Saisissez un montant (${min} – ${max})`
+        customPlaceholder: (min, max) => `Saisissez un montant (${min} – ${max})`,
+        creditsGateOutTitle: 'Oups, vous n’avez plus de crédits IA !',
+        creditsGateOutDescription:
+          'Pas de souci ! Pour continuer, vous pouvez acheter plus de crédits à partir de 10 €.',
+        creditsGateLowTitle: 'Vous n’avez pas tout à fait assez de crédits pour cette action !',
+        creditsGateLowDescription: (required, remaining) =>
+          `Cette action nécessite ${required} crédits, mais il ne vous en reste que ${remaining}. Une recharge rapide à partir de 10 € vous remettra sur les rails !`,
+        creditsGateBuyAction: 'Acheter des crédits IA',
+        creditsBannerMessage: 'Vous n’avez plus de crédits IA.'
       },
       plan: {
         title: 'Forfaits',

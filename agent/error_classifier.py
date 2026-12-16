@@ -125,6 +125,8 @@ _BILLING_PATTERNS = (
     # OpenRouter org-level monthly cap arrives as 403 "Budget limit exceeded (monthly limit)" (#107166):
     # account exhaustion, not a credential problem.
     "budget limit exceeded",
+    # LiteLLM team budget caps arrive as HTTP 422 "Budget has been exceeded! Team=…".
+    "budget has been exceeded",
     *_FREE_TIER_REFUSAL_PATTERNS,
     # LiteLLM proxies word a hard cap as "hard billing limit" (structured twin:
     # ``terminal_quota_exhausted`` in _BILLING_ERROR_CODES). "terminal billing
@@ -1631,7 +1633,10 @@ def _classify_400(c: _Ctx) -> Verdict:
 
 
 def _classify_image_tool_422(c: _Ctx) -> Verdict:
-    """422: pydantic relays report the same content-field shapes as 400 (#104731, #112473)."""
+    """422: pydantic relays report the same content-field shapes as 400 (#104731, #112473);
+    LiteLLM budget walls can also arrive as 422 and must not become format_error."""
+    if any(p in c.msg for p in _BILLING_PATTERNS):
+        return _billing_hints(c.msg)
     if _oversized_message_content_rejection(c.body):
         return _V_IMAGE_TOO_LARGE
     if any(p in c.msg for p in _TGI_OVERFLOW_PATTERNS):

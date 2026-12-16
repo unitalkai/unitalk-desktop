@@ -2126,7 +2126,14 @@ export const esOverrides = {
         viewDetails: 'Ver detalles',
         creditsLabel: credits => `${credits} créditos de IA`,
         custom: 'Personalizado',
-        customPlaceholder: (min, max) => `Introduce un importe (${min} – ${max})`
+        customPlaceholder: (min, max) => `Introduce un importe (${min} – ${max})`,
+        creditsGateOutTitle: '¡Vaya, te has quedado sin créditos de IA!',
+        creditsGateOutDescription: '¡Sin problema! Para seguir, puedes comprar más créditos desde solo 10 €.',
+        creditsGateLowTitle: '¡No tienes suficientes créditos para esto!',
+        creditsGateLowDescription: (required, remaining) =>
+          `Esta acción requiere ${required} créditos, pero solo te quedan ${remaining}. Recargar desde solo 10 € te pondrá de nuevo en marcha.`,
+        creditsGateBuyAction: 'Comprar créditos de IA',
+        creditsBannerMessage: 'Te has quedado sin créditos de IA.'
       },
       plan: {
         title: 'Planes',

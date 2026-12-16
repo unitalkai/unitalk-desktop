@@ -26,6 +26,7 @@ import {
   unitalkBrandIcon,
   useI18n,
   usePortalShell,
+  useTeamCredits,
   useValue
 } from '@hermes/plugin-sdk'
 import { useEffect, useState } from 'react'
@@ -40,13 +41,7 @@ const LINK_URLS = {
   aiCredits: '/settings?tab=billing&bview=spending'
 }
 
-// Hermes Web owns the LiteLLM gateway key, so the Desktop asks it for the
-// active team's remaining credits instead of calling the gateway directly.
-const TEAM_CREDITS_URL = 'https://agent.unitalk.ai/api/team'
-const TEAM_CREDITS_REFRESH_MS = 60_000
 const TEAM_CREDITS_FORMAT = new Intl.NumberFormat('fr-FR')
-const teamCreditsCache = new Map()
-const teamCreditsInflight = new Map()
 
 const ICON = 'shrink-0 text-(--ui-text-secondary)'
 
@@ -143,100 +138,6 @@ function AiCreditsValue({ credits }) {
     className: 'ml-auto shrink-0 text-xs font-semibold tabular-nums text-[color:var(--portal-text-brand,var(--ui-accent))]',
     children: TEAM_CREDITS_FORMAT.format(credits).replace(/\u202f/g, ' ')
   })
-}
-
-async function loadTeamCredits(organizationId) {
-  const token = await host.clerk.getToken()
-
-  if (!token) {
-    return null
-  }
-
-  const response = await fetch(TEAM_CREDITS_URL, {
-    headers: { Authorization: `Bearer ${token}` }
-  })
-
-  if (!response.ok) {
-    return null
-  }
-
-  const data = await response.json()
-  const value = Number(data?.credits)
-
-  if (!Number.isFinite(value)) {
-    return null
-  }
-
-  const credits = Math.max(0, Math.floor(value))
-
-  teamCreditsCache.set(organizationId, { credits, fetchedAt: Date.now() })
-
-  return credits
-}
-
-function useTeamCredits({ menuOpen, organizationId, signedIn }) {
-  const [credits, setCredits] = useState(null)
-
-  useEffect(() => {
-    if (!signedIn || !organizationId) {
-      setCredits(null)
-
-      return
-    }
-
-    const cached = teamCreditsCache.get(organizationId)
-
-    if (cached) {
-      setCredits(cached.credits)
-    }
-
-    if (cached && Date.now() - cached.fetchedAt < TEAM_CREDITS_REFRESH_MS) {
-      return
-    }
-
-    if (!menuOpen && cached) {
-      return
-    }
-
-    if (typeof host.clerk?.getToken !== 'function') {
-      setCredits(cached?.credits ?? null)
-
-      return
-    }
-
-    let cancelled = false
-    let request = teamCreditsInflight.get(organizationId)
-
-    if (!request) {
-      request = loadTeamCredits(organizationId)
-      teamCreditsInflight.set(organizationId, request)
-      request
-        .catch(() => undefined)
-        .finally(() => {
-          if (teamCreditsInflight.get(organizationId) === request) {
-            teamCreditsInflight.delete(organizationId)
-          }
-        })
-    }
-
-    request
-      .then(next => {
-        if (!cancelled) {
-          setCredits(next === null ? (cached?.credits ?? null) : next)
-        }
-      })
-      .catch(() => {
-        if (!cancelled && !cached) {
-          setCredits(null)
-        }
-      })
-
-    return () => {
-      cancelled = true
-    }
-  }, [menuOpen, organizationId, signedIn])
-
-  return credits
 }
 
 function CreateOrganizationDialog({ onOpenChange, open }) {
@@ -367,7 +268,11 @@ function UserPanelContent({ onOpenUrl, trigger }) {
 
   const signedIn = snapshot.enabled && snapshot.status === 'signed-in' && Boolean(snapshot.user)
   const organizationId = signedIn ? (snapshot.activeOrganization?.id ?? null) : null
-  const teamCredits = useTeamCredits({ menuOpen, organizationId, signedIn })
+  const teamCredits = useTeamCredits({
+    organizationId,
+    signedIn,
+    userId: signedIn ? (snapshot.user?.id ?? null) : null
+  }).credits
 
   // Signed out (or Clerk unavailable): keep the same panel, but replace the
   // organization switcher with a Login row that opens Clerk's sign-in modal.

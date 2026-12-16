@@ -1752,7 +1752,14 @@ export const en: Translations = {
         viewDetails: 'View details',
         creditsLabel: credits => `${credits} AI credits`,
         custom: 'Custom',
-        customPlaceholder: (min, max) => `Enter an amount (${min} – ${max})`
+        customPlaceholder: (min, max) => `Enter an amount (${min} – ${max})`,
+        creditsGateOutTitle: "Whoops, looks like you're out of AI credits!",
+        creditsGateOutDescription: 'No problem! To keep the magic going, you can purchase more credits from just 10€.',
+        creditsGateLowTitle: 'Not quite enough credits for this!',
+        creditsGateLowDescription: (required, remaining) =>
+          `This action requires ${required} credits, but you only have ${remaining} left. A quick top-up from just 10€ will get you right back on track!`,
+        creditsGateBuyAction: 'Purchase AI credits',
+        creditsBannerMessage: "You're out of AI credits."
       },
       plan: {
         title: 'Plans',
