@@ -128,6 +128,39 @@ it('preserves yellow Word highlights through the preview without marking adjacen
   expect(article.textContent).toBe('Before [À vérifier] after')
 })
 
+it('preserves styled Word title, subtitle and heading colors in the preview', async () => {
+  const word = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+  const dataUrl = packageDataUrl('word/document.xml', {
+    '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+      <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+    </Types>`,
+    'word/_rels/document.xml.rels': `<Relationships>
+      <Relationship Id="styles" Type="${officeRel}/styles" Target="styles.xml"/>
+      <Relationship Id="theme" Type="${officeRel}/theme" Target="theme.xml"/>
+    </Relationships>`,
+    'word/document.xml': `<w:document xmlns:w="${word}"><w:body>
+      <w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>Word title</w:t></w:r></w:p>
+      <w:p><w:pPr><w:pStyle w:val="Subtitle"/></w:pPr><w:r><w:t>Word subtitle</w:t></w:r></w:p>
+      <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Section heading</w:t></w:r></w:p>
+      <w:p><w:r><w:t>Body text</w:t></w:r></w:p>
+    </w:body></w:document>`,
+    'word/styles.xml': `<w:styles xmlns:w="${word}">
+      <w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:color w:val="17324D"/></w:rPr></w:style>
+      <w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:rPr><w:color w:val="000000" w:themeColor="accent1"/></w:rPr></w:style>
+      <w:style w:type="paragraph" w:styleId="SectionBase"><w:name w:val="Section base"/><w:rPr><w:color w:val="205375"/></w:rPr></w:style>
+      <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="SectionBase"/></w:style>
+    </w:styles>`,
+    'word/theme.xml': `<theme><themeElements><clrScheme><accent1><srgbClr val="4F81BD"/></accent1></clrScheme></themeElements></theme>`
+  })
+
+  await openFile('/tmp/headings.docx', dataUrl)
+
+  expect((await screen.findByText('Word title')).style.color).toBe('rgb(23, 50, 77)')
+  expect(screen.getByText('Word subtitle').style.color).toBe('rgb(79, 129, 189)')
+  expect(screen.getByRole('heading', { name: 'Section heading' }).style.color).toBe('rgb(32, 83, 117)')
+  expect(screen.getByText('Body text').style.color).toBe('')
+})
+
 it('keeps explicit, theme, and inherited text colors visible on a dark PowerPoint slide', async () => {
   const dataUrl = packageDataUrl('ppt/presentation.xml', {
     'ppt/presentation.xml': `<presentation xmlns:r="${officeRel}"><sldIdLst><sldId r:id="slide"/></sldIdLst></presentation>`,

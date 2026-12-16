@@ -1,6 +1,7 @@
 import { zipSync } from 'fflate'
 import mammoth from 'mammoth'
 
+import { docxHeadingColorStyleMap } from './docx-heading-colors'
 import { type OfficeParts, OfficePreviewTooLargeError, RASTER_IMAGE_TYPE } from './office-archive'
 import { OFFICE_PREVIEW_MAX_BYTES } from './preview-file-target'
 
@@ -27,7 +28,7 @@ export async function convertDocx(parts: OfficeParts): Promise<string> {
     }),
     externalFileAccess: false,
     includeEmbeddedStyleMap: false,
-    styleMap: ["highlight[color='yellow'] => mark"]
+    styleMap: ["highlight[color='yellow'] => mark", ...docxHeadingColorStyleMap(parts)]
   })
 
   if (value.length > 20 * 1024 * 1024) {
