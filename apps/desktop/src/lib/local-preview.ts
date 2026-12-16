@@ -709,7 +709,7 @@ export function interactiveRemoteHtmlDocument(dataUrl: string): string | null {
     return null
   }
 
-  // Only the isolated hosted guest receives this document after a click. Keep
+  // Only the isolated hosted guest receives this document. Keep
   // the policy ahead of file-controlled markup so inline demos need no CDN.
   const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:"
   return `<!doctype html><meta http-equiv="Content-Security-Policy" content="${policy}">${html}`
