@@ -78,6 +78,42 @@ describe('handleMessageStreamEvent session-control integration', () => {
   })
 })
 
+describe('message.complete budget-exceeded fallback', () => {
+  it('turns an older gateway 422 budget wall into the managed billing wall and opens the credits popup', async () => {
+    const { $billingBlock, clearBillingBlock } = await import('@/store/billing-block')
+    const { $creditsGate, closeCreditsGate } = await import('@/store/credits-gate')
+    clearBillingBlock()
+    closeCreditsGate()
+
+    const ctx = context('message.complete')
+    ctx.isActiveEvent = true
+    ctx.payload = {
+      error:
+        'HTTP 422: Budget has been exceeded! Team=org_3MhnmXd8yRfeFXoB91ZtP7Xzpxi Current cost: 1.8604183366651, Max budget: 1.85',
+      error_surface: { code: 'format_error', layer: 'provider', provider: 'unitalk', retryable: false },
+      status: 'error'
+    }
+
+    try {
+      expect(handleMessageStreamEvent(ctx)).toBe(true)
+      expect(vi.mocked(ctx.deps.completeAssistantMessage).mock.calls[0]?.[3]?.surface).toMatchObject({
+        code: 'billing',
+        layer: 'billing',
+        provider: 'unitalk',
+        providerLabel: 'Unitalk'
+      })
+      expect($billingBlock.get()).toMatchObject({
+        block: { is_nous: true, provider: 'unitalk', provider_label: 'Unitalk' },
+        sessionId: 's1'
+      })
+      expect($creditsGate.get()).toMatchObject({ kind: 'outOfCredits', remaining: 0 })
+    } finally {
+      clearBillingBlock()
+      closeCreditsGate()
+    }
+  })
+})
+
 describe('unread dot for a messaging turn Desktop sent', () => {
   beforeEach(() => {
     $sessionStates.set({})

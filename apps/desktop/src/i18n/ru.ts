@@ -442,6 +442,24 @@ export const ruOverrides = {
         approvedRetry: 'Удалённые траты одобрены, но изменение не сохранилось.',
         tryAgain: 'Повторить'
       },
+      buyCredits: {
+        customAmount: 'Произвольная сумма кредитов',
+        portalAction: 'Купить кредиты',
+        dialogTitle: 'Купить ИИ-кредиты',
+        dialogDescription:
+          'Кредиты — это валюта, которой вы оплачиваете чат, поиск в интернете, общение с приложениями и создание изображений и видео с любой моделью в Unitalk',
+        viewDetails: 'Подробнее',
+        creditsLabel: credits => `${credits} ИИ-кредитов`,
+        custom: 'Своя сумма',
+        customPlaceholder: (min, max) => `Введите сумму (${min} – ${max})`,
+        creditsGateOutTitle: 'Ой, у вас закончились ИИ-кредиты!',
+        creditsGateOutDescription: 'Не проблема! Чтобы продолжить, вы можете купить ещё кредиты от 10 €.',
+        creditsGateLowTitle: 'Для этого не хватает кредитов!',
+        creditsGateLowDescription: (required, remaining) =>
+          `Для этого действия нужно ${required} кредитов, а у вас осталось ${remaining}. Быстрое пополнение от 10 € вернёт вас в дело!`,
+        creditsGateBuyAction: 'Купить ИИ-кредиты',
+        creditsBannerMessage: 'У вас закончились ИИ-кредиты.'
+      },
       state: {
         usage: {
           window: {

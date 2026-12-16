@@ -2125,10 +2125,26 @@ export const frOverrides = {
         customAmount: 'Montant de crédits personnalisé',
         title: 'Acheter des crédits maintenant',
         buyButton: 'Acheter',
+        portalAction: 'Acheter des crédits',
         processing: 'Traitement… vérification du règlement',
         added: (amount: string) => `${amount} ajoutés. Actualisation du solde.`,
         retry: 'Réessayer',
-        openPortal: 'Ouvrir le portail'
+        openPortal: 'Ouvrir le portail',
+        dialogTitle: 'Acheter des crédits IA',
+        dialogDescription:
+          'Les crédits sont la monnaie que vous utilisez pour discuter, effectuer des recherches sur le web, parler avec vos applications ou générer des images et des vidéos avec n’importe quel modèle dans Unitalk',
+        viewDetails: 'Voir les détails',
+        creditsLabel: credits => `${credits} crédits IA`,
+        custom: 'Personnalisé',
+        customPlaceholder: (min, max) => `Saisissez un montant (${min} – ${max})`,
+        creditsGateOutTitle: 'Oups, vous n’avez plus de crédits IA !',
+        creditsGateOutDescription:
+          'Pas de souci ! Pour continuer, vous pouvez acheter plus de crédits à partir de 10 €.',
+        creditsGateLowTitle: 'Vous n’avez pas tout à fait assez de crédits pour cette action !',
+        creditsGateLowDescription: (required, remaining) =>
+          `Cette action nécessite ${required} crédits, mais il ne vous en reste que ${remaining}. Une recharge rapide à partir de 10 € vous remettra sur les rails !`,
+        creditsGateBuyAction: 'Acheter des crédits IA',
+        creditsBannerMessage: 'Vous n’avez plus de crédits IA.'
       },
       plan: {
         title: 'Forfaits',

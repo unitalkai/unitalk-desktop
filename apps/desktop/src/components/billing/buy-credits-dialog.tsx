@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -11,6 +11,7 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 // Unitalk Cloud owns the checkout flow, so the Desktop just builds the checkout
@@ -20,15 +21,10 @@ import { cn } from '@/lib/utils'
 const CHECKOUT_URL = 'https://unitalk.ai/api/checkout/credits'
 const CREDITS_DETAILS_URL = 'https://unitalk.ai/credits'
 const CREDITS_PER_EURO = 500
+const DEFAULT_AMOUNT = 10
 const MAX_CUSTOM_AMOUNT = 9000
 const MIN_CUSTOM_AMOUNT = 5
-const PRESET_AMOUNTS = [5, 10, 25, 50, 100, 250]
-
-const CREDITS_FORMAT = new Intl.NumberFormat('de-DE')
-const EURO_FORMAT = new Intl.NumberFormat('de-DE', { currency: 'EUR', style: 'currency' })
-
-const formatCredits = (amount: number) => CREDITS_FORMAT.format(amount * CREDITS_PER_EURO)
-const formatEuro = (amount: number) => EURO_FORMAT.format(amount)
+const PRESET_AMOUNTS = [10, 25, 50, 100, 250, 500]
 
 const clampAmount = (value: number | string) => {
   const parsed = Number(value)
@@ -47,18 +43,31 @@ interface BuyCreditsDialogProps {
 }
 
 export function BuyCreditsDialog({ onOpenChange, onOpenUrl, open }: BuyCreditsDialogProps) {
-  const [amount, setAmount] = useState(PRESET_AMOUNTS[0])
+  const { locale, t } = useI18n()
+  const copy = t.settings.billing.buyCredits
+  const [amount, setAmount] = useState(DEFAULT_AMOUNT)
   const [custom, setCustom] = useState(false)
-  const [draft, setDraft] = useState(String(PRESET_AMOUNTS[0]))
+  const [draft, setDraft] = useState(String(DEFAULT_AMOUNT))
+
+  const { formatCredits, formatEuro, formatNumber } = useMemo(() => {
+    const numberFormat = new Intl.NumberFormat(locale)
+    const euroFormat = new Intl.NumberFormat(locale, { currency: 'EUR', style: 'currency' })
+
+    return {
+      formatCredits: (value: number) => numberFormat.format(value * CREDITS_PER_EURO),
+      formatEuro: (value: number) => euroFormat.format(value),
+      formatNumber: (value: number) => numberFormat.format(value)
+    }
+  }, [locale])
 
   useEffect(() => {
     if (open) {
       return
     }
 
-    setAmount(PRESET_AMOUNTS[0])
+    setAmount(DEFAULT_AMOUNT)
     setCustom(false)
-    setDraft(String(PRESET_AMOUNTS[0]))
+    setDraft(String(DEFAULT_AMOUNT))
   }, [open])
 
   const effectiveAmount = custom ? clampAmount(draft) : amount
@@ -98,17 +107,16 @@ export function BuyCreditsDialog({ onOpenChange, onOpenUrl, open }: BuyCreditsDi
           >
             <Codicon name="zap" size="2rem" />
           </div>
-          <DialogTitle className="w-full text-center">Buy AI credits</DialogTitle>
+          <DialogTitle className="w-full text-center">{copy.dialogTitle}</DialogTitle>
           <DialogDescription className="text-center">
-            Credits are the currency you use to chat, search the web, talk with your apps or generate images and video
-            with any model in Unitalk{' '}
+            {copy.dialogDescription}{' '}
             <button
               className="cursor-pointer text-primary hover:underline"
               data-slot="buy-credits-details"
               onClick={() => onOpenUrl(CREDITS_DETAILS_URL)}
               type="button"
             >
-              View details
+              {copy.viewDetails}
             </button>
           </DialogDescription>
         </DialogHeader>
@@ -132,32 +140,32 @@ export function BuyCreditsDialog({ onOpenChange, onOpenUrl, open }: BuyCreditsDi
             >
               <span className="text-base font-semibold">{formatEuro(value)}</span>
               <span className="text-[0.6875rem] text-primary" data-slot="buy-credits-amount">
-                {formatCredits(value)} AI credits
+                {copy.creditsLabel(formatCredits(value))}
               </span>
             </button>
           ))}
         </div>
         {custom ? (
           <Input
-            aria-label="Custom credit amount"
+            aria-label={copy.customAmount}
             autoFocus
             className="w-full"
             max={MAX_CUSTOM_AMOUNT}
             min={MIN_CUSTOM_AMOUNT}
             onBlur={blurCustom}
             onChange={event => setDraft(event.target.value)}
-            placeholder="Enter an amount (5 – 9,000)"
+            placeholder={copy.customPlaceholder(formatNumber(MIN_CUSTOM_AMOUNT), formatNumber(MAX_CUSTOM_AMOUNT))}
             type="number"
             value={draft}
           />
         ) : (
           <Button className="w-full" onClick={startCustom} type="button" variant="outline">
-            Custom
+            {copy.custom}
           </Button>
         )}
         <DialogFooter>
           <Button className="w-full" onClick={buy} type="button">
-            Buy credits
+            {copy.portalAction}
           </Button>
         </DialogFooter>
       </DialogContent>

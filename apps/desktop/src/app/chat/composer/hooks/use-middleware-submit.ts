@@ -1,6 +1,9 @@
 import { useCallback, useRef } from 'react'
 
+import { isSlashCommandText } from '@/lib/chat-runtime'
 import { interceptsTypedVoiceStop } from '@/lib/voice-stop-word'
+import { openCreditsGate } from '@/store/credits-gate'
+import { ensureTeamCreditsForSubmit } from '@/store/team-credits'
 
 import { runComposerMiddleware } from '../contrib'
 import type { ChatBarProps } from '../types'
@@ -35,6 +38,16 @@ export function useMiddlewareSubmit(onSubmitProp: ChatBarProps['onSubmit']) {
         // Consumed (not rejected): report accepted so the submit engine
         // clears the draft instead of restoring "stop" into the composer.
         return true
+      }
+
+      if (!options?.displayKind && !isSlashCommandText(value)) {
+        const credits = await ensureTeamCreditsForSubmit()
+
+        if (credits.credits !== null && credits.credits <= 0) {
+          openCreditsGate({ kind: 'outOfCredits', remaining: credits.credits })
+
+          return false
+        }
       }
 
       const draft = await runComposerMiddleware({ text: value, attachments: options?.attachments })

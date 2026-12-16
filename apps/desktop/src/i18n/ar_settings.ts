@@ -61,6 +61,24 @@ export const arSettings = {
         approvedRetry: 'تمت الموافقة على الإنفاق عن بُعد، لكن لم يُحفظ التغيير.',
         tryAgain: 'إعادة المحاولة'
       },
+      buyCredits: {
+        customAmount: 'مبلغ الرصيد المخصص',
+        portalAction: 'شراء الأرصدة',
+        dialogTitle: 'شراء أرصدة الذكاء الاصطناعي',
+        dialogDescription:
+          'الأرصدة هي العملة التي تستخدمها للدردشة أو البحث على الويب أو التحدث مع تطبيقاتك أو إنشاء الصور والفيديو باستخدام أي نموذج في Unitalk',
+        viewDetails: 'عرض التفاصيل',
+        creditsLabel: credits => `${credits} رصيد ذكاء اصطناعي`,
+        custom: 'مخصص',
+        customPlaceholder: (min, max) => `أدخل مبلغًا (${min} – ${max})`,
+        creditsGateOutTitle: 'عذرًا، نفدت أرصدة الذكاء الاصطناعي لديك!',
+        creditsGateOutDescription: 'لا مشكلة! لمواصلة العمل، يمكنك شراء المزيد من الأرصدة بدءًا من 10 € فقط.',
+        creditsGateLowTitle: 'ليست لديك أرصدة كافية لهذا!',
+        creditsGateLowDescription: (required, remaining) =>
+          `يتطلب هذا الإجراء ${required} رصيدًا، لكن لم يتبقَّ لديك سوى ${remaining}. شحن سريع بدءًا من 10 € سيعيدك إلى المسار فورًا!`,
+        creditsGateBuyAction: 'شراء أرصدة الذكاء الاصطناعي',
+        creditsBannerMessage: 'نفدت أرصدة الذكاء الاصطناعي لديك.'
+      },
       state: {
         usage: {
           window: {

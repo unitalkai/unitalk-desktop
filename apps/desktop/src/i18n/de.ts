@@ -2121,10 +2121,25 @@ export const deOverrides = {
         customAmount: 'Eigener Credit-Betrag',
         title: 'Jetzt Credits kaufen',
         buyButton: 'Kaufen',
+        portalAction: 'Credits kaufen',
         processing: 'Wird verarbeitet… Abrechnung wird geprüft',
         added: (amount: string) => `${amount} hinzugefügt. Guthaben wird aktualisiert.`,
         retry: 'Erneut versuchen',
-        openPortal: 'Portal öffnen'
+        openPortal: 'Portal öffnen',
+        dialogTitle: 'KI-Credits kaufen',
+        dialogDescription:
+          'Credits sind die Währung, mit der Sie chatten, im Web suchen, mit Ihren Apps sprechen oder Bilder und Videos mit jedem Modell in Unitalk erstellen',
+        viewDetails: 'Details anzeigen',
+        creditsLabel: credits => `${credits} KI-Credits`,
+        custom: 'Benutzerdefiniert',
+        customPlaceholder: (min, max) => `Betrag eingeben (${min} – ${max})`,
+        creditsGateOutTitle: 'Hoppla, Sie haben keine KI-Credits mehr!',
+        creditsGateOutDescription: 'Kein Problem! Damit es weitergeht, können Sie ab 10 € weitere Credits kaufen.',
+        creditsGateLowTitle: 'Nicht ganz genug Credits dafür!',
+        creditsGateLowDescription: (required, remaining) =>
+          `Diese Aktion erfordert ${required} Credits, aber Sie haben nur noch ${remaining}. Mit einer schnellen Aufladung ab 10 € sind Sie sofort wieder dabei!`,
+        creditsGateBuyAction: 'KI-Credits kaufen',
+        creditsBannerMessage: 'Sie haben keine KI-Credits mehr.'
       },
       plan: {
         title: 'Tarife',

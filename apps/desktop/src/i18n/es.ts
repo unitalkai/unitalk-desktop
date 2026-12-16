@@ -2115,10 +2115,25 @@ export const esOverrides = {
         customAmount: 'Importe de créditos personalizado',
         title: 'Comprar créditos ahora',
         buyButton: 'Comprar',
+        portalAction: 'Comprar créditos',
         processing: 'Procesando… comprobando la liquidación',
         added: (amount: string) => `Se añadieron ${amount}. El saldo se está actualizando.`,
         retry: 'Reintentar',
-        openPortal: 'Abrir el portal'
+        openPortal: 'Abrir el portal',
+        dialogTitle: 'Comprar créditos de IA',
+        dialogDescription:
+          'Los créditos son la moneda que usas para chatear, buscar en la web, hablar con tus aplicaciones o generar imágenes y vídeos con cualquier modelo de Unitalk',
+        viewDetails: 'Ver detalles',
+        creditsLabel: credits => `${credits} créditos de IA`,
+        custom: 'Personalizado',
+        customPlaceholder: (min, max) => `Introduce un importe (${min} – ${max})`,
+        creditsGateOutTitle: '¡Vaya, te has quedado sin créditos de IA!',
+        creditsGateOutDescription: '¡Sin problema! Para seguir, puedes comprar más créditos desde solo 10 €.',
+        creditsGateLowTitle: '¡No tienes suficientes créditos para esto!',
+        creditsGateLowDescription: (required, remaining) =>
+          `Esta acción requiere ${required} créditos, pero solo te quedan ${remaining}. Recargar desde solo 10 € te pondrá de nuevo en marcha.`,
+        creditsGateBuyAction: 'Comprar créditos de IA',
+        creditsBannerMessage: 'Te has quedado sin créditos de IA.'
       },
       plan: {
         title: 'Planes',

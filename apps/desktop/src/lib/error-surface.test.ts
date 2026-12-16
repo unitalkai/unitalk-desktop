@@ -367,13 +367,31 @@ describe('limit reset (#98852)', () => {
 })
 
 describe('out of credits (not a window plan)', () => {
-  it('offers Billing, then another provider, for Nous and other providers alike', () => {
-    for (const provider of ['nous', 'example']) {
+  it('offers Billing for managed credits and Billing + provider switch for third parties', () => {
+    for (const provider of ['nous', 'unitalk']) {
       const surface = parseErrorSurface({ code: 'billing', layer: 'billing', provider, retryable: false })
 
-      expect(errorCardActions(surface)).toEqual({ primary: 'open_billing', secondary: 'switch_provider' })
+      expect(errorCardActions(surface)).toEqual({ primary: 'open_billing' })
       expect(errorCardShowsDiagnostics(surface)).toBe(true)
     }
+
+    const example = parseErrorSurface({ code: 'billing', layer: 'billing', provider: 'example', retryable: false })
+    expect(errorCardActions(example)).toEqual({ primary: 'open_billing', secondary: 'switch_provider' })
+  })
+
+  it('maps an older gateway 422 budget wall to billing instead of format_error', () => {
+    const text =
+      'HTTP 422: Budget has been exceeded! Team=org_3MhnmXd8yRfeFXoB91ZtP7Xzpxi Current cost: 1.8604183366651, Max budget: 1.85'
+
+    expect(parseErrorSurface(null, text)).toMatchObject({
+      code: 'billing',
+      layer: 'billing',
+      provider: 'unitalk',
+      providerLabel: 'Unitalk',
+      retryable: false
+    })
+    expect(parseErrorSurface({ code: 'format_error', layer: 'provider', provider: 'unitalk', retryable: false }, text))
+      .toMatchObject({ code: 'billing', layer: 'billing', provider: 'unitalk', providerLabel: 'Unitalk' })
   })
 })
 

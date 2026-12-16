@@ -1463,10 +1463,24 @@ export const zhHantSettings = {
         customAmount: '自訂儲值金額',
         title: '立即購買額度',
         buyButton: '購買',
+        portalAction: '購買額度',
         processing: '處理中…正在確認結算',
         added: amount => `已加入 ${amount}，正在重新整理餘額。`,
         retry: '重試',
-        openPortal: '開啟入口網站'
+        openPortal: '開啟入口網站',
+        dialogTitle: '購買 AI 額度',
+        dialogDescription: '額度是你在 Unitalk 中用於聊天、搜尋網頁、與你的應用程式對話，或使用任何模型產生影像和影片的貨幣',
+        viewDetails: '查看詳情',
+        creditsLabel: credits => `${credits} AI 額度`,
+        custom: '自訂',
+        customPlaceholder: (min, max) => `輸入金額（${min} – ${max}）`,
+        creditsGateOutTitle: '哎呀，你的 AI 額度用完了！',
+        creditsGateOutDescription: '沒關係！想繼續使用，只需 10 € 起即可購買更多額度。',
+        creditsGateLowTitle: '額度不太夠完成此操作！',
+        creditsGateLowDescription: (required, remaining) =>
+          `此操作需要 ${required} 額度，但你只剩 ${remaining}。只需 10 € 起快速儲值，即可繼續使用！`,
+        creditsGateBuyAction: '購買 AI 額度',
+        creditsBannerMessage: '你的 AI 額度已用完。'
       },
       plan: {
         title: '方案',

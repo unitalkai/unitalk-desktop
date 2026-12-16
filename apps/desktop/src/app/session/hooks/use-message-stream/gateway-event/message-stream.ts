@@ -6,12 +6,19 @@ import { translateNow } from '@/i18n'
 import { type GatewayEventPayload, markQueuedPromptStarted } from '@/lib/chat-messages'
 import { coerceGatewayText, coerceThinkingText } from '@/lib/chat-runtime'
 import { playCompletionSound } from '@/lib/completion-sound'
-import { parseErrorSurface } from '@/lib/error-surface'
+import { isBudgetExceededErrorText, parseErrorSurface } from '@/lib/error-surface'
 import { triggerHaptic } from '@/lib/haptics'
-import { billingCtaLabel, clearBillingBlock, runBillingRecovery, setBillingBlock } from '@/store/billing-block'
+import {
+  billingCtaLabel,
+  clearBillingBlock,
+  isManagedCreditsBlock,
+  runBillingRecovery,
+  setBillingBlock
+} from '@/store/billing-block'
 import { clearSettledClarifyRequest } from '@/store/clarify'
 import { setSessionCompacting } from '@/store/compaction'
 import { refreshBackgroundProcesses } from '@/store/composer-status'
+import { openCreditsGate } from '@/store/credits-gate'
 import { noteFreeTierTurnComplete } from '@/store/free-tier-sign-in'
 import { notify } from '@/store/notifications'
 import { continueReplyPause, endContinuedReplyPause, markReplyPaused } from '@/store/paused-replies'
@@ -25,6 +32,7 @@ import { $sessionStates } from '@/store/session-states'
 import { lightDesktopMessagingCompletion } from '@/store/session-unread'
 import { noteTaskFinished } from '@/store/starter-ideas'
 import { pruneFinishedSessionSubagents } from '@/store/subagents'
+import { refreshTeamCredits } from '@/store/team-credits'
 import { clearActiveSessionTodos } from '@/store/todos'
 
 import { continueStoppedReply } from '../interrupted-reply'
@@ -60,6 +68,11 @@ function surfaceBillingBlock(sessionId: string, raw: unknown, toast: boolean): v
   setBillingBlock(sessionId, block)
 
   if (!toast) {
+    if (isManagedCreditsBlock(block)) {
+      void refreshTeamCredits({ force: true })
+      openCreditsGate({ kind: 'outOfCredits', remaining: 0 })
+    }
+
     return
   }
 
@@ -447,11 +460,12 @@ export function handleMessageStreamEvent(ctx: GatewayEventContext): boolean {
 
     // The view mirrors this runtime only while bound to it (settled-turns.ts).
     noteTurnSettled(sessionId, deps.activeSessionIdRef.current === sessionId)
+    const failure = turnFailure(payload, finalText)
     completeAssistantMessage(
       sessionId,
       finalText,
       payload?.response_previewed,
-      turnFailure(payload, finalText),
+      failure,
       occurredAt,
       payload?.persisted_turn,
       Boolean(payload?.response_transformed),
@@ -482,10 +496,24 @@ export function handleMessageStreamEvent(ctx: GatewayEventContext): boolean {
     // plan's limit is said once, by the turn's error card (its buttons are the
     // ways on); a toast and banner would only repeat it.
     const usageWindowWall = parseErrorSurface(payload?.error_surface)?.code === 'usage_window'
+    const budgetFallbackBlock: BillingBlock | null =
+      failure?.surface?.layer === 'billing' && isBudgetExceededErrorText(failure.error)
+        ? {
+            provider: failure.surface.provider || 'unitalk',
+            provider_label: failure.surface.providerLabel || 'Unitalk',
+            model: failure.surface.model || '',
+            billing_url: null,
+            is_nous: true,
+            message: ''
+          }
+        : null
+    const billingBlock = payload?.billing ?? budgetFallbackBlock
 
-    if (payload?.billing && !usageWindowWall) {
-      surfaceBillingBlock(sessionId, payload.billing, !isActiveEvent)
+    if (billingBlock && !usageWindowWall) {
+      surfaceBillingBlock(sessionId, billingBlock, !isActiveEvent)
     }
+
+    void refreshTeamCredits()
 
     // History-commit note (e.g. a mid-turn desync) the gateway chose to surface.
     if (typeof payload?.warning === 'string' && payload.warning.trim()) {

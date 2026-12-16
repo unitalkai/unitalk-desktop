@@ -255,11 +255,36 @@ export function resolveAuthErrorSurface(
   return surface
 }
 
+const BUDGET_EXCEEDED_RE = /\bbudget has been exceeded\b/i
+
+/** LiteLLM's team budget cap arrives as HTTP 422 "Budget has been exceeded! …".
+ *  Older gateways classify it as format_error (or send no surface); this narrow
+ *  matcher lets the desktop show the credits wall instead of a rejected-request card. */
+export function isBudgetExceededErrorText(text?: string | null): boolean {
+  return typeof text === 'string' && BUDGET_EXCEEDED_RE.test(text)
+}
+
+function budgetExceededSurface(input?: Partial<ErrorSurface>): ErrorSurface {
+  const provider = input?.provider?.trim() || 'unitalk'
+  const providerLabel = input?.providerLabel?.trim() || (provider.toLowerCase() === 'unitalk' ? 'Unitalk' : undefined)
+
+  return {
+    layer: 'billing',
+    code: 'billing',
+    retryable: false,
+    provider,
+    ...(providerLabel ? { providerLabel } : {}),
+    ...(input?.model ? { model: input.model } : {})
+  }
+}
+
 /** Validate a wire payload into an ErrorSurface, or null when absent/garbled. */
 // health: allow CC -- usage-window: one branch for the optional usageLimit payload (parsed in parseUsageLimit); over target on main
 export function parseErrorSurface(value: unknown, errorText?: string): ErrorSurface | null {
+  const budgetFallback = isBudgetExceededErrorText(errorText)
+
   if (!value || typeof value !== 'object') {
-    return null
+    return budgetFallback ? budgetExceededSurface() : null
   }
 
   const raw = value as {
@@ -305,7 +330,13 @@ export function parseErrorSurface(value: unknown, errorText?: string): ErrorSurf
     ...freeModelField(raw)
   }
 
-  return resolveAuthErrorSurface(parsed, errorText) ?? parsed
+  const resolved = resolveAuthErrorSurface(parsed, errorText) ?? parsed
+
+  if (budgetFallback && resolved.layer !== 'billing') {
+    return budgetExceededSurface(resolved)
+  }
+
+  return resolved
 }
 
 /** "HH:mm" for a provider reset moment, in the user's local clock. */
@@ -549,6 +580,14 @@ const CODE_ACTIONS: Partial<Record<ErrorCodeKey, ErrorCardActions>> = {
   loop_error: { primary: 'retry', secondary: 'start_new_session' }
 }
 
+function codeActionsFor(surface: ErrorSurface, key: ErrorCardKey): ErrorCardActions | undefined {
+  if (surface.code === 'billing' && ['nous', 'unitalk'].includes((surface.provider || '').toLowerCase())) {
+    return { primary: 'open_billing' }
+  }
+
+  return 'code' in key ? CODE_ACTIONS[key.code] : undefined
+}
+
 // A window plan's limit: switch to the plan's recommended model, else spend credits
 // (Use credits when Keep going is off with a balance, else Add credits via Billing).
 // An older backend sends no structured limit: Billing, or another model.
@@ -621,7 +660,7 @@ export function errorCardActions(surface: ErrorSurface | null | undefined): Erro
     return usageWindowActions(surface)
   }
 
-  const byCode = 'code' in key ? CODE_ACTIONS[key.code] : undefined
+  const byCode = codeActionsFor(surface, key)
 
   // A provider without a known settings page: choosing another model is the fix left.
   if (surface.code === 'provider_policy_blocked' && !providerSettingsUrl(surface)) {

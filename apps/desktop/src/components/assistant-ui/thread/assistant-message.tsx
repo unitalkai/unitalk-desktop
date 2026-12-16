@@ -90,6 +90,7 @@ import { useEnterAnimation } from '@/lib/use-enter-animation'
 import { cn } from '@/lib/utils'
 import { playSpeechText, stopVoicePlayback } from '@/lib/voice-playback'
 import { $billingBlock, requestBillingSettings, runBillingRecovery } from '@/store/billing-block'
+import { openBuyCreditsDialog } from '@/store/credits-gate'
 import { DESKTOP_BUTTON_ACTIONS, recordAction } from '@/store/desktop-metrics'
 import { openFreeTierSignIn } from '@/store/free-tier-sign-in'
 import { notifyError } from '@/store/notifications'
@@ -1155,13 +1156,27 @@ const OpenBillingAction: FC<{ className: string; label: string; surface?: ErrorS
       ? wall.block
       : null
 
-  const nousBilling = surface?.code === 'usage_window' || (surface?.provider || 'nous').toLowerCase() === 'nous'
+  const provider = (surface?.provider || 'nous').toLowerCase()
+  const managedBilling = provider === 'nous' || provider === 'unitalk'
+  const nousBilling = surface?.code === 'usage_window' || managedBilling
 
   if (!block && !nousBilling) {
     return null
   }
 
-  return textButton(className, () => (block ? runBillingRecovery(block) : requestBillingSettings()), label)
+  return textButton(
+    className,
+    () => {
+      if (block) {
+        runBillingRecovery(block)
+      } else if (surface?.code !== 'usage_window' && managedBilling) {
+        openBuyCreditsDialog()
+      } else {
+        requestBillingSettings()
+      }
+    },
+    label
+  )
 }
 
 // One renderer per action (Error System Overhaul action table → the app's existing handlers).

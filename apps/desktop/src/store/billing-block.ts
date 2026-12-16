@@ -2,6 +2,8 @@ import type { BillingBlock } from '@hermes/shared'
 import { atom } from 'nanostores'
 
 import { openExternalLink } from '@/lib/external-link'
+import { openBuyCreditsDialog } from '@/store/credits-gate'
+import { refreshTeamCredits } from '@/store/team-credits'
 
 /**
  * The active inference billing wall, if any. Set from the gateway
@@ -49,15 +51,20 @@ export function requestBillingSettings(): void {
   $billingSettingsRequest.set($billingSettingsRequest.get() + 1)
 }
 
+export function isManagedCreditsBlock(block: BillingBlock): boolean {
+  return block.is_nous || block.provider.trim().toLowerCase() === 'unitalk'
+}
+
 /**
  * The single recovery action for a billing wall, shared by the toast and the
- * in-chat banner so both behave identically: Nous routes to the in-app
- * Settings → Billing surface; a third-party provider deep-links to its own
- * billing page (falling back to the in-app surface only if we have no URL).
+ * in-chat banner so both behave identically: managed credits open the in-app
+ * Buy credits dialog; a third-party provider deep-links to its own billing page
+ * (falling back to the in-app surface only if we have no URL).
  */
 export function runBillingRecovery(block: BillingBlock): void {
-  if (block.is_nous) {
-    requestBillingSettings()
+  if (isManagedCreditsBlock(block)) {
+    void refreshTeamCredits({ force: true })
+    openBuyCreditsDialog()
 
     return
   }
@@ -72,5 +79,5 @@ export function runBillingRecovery(block: BillingBlock): void {
 }
 
 export function billingCtaLabel(block: BillingBlock, copy: { addCredits: string; openBilling: string }): string {
-  return block.is_nous ? copy.openBilling : copy.addCredits
+  return isManagedCreditsBlock(block) || block.billing_url ? copy.addCredits : copy.openBilling
 }
