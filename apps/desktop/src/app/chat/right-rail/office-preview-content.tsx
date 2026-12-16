@@ -10,15 +10,16 @@ import type { PreviewWorksheet } from '@/lib/xlsx-convert'
 function SlidePreview({ slide }: { slide: PreviewSlide }) {
   return (
     <div
-      className="relative mx-auto w-full max-w-5xl overflow-hidden bg-white text-black shadow-sm [container-type:inline-size]"
+      className="relative mx-auto w-full max-w-5xl overflow-hidden bg-white shadow-sm [container-type:inline-size]"
       style={{ aspectRatio: `${slide.width} / ${slide.height}`, backgroundColor: slide.background }}
     >
-      {slide.shapes.map(({ box, fill, image, imageAlt, paragraphs }, index) => (
+      {slide.shapes.map(({ box, fill, image, imageAlt, paragraphs, textColor }, index) => (
         <div
           className="absolute overflow-hidden"
           key={index}
           style={{
             backgroundColor: fill,
+            color: textColor,
             height: `${(box.height / slide.height) * 100}%`,
             left: `${(box.x / slide.width) * 100}%`,
             top: `${(box.y / slide.height) * 100}%`,
@@ -28,15 +29,23 @@ function SlidePreview({ slide }: { slide: PreviewSlide }) {
           {image && <img alt={imageAlt ?? ''} className="size-full object-fill" draggable={false} src={image} />}
           {paragraphs?.map((paragraph, paragraphIndex) => (
             <p
-              className="leading-tight wrap-break-word whitespace-pre-wrap"
+              className="text-[3cqw] leading-tight wrap-break-word whitespace-pre-wrap"
               dir="auto"
               key={paragraphIndex}
-              style={{
-                fontSize: `${paragraph.fontSize ? (paragraph.fontSize / slide.width) * 100 : 3}cqw`,
-                fontWeight: paragraph.bold ? 'bold' : undefined
-              }}
             >
-              {paragraph.text || '\u00a0'}
+              {paragraph.runs.length === 0 && '\u00a0'}
+              {paragraph.runs.map((run, runIndex) => (
+                <span
+                  key={runIndex}
+                  style={{
+                    color: run.color,
+                    fontSize: run.fontSize ? `${(run.fontSize / slide.width) * 100}cqw` : undefined,
+                    fontWeight: run.bold ? 'bold' : undefined
+                  }}
+                >
+                  {run.text}
+                </span>
+              ))}
             </p>
           ))}
         </div>
