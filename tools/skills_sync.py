@@ -27,6 +27,7 @@ for _stream in (sys.stdout, sys.stderr):
 from hermes_constants import get_bundled_skills_dir, get_hermes_home, get_optional_skills_dir
 from agent.skill_utils import ESSENTIAL_SKILLS, is_excluded_skill_path
 from tools.skill_usage import read_skill_name
+from tools.skills_sync_manual import migrate_extended_manual
 from tools.skills_sync_optional import (
     _backfill_optional_provenance, _ignore_runtime_cache, _is_runtime_cache, _read_hub_install_paths,
 )
@@ -341,12 +342,29 @@ def _install_new_skill(st: _SyncState, skill_name: str, skill_src: Path, dest: P
 def _recover_manual_origin(st: _SyncState, dest: Path, bundled_hash: str) -> None:
     """Recover provenance only for an exact released manual, references and templates included."""
     installed = dir_hash(dest)
-    if installed in _LEGACY_HERMES_MANUAL_HASHES and _rel_skills_posix(dest) not in _read_hub_install_paths():
+    if installed in _LEGACY_HERMES_MANUAL_HASHES:
         st.manifest["hermes-agent"] = installed
     elif st.manifest.get("hermes-agent") == "":
         # A names-only entry proves no local bytes. Baselining an edited copy
         # as pristine here would allow the next sync to overwrite those edits.
         st.manifest["hermes-agent"] = bundled_hash
+
+
+def _sync_legacy_manual(st: _SyncState, source: Path, dest: Path, bundled_hash: str) -> bool:
+    if (dest.resolve() != _skills_dir().resolve() / dest.relative_to(_skills_dir())
+            or _rel_skills_posix(dest) in _read_hub_install_paths()):
+        st.skipped += 1
+        return True
+    try:
+        if migrate_extended_manual(source, dest):
+            st.manifest["hermes-agent"] = bundled_hash
+            st.updated.append("hermes-agent")
+            return True
+    except OSError as e:
+        logger.warning("Could not refresh Hermes manual at %s: %s", dest, e)
+        return True  # retry next sync; don't baseline a partial update
+    _recover_manual_origin(st, dest, bundled_hash)
+    return False
 
 
 def _replace_skill_dir(skill_src: Path, dest: Path) -> None:
@@ -446,8 +464,8 @@ def sync_skills(quiet: bool = False, *, essential_only: bool = False) -> dict:
         if skill_name in external_index:
             _defer_to_external(st, skill_name, dest, bundled_hash)
             continue
-        if skill_name == "hermes-agent" and dest.is_dir() and not dest.is_symlink():
-            _recover_manual_origin(st, dest, bundled_hash)
+        if skill_name == "hermes-agent" and dest.is_dir() and _sync_legacy_manual(st, skill_src, dest, bundled_hash):
+            continue
         if skill_name not in st.manifest or (skill_name in ESSENTIAL_SKILLS and not dest.exists()):
             _install_new_skill(st, skill_name, skill_src, dest, bundled_hash)
         elif dest.exists():
