@@ -11,7 +11,7 @@ import {
   relationshipId
 } from './office-archive'
 import { readableSlideText, readSlideTheme, solidSlideColor } from './pptx-colors'
-import { masterTextStyle, matchingPlaceholder, type SlideParagraph, slideParagraphs } from './pptx-text'
+import { masterTextStyle, matchingPlaceholder, type SlideParagraph, slideParagraphs, slideTextClips } from './pptx-text'
 
 interface SlideBox {
   x: number
@@ -22,6 +22,7 @@ interface SlideBox {
 
 export interface SlideShape {
   box: SlideBox
+  clipText: boolean
   image?: string
   imageAlt?: string
   paragraphs?: SlideParagraph[]
@@ -158,6 +159,7 @@ export function convertPptx(parts: OfficeParts): PreviewSlide[] {
             width: width * 0.84,
             height: height * 0.17
           },
+          clipText: slideTextClips(shape, layout, master),
           fill,
           image,
           imageAlt,

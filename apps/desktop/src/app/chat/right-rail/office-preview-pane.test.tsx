@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { strToU8, zipSync } from 'fflate'
 import { afterEach, expect, it, vi } from 'vitest'
 
@@ -128,6 +128,39 @@ it('preserves yellow Word highlights through the preview without marking adjacen
   expect(article.textContent).toBe('Before [À vérifier] after')
 })
 
+it('preserves styled Word title, subtitle and heading colors in the preview', async () => {
+  const word = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+  const dataUrl = packageDataUrl('word/document.xml', {
+    '[Content_Types].xml': `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+      <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+    </Types>`,
+    'word/_rels/document.xml.rels': `<Relationships>
+      <Relationship Id="styles" Type="${officeRel}/styles" Target="styles.xml"/>
+      <Relationship Id="theme" Type="${officeRel}/theme" Target="theme.xml"/>
+    </Relationships>`,
+    'word/document.xml': `<w:document xmlns:w="${word}"><w:body>
+      <w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>Word title</w:t></w:r></w:p>
+      <w:p><w:pPr><w:pStyle w:val="Subtitle"/></w:pPr><w:r><w:t>Word subtitle</w:t></w:r></w:p>
+      <w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Section heading</w:t></w:r></w:p>
+      <w:p><w:r><w:t>Body text</w:t></w:r></w:p>
+    </w:body></w:document>`,
+    'word/styles.xml': `<w:styles xmlns:w="${word}">
+      <w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:rPr><w:color w:val="17324D"/></w:rPr></w:style>
+      <w:style w:type="paragraph" w:styleId="Subtitle"><w:name w:val="Subtitle"/><w:rPr><w:color w:val="000000" w:themeColor="accent1"/></w:rPr></w:style>
+      <w:style w:type="paragraph" w:styleId="SectionBase"><w:name w:val="Section base"/><w:rPr><w:color w:val="205375"/></w:rPr></w:style>
+      <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="SectionBase"/></w:style>
+    </w:styles>`,
+    'word/theme.xml': `<theme><themeElements><clrScheme><accent1><srgbClr val="4F81BD"/></accent1></clrScheme></themeElements></theme>`
+  })
+
+  await openFile('/tmp/headings.docx', dataUrl)
+
+  expect((await screen.findByText('Word title')).style.color).toBe('rgb(23, 50, 77)')
+  expect(screen.getByText('Word subtitle').style.color).toBe('rgb(79, 129, 189)')
+  expect(screen.getByRole('heading', { name: 'Section heading' }).style.color).toBe('rgb(32, 83, 117)')
+  expect(screen.getByText('Body text').style.color).toBe('')
+})
+
 it('keeps explicit, theme, and inherited text colors visible on a dark PowerPoint slide', async () => {
   const dataUrl = packageDataUrl('ppt/presentation.xml', {
     'ppt/presentation.xml': `<presentation xmlns:r="${officeRel}"><sldIdLst><sldId r:id="slide"/></sldIdLst></presentation>`,
@@ -136,15 +169,15 @@ it('keeps explicit, theme, and inherited text colors visible on a dark PowerPoin
     </Relationships>`,
     'ppt/slides/slide.xml': `<sld><cSld>
       <bg><bgPr><solidFill><srgbClr val="101922"/></solidFill></bgPr></bg>
-      <spTree><sp><txBody><p>
-        <pPr><defRPr><solidFill><srgbClr val="B5C4D0"/></solidFill></defRPr></pPr>
+      <spTree><sp><txBody><bodyPr><spAutoFit/></bodyPr><p>
+        <pPr><defRPr sz="1000"><solidFill><srgbClr val="B5C4D0"/></solidFill></defRPr></pPr>
         <r><rPr><solidFill><srgbClr val="FFFFFF"/></solidFill></rPr><t>White title</t></r>
         <r><rPr><solidFill><schemeClr val="accent1"/></solidFill></rPr><t>Teal accent</t></r>
         <r><rPr b="1"/><t>Inherited gray</t></r>
         <r><rPr><solidFill><srgbClr val="808080"><lumOff val="20%"/></srgbClr></solidFill></rPr><t>Lighter gray</t></r>
       </p><p><r><t>Readable fallback</t></r></p></txBody></sp>
       <sp><spPr><solidFill><srgbClr val="FFFFFF"/></solidFill></spPr>
-        <txBody><p><r><t>Dark text on white shape</t></r></p></txBody>
+        <txBody><bodyPr vertOverflow="clip"/><p><r><t>Dark text on white shape</t></r></p></txBody>
       </sp></spTree>
     </cSld></sld>`,
     'ppt/slides/_rels/slide.xml.rels': `<Relationships>
@@ -166,12 +199,18 @@ it('keeps explicit, theme, and inherited text colors visible on a dark PowerPoin
 
   await openFile('/tmp/colors.pptx', dataUrl)
 
-  expect((await screen.findByText('White title')).style.color).toBe('rgb(255, 255, 255)')
+  const title = await screen.findByText('White title')
+  expect(title.style.color).toBe('rgb(255, 255, 255)')
+  expect(title.parentElement?.style.fontSize).toBe(title.style.fontSize)
+  expect(title.parentElement?.style.fontSize).not.toBe('3cqw')
+  expect(title.parentElement?.parentElement?.style.overflowY).toBe('visible')
   expect(screen.getByText('Teal accent').style.color).toBe('rgb(71, 232, 216)')
   expect(screen.getByText('Inherited gray').style.color).toBe('rgb(181, 196, 208)')
   expect(screen.getByText('Lighter gray').style.color).toBe('rgb(179, 179, 179)')
   expect(getComputedStyle(screen.getByText('Readable fallback')).color).toBe('rgb(255, 255, 255)')
-  expect(getComputedStyle(screen.getByText('Dark text on white shape')).color).toBe('rgb(0, 0, 0)')
+  const clipped = screen.getByText('Dark text on white shape')
+  expect(getComputedStyle(clipped).color).toBe('rgb(0, 0, 0)')
+  expect(clipped.parentElement?.parentElement?.style.overflowY).toBe('clip')
 })
 
 it.each([
@@ -205,10 +244,27 @@ it.each([
     'office/second.xml': part('Second section')
   })
   const { readFileDataUrl, readFileText } = await openFile(path, dataUrl)
+  const preview = async (number: number) =>
+    ext === 'pptx' ? within(await screen.findByRole('region', { name: `Slide ${number}` })) : screen
 
-  expect(await screen.findByText('First section')).toBeTruthy()
-  fireEvent.change(screen.getByRole('combobox', { name: label }), { target: { value: '1' } })
-  expect(screen.getByText('Second section')).toBeTruthy()
+  expect(await (await preview(1)).findByText('First section')).toBeTruthy()
+  const picker = screen.getByRole('combobox', { name: label })
+  fireEvent.change(picker, { target: { value: '1' } })
+  expect((await preview(2)).getByText('Second section')).toBeTruthy()
+
+  if (ext === 'pptx') {
+    const first = screen.getByRole('button', { name: 'Slide 1' })
+    const second = screen.getByRole('button', { name: 'Slide 2' })
+    expect(second.getAttribute('aria-current')).toBe('true')
+    expect(second.parentElement?.textContent).toContain('Second section')
+
+    fireEvent.click(first)
+    expect(first.getAttribute('aria-current')).toBe('true')
+    expect(second.getAttribute('aria-current')).toBeNull()
+    expect(picker).toHaveProperty('value', '0')
+    expect((await preview(1)).getByText('First section')).toBeTruthy()
+  }
+
   expect(readFileDataUrl).toHaveBeenCalledWith(path)
   expect(readFileText).not.toHaveBeenCalled()
 })

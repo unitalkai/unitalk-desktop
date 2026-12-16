@@ -1,11 +1,37 @@
 import './preview-docx.css'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
+import { useSeenOnce } from '@/hooks/use-seen-once'
 import { useI18n } from '@/i18n'
 import type { OfficePreviewContent } from '@/lib/office-convert'
 import type { PreviewSlide } from '@/lib/pptx-convert'
+import type { SlideParagraph } from '@/lib/pptx-text'
 import type { PreviewWorksheet } from '@/lib/xlsx-convert'
+
+function SlideTextParagraph({ paragraph, slideWidth }: { paragraph: SlideParagraph; slideWidth: number }) {
+  const sizes = paragraph.runs.map(run => (run.fontSize ? (run.fontSize / slideWidth) * 100 : 3))
+  // Match the line box to the runs so the fallback font doesn't push smaller text below the box.
+  const lineSize = sizes.reduce((largest, size) => Math.max(largest, size), 0) || 3
+
+  return (
+    <p className="leading-tight wrap-break-word whitespace-pre-wrap" dir="auto" style={{ fontSize: `${lineSize}cqw` }}>
+      {paragraph.runs.length === 0 && '\u00a0'}
+      {paragraph.runs.map((run, index) => (
+        <span
+          key={index}
+          style={{
+            color: run.color,
+            fontSize: `${sizes[index]}cqw`,
+            fontWeight: run.bold ? 'bold' : undefined
+          }}
+        >
+          {run.text}
+        </span>
+      ))}
+    </p>
+  )
+}
 
 function SlidePreview({ slide }: { slide: PreviewSlide }) {
   return (
@@ -13,43 +39,68 @@ function SlidePreview({ slide }: { slide: PreviewSlide }) {
       className="relative mx-auto w-full max-w-5xl overflow-hidden bg-white shadow-sm [container-type:inline-size]"
       style={{ aspectRatio: `${slide.width} / ${slide.height}`, backgroundColor: slide.background }}
     >
-      {slide.shapes.map(({ box, fill, image, imageAlt, paragraphs, textColor }, index) => (
+      {slide.shapes.map(({ box, clipText, fill, image, imageAlt, paragraphs, textColor }, index) => (
         <div
-          className="absolute overflow-hidden"
+          className="absolute overflow-x-clip"
           key={index}
           style={{
             backgroundColor: fill,
             color: textColor,
             height: `${(box.height / slide.height) * 100}%`,
             left: `${(box.x / slide.width) * 100}%`,
+            overflowY: clipText ? 'clip' : 'visible',
             top: `${(box.y / slide.height) * 100}%`,
             width: `${(box.width / slide.width) * 100}%`
           }}
         >
           {image && <img alt={imageAlt ?? ''} className="size-full object-fill" draggable={false} src={image} />}
           {paragraphs?.map((paragraph, paragraphIndex) => (
-            <p
-              className="text-[3cqw] leading-tight wrap-break-word whitespace-pre-wrap"
-              dir="auto"
-              key={paragraphIndex}
-            >
-              {paragraph.runs.length === 0 && '\u00a0'}
-              {paragraph.runs.map((run, runIndex) => (
-                <span
-                  key={runIndex}
-                  style={{
-                    color: run.color,
-                    fontSize: run.fontSize ? `${(run.fontSize / slide.width) * 100}cqw` : undefined,
-                    fontWeight: run.bold ? 'bold' : undefined
-                  }}
-                >
-                  {run.text}
-                </span>
-              ))}
-            </p>
+            <SlideTextParagraph key={paragraphIndex} paragraph={paragraph} slideWidth={slide.width} />
           ))}
         </div>
       ))}
+    </div>
+  )
+}
+
+interface SlideThumbnailProps {
+  active: boolean
+  label: string
+  number: number
+  onSelect: () => void
+  slide: PreviewSlide
+}
+
+function SlideThumbnail({ active, label, number, onSelect, slide }: SlideThumbnailProps) {
+  const button = useRef<HTMLButtonElement>(null)
+  const seen = useSeenOnce(button, !active, { rootSelector: '[data-slide-thumbnails]' })
+
+  useEffect(() => {
+    if (active) {
+      button.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+    }
+  }, [active])
+
+  return (
+    <div className="relative w-24 shrink-0 rounded-md">
+      <div aria-hidden="true" className="pointer-events-none select-none">
+        <div className="grid aspect-video place-items-center overflow-hidden rounded-t-md bg-muted">
+          {(seen || active) && (
+            <div style={{ width: `${Math.min(1, (slide.width / slide.height) * (9 / 16)) * 100}%` }}>
+              <SlidePreview slide={slide} />
+            </div>
+          )}
+        </div>
+        <div className="px-1 py-0.5 text-center text-xs text-muted-foreground">{number}</div>
+      </div>
+      <button
+        aria-current={active || undefined}
+        aria-label={label}
+        className="absolute inset-0 cursor-pointer rounded-md border border-border hover:border-primary/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary aria-[current=true]:border-primary"
+        onClick={onSelect}
+        ref={button}
+        type="button"
+      />
     </div>
   )
 }
@@ -137,9 +188,35 @@ export function OfficePreviewBody({ content, label }: { content: OfficePreviewCo
         {content.kind === 'xlsx' && content.sheets[current].truncated && <span>{t.preview.officePartialSheet}</span>}
       </div>
       {content.kind === 'pptx' ? (
-        <div className="min-h-0 flex-1 overflow-auto bg-muted/35 p-3 sm:p-5" key={current}>
-          <SlidePreview slide={content.slides[current]} />
-        </div>
+        <>
+          <div
+            aria-label={`${sectionLabel} ${current + 1}`}
+            className="min-h-0 flex-1 overflow-auto bg-muted/35 p-3 sm:p-5"
+            key={current}
+            role="region"
+          >
+            <SlidePreview slide={content.slides[current]} />
+          </div>
+          {content.slides.length > 1 && (
+            <div
+              aria-label={sectionLabel}
+              className="flex shrink-0 gap-2 overflow-x-auto border-t border-border p-2"
+              data-slide-thumbnails=""
+              role="group"
+            >
+              {content.slides.map((slide, index) => (
+                <SlideThumbnail
+                  active={index === current}
+                  key={index}
+                  label={`${sectionLabel} ${index + 1}`}
+                  number={index + 1}
+                  onSelect={() => setSelected(index)}
+                  slide={slide}
+                />
+              ))}
+            </div>
+          )}
+        </>
       ) : (
         <div className="min-h-0 flex-1 overflow-auto" key={current}>
           <WorksheetPreview sheet={content.sheets[current]} />

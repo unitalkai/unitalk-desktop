@@ -14,33 +14,33 @@ interface RemoteHtmlFilePreviewProps {
 
 export function RemoteHtmlFilePreview({ dataUrl, staticDocument, title }: RemoteHtmlFilePreviewProps) {
   const { t } = useI18n()
-  const [approvedDataUrl, setApprovedDataUrl] = useState<string>()
+  const [showStatic, setShowStatic] = useState(false)
   const hosted = isBrowserHostedDesktop()
   const interactiveDocument = useMemo(
     () => (hosted && dataUrl ? interactiveRemoteHtmlDocument(dataUrl) : null),
     [dataUrl, hosted]
   )
-  const active = Boolean(interactiveDocument && approvedDataUrl === dataUrl)
+  const activeDocument = showStatic ? null : interactiveDocument
 
   return (
     <div className="absolute inset-0 flex flex-col">
       {interactiveDocument && (
         <div className="flex shrink-0 justify-end border-b border-border bg-background px-2 py-1">
           <Button
-            onClick={() => setApprovedDataUrl(active ? undefined : dataUrl)}
+            onClick={() => setShowStatic(current => !current)}
             size="sm"
             type="button"
             variant="outline"
           >
-            {active ? t.preview.showStaticHtml : t.preview.runInteractiveHtml}
+            {activeDocument ? t.preview.showStaticHtml : t.preview.runInteractiveHtml}
           </Button>
         </div>
       )}
       <PreviewDocumentFrame
         className="min-h-0 w-full flex-1 border-0 bg-white"
         referrerPolicy="no-referrer"
-        sandbox={active ? 'allow-scripts' : ''}
-        srcDoc={active ? (interactiveDocument ?? '') : staticDocument}
+        sandbox={activeDocument ? 'allow-scripts' : ''}
+        srcDoc={activeDocument ?? staticDocument}
         title={title}
       />
     </div>
