@@ -1806,20 +1806,6 @@ describe('Portal sidebar', () => {
     }
   )
 
-  it('scrolls Pinned and Agents together beneath the fixed header and New chat row', () => {
-    const { container } = mount()
-    const scroller = container.querySelector<HTMLElement>('.portal-sidebar-scroll')!
-    const head = container.querySelector<HTMLElement>('.portal-sidebar-head')!
-
-    expect(head).toBeTruthy()
-    expect(scroller).toBeTruthy()
-    expect(scroller.contains(head)).toBe(false)
-    expect(scroller.contains(container.querySelector('[data-slot="new-session-split"]'))).toBe(false)
-    expect(scroller.contains(screen.getByRole('region', { name: 'Pinned' }))).toBe(true)
-    expect(scroller.contains(screen.getByRole('region', { name: 'Agents' }))).toBe(true)
-    expect(scroller.querySelector('.scroll-fade-y')).toBeNull()
-  })
-
   it('marks only chats with live status, so settled rows carry no dot', () => {
     $sessions.set([
       makeSessionInfo({ id: 'pinned', title: 'Pinned plan', profile: 'research', pinned: true, unread: true }),

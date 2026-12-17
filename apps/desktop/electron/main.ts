@@ -550,7 +550,6 @@ import {
   collectRemoteHeaderSources,
   createRegistryGatewayWsUrlHandler,
   createRemoteWsHeaderStore,
-  devRemoteGatewayWsHeaderDrops,
   type InjectedHeadersByRequest,
   oauthLoginLoadUrlOptions, refuseAutomaticDialWhileAsleep,
   resolveRemoteRequestHeaders
@@ -8014,41 +8013,6 @@ function remoteHeaderSources() {
   return sources
 }
 
-let remoteGatewayBaseUrlsCache: string[] | null = null
-let remoteGatewayBaseUrlsConfigKey: any = null
-let remoteGatewayBaseUrlsRegistryKey: any = null
-
-function remoteGatewayBaseUrls(): string[] {
-  const config = readDesktopConnectionConfig()
-  const registry = readDesktopConnectionsRegistry()
-
-  if (
-    remoteGatewayBaseUrlsCache &&
-    remoteGatewayBaseUrlsConfigKey === config &&
-    remoteGatewayBaseUrlsRegistryKey === registry
-  ) {
-    return remoteGatewayBaseUrlsCache
-  }
-
-  const urls: string[] = []
-
-  for (const entry of registry?.connections || []) {
-    if ((entry.kind === 'remote' || entry.kind === 'cloud') && entry.url) {
-      urls.push(String(entry.url))
-    }
-  }
-
-  if (modeIsRemoteLike(config.mode) && config.remote?.url) {
-    urls.push(String(config.remote.url))
-  }
-
-  remoteGatewayBaseUrlsCache = urls
-  remoteGatewayBaseUrlsConfigKey = config
-  remoteGatewayBaseUrlsRegistryKey = registry
-
-  return urls
-}
-
 function headersForRemoteRequest(requestUrl) {
   return resolveRemoteRequestHeaders(requestUrl, {
     exactHeaders: remoteWsHeaderStore.headersFor(requestUrl),
@@ -8079,13 +8043,7 @@ function installRemoteHeaderRulesOnSession(sess) {
         return
       }
 
-      applyRemoteRequestHeaders(
-        details,
-        callback,
-        headersForRemoteRequest,
-        injectedByRequest,
-        devRemoteGatewayWsHeaderDrops(details, { baseUrls: remoteGatewayBaseUrls(), devServer: DEV_SERVER })
-      )
+      applyRemoteRequestHeaders(details, callback, headersForRemoteRequest, injectedByRequest)
     })
 
     const forgetInjected = (details: { id?: number }) => {

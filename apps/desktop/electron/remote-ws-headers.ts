@@ -22,7 +22,6 @@ interface RemoteRequestDetails {
   id?: number
   url: string
   requestHeaders?: Record<string, string>
-  resourceType?: string
 }
 
 type RemoteRequestCallback = (result: { requestHeaders?: Record<string, string> }) => void
@@ -179,54 +178,27 @@ export function createRemoteWsHeaderStore(limit = 100) {
 /** Lower-cased header names this session injected, keyed by webRequest id. */
 export type InjectedHeadersByRequest = Map<number, Set<string>>
 
-/**
- * Header names a dev-renderer WebSocket dial to a remote gateway must drop.
- * The packaged renderer's non-HTTP origin passes the gateway's Host/Origin gate;
- * a Vite dev origin (`http://127.0.0.1:5174`) is a foreign loopback authority and
- * is refused. Dropping the browser fetch metadata makes the dev dial match the
- * packaged native client while the ticket still authenticates it.
- */
-export function devRemoteGatewayWsHeaderDrops(
-  details: RemoteRequestDetails,
-  options: { baseUrls?: string[]; devServer?: null | string }
-): string[] {
-  if (!options.devServer || details.resourceType !== 'webSocket') {
-    return []
-  }
-
-  const matchesGateway = (options.baseUrls || []).some(baseUrl => remoteRequestMatchesBaseUrl(details.url, baseUrl))
-
-  return matchesGateway ? ['origin', 'sec-fetch-site'] : []
-}
-
 export function applyRemoteRequestHeaders(
   details: RemoteRequestDetails,
   callback: RemoteRequestCallback,
   headersForRequest: (requestUrl: string) => Record<string, string>,
-  injectedByRequest: InjectedHeadersByRequest,
-  dropHeaderNames: readonly string[] = []
+  injectedByRequest: InjectedHeadersByRequest
 ) {
   const headers = headersForRequest(details.url)
   const headerEntries = Object.entries(headers)
   const tracked = details.id === undefined ? undefined : injectedByRequest.get(details.id)
-  const drop = new Set(dropHeaderNames.map(name => name.toLowerCase()))
 
-  if (headerEntries.length === 0 && !tracked && drop.size === 0) {
+  if (headerEntries.length === 0 && !tracked) {
     callback({})
 
     return
   }
 
   // Names to drop from the outgoing request: whatever an earlier hop of this
-  // request had injected (it may be out of scope now), the dev-gateway origin
-  // metadata, plus the names we are about to set (so a differently-cased copy
-  // does not survive alongside).
+  // request had injected (it may be out of scope now) plus the names we are
+  // about to set (so a differently-cased copy does not survive alongside).
   const strip = new Set(tracked)
   const requestHeaders: Record<string, string> = {}
-
-  for (const name of drop) {
-    strip.add(name)
-  }
 
   for (const [name, value] of headerEntries) {
     strip.add(name.toLowerCase())
