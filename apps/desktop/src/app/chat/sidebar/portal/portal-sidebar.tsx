@@ -50,6 +50,7 @@ import { portalProjectSessionsEntry } from '@/store/portal-projects-local'
 import { $activeGatewayProfile, $newChatProfile } from '@/store/profile'
 import { refreshProjectTree, scanAndRecordRepos } from '@/store/projects'
 import { $gatewayState, $selectedStoredSessionId, knownSessionOwner, sessionPinId } from '@/store/session'
+import { noteUserSessionOpen } from '@/store/session-open-intent'
 import { $removedSessionIds } from '@/store/session-removal'
 import { $archivedSessions } from '@/store/sidebar-archive'
 import { $sidebarSnapshotRefreshing } from '@/store/sidebar-snapshot'
@@ -905,6 +906,7 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
         <SimplifiedNewSession
           hidden={searchBox.open}
           onFallback={() => {
+            noteUserSessionOpen()
             $newChatProfile.set(null)
             props.onNavigate({
               id: 'new-session',
