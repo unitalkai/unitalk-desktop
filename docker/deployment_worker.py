@@ -12,6 +12,7 @@ from pathlib import Path
 
 from docker.deployment_install import Installer
 from hermes_cli.env_loader import _capture_launch_environ, process_start_env_value
+from hermes_cli.version_info import get_version_info
 from hermes_constants import get_default_hermes_root
 from plugins.unitalk_deploy.client import Client
 from plugins.unitalk_deploy.worker import Worker
@@ -44,7 +45,8 @@ def main():
     root.mkdir(mode=0o700, exist_ok=True)
     if root.is_symlink() or root.stat().st_mode & 0o077:
         return 78
-    client = Client(CONTROL_PLANE_ORIGIN)
+    version = get_version_info().base_version
+    client = Client(CONTROL_PLANE_ORIGIN, hermes_version=None if version == "unknown" else version)
     try:
         with _worker_lock(root):
             stopping = threading.Event()

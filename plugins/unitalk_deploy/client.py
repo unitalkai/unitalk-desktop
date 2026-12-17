@@ -51,7 +51,7 @@ def _signing_keys(jwks):
 
 
 class Client:
-    def __init__(self, origin: str, *, transport=None, clock=time.time):
+    def __init__(self, origin: str, *, hermes_version: str | None = None, transport=None, clock=time.time):
         url = urlsplit(origin)
         if (url.scheme != "https" or not url.hostname or url.username is not None
                 or url.path not in {"", "/"} or url.query or url.fragment or "\\" in origin):
@@ -59,10 +59,13 @@ class Client:
         self.http = httpx.Client(base_url=origin, follow_redirects=False, trust_env=False,
                                  timeout=10, transport=transport)
         self.clock = clock
+        self.hermes_version = hermes_version
 
     def _request(self, method, path, token, limit, *, expected, body=None):
         deadline = time.monotonic() + 45
         headers = {"Authorization": f"Bearer {token}", "Accept-Encoding": "identity"}
+        if path == "/session" and self.hermes_version:
+            headers["X-Hermes-Version"] = self.hermes_version
         try:
             with self.http.stream(method, BASE + path, headers=headers, json=body) as response:
                 if response.status_code not in expected:

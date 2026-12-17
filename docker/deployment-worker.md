@@ -9,6 +9,8 @@ The fixed origin is `https://unitalk.ai`, where Personal forwards
 `/api/hermes-deployments/v1` to its Convex backend. The authenticated HTTPS session supplies
 the public Ed25519 job-verification key; jobs still have to pass signature verification. The
 worker needs no feature flag or local trust JSON. Use a new signing `kid` when rotating keys.
+On session requests the worker reports the installed Hermes base version in `X-Hermes-Version`.
+Intranet uses it to check release compatibility after enrollment.
 
 Mount the approved wheelhouse read-only at `/etc/hermes/unitalk-deployment-wheels`. It contains
 the wheels for the pinned requirements and their dependencies, built for the image's Python

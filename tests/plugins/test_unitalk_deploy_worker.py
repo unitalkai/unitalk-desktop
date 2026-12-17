@@ -8,6 +8,7 @@ import threading
 from datetime import UTC, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -143,6 +144,7 @@ def test_container_bootstrap_polls_unitalk_without_a_flag_or_trust_file(plane, t
     monkeypatch.setenv("LITELLM_KEY_ID", hashlib.sha256(raw_key.encode()).hexdigest())
     monkeypatch.delenv("UNITALK_DEPLOYMENT_WORKER", raising=False)
     monkeypatch.setattr(deployment_worker, "get_default_hermes_root", lambda: tmp_path)
+    monkeypatch.setattr(deployment_worker, "get_version_info", lambda: SimpleNamespace(base_version="2.0.40"))
     monkeypatch.setattr(deployment_worker.os, "umask", lambda _: None)
     monkeypatch.setattr(deployment_worker.signal, "signal", lambda *_: None)
     plane.delivered = True
@@ -151,11 +153,13 @@ def test_container_bootstrap_polls_unitalk_without_a_flag_or_trust_file(plane, t
     def transport(request):
         assert str(request.url).startswith("https://unitalk.ai/")
         paths.append(request.url.path)
+        expected = "2.0.40" if request.url.path == BASE + "/session" else None
+        assert request.headers.get("x-hermes-version") == expected
         return plane(httpx.Request(request.method, request.url.copy_with(host="control.example"),
                                    headers=request.headers))
 
-    monkeypatch.setattr(deployment_worker, "Client", lambda origin: Client(
-        origin, transport=httpx.MockTransport(transport), clock=lambda: plane.vector["now"],
+    monkeypatch.setattr(deployment_worker, "Client", lambda origin, **kwargs: Client(
+        origin, transport=httpx.MockTransport(transport), clock=lambda: plane.vector["now"], **kwargs,
     ))
     monkeypatch.setattr(Worker, "run", lambda worker, _: worker.poll())
     assert deployment_worker.main() == 0
