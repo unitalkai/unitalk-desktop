@@ -846,7 +846,7 @@ export const deOverrides = {
       vault: 'Passwörter & Logins'
     },
     identity: {
-      aiCollaborator: 'KI-Mitarbeiter',
+      aiCollaborator: 'Dein KI-Mitarbeiter',
       nameLabel: 'Name des KI-Mitarbeiters',
       namePlaceholder: 'Namen eingeben',
       avatarAlt: 'Profilavatar',

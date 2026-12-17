@@ -817,7 +817,7 @@ export const en: Translations = {
       plugins: 'Plugins'
     },
     identity: {
-      aiCollaborator: 'AI Collaborator',
+      aiCollaborator: 'Your AI Collaborator',
       nameLabel: 'AI Collaborator name',
       namePlaceholder: 'Enter the name',
       avatarAlt: 'Profile avatar',

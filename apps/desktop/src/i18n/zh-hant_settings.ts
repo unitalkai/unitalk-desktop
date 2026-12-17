@@ -159,6 +159,9 @@ export const zhHantSettings = {
       vault: '密碼與登入',
       plugins: '外掛程式'
     },
+    identity: {
+      aiCollaborator: '你的 AI 協作者'
+    },
     vault: {
       title: '密碼與登入',
       blurb:

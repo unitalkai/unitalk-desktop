@@ -514,6 +514,9 @@ export const jaOverrides = {
       vault: 'パスワードとログイン',
       plugins: 'プラグイン'
     },
+    identity: {
+      aiCollaborator: 'あなたの AI コラボレーター'
+    },
     vault: {
       title: 'パスワードとログイン',
       blurb:

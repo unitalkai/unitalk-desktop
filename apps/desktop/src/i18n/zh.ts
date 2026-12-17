@@ -626,6 +626,9 @@ export const zhOverrides = {
       vault: '密码与登录',
       plugins: '插件'
     },
+    identity: {
+      aiCollaborator: '你的 AI 协作者'
+    },
     vault: {
       title: '密码与登录',
       blurb:

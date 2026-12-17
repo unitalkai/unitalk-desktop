@@ -193,6 +193,9 @@ export const arSettings = {
       vault: 'كلمات المرور وتسجيلات الدخول',
       plugins: 'الإضافات'
     },
+    identity: {
+      aiCollaborator: 'متعاونك الذكي'
+    },
     vault: {
       title: 'كلمات المرور وتسجيلات الدخول',
       blurb:

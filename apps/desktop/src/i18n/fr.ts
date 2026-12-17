@@ -847,7 +847,7 @@ export const frOverrides = {
       vault: 'Mots de passe et identifiants'
     },
     identity: {
-      aiCollaborator: 'Collaborateur IA',
+      aiCollaborator: 'Votre collaborateur IA',
       nameLabel: 'Nom du collaborateur IA',
       namePlaceholder: 'Saisissez le nom',
       avatarAlt: 'Avatar du profil',

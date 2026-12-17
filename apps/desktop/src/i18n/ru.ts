@@ -568,6 +568,9 @@ export const ruOverrides = {
       notifications: 'Уведомления',
       plugins: 'Плагины'
     },
+    identity: {
+      aiCollaborator: 'Ваш ИИ-сотрудник'
+    },
     plugins: ruPluginSettings.plugins,
     notifications: ruNotifications,
     sections: {

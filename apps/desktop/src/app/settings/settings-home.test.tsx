@@ -106,7 +106,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
   it('keeps Unitalk collaborator and billing actions on the Settings page', () => {
     renderSettings('/settings')
 
-    for (const name of ['AI Collaborator', 'AI Collaborator settings', 'Credit usage', 'Buy credits', 'Payment & Invoices', 'Plans']) {
+    for (const name of ['Your AI Collaborator', 'AI Collaborator settings', 'Credit usage', 'Buy credits', 'Payment & Invoices', 'Plans']) {
       expect(within(home()).getByRole('button', { name })).toBeTruthy()
     }
     expect(within(home()).queryByRole('button', { name: 'Organization' })).toBeNull()
@@ -115,7 +115,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
 
   it('opens the collaborator profile', () => {
     renderSettings('/settings')
-    fireEvent.click(within(home()).getByRole('button', { name: 'AI Collaborator' }))
+    fireEvent.click(within(home()).getByRole('button', { name: 'Your AI Collaborator' }))
 
     expect(location().params.get('tab')).toBe('profile')
   })
@@ -213,7 +213,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
 
     const rows = [...home().querySelectorAll('.global-settings-link-row')].map(row => row.textContent)
     expect(rows).toEqual([
-      'AI Collaborator',
+      'Your AI Collaborator',
       'AI Collaborator settings',
       'Credit usage',
       'Buy credits',
