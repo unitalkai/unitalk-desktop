@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { recordAction } from '@/store/desktop-metrics'
 
 import { ACTIVE_ICON_BTN, GHOST_ICON_BTN } from '../control-classes'
+import { keepEditorFocus } from '../press'
 import type { VoiceStatus } from '../types'
 
 import { PORTAL_TIP_DELAY } from './tip'
@@ -41,6 +42,7 @@ export function PortalMicButton({ disabled, onDictate, status }: PortalMicButton
           recordAction('composer.dictate', 'click')
           onDictate()
         }}
+        onMouseDown={keepEditorFocus}
         size="icon"
         type="button"
         variant="ghost"

@@ -22,6 +22,7 @@ import { usePortalShell } from '@/store/shell-variant'
 
 import { useComposerModelPillLabel } from './contrib'
 import { onComposerModelMenuRequest } from './focus'
+import { keepEditorFocus } from './press'
 import { RICH_INPUT_SLOT } from './rich-editor'
 import { useComposerScope } from './scope'
 import type { ChatBarState } from './types'
@@ -187,6 +188,7 @@ export function ModelPill({
           data-tour={tourMarker}
           disabled={disabled}
           onClick={() => setModelPickerOpen(true)}
+          onMouseDown={keepEditorFocus}
           type="button"
           variant="ghost"
         >
@@ -218,6 +220,7 @@ export function ModelPill({
             data-testid="model-pill"
             data-tour={tourMarker}
             disabled={disabled}
+            onMouseDown={keepEditorFocus}
             type="button"
             variant="ghost"
           >

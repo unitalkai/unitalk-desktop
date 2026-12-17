@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils'
 import { $wakeWord, toggleWakeWord } from '@/store/wake-word'
 
 import { ACTIVE_ICON_BTN, GHOST_ICON_BTN } from './control-classes'
+import { keepEditorFocus } from './press'
 import type { ChatBarState, VoiceStatus } from './types'
 import { VoiceEngineRows } from './voice-engine-rows'
 
@@ -129,6 +130,7 @@ export function VoiceMenu({
             aria-label={triggerLabel}
             className={cn(GHOST_ICON_BTN, 'p-0', active && ACTIVE_ICON_BTN)}
             disabled={disabled}
+            onMouseDown={keepEditorFocus}
             size="icon"
             type="button"
             variant="ghost"

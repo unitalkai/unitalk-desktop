@@ -21,6 +21,7 @@ import { $activeGatewayProfile } from '@/store/profile'
 import { $wakeWord, toggleWakeWord } from '@/store/wake-word'
 
 import { GHOST_ICON_BTN } from '../control-classes'
+import { keepEditorFocus } from '../press'
 
 import { PORTAL_TIP_DELAY } from './tip'
 
@@ -65,6 +66,7 @@ export function PortalVoiceOptionsMenu({ autoSpeak, disabled, onToggleAutoSpeak,
             aria-label={c.voiceOptions}
             className={cn(GHOST_ICON_BTN, 'portal-composer-voice-toggle')}
             disabled={disabled}
+            onMouseDown={keepEditorFocus}
             size="icon"
             type="button"
             variant="ghost"

@@ -24,6 +24,7 @@ import type { ProfileInfo } from '@/types/hermes'
 
 import { GHOST_ICON_BTN } from '../control-classes'
 import type { ConversationStatus } from '../hooks/use-voice-conversation'
+import { keepEditorFocus } from '../press'
 
 import { PORTAL_TIP_DELAY } from './tip'
 import type { PortalConversation } from './types'
@@ -185,6 +186,7 @@ export function PortalVoiceStrip({ connectionId, conversation, disabled, profile
           className={cn(GHOST_ICON_BTN, conversation.muted && 'bg-muted text-muted-foreground')}
           disabled={disabled}
           onClick={conversation.onToggleMute}
+          onMouseDown={keepEditorFocus}
           size="icon"
           type="button"
           variant="ghost"
@@ -198,6 +200,7 @@ export function PortalVoiceStrip({ connectionId, conversation, disabled, profile
           className="portal-voice-end"
           disabled={disabled}
           onClick={conversation.onEnd}
+          onMouseDown={keepEditorFocus}
           type="button"
           variant="ghost"
         >

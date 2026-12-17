@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { recordAction } from '@/store/desktop-metrics'
 
 import { GHOST_ICON_BTN, PRIMARY_ICON_BTN } from './control-classes'
+import { keepEditorFocus } from './press'
 import { useVoiceEngineName, VoiceEngineRows } from './voice-engine-rows'
 
 /**
@@ -44,6 +45,7 @@ export function StartVoiceButton({
             recordAction('composer.voice', 'click')
             onStart()
           }}
+          onMouseDown={keepEditorFocus}
           size="icon"
           type="button"
         >
@@ -58,6 +60,7 @@ export function StartVoiceButton({
                 aria-label={t.composer.voiceEngine}
                 className={cn(GHOST_ICON_BTN, 'w-(--composer-voice-menu-size) rounded-l-none p-0')}
                 disabled={disabled}
+                onMouseDown={keepEditorFocus}
                 size="icon"
                 type="button"
                 variant="ghost"
@@ -104,6 +107,7 @@ export function StartVoiceIconButton({
           recordAction('composer.voice', 'click')
           onStart()
         }}
+        onMouseDown={keepEditorFocus}
         size="icon"
         type="button"
         variant="ghost"

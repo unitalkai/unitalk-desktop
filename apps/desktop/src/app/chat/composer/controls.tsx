@@ -27,6 +27,7 @@ import { DictateButton } from './dictate-button'
 import type { ConversationStatus } from './hooks/use-voice-conversation'
 import { ModelPill } from './model-pill'
 import { sendButtonDisabled } from './paused-reply'
+import { keepEditorFocus } from './press'
 import { ReasoningPill } from './reasoning-pill'
 import { StartVoiceButton, StartVoiceIconButton } from './start-voice-button'
 import type { ChatBarState, VoiceStatus } from './types'
@@ -36,16 +37,6 @@ import { ComposerWorkspaceControls } from './workspace-controls'
 // Re-exported: `context-menu.tsx` and other row neighbours have always reached
 // for these here, and the row is where they read as belonging.
 export { ACTIVE_ICON_BTN, GHOST_ICON_BTN, ICON_BTN, PRIMARY_ICON_BTN } from './control-classes'
-
-// iOS fires mousedown after touchend, and its default blurs the editor before
-// submit runs. The browser-hosted Desktop keeps focus where it was so a send
-// leaves the keyboard as it was. Native Desktop keeps the press's blur, which
-// closes an open completion list and clears a composition the IME never ended.
-const keepEditorFocus = (event: { preventDefault: () => void }) => {
-  if (hostHas('keepFocusOnPress')) {
-    event.preventDefault()
-  }
-}
 
 interface ConversationProps {
   active: boolean

@@ -12,7 +12,6 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useI18n } from '@/i18n'
 import { pathLeaf } from '@/lib/display-path'
-import { hostHas } from '@/lib/host-capabilities'
 import { Shield, ShieldOff, SlidersHorizontal } from '@/lib/icons'
 import { formatModelPillLabel } from '@/lib/model-status-label'
 import { reasoningEffortLabel } from '@/lib/reasoning-effort'
@@ -30,6 +29,7 @@ import { useComposerModelPillLabel } from './contrib'
 import { GHOST_ICON_BTN } from './control-classes'
 import { onComposerModelMenuRequest } from './focus'
 import { ModelPill } from './model-pill'
+import { keepEditorFocus } from './press'
 import { ReasoningPill } from './reasoning-pill'
 import { RICH_INPUT_SLOT } from './rich-editor'
 import { useComposerScope } from './scope'
@@ -351,6 +351,7 @@ export function ComposerCompactControlsTrigger({
       data-testid="composer-compact-controls-trigger"
       disabled={disabled}
       onClick={press.onClick}
+      onMouseDown={keepEditorFocus}
       onPointerDown={press.onPointerDown}
       type="button"
       variant="ghost"
@@ -443,11 +444,7 @@ export function ComposerCompactKeyboardControlsButton({
       data-testid="composer-compact-settings-button"
       disabled={disabled}
       onClick={press.onClick}
-      onMouseDown={event => {
-        if (hostHas('keepFocusOnPress')) {
-          event.preventDefault()
-        }
-      }}
+      onMouseDown={keepEditorFocus}
       onPointerDown={press.onPointerDown}
       size="icon"
       type="button"
