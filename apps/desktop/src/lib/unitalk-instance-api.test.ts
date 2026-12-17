@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { getUnitalkAgentIdentity, UnitalkResponseError } from './unitalk-instance-api'
+import {
+  assignUnitalkCollaboratorOwner,
+  getUnitalkAgentIdentity,
+  UnitalkResponseError
+} from './unitalk-instance-api'
 
 function jsonFetcher(body: unknown, status = 200) {
   return vi.fn(
@@ -83,16 +87,16 @@ describe('getUnitalkAgentIdentity', () => {
   it('rejects malformed agent fields', async () => {
     await expect(
       getUnitalkAgentIdentity(asFetch(jsonFetcher({ instance: { agentName: 42 } })), 'token-1')
-    ).rejects.toThrow('Invalid Hermes instance response')
+    ).rejects.toThrow('Invalid AI Collaborator instance response')
     await expect(
       getUnitalkAgentIdentity(asFetch(jsonFetcher({ instance: { agentAvatar: 42, agentName: 'med-inc' } })), 'token-1')
-    ).rejects.toThrow('Invalid Hermes instance response')
+    ).rejects.toThrow('Invalid AI Collaborator instance response')
     await expect(
       getUnitalkAgentIdentity(
         asFetch(jsonFetcher({ instance: { agentLanguage: 42, agentName: 'med-inc' } })),
         'token-1'
       )
-    ).rejects.toThrow('Invalid Hermes instance response')
+    ).rejects.toThrow('Invalid AI Collaborator instance response')
   })
 
   it('surfaces the Unitalk error message', async () => {
@@ -103,5 +107,57 @@ describe('getUnitalkAgentIdentity', () => {
 
     expect(error).toBeInstanceOf(UnitalkResponseError)
     expect(error).toMatchObject({ status: 404, message: 'Instance not found' })
+  })
+})
+
+
+describe('assignUnitalkCollaboratorOwner', () => {
+  it('assigns the owner through the Unitalk collaborators endpoint with the Bearer token', async () => {
+    const fetcher = jsonFetcher({ success: true })
+
+    await assignUnitalkCollaboratorOwner(asFetch(fetcher), 'token-1', {
+      instanceId: 'instance-1',
+      userId: 'member-2'
+    })
+
+    const [url, init] = fetcher.mock.calls[0]
+
+    expect(String(url)).toBe('https://unitalk.ai/api/collaborators')
+    expect(init).toMatchObject({
+      body: JSON.stringify({ id: 'instance-1', userId: 'member-2' }),
+      credentials: 'omit',
+      headers: {
+        Accept: 'application/json',
+        Authorization: 'Bearer token-1',
+        'Content-Type': 'application/json'
+      },
+      method: 'PATCH'
+    })
+  })
+
+  it('rejects without a session token or a complete assignment', async () => {
+    const fetcher = jsonFetcher({ success: true })
+
+    await expect(
+      assignUnitalkCollaboratorOwner(asFetch(fetcher), null, { instanceId: 'instance-1', userId: 'member-2' })
+    ).rejects.toMatchObject({ status: 401 })
+    await expect(
+      assignUnitalkCollaboratorOwner(asFetch(fetcher), 'token-1', { instanceId: '', userId: 'member-2' })
+    ).rejects.toMatchObject({ status: 400 })
+    expect(fetcher).not.toHaveBeenCalled()
+  })
+
+  it('surfaces the backend refusal reason', async () => {
+    const error = await assignUnitalkCollaboratorOwner(
+      asFetch(jsonFetcher({ error: 'Only organization administrators can assign agents' }, 403)),
+      'token-1',
+      { instanceId: 'instance-1', userId: 'member-2' }
+    ).catch((reason: unknown) => reason)
+
+    expect(error).toBeInstanceOf(UnitalkResponseError)
+    expect(error).toMatchObject({
+      message: 'Only organization administrators can assign agents',
+      status: 403
+    })
   })
 })

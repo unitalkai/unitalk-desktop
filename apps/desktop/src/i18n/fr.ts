@@ -841,12 +841,13 @@ export const frOverrides = {
       organization: 'Organisation',
       organizationGeneral: 'Informations générales',
       organizationMembers: 'Membres',
+      aiCollaborators: 'Collaborateurs IA',
       billing: 'Facturation',
       notifications: 'Notifications',
       vault: 'Mots de passe et identifiants'
     },
     identity: {
-      aiCollaborator: 'Collaborateur IA',
+      aiCollaborator: 'Votre collaborateur IA',
       nameLabel: 'Nom du collaborateur IA',
       namePlaceholder: 'Saisissez le nom',
       avatarAlt: 'Avatar du profil',

@@ -38,6 +38,7 @@ import { PageHeader } from '../redesign/page-header'
 import { PageCard } from '../redesign/page-section'
 import { PROFILES_ROUTE, SETTINGS_ROUTE } from '../routes'
 
+import { useAiCollaboratorsCopy } from './ai-collaborators/ai-collaborators-copy'
 import { billingNavChildren, UNITALK_PRICING_URL } from './billing-nav'
 import { ORGANIZATION_MEMBERS_PATH } from './organization-nav'
 import { SettingsContent } from './primitives'
@@ -137,6 +138,7 @@ interface SettingsHomeProps {
 export function SettingsHome({ onOpenBillingPortal, onOpenBuyCredits }: SettingsHomeProps) {
   const { t, locale } = useI18n()
   const copy = useSettingsHomeCopy()
+  const aiCollaboratorsCopy = useAiCollaboratorsCopy()
   const navigationCopy = redesignNavigationCopy(locale)
   const labels = redesignSettingsLabels(t, navigationCopy)
   const editorCopy = useAgentSettingsEditorCopy()
@@ -204,7 +206,17 @@ export function SettingsHome({ onOpenBillingPortal, onOpenBuyCredits }: Settings
                 label: t.settings.nav.organizationMembers,
                 icon: Users,
                 onSelect: () => clerkSessionHost.openOrganizationProfile(ORGANIZATION_MEMBERS_PATH)
-              }
+              },
+              ...(clerk.orgRole === 'org:admin'
+                ? [
+                    {
+                      id: 'unitalk-ai-collaborators',
+                      label: aiCollaboratorsCopy.manageTitle,
+                      icon: Cpu,
+                      onSelect: () => openTab('ai-collaborators')
+                    }
+                  ]
+                : [])
             ]
           : []),
         ...billingActions.map(action => ({

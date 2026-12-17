@@ -61,6 +61,7 @@ import {
 import { getServers } from '@/lib/mcp-servers'
 import { normalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
+import { $clerkSession } from '@/store/clerk-session'
 import { $repoWorktrees } from '@/store/coding-status'
 import {
   $commandPaletteOpen,
@@ -707,16 +708,51 @@ function usePaletteInputs() {
   }
 }
 
+function useCanManageAiCollaborators(): boolean {
+  const clerk = useStore($clerkSession)
+
+  return clerk.status === 'signed-in' && Boolean(clerk.activeOrganization) && clerk.orgRole === 'org:admin'
+}
+
+function usePaletteStoreInputs() {
+  const bindings = useStore($bindings)
+  const worktrees = useStore($repoWorktrees)
+  const projectTree = useStore($projectTree)
+  const dismissedAutoProjects = useStore($dismissedAutoProjectIds)
+
+  return { bindings, dismissedAutoProjects, projectTree, worktrees }
+}
+
+function usePaletteSelectModifiers() {
+  // cmdk's onSelect doesn't forward the triggering event — keep the last
+  // click/keydown modifiers so session rows can honour ⌘-Enter / ⌘-click.
+  const lastSelectMods = useRef<{ ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }>({
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false
+  })
+
+  const noteSelectMods = (event: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => {
+    lastSelectMods.current = {
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey
+    }
+  }
+
+  const modHeld = useModHeld()
+
+  return { lastSelectMods, modHeld, noteSelectMods }
+}
+
 function CommandPaletteBody({ onExited }: { onExited: () => void }) {
   useEnsurePaletteProjects()
   const { t, locale } = useI18n()
   const portal = usePortalShell()
   const connections = useConnectionsPaletteTerms(portal)
   const { interfaceMode, pendingPage, pendingSeed } = usePaletteInputs()
-  const bindings = useStore($bindings)
-  const worktrees = useStore($repoWorktrees)
-  const projectTree = useStore($projectTree)
-  const dismissedAutoProjects = useStore($dismissedAutoProjectIds)
+  const { bindings, dismissedAutoProjects, projectTree, worktrees } = usePaletteStoreInputs()
+  const canManageAiCollaborators = useCanManageAiCollaborators()
   const navigate = useNavigate()
 
   const { availableThemes, clearThemePreview, mode, previewTheme, resolvedMode, setMode, setTheme, themeName } =
@@ -737,24 +773,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const updateVersionLabel = useUpdateRowLabel()
-
-  // cmdk's onSelect doesn't forward the triggering event — keep the last
-  // click/keydown modifiers so session rows can honour ⌘-Enter / ⌘-click.
-  const lastSelectMods = useRef<{ ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }>({
-    ctrlKey: false,
-    metaKey: false,
-    shiftKey: false
-  })
-
-  const noteSelectMods = (event: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => {
-    lastSelectMods.current = {
-      ctrlKey: event.ctrlKey,
-      metaKey: event.metaKey,
-      shiftKey: event.shiftKey
-    }
-  }
-
-  const modHeld = useModHeld()
+  const { lastSelectMods, modHeld, noteSelectMods } = usePaletteSelectModifiers()
 
   // Server-backed sources for the type-to-search groups. This component only
   // exists while the palette is open, so the queries are inherently lazy — no
@@ -1167,6 +1186,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
         heading: cc.settings,
         items: [
           ...settingsDestinationItems({
+            canManageAiCollaborators,
             copy: redesignNavigationCopy(locale),
             gatewayKeywords: connections.gateways,
             idPrefix: 'set',
@@ -1188,6 +1208,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
     // that kept the palette open — eslint only sees an unused dep.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    canManageAiCollaborators,
     connections,
     contributedItems,
     dismissedAutoProjects,
@@ -1495,6 +1516,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
         heading: cc.settings,
         items: [
           ...settingsDestinationItems({
+            canManageAiCollaborators,
             copy: redesignNavigationCopy(locale),
             gatewayKeywords: connections.gateways,
             idPrefix: 'sp',
@@ -1535,7 +1557,18 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
     }
 
     return result
-  }, [agentSettingsItems, connections, go, locale, portal, search, settingsCatalog, settingsEntryItem, t])
+  }, [
+    agentSettingsItems,
+    canManageAiCollaborators,
+    connections,
+    go,
+    locale,
+    portal,
+    search,
+    settingsCatalog,
+    settingsEntryItem,
+    t
+  ])
 
   // Nested palette pages (VS Code-style submenus). Reusable: add an entry here
   // and point a root item at it via `to`.

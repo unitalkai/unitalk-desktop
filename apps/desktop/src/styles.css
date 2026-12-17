@@ -21,10 +21,18 @@
   font-size: var(--titlebar-icon-size);
 }
 
-/* v4 gates hover: on @media (hover: hover). Some Windows hosts with a
-   digitizer answer false even with a mouse, so hover-reveal controls stay
-   opacity-0 (clickable, invisible). Trust :hover itself. */
-@custom-variant hover (&:hover);
+/* Hover is a capability, not a tap state. Gate hover utilities to devices that can really
+   hover, but also accept `any-hover: hover`: some Windows hosts with a digitizer answer false for
+   `(hover: hover)` even with a mouse attached, so `(hover: hover)` alone left hover-reveal controls
+   invisible there. Touch-only devices match neither query, so a first tap activates the control
+   instead of lingering in a :hover state. */
+@custom-variant hover {
+  @media (hover: hover), (any-hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+}
 @custom-variant dark (&:is(.dark *));
 
 /* Blanket reduced-motion override: kill ALL CSS animations and transitions
@@ -828,6 +836,21 @@
   button,
   textarea {
     font: inherit;
+  }
+
+  :where(
+    button,
+    a[href],
+    [role='button'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='tab'],
+    [role='switch'],
+    [role='checkbox']
+  ) {
+    touch-action: manipulation;
   }
 
   :where(

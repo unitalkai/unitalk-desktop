@@ -868,13 +868,14 @@ describe('useComposerSubmit keyboard after send', () => {
     vi.unstubAllGlobals()
   })
 
-  // iOS raises the keyboard for a focus() inside the Send tap, covering the
-  // reply just as it starts streaming.
+  // Desktop returns the caret to the composer; on touch the send puts the
+  // on-screen keyboard away so the reply it just started is readable.
   it.each([
     ['desktop', false, false, 1],
-    ['touch with the keyboard up', true, true, 1],
+    ['desktop with the editor unfocused', false, true, 1],
+    ['touch with the keyboard up', true, true, 0],
     ['touch with the keyboard put away', true, false, 0]
-  ])('refocuses the composer after a send on %s', async (_case, touch, editorFocused, focusCalls) => {
+  ])('handles composer focus after a send on %s', async (_case, touch, editorFocused, focusCalls) => {
     vi.stubGlobal(
       'matchMedia',
       vi.fn().mockReturnValue({ addEventListener: vi.fn(), matches: touch, removeEventListener: vi.fn() })
@@ -891,6 +892,9 @@ describe('useComposerSubmit keyboard after send', () => {
 
     expect(onSubmit).toHaveBeenCalledOnce()
     expect(focusInput).toHaveBeenCalledTimes(focusCalls)
+    if (touch && editorFocused) {
+      expect(window.document.activeElement).not.toBe(editor)
+    }
   })
 })
 

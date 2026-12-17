@@ -17,7 +17,8 @@ import { PortalPrimaryActions } from './portal-actions'
 import { PortalAttachMenu } from './portal-attach-menu'
 import { PortalDictationStrip } from './portal-dictation-strip'
 import { PortalMicButton } from './portal-mic-button'
-import { PortalMoreMenu } from './portal-more-menu'
+// Temporarily disabled on mobile: restore this import with the PortalMoreMenu render block below.
+// import { PortalMoreMenu } from './portal-more-menu'
 import { PortalPlaceholder, useCyclingPlaceholder } from './portal-placeholder'
 import { PortalVoiceOptionsMenu } from './portal-voice-options-menu'
 import { PortalVoiceStrip, useAgentName } from './portal-voice-strip'
@@ -217,6 +218,9 @@ export function PortalComposer(props: PortalComposerProps) {
                 profile={profile}
               />
             </div>
+            {/* Temporarily disabled on mobile — desktop hides this slot, so commenting the render
+                removes the mobile-only More menu while keeping the desktop voice-options arrow.
+                Restore this block and the PortalMoreMenu import together.
             <div className="portal-composer-more-slot">
               <PortalMoreMenu
                 autoSpeak={autoSpeak}
@@ -226,6 +230,7 @@ export function PortalComposer(props: PortalComposerProps) {
                 profile={profile}
               />
             </div>
+            */}
             <div className="portal-composer-trail flex items-center" data-slot="composer-trailing-actions">
               <ContribSlot area={COMPOSER_AREAS.actions} />
               <PortalPrimaryActions

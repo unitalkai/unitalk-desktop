@@ -840,12 +840,13 @@ export const deOverrides = {
       organization: 'Organisation',
       organizationGeneral: 'Allgemeine Informationen',
       organizationMembers: 'Mitglieder',
+      aiCollaborators: 'KI-Mitarbeiter',
       billing: 'Abrechnung',
       notifications: 'Benachrichtigungen',
       vault: 'Passwörter & Logins'
     },
     identity: {
-      aiCollaborator: 'KI-Mitarbeiter',
+      aiCollaborator: 'Dein KI-Mitarbeiter',
       nameLabel: 'Name des KI-Mitarbeiters',
       namePlaceholder: 'Namen eingeben',
       avatarAlt: 'Profilavatar',

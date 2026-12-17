@@ -33,8 +33,10 @@ export class UnitalkResponseError extends Error {
 }
 
 interface RequestJsonInit {
+  body?: string
   credentials?: RequestCredentials
   headers?: Record<string, string>
+  method?: string
 }
 
 async function requestJson(
@@ -46,9 +48,11 @@ async function requestJson(
   const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS)
 
   const response = await fetcher(url, {
+    body: init.body,
     cache: 'no-store',
     credentials: init.credentials ?? 'include',
     headers: { Accept: 'application/json', ...init.headers },
+    method: init.method ?? 'GET',
     signal: signal ? AbortSignal.any([signal, timeout]) : timeout
   })
 
@@ -197,6 +201,33 @@ export async function getUnitalkAgentIdentity(
     language: language || null,
     name: name || null
   }
+}
+
+export interface UnitalkCollaboratorOwnerAssignment {
+  instanceId: string
+  userId: string
+}
+
+export async function assignUnitalkCollaboratorOwner(
+  fetcher: typeof fetch,
+  token: null | string,
+  input: UnitalkCollaboratorOwnerAssignment,
+  signal?: AbortSignal
+): Promise<void> {
+  if (!token) {
+    throw new UnitalkResponseError('Sign in to assign an owner', 401, '/api/collaborators')
+  }
+
+  if (!input.instanceId || !input.userId) {
+    throw new UnitalkResponseError('Missing collaborator or owner', 400, '/api/collaborators')
+  }
+
+  await requestJson(fetcher, new URL('/api/collaborators', UNITALK_ORIGIN), signal, {
+    body: JSON.stringify({ id: input.instanceId, userId: input.userId }),
+    credentials: 'omit',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    method: 'PATCH'
+  })
 }
 
 export async function initializeUnitalkInstance(

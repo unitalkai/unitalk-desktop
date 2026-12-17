@@ -27,6 +27,7 @@ vi.mock('@hermes/plugin-sdk', async importOriginal => {
     enabled: false,
     error: null,
     organizations: [],
+    orgRole: null,
     status: 'disabled',
     tokenSyncError: null,
     user: null
@@ -75,6 +76,7 @@ const setSnapshot = (patch: Partial<HermesSdk.ClerkSessionSnapshot>) => {
       enabled: true,
       error: null,
       organizations: [],
+      orgRole: null,
       status: 'signed-out',
       tokenSyncError: null,
       user: null,

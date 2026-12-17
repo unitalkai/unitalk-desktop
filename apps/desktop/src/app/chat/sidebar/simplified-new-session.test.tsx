@@ -9,6 +9,7 @@ import { $fleetRoster } from '@/store/fleet-roster'
 import * as metrics from '@/store/ia-metrics'
 import * as profile from '@/store/profile'
 import { $selectedStoredSessionId } from '@/store/session'
+import { $userSessionOpenRevision } from '@/store/session-open-intent'
 import { $sessionTiles } from '@/store/session-states'
 import { $shellChoice } from '@/store/shell-variant'
 import { requestSimplifiedNewSession } from '@/store/simplified-new-session'
@@ -60,6 +61,18 @@ it('starts directly with the sole agent, without a picker', () => {
   fireEvent.click(screen.getByRole('button', { name: 'New session' }))
   expect(screen.queryByRole('listbox')).toBeNull()
   expect(profile.newSessionInAgent).toHaveBeenCalledWith({ connectionId: 'alpha', profile: 'research' })
+})
+
+it('marks New chat as a user open so the narrow sidebar sheet dismisses', () => {
+  const before = $userSessionOpenRevision.get()
+  render(<SimplifiedNewSession onFallback={vi.fn()} sessions={[]} />)
+  fireEvent.click(screen.getByRole('button', { name: 'New session' }))
+  expect($userSessionOpenRevision.get()).toBeGreaterThan(before)
+
+  const afterClick = $userSessionOpenRevision.get()
+  openPicker()
+  fireEvent.click(screen.getByRole('option', { name: /^Unitalk ·/ }))
+  expect($userSessionOpenRevision.get()).toBeGreaterThan(afterClick)
 })
 
 it('cancels without creating anything, and a pick opens a chat with exactly that gateway’s agent', () => {

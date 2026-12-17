@@ -4,7 +4,6 @@ import {
   type DragEvent,
   type PointerEvent,
   type ReactNode,
-  type RefObject,
   type SetStateAction,
   useEffect,
   useRef,
@@ -14,7 +13,6 @@ import {
 import type { AgentSettingsOwner } from '@/app/agent-settings/data'
 import { SIDEBAR_PROFILE_GROUP_HEADER_AREA } from '@/app/routes'
 import { Button } from '@/components/ui/button'
-import { FadeScroll } from '@/components/ui/fade-scroll'
 import { Tip } from '@/components/ui/tooltip'
 import { useContributions } from '@/contrib'
 import type { SessionInfo } from '@/hermes'
@@ -108,7 +106,6 @@ interface PortalAgentGroupsProps {
   onResumeSession: (id: string, row?: SessionInfo) => void
   /** Create a new chat as its own tab (classic's occupied-"+" rule; ⌘/⌃-click always). */
   onNewSessionSplit?: NewSessionSplitHandler
-  scrollRef: RefObject<HTMLDivElement | null>
 }
 
 interface AgentCardProps extends Pick<PortalAgentGroupsProps, 'onNewSessionSplit' | 'onToggle' | 'onOpenAgent' | 'pending'> {
@@ -773,7 +770,7 @@ export function PortalAgentGroups(props: PortalAgentGroupsProps) {
 
   return (
     <>
-      <FadeScroll className="portal-section-scroll" maxHeight="none" ref={props.scrollRef}>
+      <div className="portal-section-scroll">
         {orderedGroups.map(([machineKey, { connectionId, agents: group, total }]) => {
           // All-hidden machines, and machines a search matched nothing on, keep no orphan heading:
           // Hidden agents below the list (or clearing search) is the way back.
@@ -944,7 +941,7 @@ export function PortalAgentGroups(props: PortalAgentGroupsProps) {
             </div>
           )
         })}
-      </FadeScroll>
+      </div>
       {/* Attention is read only here, and only while some agent is hidden. */}
       {!query && hiddenAgents.length > 0 && (
         <PortalHiddenAgents

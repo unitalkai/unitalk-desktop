@@ -844,12 +844,13 @@ export const esOverrides = {
       organization: 'Organización',
       organizationGeneral: 'Información general',
       organizationMembers: 'Miembros',
+      aiCollaborators: 'Colaboradores de IA',
       billing: 'Facturación',
       notifications: 'Notificaciones',
       vault: 'Contraseñas e inicios de sesión'
     },
     identity: {
-      aiCollaborator: 'Colaborador de IA',
+      aiCollaborator: 'Tu colaborador de IA',
       nameLabel: 'Nombre del colaborador de IA',
       namePlaceholder: 'Introduce el nombre',
       avatarAlt: 'Avatar del perfil',

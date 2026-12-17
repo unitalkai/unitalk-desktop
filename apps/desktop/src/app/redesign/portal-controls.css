@@ -45,12 +45,14 @@
   color: var(--ui-text-primary);
 }
 
-:root[data-shell='portal']
-  :is(
-    :is(button, a)[data-size][data-variant][data-variant='secondary'],
-    :is(button, a)[data-size][data-variant][data-variant='outline']
-  ):hover {
-  background-color: var(--portal-surface-control-hover);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal']
+    :is(
+      :is(button, a)[data-size][data-variant][data-variant='secondary'],
+      :is(button, a)[data-size][data-variant][data-variant='outline']
+    ):hover {
+    background-color: var(--portal-surface-control-hover);
+  }
 }
 
 :root[data-shell='portal']
@@ -76,8 +78,10 @@
   opacity: var(--portal-opacity-disabled);
 }
 
-:root[data-shell='portal'] :is(button, a)[data-size][data-variant][data-variant='default']:hover {
-  background-color: var(--portal-surface-brand-hover);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal'] :is(button, a)[data-size][data-variant][data-variant='default']:hover {
+    background-color: var(--portal-surface-brand-hover);
+  }
 }
 
 :root[data-shell='portal'] :is(button, a)[data-size][data-variant][data-variant='default']:active {
@@ -94,8 +98,10 @@
   color: var(--portal-text-on-danger);
 }
 
-:root[data-shell='portal'] :is(button, a)[data-size][data-variant][data-variant='destructive']:hover {
-  background-color: color-mix(in srgb, var(--portal-surface-danger-solid) 88%, var(--portal-raw-pure-white));
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal'] :is(button, a)[data-size][data-variant][data-variant='destructive']:hover {
+    background-color: color-mix(in srgb, var(--portal-surface-danger-solid) 88%, var(--portal-raw-pure-white));
+  }
 }
 
 :root[data-shell='portal'] :is(button, a)[data-size][data-variant][data-variant='destructive']:active {
@@ -113,8 +119,10 @@
   color: var(--portal-text-danger);
 }
 
-:root[data-shell='portal'] :is(button, a)[data-size][data-variant][data-variant='destructiveOutline']:hover {
-  background-color: var(--portal-surface-danger-hover);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal'] :is(button, a)[data-size][data-variant][data-variant='destructiveOutline']:hover {
+    background-color: var(--portal-surface-danger-hover);
+  }
 }
 
 :root[data-shell='portal'] :is(button, a)[data-size][data-variant][data-variant='destructiveOutline']:active {
@@ -173,11 +181,13 @@
   color: var(--ui-text-primary);
 }
 
-:root[data-shell='portal']
-  [data-slot='dialog-content']
-  [data-slot='dialog-footer']
-  :is(button, a)[data-size][data-variant][data-variant='ghost']:hover {
-  background-color: var(--portal-surface-control-hover);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal']
+    [data-slot='dialog-content']
+    [data-slot='dialog-footer']
+    :is(button, a)[data-size][data-variant][data-variant='ghost']:hover {
+    background-color: var(--portal-surface-control-hover);
+  }
 }
 
 /* A list card's row action ("Change plan" 856:1835, "Manage"/"Reconnect" 895:17703), an empty
@@ -232,10 +242,12 @@
   box-shadow: inset 0 0 0 1px var(--portal-stroke-control);
 }
 
-:root[data-shell='portal']
-  :is([data-page-surface], [data-slot='dialog-content'])
-  :is(button, a)[data-size][data-variant][data-size='icon']:not([data-slot='page-toolbar'] *):hover {
-  background-color: var(--portal-surface-control-hover);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal']
+    :is([data-page-surface], [data-slot='dialog-content'])
+    :is(button, a)[data-size][data-variant][data-size='icon']:not([data-slot='page-toolbar'] *):hover {
+    background-color: var(--portal-surface-control-hover);
+  }
 }
 
 /* ── Text fields and select triggers ────────────────────────────────────────
@@ -298,20 +310,22 @@
   color: var(--ui-text-quaternary);
 }
 
-:root[data-shell='portal']
-  :is(
-    [data-page-surface],
-    [data-zone-page],
-    [data-slot='dialog-content'],
-    .portal-card,
-    .global-settings-card,
-    .agent-settings-card,
-    .global-settings-disclosure
-  )
-  :is([data-slot='input'], [data-slot='input-group'], [data-slot='textarea']):not([data-field='bare']):not(
-    [data-slot='input-group'] [data-slot='input']
-  ):hover {
-  border-color: var(--portal-raw-ink-22);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal']
+    :is(
+      [data-page-surface],
+      [data-zone-page],
+      [data-slot='dialog-content'],
+      .portal-card,
+      .global-settings-card,
+      .agent-settings-card,
+      .global-settings-disclosure
+    )
+    :is([data-slot='input'], [data-slot='input-group'], [data-slot='textarea']):not([data-field='bare']):not(
+      [data-slot='input-group'] [data-slot='input']
+    ):hover {
+    border-color: var(--portal-raw-ink-22);
+  }
 }
 
 :root[data-shell='portal']
@@ -471,18 +485,20 @@
   line-height: 1.4;
 }
 
-:root[data-shell='portal']
-  :is(
-    [data-page-surface],
-    [data-zone-page],
-    [data-slot='dialog-content'],
-    .portal-card,
-    .global-settings-card,
-    .agent-settings-card,
-    .global-settings-disclosure
-  )
-  [data-slot='select-trigger']:hover {
-  border-color: var(--portal-raw-ink-40);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal']
+    :is(
+      [data-page-surface],
+      [data-zone-page],
+      [data-slot='dialog-content'],
+      .portal-card,
+      .global-settings-card,
+      .agent-settings-card,
+      .global-settings-disclosure
+    )
+    [data-slot='select-trigger']:hover {
+    border-color: var(--portal-raw-ink-40);
+  }
 }
 
 /* A select's value is whatever the person named (an agent, a machine, a model), so it never draws
@@ -514,12 +530,14 @@
   line-height: 1.4;
 }
 
-:root[data-shell='portal']
-  [data-page-surface]
-  [data-slot='segmented-control']
-  > button:hover:not([aria-pressed='true']) {
-  background-color: var(--portal-surface-control);
-  color: var(--ui-text-primary);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal']
+    [data-page-surface]
+    [data-slot='segmented-control']
+    > button:hover:not([aria-pressed='true']) {
+    background-color: var(--portal-surface-control);
+    color: var(--ui-text-primary);
+  }
 }
 
 :root[data-shell='portal'] [data-page-surface] [data-slot='segmented-control'] > button[aria-pressed='true'] {
@@ -565,9 +583,11 @@
   line-height: 1.4;
 }
 
-:root[data-shell='portal'] [data-slot='scope-chip']:hover:not([aria-pressed='true']):not([data-active='true']) {
-  background-color: var(--portal-surface-control-hover);
-  color: var(--ui-text-primary);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal'] [data-slot='scope-chip']:hover:not([aria-pressed='true']):not([data-active='true']) {
+    background-color: var(--portal-surface-control-hover);
+    color: var(--ui-text-primary);
+  }
 }
 
 :root[data-shell='portal'] [data-slot='scope-chip']:is([aria-pressed='true'], [data-active='true']) {
@@ -597,8 +617,10 @@
   background: var(--portal-raw-ink-14);
 }
 
-:root[data-shell='portal'] [data-slot='switch'][data-state='unchecked']:hover:not(:disabled) {
-  background: var(--portal-surface-switch-hover);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal'] [data-slot='switch'][data-state='unchecked']:hover:not(:disabled) {
+    background: var(--portal-surface-switch-hover);
+  }
 }
 
 :root[data-shell='portal'] [data-slot='switch'][data-state='checked']:not(:disabled) {
@@ -629,8 +651,10 @@
   color: var(--portal-text-on-brand);
 }
 
-:root[data-shell='portal'] [data-slot='checkbox']:hover:not(:disabled, [data-state='checked']) {
-  border-color: var(--portal-stroke-checkbox-hover);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal'] [data-slot='checkbox']:hover:not(:disabled, [data-state='checked']) {
+    border-color: var(--portal-stroke-checkbox-hover);
+  }
 }
 
 /* ── Badges, alerts and kbd keys ──────────────────────────────────────────── */
@@ -756,10 +780,12 @@
   background-color: var(--portal-surface-field);
 }
 
-:root[data-shell='portal']
-  :is([data-page-surface], [data-slot='dialog-content'])
-  [data-slot='search-field'][data-variant='box']:hover {
-  border-color: var(--portal-raw-ink-22);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal']
+    :is([data-page-surface], [data-slot='dialog-content'])
+    [data-slot='search-field'][data-variant='box']:hover {
+    border-color: var(--portal-raw-ink-22);
+  }
 }
 
 :root[data-shell='portal']
@@ -799,12 +825,16 @@
   background: var(--portal-stroke-divider);
 }
 
-:root[data-shell='portal'] :is([data-page-surface], [data-zone-page]) :hover::-webkit-scrollbar-thumb {
-  background: var(--portal-stroke-control);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal'] :is([data-page-surface], [data-zone-page]) :hover::-webkit-scrollbar-thumb {
+    background: var(--portal-stroke-control);
+  }
 }
 
-:root[data-shell='portal'] :is([data-page-surface], [data-zone-page]) ::-webkit-scrollbar-thumb:hover {
-  background: var(--ui-text-tertiary);
+@media (hover: hover), (any-hover: hover) {
+  :root[data-shell='portal'] :is([data-page-surface], [data-zone-page]) ::-webkit-scrollbar-thumb:hover {
+    background: var(--ui-text-tertiary);
+  }
 }
 
 /* ── Touch (DESIGN.md › Responsive) ───────────────────────────────────────────

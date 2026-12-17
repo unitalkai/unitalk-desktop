@@ -620,10 +620,14 @@ export const zhOverrides = {
       organization: '组织',
       organizationGeneral: '基本信息',
       organizationMembers: '成员',
+      aiCollaborators: 'AI 协作者',
       billing: '账单',
       notifications: '通知',
       vault: '密码与登录',
       plugins: '插件'
+    },
+    identity: {
+      aiCollaborator: '你的 AI 协作者'
     },
     vault: {
       title: '密码与登录',

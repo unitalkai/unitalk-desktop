@@ -153,10 +153,14 @@ export const zhHantSettings = {
       organization: '組織',
       organizationGeneral: '基本資訊',
       organizationMembers: '成員',
+      aiCollaborators: 'AI 協作者',
       billing: '帳單',
       notifications: '通知',
       vault: '密碼與登入',
       plugins: '外掛程式'
+    },
+    identity: {
+      aiCollaborator: '你的 AI 協作者'
     },
     vault: {
       title: '密碼與登入',

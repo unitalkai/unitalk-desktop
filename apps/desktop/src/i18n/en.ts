@@ -810,13 +810,14 @@ export const en: Translations = {
       organization: 'Organization',
       organizationGeneral: 'General info',
       organizationMembers: 'Members',
+      aiCollaborators: 'AI Collaborators',
       billing: 'Billing',
       notifications: 'Notifications',
       vault: 'Passwords & Logins',
       plugins: 'Plugins'
     },
     identity: {
-      aiCollaborator: 'AI Collaborator',
+      aiCollaborator: 'Your AI Collaborator',
       nameLabel: 'AI Collaborator name',
       namePlaceholder: 'Enter the name',
       avatarAlt: 'Profile avatar',

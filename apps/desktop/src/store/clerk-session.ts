@@ -32,6 +32,7 @@ export interface ClerkSessionSnapshot {
   enabled: boolean
   error: null | string
   organizations: ClerkOrganizationSummary[]
+  orgRole: null | string
   status: ClerkSessionStatus
   tokenSyncError: null | string
   user: ClerkUserSummary | null
@@ -54,6 +55,7 @@ export const DISABLED_CLERK_SNAPSHOT: ClerkSessionSnapshot = {
   enabled: false,
   error: null,
   organizations: [],
+  orgRole: null,
   status: 'disabled',
   tokenSyncError: null,
   user: null

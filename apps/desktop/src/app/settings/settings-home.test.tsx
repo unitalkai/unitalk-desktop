@@ -27,6 +27,10 @@ import { settingsHomeCopy } from './settings-home-copy'
 
 import { SettingsView } from './index'
 
+vi.mock('./ai-collaborators', () => ({
+  AiCollaboratorsSettings: () => <div>AI Collaborators page</div>
+}))
+
 vi.mock('@/lib/external-link', async importOriginal => ({
   ...(await importOriginal<typeof ExternalLinkModule>()),
   openExternalLink: vi.fn()
@@ -102,7 +106,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
   it('keeps Unitalk collaborator and billing actions on the Settings page', () => {
     renderSettings('/settings')
 
-    for (const name of ['AI Collaborator', 'AI Collaborator settings', 'Credit usage', 'Buy credits', 'Payment & Invoices', 'Plans']) {
+    for (const name of ['Your AI Collaborator', 'AI Collaborator settings', 'Credit usage', 'Buy credits', 'Payment & Invoices', 'Plans']) {
       expect(within(home()).getByRole('button', { name })).toBeTruthy()
     }
     expect(within(home()).queryByRole('button', { name: 'Organization' })).toBeNull()
@@ -111,7 +115,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
 
   it('opens the collaborator profile', () => {
     renderSettings('/settings')
-    fireEvent.click(within(home()).getByRole('button', { name: 'AI Collaborator' }))
+    fireEvent.click(within(home()).getByRole('button', { name: 'Your AI Collaborator' }))
 
     expect(location().params.get('tab')).toBe('profile')
   })
@@ -136,7 +140,13 @@ describe('the full-page Settings home (HADESK-440)', () => {
 
   it('opens organization, member, and billing actions from the Settings page', async () => {
     const org = { id: 'org_1', imageUrl: null, membersCount: 1, name: 'Acme', role: 'org:admin', slug: 'acme' }
-    publishClerkSession({ ...DISABLED_CLERK_SNAPSHOT, enabled: true, status: 'signed-in', activeOrganization: org })
+    publishClerkSession({
+      ...DISABLED_CLERK_SNAPSHOT,
+      enabled: true,
+      orgRole: 'org:admin',
+      status: 'signed-in',
+      activeOrganization: org
+    })
     setClerkTokenGetter(async () => 'test-token')
     const openOrganization = vi.fn()
     const unregister = registerClerkOrganizationProfileAction(openOrganization)
@@ -164,6 +174,37 @@ describe('the full-page Settings home (HADESK-440)', () => {
     }
   })
 
+  it('opens the AI Collaborators settings page from the active organization rows', () => {
+    const org = { id: 'org_1', imageUrl: null, membersCount: 1, name: 'Acme', role: 'org:admin', slug: 'acme' }
+    publishClerkSession({
+      ...DISABLED_CLERK_SNAPSHOT,
+      enabled: true,
+      orgRole: 'org:admin',
+      status: 'signed-in',
+      activeOrganization: org
+    })
+    renderSettings('/settings')
+
+    fireEvent.click(within(home()).getByRole('button', { name: 'Manage AI Collaborators' }))
+
+    expect(location().params.get('tab')).toBe('ai-collaborators')
+    expect(screen.getByText('AI Collaborators page')).toBeTruthy()
+  })
+
+  it('hides Manage AI Collaborators from non-admin organization members', () => {
+    const org = { id: 'org_1', imageUrl: null, membersCount: 1, name: 'Acme', role: 'org:member', slug: 'acme' }
+    publishClerkSession({
+      ...DISABLED_CLERK_SNAPSHOT,
+      enabled: true,
+      orgRole: 'org:member',
+      status: 'signed-in',
+      activeOrganization: org
+    })
+    renderSettings('/settings')
+
+    expect(within(home()).queryByRole('button', { name: 'Manage AI Collaborators' })).toBeNull()
+  })
+
   it('renders at /settings with no tab and lists every destination the popover held, in order', () => {
     renderSettings('/settings')
 
@@ -172,7 +213,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
 
     const rows = [...home().querySelectorAll('.global-settings-link-row')].map(row => row.textContent)
     expect(rows).toEqual([
-      'AI Collaborator',
+      'Your AI Collaborator',
       'AI Collaborator settings',
       'Credit usage',
       'Buy credits',

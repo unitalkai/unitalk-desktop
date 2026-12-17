@@ -4,6 +4,7 @@ import {
   Activity,
   Archive,
   BarChart3,
+  Cpu,
   Globe,
   type IconComponent,
   Info,
@@ -20,6 +21,7 @@ import type { RedesignNavigationCopy } from '../settings/redesign-navigation-cop
 /** Standalone Settings destinations, the ones that are not config sections. */
 type SettingsDestinationKey =
   | 'about'
+  | 'aiCollaborators'
   | 'archivedChats'
   | 'billing'
   | 'gateway'
@@ -102,6 +104,12 @@ const DESTINATIONS: readonly SettingsDestination[] = [
     tab: 'system'
   },
   {
+    icon: Cpu,
+    keywords: ['collaborators', 'ai collaborators', 'agents', 'organization', 'team', 'owners'],
+    key: 'aiCollaborators',
+    tab: 'ai-collaborators'
+  },
+  {
     icon: codiconIcon('extensions'),
     keywords: ['plugins', 'plugin settings', 'plugin options', 'addons', 'add-ons', 'extensions'],
     key: 'plugins',
@@ -129,6 +137,7 @@ export interface SettingsDestinationItem {
 }
 
 interface SettingsDestinationItemsOptions {
+  canManageAiCollaborators?: boolean
   /** Keywords the two Connections rows own in this shell (the redesigned Capabilities page claims them). */
   gatewayKeywords: string[]
   /** `set` in the root list, `sp` on the Settings-scoped page. */
@@ -143,6 +152,7 @@ interface SettingsDestinationItemsOptions {
  * the other shell's name stays a keyword so a classic term still finds a renamed page.
  */
 export function settingsDestinationItems({
+  canManageAiCollaborators = false,
   copy,
   gatewayKeywords,
   idPrefix,
@@ -165,7 +175,9 @@ export function settingsDestinationItems({
         tab
       }
     }),
-    ...DESTINATIONS.filter(entry => portal || !entry.portalOnly).map(entry => {
+    ...DESTINATIONS.filter(
+      entry => (portal || !entry.portalOnly) && (entry.key !== 'aiCollaborators' || canManageAiCollaborators)
+    ).map(entry => {
       const classic = t.settings.nav[entry.key]
       const redesign = REDESIGN_SECTIONS[entry.key]
 

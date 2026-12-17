@@ -109,7 +109,6 @@ function groupsTree(
             pending={null}
             query={query}
             renderSessions={() => null}
-            scrollRef={{ current: null }}
           />
         </RootTooltipProvider>
       </StableNavigateProvider>
@@ -162,7 +161,6 @@ function StatefulGroups({ filtering = false, many }: { filtering?: boolean; many
                 {one.profile} chat
               </button>
             )}
-            scrollRef={{ current: null }}
           />
         </RootTooltipProvider>
       </StableNavigateProvider>

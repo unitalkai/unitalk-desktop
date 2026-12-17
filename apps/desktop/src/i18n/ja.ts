@@ -508,10 +508,14 @@ export const jaOverrides = {
       organization: '組織',
       organizationGeneral: '基本情報',
       organizationMembers: 'メンバー',
+      aiCollaborators: 'AI コラボレーター',
       billing: '請求',
       notifications: '通知',
       vault: 'パスワードとログイン',
       plugins: 'プラグイン'
+    },
+    identity: {
+      aiCollaborator: 'あなたの AI コラボレーター'
     },
     vault: {
       title: 'パスワードとログイン',
