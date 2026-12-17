@@ -708,20 +708,52 @@ function usePaletteInputs() {
   }
 }
 
+function useCanManageAiCollaborators(): boolean {
+  const clerk = useStore($clerkSession)
+
+  return clerk.status === 'signed-in' && Boolean(clerk.activeOrganization) && clerk.orgRole === 'org:admin'
+}
+
+function usePaletteStoreInputs() {
+  const bindings = useStore($bindings)
+  const worktrees = useStore($repoWorktrees)
+  const projectTree = useStore($projectTree)
+  const dismissedAutoProjects = useStore($dismissedAutoProjectIds)
+
+  return { bindings, dismissedAutoProjects, projectTree, worktrees }
+}
+
+function usePaletteSelectModifiers() {
+  // cmdk's onSelect doesn't forward the triggering event — keep the last
+  // click/keydown modifiers so session rows can honour ⌘-Enter / ⌘-click.
+  const lastSelectMods = useRef<{ ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }>({
+    ctrlKey: false,
+    metaKey: false,
+    shiftKey: false
+  })
+
+  const noteSelectMods = (event: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => {
+    lastSelectMods.current = {
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey
+    }
+  }
+
+  const modHeld = useModHeld()
+
+  return { lastSelectMods, modHeld, noteSelectMods }
+}
+
 function CommandPaletteBody({ onExited }: { onExited: () => void }) {
   useEnsurePaletteProjects()
   const { t, locale } = useI18n()
   const portal = usePortalShell()
   const connections = useConnectionsPaletteTerms(portal)
   const { interfaceMode, pendingPage, pendingSeed } = usePaletteInputs()
-  const bindings = useStore($bindings)
-  const clerk = useStore($clerkSession)
-  const worktrees = useStore($repoWorktrees)
-  const projectTree = useStore($projectTree)
-  const dismissedAutoProjects = useStore($dismissedAutoProjectIds)
+  const { bindings, dismissedAutoProjects, projectTree, worktrees } = usePaletteStoreInputs()
+  const canManageAiCollaborators = useCanManageAiCollaborators()
   const navigate = useNavigate()
-  const canManageAiCollaborators =
-    clerk.status === 'signed-in' && Boolean(clerk.activeOrganization) && clerk.orgRole === 'org:admin'
 
   const { availableThemes, clearThemePreview, mode, previewTheme, resolvedMode, setMode, setTheme, themeName } =
     useTheme()
@@ -741,24 +773,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const updateVersionLabel = useUpdateRowLabel()
-
-  // cmdk's onSelect doesn't forward the triggering event — keep the last
-  // click/keydown modifiers so session rows can honour ⌘-Enter / ⌘-click.
-  const lastSelectMods = useRef<{ ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }>({
-    ctrlKey: false,
-    metaKey: false,
-    shiftKey: false
-  })
-
-  const noteSelectMods = (event: { ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }) => {
-    lastSelectMods.current = {
-      ctrlKey: event.ctrlKey,
-      metaKey: event.metaKey,
-      shiftKey: event.shiftKey
-    }
-  }
-
-  const modHeld = useModHeld()
+  const { lastSelectMods, modHeld, noteSelectMods } = usePaletteSelectModifiers()
 
   // Server-backed sources for the type-to-search groups. This component only
   // exists while the palette is open, so the queries are inherently lazy — no

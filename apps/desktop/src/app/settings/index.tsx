@@ -42,7 +42,7 @@ import {
 import { isEditableTarget } from '@/lib/keybinds/combo'
 import { typeToFocusChar } from '@/lib/keybinds/composer-focus-keys'
 import { cn } from '@/lib/utils'
-import { $clerkSession, clerkSessionHost } from '@/store/clerk-session'
+import { $clerkSession, clerkSessionHost, type ClerkSessionStatus } from '@/store/clerk-session'
 import { $commandPaletteOpen, openCommandPalettePage } from '@/store/command-palette'
 import { $activeConnectionId } from '@/store/connections'
 import { recordFeatureUse, settingsArea } from '@/store/desktop-metrics'
@@ -129,6 +129,7 @@ const SETTINGS_VIEWS: readonly SettingsViewId[] = [
 
 // Pages that take nothing but the resolved sub-page.
 const SUBPAGE_VIEWS: Partial<Record<SettingsViewId, ComponentType<{ subpage?: string }>>> = {
+  'ai-collaborators': AiCollaboratorsSettings,
   'config:appearance': AppearanceSettings,
   about: AboutSettings,
   // 'connections' renders the unified page too so the frame before the alias
@@ -361,6 +362,20 @@ function ClassicCommandCenterTabRedirect({ simplified, view }: { simplified: boo
   return null
 }
 
+/** AI Collaborators is an organization-admin page; non-admins land back on Settings. */
+function useAiCollaboratorsAdminRedirect(
+  activeView: SettingsViewId,
+  clerkStatus: ClerkSessionStatus,
+  isOrgAdmin: boolean,
+  navigate: ReturnType<typeof useNavigate>
+) {
+  useEffect(() => {
+    if (activeView === 'ai-collaborators' && clerkStatus !== 'loading' && !isOrgAdmin) {
+      void navigate(SETTINGS_ROUTE, { replace: true })
+    }
+  }, [activeView, clerkStatus, isOrgAdmin, navigate])
+}
+
 export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statusItems }: SettingsPageProps) {
   const simplified = usePortalShell()
   const scopeProfile = useStore($settingsScopeProfile)
@@ -507,12 +522,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
 
   const { exportConfig, importConfig, resetConfig } = useConfigTransfer(importInputRef, onConfigSaved)
 
-  // AI Collaborators is an organization-admin page; non-admins land back on Settings.
-  useEffect(() => {
-    if (activeView === 'ai-collaborators' && clerk.status !== 'loading' && !isOrgAdmin) {
-      void navigate(SETTINGS_ROUTE, { replace: true })
-    }
-  }, [activeView, clerk.status, isOrgAdmin, navigate])
+  useAiCollaboratorsAdminRedirect(activeView, clerk.status, isOrgAdmin, navigate)
 
   const webAccessAvailable = useWebAccessAvailable()
 
@@ -842,8 +852,6 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
     <SubpageView subpage={subpage} />
   ) : activeView === 'profile' ? (
     <ProfileSettings />
-  ) : activeView === 'ai-collaborators' ? (
-    <AiCollaboratorsSettings />
   ) : activeView.startsWith('config:') ? (
     <ConfigSettings
       activeSectionId={activeView.slice('config:'.length)}
