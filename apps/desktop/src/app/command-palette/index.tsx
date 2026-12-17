@@ -61,6 +61,7 @@ import {
 import { getServers } from '@/lib/mcp-servers'
 import { normalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
+import { $clerkSession } from '@/store/clerk-session'
 import { $repoWorktrees } from '@/store/coding-status'
 import {
   $commandPaletteOpen,
@@ -714,10 +715,13 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
   const connections = useConnectionsPaletteTerms(portal)
   const { interfaceMode, pendingPage, pendingSeed } = usePaletteInputs()
   const bindings = useStore($bindings)
+  const clerk = useStore($clerkSession)
   const worktrees = useStore($repoWorktrees)
   const projectTree = useStore($projectTree)
   const dismissedAutoProjects = useStore($dismissedAutoProjectIds)
   const navigate = useNavigate()
+  const canManageAiCollaborators =
+    clerk.status === 'signed-in' && Boolean(clerk.activeOrganization) && clerk.orgRole === 'org:admin'
 
   const { availableThemes, clearThemePreview, mode, previewTheme, resolvedMode, setMode, setTheme, themeName } =
     useTheme()
@@ -1167,6 +1171,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
         heading: cc.settings,
         items: [
           ...settingsDestinationItems({
+            canManageAiCollaborators,
             copy: redesignNavigationCopy(locale),
             gatewayKeywords: connections.gateways,
             idPrefix: 'set',
@@ -1188,6 +1193,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
     // that kept the palette open — eslint only sees an unused dep.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
+    canManageAiCollaborators,
     connections,
     contributedItems,
     dismissedAutoProjects,
@@ -1495,6 +1501,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
         heading: cc.settings,
         items: [
           ...settingsDestinationItems({
+            canManageAiCollaborators,
             copy: redesignNavigationCopy(locale),
             gatewayKeywords: connections.gateways,
             idPrefix: 'sp',
@@ -1535,7 +1542,18 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
     }
 
     return result
-  }, [agentSettingsItems, connections, go, locale, portal, search, settingsCatalog, settingsEntryItem, t])
+  }, [
+    agentSettingsItems,
+    canManageAiCollaborators,
+    connections,
+    go,
+    locale,
+    portal,
+    search,
+    settingsCatalog,
+    settingsEntryItem,
+    t
+  ])
 
   // Nested palette pages (VS Code-style submenus). Reusable: add an entry here
   // and point a root item at it via `to`.

@@ -840,6 +840,7 @@ export const deOverrides = {
       organization: 'Organisation',
       organizationGeneral: 'Allgemeine Informationen',
       organizationMembers: 'Mitglieder',
+      aiCollaborators: 'KI-Mitarbeiter',
       billing: 'Abrechnung',
       notifications: 'Benachrichtigungen',
       vault: 'Passwörter & Logins'

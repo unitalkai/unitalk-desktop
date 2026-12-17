@@ -43,7 +43,7 @@ interface ClerkSessionBridgeProps {
 
 export function ClerkSessionBridge({ instanceSession, redirectOnSignOut = false }: ClerkSessionBridgeProps) {
   const clerk = useClerk()
-  const { isLoaded, isSignedIn, getToken, orgId, sessionId, userId } = useAuth()
+  const { isLoaded, isSignedIn, getToken, orgId, orgRole, sessionId, userId } = useAuth()
   const { user } = useUser()
   const { organization } = useOrganization()
   const [organizations, setOrganizations] = useState<ClerkOrganizationSummary[]>([])
@@ -163,11 +163,12 @@ export function ClerkSessionBridge({ instanceSession, redirectOnSignOut = false 
       enabled: true,
       error: sessionError,
       organizations: withActiveOrganization(organizations, activeOrganization),
+      orgRole: orgRole ?? null,
       status: 'signed-in',
       tokenSyncError,
       user: summarizeClerkUser(user)
     })
-  }, [isLoaded, isSignedIn, organization, organizations, sessionError, signedOutLocally, tokenSyncError, user])
+  }, [isLoaded, isSignedIn, organization, organizations, orgRole, sessionError, signedOutLocally, tokenSyncError, user])
 
   const activateOrganization = useCallback(
     async (organizationId: null | string) => {

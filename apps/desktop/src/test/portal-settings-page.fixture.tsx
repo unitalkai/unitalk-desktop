@@ -19,6 +19,7 @@ $shellChoice.set(true)
 publishClerkSession({
   ...DISABLED_CLERK_SNAPSHOT,
   enabled: true,
+  orgRole: 'org:admin',
   status: 'signed-in',
   activeOrganization: { id: 'org_1', imageUrl: null, membersCount: 1, name: 'Acme', role: 'org:admin', slug: 'acme' }
 })

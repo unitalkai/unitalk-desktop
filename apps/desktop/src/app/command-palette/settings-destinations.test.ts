@@ -11,8 +11,9 @@ import { settingsDestinationItems } from './settings-destinations'
 const copy = redesignNavigationCopy('en')
 const rail = redesignSettingsLabels(TRANSLATIONS.en, copy)
 
-const items = (portal: boolean) =>
+const items = (portal: boolean, canManageAiCollaborators = false) =>
   settingsDestinationItems({
+    canManageAiCollaborators,
     copy,
     gatewayKeywords: ['machine', 'machines', 'connection', 'connections'],
     idPrefix: 'set',
@@ -107,3 +108,10 @@ it('keeps classic free of the redesign-only Usage and System destinations', () =
   expect(tabs).not.toContain('system')
 })
 
+
+it('offers Manage AI Collaborators only to organization admins', () => {
+  expect(items(true).some(row => row.tab === 'ai-collaborators')).toBe(false)
+  expect(items(false).some(row => row.tab === 'ai-collaborators')).toBe(false)
+  expect(items(true, true).some(row => row.tab === 'ai-collaborators')).toBe(true)
+  expect(items(false, true).some(row => row.tab === 'ai-collaborators')).toBe(true)
+})

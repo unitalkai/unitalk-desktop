@@ -187,6 +187,7 @@ export const arSettings = {
       organization: 'المؤسسة',
       organizationGeneral: 'معلومات عامة',
       organizationMembers: 'الأعضاء',
+      aiCollaborators: 'المتعاونون الأذكياء',
       notifications: 'الإشعارات',
       keybinds: 'اختصارات لوحة المفاتيح',
       vault: 'كلمات المرور وتسجيلات الدخول',

@@ -140,6 +140,7 @@ describe('BillingSettings', () => {
       enabled: true,
       error: null,
       organizations: [],
+      orgRole: 'org:admin',
       status: 'signed-in',
       tokenSyncError: null,
       user: {
@@ -184,6 +185,7 @@ describe('BillingSettings', () => {
       enabled: true,
       error: null,
       organizations: [],
+      orgRole: 'org:admin',
       status: 'signed-in',
       tokenSyncError: null,
       user: {

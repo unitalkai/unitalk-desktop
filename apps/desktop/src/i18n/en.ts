@@ -810,6 +810,7 @@ export const en: Translations = {
       organization: 'Organization',
       organizationGeneral: 'General info',
       organizationMembers: 'Members',
+      aiCollaborators: 'AI Collaborators',
       billing: 'Billing',
       notifications: 'Notifications',
       vault: 'Passwords & Logins',

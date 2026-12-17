@@ -18,6 +18,7 @@ const SESSION = {
   enabled: true,
   error: null,
   organizations: [],
+  orgRole: 'org:admin',
   status: 'signed-in' as const,
   tokenSyncError: null,
   user: {

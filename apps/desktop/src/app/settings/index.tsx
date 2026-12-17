@@ -58,6 +58,8 @@ import { OverlayView } from '../overlays/overlay-view'
 import { COMMAND_CENTER_ROUTE, SETTINGS_ROUTE } from '../routes'
 
 import { AboutSettings } from './about-settings'
+import { AiCollaboratorsSettings } from './ai-collaborators'
+import { aiCollaboratorsCopy } from './ai-collaborators/ai-collaborators-copy'
 import { AppearanceSettings } from './appearance-settings'
 import { BackupSettings } from './backup-settings'
 import { BILLING_VIEWS, BillingSettings, type BillingSubView } from './billing'
@@ -104,6 +106,7 @@ import { useWebAccessAvailable, WebAccessSettings } from './web-access-settings'
 
 const SETTINGS_VIEWS: readonly SettingsViewId[] = [
   'profile',
+  'ai-collaborators',
   ...SECTIONS.map(s => `config:${s.id}` as SettingsViewId),
   'providers',
   'gateway',
@@ -275,7 +278,16 @@ function SettingsSearchButton() {
 }
 
 /** The Settings pages that carry a one-line description under their H1 (HADESK-387). */
-function settingsPageDescription(t: Translations, view: SettingsViewId, subpage: string | undefined) {
+function settingsPageDescription(
+  t: Translations,
+  view: SettingsViewId,
+  subpage: string | undefined,
+  locale: string
+) {
+  if (view === 'ai-collaborators') {
+    return aiCollaboratorsCopy(locale).subtitle
+  }
+
   if (view === 'providers') {
     return t.pageDescriptions.providers
   }
@@ -355,6 +367,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
   const activeConnectionId = useStore($activeConnectionId)
   const clerk = useStore($clerkSession)
   const hasActiveOrganization = Boolean(clerk.activeOrganization)
+  const isOrgAdmin = clerk.orgRole === 'org:admin'
   const { t, locale } = useI18n()
   const redesignCopy = redesignNavigationCopy(locale)
   const navigate = useNavigate()
@@ -414,7 +427,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
     subpageSearch.set('page', subpage)
   }
 
-  const pageDescription = settingsPageDescription(t, activeView, subpage)
+  const pageDescription = settingsPageDescription(t, activeView, subpage, locale)
 
   const openSettingsPage = useCallback(
     (view: SettingsViewId, page?: string) => {
@@ -493,6 +506,13 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
   const importInputRef = useRef<HTMLInputElement | null>(null)
 
   const { exportConfig, importConfig, resetConfig } = useConfigTransfer(importInputRef, onConfigSaved)
+
+  // AI Collaborators is an organization-admin page; non-admins land back on Settings.
+  useEffect(() => {
+    if (activeView === 'ai-collaborators' && clerk.status !== 'loading' && !isOrgAdmin) {
+      void navigate(SETTINGS_ROUTE, { replace: true })
+    }
+  }, [activeView, clerk.status, isOrgAdmin, navigate])
 
   const webAccessAvailable = useWebAccessAvailable()
 
@@ -711,12 +731,16 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
           ...(hasActiveOrganization
             ? [
                 organizationNavGroup({
+                  activeView,
                   copy: {
+                    aiCollaborators: t.settings.nav.aiCollaborators,
                     general: t.settings.nav.organizationGeneral,
                     members: t.settings.nav.organizationMembers,
                     organization: t.settings.nav.organization
                   },
-                  openOrganizationProfile: clerkSessionHost.openOrganizationProfile
+                  openAiCollaborators: () => setActiveView('ai-collaborators'),
+                  openOrganizationProfile: clerkSessionHost.openOrganizationProfile,
+                  showAiCollaborators: isOrgAdmin
                 })
               ]
             : [])
@@ -751,6 +775,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
       activeView,
       billingView,
       hasActiveOrganization,
+      isOrgAdmin,
       keysView,
       plugins,
       pluginSections,
@@ -817,6 +842,8 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
     <SubpageView subpage={subpage} />
   ) : activeView === 'profile' ? (
     <ProfileSettings />
+  ) : activeView === 'ai-collaborators' ? (
+    <AiCollaboratorsSettings />
   ) : activeView.startsWith('config:') ? (
     <ConfigSettings
       activeSectionId={activeView.slice('config:'.length)}

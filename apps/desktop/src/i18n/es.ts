@@ -844,6 +844,7 @@ export const esOverrides = {
       organization: 'Organización',
       organizationGeneral: 'Información general',
       organizationMembers: 'Miembros',
+      aiCollaborators: 'Colaboradores de IA',
       billing: 'Facturación',
       notifications: 'Notificaciones',
       vault: 'Contraseñas e inicios de sesión'

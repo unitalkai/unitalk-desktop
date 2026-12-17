@@ -662,6 +662,7 @@ export interface Translations extends NoticeTranslations, BillingTranslations {
       organization: string
       organizationGeneral: string
       organizationMembers: string
+      aiCollaborators: string
       billing: string
       notifications: string
       vault: string

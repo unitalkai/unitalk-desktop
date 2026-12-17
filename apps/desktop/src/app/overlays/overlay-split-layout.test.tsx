@@ -253,7 +253,12 @@ it('toggles a page-less organization group in the narrow menu without navigating
   const groups: OverlayNavGroup[] = [
     { active: true, id: 'general', label: 'General', icon: Settings2, onSelect: vi.fn() },
     organizationNavGroup({
-      copy: { general: 'General info', members: 'Members', organization: 'Organization' },
+      copy: {
+        aiCollaborators: 'AI Collaborators',
+        general: 'General info',
+        members: 'Members',
+        organization: 'Organization'
+      },
       openOrganizationProfile: openOrganization
     })
   ]

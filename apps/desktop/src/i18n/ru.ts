@@ -563,6 +563,7 @@ export const ruOverrides = {
       organization: 'Организация',
       organizationGeneral: 'Основная информация',
       organizationMembers: 'Участники',
+      aiCollaborators: 'ИИ-сотрудники',
       billing: 'Оплата',
       notifications: 'Уведомления',
       plugins: 'Плагины'
