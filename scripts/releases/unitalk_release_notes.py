@@ -127,7 +127,8 @@ def publish(github: GitHub, git: Git, repo_url: str, tag: str, commit: str,
         raise ValueError("Existing release does not match the published image")
     if current is None:
         current = Release(
-            tag, f"Container: `{image}`\nDigest: `{digest}`\nCommit: `{commit}`",
+            tag, f"Container: `{image}`\nDigest: `{digest}`\nCommit: `{commit}`\n\n"
+                 "Signed Windows installer links appear below after their builds finish.",
         )
         releases.append(current)
 
