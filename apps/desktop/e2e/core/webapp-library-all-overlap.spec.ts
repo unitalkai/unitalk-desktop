@@ -351,8 +351,8 @@ async function assertSidebarSectionsPreserved(page: Page, shotDir: string) {
   await page.setViewportSize({ height: 420, width: 1280 })
   const agentSection = page.locator('.portal-sidebar [data-slot="agent-section"]')
   await expect(agentSection).toHaveCSS('gap', 'normal')
-  await expect(agentSection).toHaveCSS('flex-shrink', '1')
-  await expect(agentSection).toHaveCSS('min-height', '96px')
+  await expect(agentSection).toHaveCSS('flex-shrink', '0')
+  await expect(agentSection).toHaveCSS('min-height', '0px')
   await settleLayout(page, '.portal-sidebar .portal-section')
 
   const openReport = await measureSidebarSections(page)
@@ -375,7 +375,7 @@ async function assertSidebarSectionsPreserved(page: Page, shotDir: string) {
 
   await toggle.click()
   await expect(agentSection).toHaveAttribute('data-open', 'true')
-  await expect(agentSection).toHaveCSS('min-height', '96px')
+  await expect(agentSection).toHaveCSS('min-height', '0px')
 }
 
 async function measureSiblingPageSections(page: Page): Promise<SiblingPageReport> {

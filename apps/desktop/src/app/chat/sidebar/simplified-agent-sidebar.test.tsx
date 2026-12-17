@@ -1763,7 +1763,7 @@ describe('Portal sidebar', () => {
     ['above', 20, 80],
     ['visible', 180, 200]
   ])(
-    'reveals a searched pinned chat %s the Agents viewport without moving other scroll regions',
+    'reveals a searched pinned chat %s in the shared sections scroller',
     (_position, rowTop, expected) => {
       vi.spyOn(apiClient, 'hermesApi').mockResolvedValue({ results: [] })
       mount()
@@ -1772,12 +1772,11 @@ describe('Portal sidebar', () => {
 
       const agents = screen.getByRole('region', { name: 'Agents' })
       const pins = screen.getByRole('region', { name: 'Pinned' })
-      const scroller = agents.querySelector<HTMLElement>('.scroll-fade-y')!
-      const pinScroller = pins.querySelector<HTMLElement>('.scroll-fade-y')!
+      const scroller = agents.closest<HTMLElement>('.portal-sidebar-scroll')!
+      expect(pins.closest('.portal-sidebar-scroll')).toBe(scroller)
       const pin = within(pins).getByText('Pinned plan').closest('button')!
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 200 })
       scroller.scrollTop = 200
-      pinScroller.scrollTop = 33
       const nativeRect = HTMLElement.prototype.getBoundingClientRect
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
         if (this === scroller) {
@@ -1794,7 +1793,6 @@ describe('Portal sidebar', () => {
       pin.focus()
       fireEvent.click(pin)
       expect(scroller.scrollTop).toBe(expected)
-      expect(pinScroller.scrollTop).toBe(33)
       expect(window.document.activeElement).toBe(pin)
 
       // Background list refreshes must not repeat a completed reveal.
@@ -1807,6 +1805,20 @@ describe('Portal sidebar', () => {
       expect(scroller.scrollTop).toBe(expected)
     }
   )
+
+  it('scrolls Pinned and Agents together beneath the fixed header and New chat row', () => {
+    const { container } = mount()
+    const scroller = container.querySelector<HTMLElement>('.portal-sidebar-scroll')!
+    const head = container.querySelector<HTMLElement>('.portal-sidebar-head')!
+
+    expect(head).toBeTruthy()
+    expect(scroller).toBeTruthy()
+    expect(scroller.contains(head)).toBe(false)
+    expect(scroller.contains(container.querySelector('[data-slot="new-session-split"]'))).toBe(false)
+    expect(scroller.contains(screen.getByRole('region', { name: 'Pinned' }))).toBe(true)
+    expect(scroller.contains(screen.getByRole('region', { name: 'Agents' }))).toBe(true)
+    expect(scroller.querySelector('.scroll-fade-y')).toBeNull()
+  })
 
   it('marks only chats with live status, so settled rows carry no dot', () => {
     $sessions.set([

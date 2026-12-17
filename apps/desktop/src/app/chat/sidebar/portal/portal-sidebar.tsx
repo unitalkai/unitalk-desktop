@@ -332,7 +332,6 @@ function buildAgentChatLimits(params: {
   activeConnection: string | null
   activeProfile: string | null
   sectionsHeight: number
-  agentsViewportHeight: number
   screenChromePx: number
   compact: boolean
   groupRows: number
@@ -422,7 +421,6 @@ function buildAgentChatLimits(params: {
   const projectPx = projectRowsOverhead * (params.compact ? 32 : 40)
   const provisionalPx = provisionalRowsOverhead * (params.compact ? 32 : 40)
   const dynamicLimits = computeAgentChatLimits({
-    agentsViewportHeight: params.agentsViewportHeight > 0 ? Math.max(0, params.agentsViewportHeight - projectPx) : 0,
     availableHeight: Math.max(0, params.sectionsHeight - projectPx),
     collapsedAgentCount,
     compact: params.compact,
@@ -485,7 +483,7 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
 
   const searchBox = usePortalSidebarSearch(setQuery)
   const [sectionsEl, setSectionsEl] = useState<HTMLDivElement | null>(null)
-  const [layoutMetrics, setLayoutMetrics] = useState({ agentsViewportHeight: 0, screenChromePx: 0, sectionsHeight: 0 })
+  const [layoutMetrics, setLayoutMetrics] = useState({ screenChromePx: 0, sectionsHeight: 0 })
   const chatOrder = useStore($portalAgentChatOrder)
   const compactDensity = useStore($portalDensity) === 'compact'
   const pinnedAgentLabel = useMemo(() => sessionAgentLabeler(agents.agents, agents.owner), [agents])
@@ -598,11 +596,7 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
       return
     }
 
-    const findAgentsScroll = () =>
-      sectionsEl.querySelector<HTMLElement>('[data-slot="agent-section"] .portal-section-scroll')
-
     const update = () => {
-      const agentsScroll = findAgentsScroll()
       let screenPx = 0
 
       for (const screen of sectionsEl.querySelectorAll<HTMLElement>(
@@ -612,13 +606,11 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
       }
 
       const next = {
-        agentsViewportHeight: agentsScroll ? Math.round(agentsScroll.clientHeight) : 0,
         screenChromePx: screenPx,
         sectionsHeight: Math.round(sectionsEl.clientHeight)
       }
       setLayoutMetrics(prev =>
         Math.abs(prev.sectionsHeight - next.sectionsHeight) >= 8 ||
-        Math.abs(prev.agentsViewportHeight - next.agentsViewportHeight) >= 8 ||
         Math.abs(prev.screenChromePx - next.screenChromePx) >= 8
           ? next
           : prev
@@ -628,11 +620,6 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
     update()
     const observer = new ResizeObserver(update)
     observer.observe(sectionsEl)
-    const agentsScroll = findAgentsScroll()
-
-    if (agentsScroll) {
-      observer.observe(agentsScroll)
-    }
 
     return () => observer.disconnect()
   }, [agents.agents.length, botModeLoaded, pinned.length, sectionsEl])
@@ -660,7 +647,6 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
       activeConnection,
       activeProfile,
       agents,
-      agentsViewportHeight: layoutMetrics.agentsViewportHeight,
       allProjects,
       archivedIds: archivedSessionIds,
       backendSupport,
@@ -689,7 +675,6 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
           className="portal-sidebar-sections"
           hidden={nothingFound}
           onKeyDown={moveRowFocus}
-          ref={setSectionsEl}
         >
           {pinned.length > 0 ? (
             <SimplifiedPinnedSessions
@@ -899,6 +884,7 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
               )
             }}
             revealSession={revealSession}
+            scrollElement={sectionsEl}
           />
         </div>
       </>
@@ -931,22 +917,24 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
           onSplit={props.onNewSessionSplit}
           sessions={all}
         />
-        <SidebarStorageCorruptNotice />
-        <PortalActiveFilterBar />
-        {search.failed && (
-          <p className="text-[length:var(--portal-type-meta-size)] text-destructive" role="alert">
-            {t.errors.genericFailure}
-          </p>
-        )}
-        {botModeLoaded ? <BotModeGroupChats query={query}>{sections}</BotModeGroupChats> : sections()}
-        <PortalSidebarListStates
-          empty={!searching && settled}
-          error={Boolean(error)}
-          filtering={filtering}
-          onRetry={() => void props.onRetrySessions()}
-          pendingSearch={searching && search.pending}
-          showSkeletons={loading && rows.length === 0 && (showArchived || all.length === 0)}
-        />
+        <div className="portal-sidebar-scroll scrollbar-fade" ref={setSectionsEl}>
+          <SidebarStorageCorruptNotice />
+          <PortalActiveFilterBar />
+          {search.failed && (
+            <p className="text-[length:var(--portal-type-meta-size)] text-destructive" role="alert">
+              {t.errors.genericFailure}
+            </p>
+          )}
+          {botModeLoaded ? <BotModeGroupChats query={query}>{sections}</BotModeGroupChats> : sections()}
+          <PortalSidebarListStates
+            empty={!searching && settled}
+            error={Boolean(error)}
+            filtering={filtering}
+            onRetry={() => void props.onRetrySessions()}
+            pendingSearch={searching && search.pending}
+            showSkeletons={loading && rows.length === 0 && (showArchived || all.length === 0)}
+          />
+        </div>
       </SidebarContent>
       <ProjectDialog />
       <PortalCreateProjectDialog />
