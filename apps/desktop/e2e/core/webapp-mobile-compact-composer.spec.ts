@@ -60,6 +60,19 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
     await expect(moreOptions).toBeVisible()
     await expect(page.getByTestId('model-pill')).toContainText('Mock Model', { timeout: 60_000 })
 
+    // Touch: one tap opens the overflow menu and one tap toggles a row inside it.
+    await moreOptions.tap()
+    const readAloud = page.getByRole('menuitemcheckbox', { name: /Read replies aloud/ })
+    await expect(readAloud).toHaveAttribute('aria-checked', 'false')
+    await readAloud.tap()
+    await expect(readAloud).toHaveAttribute('aria-checked', 'true')
+    await page.keyboard.press('Escape')
+
+    // Touch: one tap opens the attach menu too (no hover-first second tap).
+    await page.locator('.portal-composer-attach').tap()
+    await expect(page.getByRole('menuitem', { name: 'Link', exact: true })).toBeVisible()
+    await page.keyboard.press('Escape')
+
     // One phone layout at every mobile width: the prompt owns the top row and every control sits
     // in one bottom row (no model-above-actions wrap, no clipped control, tight gaps).
     const phoneLayout = () =>
