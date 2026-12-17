@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Input } from '@/components/ui/input'
 import { Loader } from '@/components/ui/loader'
 import { OrganizationMark } from '@/components/ui/organization-mark'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -27,28 +26,6 @@ import {
   paginateAiCollaborators
 } from './ai-collaborators-data'
 import { useAiCollaborators } from './use-ai-collaborators'
-
-function normalizeCollaboratorName(value: string): string {
-  return value.trim().replace(/\s+/g, ' ')
-}
-
-function hasControlCharacter(value: string): boolean {
-  for (let index = 0; index < value.length; index += 1) {
-    const code = value.charCodeAt(index)
-
-    if (code <= 0x1f || code === 0x7f) {
-      return true
-    }
-  }
-
-  return false
-}
-
-function isValidCollaboratorName(value: string): boolean {
-  const normalized = normalizeCollaboratorName(value)
-
-  return normalized.length > 0 && normalized.length <= 80 && !hasControlCharacter(normalized)
-}
 
 function OwnerSummary({
   className,
@@ -164,7 +141,6 @@ function SignedInAiCollaborators({ copy }: { copy: AiCollaboratorsCopy }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [editingKey, setEditingKey] = useState<null | string>(null)
-  const [draftName, setDraftName] = useState('')
   const [draftOwnerId, setDraftOwnerId] = useState('')
   const [savingKey, setSavingKey] = useState<null | string>(null)
 
@@ -173,7 +149,6 @@ function SignedInAiCollaborators({ copy }: { copy: AiCollaboratorsCopy }) {
 
   const cancelEdit = () => {
     setEditingKey(null)
-    setDraftName('')
     setDraftOwnerId('')
   }
 
@@ -194,16 +169,10 @@ function SignedInAiCollaborators({ copy }: { copy: AiCollaboratorsCopy }) {
     }
 
     setEditingKey(row.key)
-    setDraftName(row.name)
     setDraftOwnerId(row.owner.userId ?? '')
   }
 
   const handleSave = async (row: AiCollaboratorRow) => {
-    if (!isValidCollaboratorName(draftName)) {
-      return
-    }
-
-    const normalized = normalizeCollaboratorName(draftName)
     setSavingKey(row.key)
 
     try {
@@ -211,10 +180,6 @@ function SignedInAiCollaborators({ copy }: { copy: AiCollaboratorsCopy }) {
 
       if (ownerChanged) {
         await state.assignOwner(row, draftOwnerId)
-      }
-
-      if (normalized !== row.name) {
-        state.setLocalName(row, normalized)
       }
 
       cancelEdit()
@@ -258,8 +223,6 @@ function SignedInAiCollaborators({ copy }: { copy: AiCollaboratorsCopy }) {
       </SettingsContent>
     )
   }
-
-  const nameError = editingKey !== null && !isValidCollaboratorName(draftName) ? copy.nameInvalid : null
 
   return (
     <SettingsContent>
@@ -310,35 +273,15 @@ function SignedInAiCollaborators({ copy }: { copy: AiCollaboratorsCopy }) {
                       <div className="flex min-w-0 items-center gap-3">
                         <OrganizationMark className="size-8" imageUrl={row.imageUrl} name={row.name} />
                         <div className="min-w-0 flex-1">
-                          {editing ? (
-                            <>
-                              <Input
-                                aria-invalid={Boolean(nameError) || undefined}
-                                aria-label={copy.nameLabel}
-                                maxLength={80}
-                                onChange={event => setDraftName(event.target.value)}
-                                placeholder={copy.namePlaceholder}
-                                value={draftName}
-                              />
-                              {nameError ? (
-                                <p className="mt-1 text-[length:var(--conversation-caption-font-size)] text-destructive">
-                                  {nameError}
-                                </p>
-                              ) : null}
-                            </>
-                          ) : (
-                            <>
-                              <span className="block truncate text-foreground" title={row.name}>
-                                {row.name}
-                              </span>
-                              <span
-                                className="mt-0.5 block truncate text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)"
-                                title={row.agentEmail}
-                              >
-                                {row.agentEmail}
-                              </span>
-                            </>
-                          )}
+                          <span className="block truncate text-foreground" title={row.name}>
+                            {row.name}
+                          </span>
+                          <span
+                            className="mt-0.5 block truncate text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)"
+                            title={row.agentEmail}
+                          >
+                            {row.agentEmail}
+                          </span>
                         </div>
                       </div>
                     </td>
@@ -362,7 +305,7 @@ function SignedInAiCollaborators({ copy }: { copy: AiCollaboratorsCopy }) {
                         editing ? (
                           <div className="flex items-center justify-end gap-1.5">
                             <Button
-                              disabled={Boolean(nameError) || saving}
+                              disabled={saving}
                               loading={saving}
                               onClick={() => void handleSave(row)}
                               size="sm"

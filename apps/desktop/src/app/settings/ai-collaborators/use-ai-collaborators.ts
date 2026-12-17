@@ -21,7 +21,6 @@ export interface AiCollaboratorsState {
   ownerOptions: AiCollaboratorOwnerOption[]
   retry: () => Promise<void>
   rows: AiCollaboratorRow[]
-  setLocalName: (row: AiCollaboratorRow, name: string) => void
 }
 
 export function useAiCollaborators(fallbackAgentName: string): AiCollaboratorsState {
@@ -32,7 +31,6 @@ export function useAiCollaborators(fallbackAgentName: string): AiCollaboratorsSt
     memberships: { infinite: true, keepPreviousData: true, pageSize: 100 }
   })
   const [ownerOverrides, setOwnerOverrides] = useState<Record<string, string>>({})
-  const [nameOverrides, setNameOverrides] = useState<Record<string, string>>({})
 
   useEffect(() => {
     if (memberships?.hasNextPage && !memberships.isFetching) {
@@ -59,8 +57,8 @@ export function useAiCollaborators(fallbackAgentName: string): AiCollaboratorsSt
   )
 
   const rows = useMemo(
-    () => buildAiCollaborators(membershipsData, currentUser, fallbackAgentName, ownerOverrides, nameOverrides),
-    [currentUser, fallbackAgentName, membershipsData, nameOverrides, ownerOverrides]
+    () => buildAiCollaborators(membershipsData, currentUser, fallbackAgentName, ownerOverrides),
+    [currentUser, fallbackAgentName, membershipsData, ownerOverrides]
   )
 
   const ownerOptions = useMemo(() => buildOwnerOptions(membershipsData), [membershipsData])
@@ -93,10 +91,6 @@ export function useAiCollaborators(fallbackAgentName: string): AiCollaboratorsSt
     await memberships?.revalidate?.()
   }, [memberships])
 
-  const setLocalName = useCallback((row: AiCollaboratorRow, name: string) => {
-    setNameOverrides(previous => ({ ...previous, [row.key]: name }))
-  }, [])
-
   const data = memberships?.data ?? []
 
   return {
@@ -106,7 +100,6 @@ export function useAiCollaborators(fallbackAgentName: string): AiCollaboratorsSt
     isLoading: !memberships || (memberships.isLoading && data.length === 0),
     ownerOptions,
     retry,
-    rows,
-    setLocalName
+    rows
   }
 }

@@ -165,7 +165,7 @@ afterEach(() => {
 })
 
 describe('AiCollaboratorsSettings', () => {
-  it('renders a three-column table with read-only owners for organization admins', () => {
+  it('renders a three-column table with owners for organization admins', () => {
     render(<AiCollaboratorsSettings />)
 
     expect(screen.getByRole('columnheader', { name: 'AI Collaborator' })).toBeTruthy()
@@ -203,8 +203,9 @@ describe('AiCollaboratorsSettings', () => {
 
     fireEvent.click(configureButtons[0])
 
-    expect(screen.getByLabelText('AI Collaborator name')).toBeTruthy()
-    expect(screen.queryByText('researcher@unitalk.email')).toBeNull()
+    expect(screen.queryByLabelText('AI Collaborator name')).toBeNull()
+    expect(screen.getByText('Researcher')).toBeTruthy()
+    expect(screen.getByText('researcher@unitalk.email')).toBeTruthy()
     const select = screen.getByRole('combobox', { name: 'Owner for Researcher' })
     expect(select.textContent).toContain('You')
     expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy()
@@ -245,13 +246,12 @@ describe('AiCollaboratorsSettings', () => {
     expect(screen.getByText('No AI Collaborators found matching “missing”.')).toBeTruthy()
   })
 
-  it('edits the name locally and persists an owner change on Save', async () => {
+  it('persists an owner change on Save', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ success: true }))
     vi.stubGlobal('fetch', fetchMock)
     render(<AiCollaboratorsSettings />)
 
     fireEvent.click(screen.getAllByRole('button', { name: /Configure/ })[0])
-    fireEvent.change(screen.getByLabelText('AI Collaborator name'), { target: { value: '  Senior   Researcher ' } })
     fireEvent.click(screen.getByRole('combobox', { name: 'Owner for Researcher' }))
     expect((await screen.findByRole('option', { name: /Grace Hopper/ })).textContent).toContain('grace@example.test')
     expect(screen.getByRole('option', { name: /Ada Lovelace/ }).textContent).toContain('ada@example.test')
@@ -266,37 +266,19 @@ describe('AiCollaboratorsSettings', () => {
       headers: expect.objectContaining({ Authorization: 'Bearer clerk-token' }),
       method: 'PATCH'
     })
-    await waitFor(() => expect(screen.getByText('Senior Researcher')).toBeTruthy())
+    expect(screen.getByText('Researcher')).toBeTruthy()
     expect(screen.getByText('Grace Hopper')).toBeTruthy()
     expect(screen.queryByRole('combobox')).toBeNull()
     expect(clerk.memberships.revalidate).toHaveBeenCalledOnce()
     expect(mocks.notifyError).not.toHaveBeenCalled()
   })
 
-  it('saves a name-only edit locally without calling the backend', async () => {
-    const fetchMock = vi.fn()
-    vi.stubGlobal('fetch', fetchMock)
-    render(<AiCollaboratorsSettings />)
-
-    fireEvent.click(screen.getAllByRole('button', { name: /Configure/ })[0])
-    fireEvent.change(screen.getByLabelText('AI Collaborator name'), { target: { value: 'Renamed' } })
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-
-    expect(screen.getByText('Renamed')).toBeTruthy()
-    expect(screen.queryByRole('combobox')).toBeNull()
-    expect(fetchMock).not.toHaveBeenCalled()
-  })
-
-  it('cancels an edit, disables other Configure buttons, and validates the name', () => {
+  it('cancels an edit and disables other Configure buttons', () => {
     render(<AiCollaboratorsSettings />)
 
     fireEvent.click(screen.getAllByRole('button', { name: /Configure/ })[0])
     expect(screen.getAllByRole('button', { name: /Configure/ })[0]).toHaveProperty('disabled', true)
-
-    const input = screen.getByLabelText('AI Collaborator name')
-    fireEvent.change(input, { target: { value: '   ' } })
-    expect(screen.getByText('Enter a name between 1 and 80 characters.')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Save' })).toHaveProperty('disabled', true)
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(screen.getByText('Researcher')).toBeTruthy()

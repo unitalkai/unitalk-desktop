@@ -154,8 +154,7 @@ export function buildAiCollaborators(
   memberships: readonly AiCollaboratorMembership[],
   currentUser: AiCollaboratorCurrentUser | null | undefined,
   fallbackAgentName: string,
-  ownerOverrides: Readonly<Record<string, string>> = {},
-  nameOverrides: Readonly<Record<string, string>> = {}
+  ownerOverrides: Readonly<Record<string, string>> = {}
 ): AiCollaboratorRow[] {
   return memberships.filter(isAiCollaboratorMembership).map(membership => {
     const publicUserData = membership.publicUserData
@@ -163,8 +162,7 @@ export function buildAiCollaborators(
     const key = membership.id ?? publicUserData?.userId ?? publicUserData?.identifier ?? metadata.agentName ?? 'agent'
     const agentEmail = text(publicUserData?.identifier) ?? ''
     const emailPrefix = agentEmail.includes('@') ? agentEmail.split('@')[0] : agentEmail
-    const name =
-      nameOverrides[key] ?? (metadata.agentName || text(publicUserData?.firstName) || emailPrefix || fallbackAgentName)
+    const name = metadata.agentName || text(publicUserData?.firstName) || emailPrefix || fallbackAgentName
     const ownerId = key in ownerOverrides ? ownerOverrides[key] : metadata.ownerId
 
     return {
