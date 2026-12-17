@@ -291,6 +291,7 @@
 
 :root[data-shell='portal'] [data-slot='global-nav'].portal-rail {
   position: relative;
+  background-color: var(--portal-composer-fill);
   min-inline-size: var(--window-native-start, 0px);
   justify-content: flex-start;
   align-items: stretch;
@@ -1757,7 +1758,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
     inset-inline-start: 0;
     display: flex;
     width: var(--portal-rail-width);
-    background-color: var(--portal-surface-canvas);
+    background-color: var(--portal-composer-fill);
     overscroll-behavior: contain;
   }
 }

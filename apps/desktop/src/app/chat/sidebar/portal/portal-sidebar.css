@@ -3,6 +3,9 @@
 .portal-sidebar {
   /* The list scrolls inside overflow:hidden panels, so focus rings sit inside each control. */
   --portal-focus-ring-offset: var(--portal-focus-ring-inset);
+  /* The session column shares the prompt's card fill, so its internal surfaces (sticky machine
+     headers, pinned shelf, agent-card blends) resolve against the same colour. */
+  --portal-sidebar-background: var(--portal-composer-fill);
   /* LB-08: no text under 12px, and readable metadata in Mona Sans (the mono face is for raw data
      only). The sidebar's own caption roles keep their tracking but take the shared 12px meta step. */
   --portal-sidebar-caption: var(--portal-type-meta-size);
@@ -14,10 +17,7 @@
   margin-top: 0;
   min-width: 0;
   overflow: hidden;
-  /* Translucent shell token: the window's artwork shows through (Panel 16292:18203). The zone clips the
-     outer corner, so the seam with the stage stays square. */
-  background:
-    var(--artwork-panel-noise), var(--portal-sidebar-panel-background);
+  background: var(--portal-composer-fill);
   color: var(--ui-text-primary);
   font-size: var(--portal-type-ui-size);
   line-height: 1.4;
