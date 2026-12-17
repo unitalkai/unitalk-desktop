@@ -1,7 +1,7 @@
 ---
 name: unitalk
 description: Use when handling Unitalk apps, files, knowledge, or setup.
-version: 1.6.1
+version: 1.6.2
 author: Unitalk AI
 license: NOASSERTION
 platforms: [linux, macos, windows]
