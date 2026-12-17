@@ -16,7 +16,7 @@ jobs:
   build:
     name: Build and verify dev image
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, Linux, X64, unitalk-azure]
     timeout-minutes: 180
     outputs:
       commit: ${{ steps.image.outputs.commit }}
