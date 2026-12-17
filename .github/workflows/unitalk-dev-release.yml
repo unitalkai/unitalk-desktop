@@ -33,6 +33,7 @@ jobs:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
         with:
           ref: refs/heads/${{ inputs.branch }}
+          fetch-depth: 0
           persist-credentials: false
       - name: Build and smoke-test Linux/amd64 image
         id: image
@@ -41,6 +42,12 @@ jobs:
           set -euo pipefail
           : "${IMAGE:?Set the CONTAINER_IMAGE repository variable}"
           commit="$(git rev-parse HEAD)"
+          # Keep the dev label distinct from the released compatibility version
+          # reported by the deployment worker.
+          release_tag="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude '*-*' "$commit")"
+          base_version="${release_tag#v}"
+          [[ "$base_version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          distance="$(git rev-list --count "$release_tag..$commit")"
           tag="dev-$GITHUB_RUN_ID-${commit:0:12}"
           image_ref="$IMAGE:$tag"
           context="$(mktemp -d "$RUNNER_TEMP/unitalk-dev-context-XXXXXXXX")"
@@ -50,14 +57,14 @@ jobs:
           python3 "$context/scripts/write_install_stamp.py" --output "$context/install-stamp.json" \
             --distribution docker --update-mechanism external --source ci --commit "$commit" \
             --branch="$SOURCE_BRANCH" --commit-date "$(git show -s --format=%ct "$commit")" \
-            --display-version "$tag"
+            --base-version "$base_version" --distance "$distance" --display-version "$tag"
           docker build --platform linux/amd64 --build-arg HERMES_DOCKER_IMAGE="$IMAGE" \
             --label "org.opencontainers.image.revision=$commit" \
             --label "org.opencontainers.image.version=$tag" \
             --tag "$image_ref" "$context"
           docker run --rm --network none --entrypoint /opt/hermes/.venv/bin/python "$image_ref" \
-            -c 'import sys; from hermes_cli.version_info import get_version_info; info = get_version_info(); assert (info.commit, info.branch, info.display_version) == tuple(sys.argv[1:])' \
-            "$commit" "$SOURCE_BRANCH" "$tag"
+            -c 'import sys; from hermes_cli.version_info import get_version_info; info = get_version_info(); assert (info.commit, info.branch, info.derived_version, info.base_version) == tuple(sys.argv[1:])' \
+            "$commit" "$SOURCE_BRANCH" "$tag" "$base_version"
           docker run --rm --network none --user hermes --entrypoint /opt/hermes/.venv/bin/python "$image_ref" \
             -c 'import shutil; from bots.desktop.runtime import missing_binaries; missing = missing_binaries(); assert not missing, f"Screen packages missing: {missing}"; assert shutil.which("chromium"), "Chromium missing"'
           archive="$RUNNER_TEMP/unitalk-dev-image.tar.gz"
