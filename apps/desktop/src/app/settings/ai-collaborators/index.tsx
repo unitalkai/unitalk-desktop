@@ -56,9 +56,7 @@ function OwnerSummary({
     )
   }
 
-  return (
-    <span className={cn('block truncate text-sm italic text-(--ui-text-tertiary)', className)}>{copy.noUser}</span>
-  )
+  return <span className={cn('block truncate text-sm italic text-(--ui-text-tertiary)', className)}>{copy.noUser}</span>
 }
 
 function OwnerSelect({
@@ -98,10 +96,7 @@ function OwnerSelect({
       }}
       value={value}
     >
-      <SelectTrigger
-        aria-label={label}
-        className={cn('w-56 [&_[data-slot=select-value]]:truncate', CONTROL_TEXT)}
-      >
+      <SelectTrigger aria-label={label} className={cn('w-56 [&_[data-slot=select-value]]:truncate', CONTROL_TEXT)}>
         <SelectValue className="min-w-0 truncate" placeholder={copy.assignOwner}>
           {selectedLabel ? (
             <span className="flex min-w-0 items-center gap-2">
@@ -226,119 +221,115 @@ function SignedInAiCollaborators({ copy }: { copy: AiCollaboratorsCopy }) {
 
   return (
     <SettingsContent>
-      <SettingsPageSearchField
-        onChange={handleSearchChange}
-        placeholder={copy.searchPlaceholder}
-        value={searchTerm}
-      />
+      <SettingsPageSearchField onChange={handleSearchChange} placeholder={copy.searchPlaceholder} value={searchTerm} />
 
-      <SettingsCard
-        classicClassName="mt-3 overflow-hidden rounded-lg border border-(--ui-stroke-secondary) px-3"
-      >
+      <SettingsCard classicClassName="mt-3 overflow-hidden rounded-lg border border-(--ui-stroke-secondary) px-3">
         {state.rows.length === 0 ? (
           <EmptyState description={copy.emptyDesc} title={copy.emptyTitle} />
         ) : filtered.length === 0 ? (
           <EmptyState title={copy.noResults(searchTerm)} />
         ) : (
-          <table className="w-full table-fixed border-collapse text-left">
-            <colgroup>
-              <col />
-              <col className="w-56" />
-              <col className="w-40" />
-            </colgroup>
-            <thead>
-              <tr className="border-b border-(--ui-stroke-tertiary) text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
-                <th className="py-2 pr-3 font-medium" scope="col">
-                  {copy.agentColumn}
-                </th>
-                <th className="py-2 font-medium" scope="col">
-                  {copy.assignedColumn}
-                </th>
-                <th className="py-2 pl-3 text-right font-medium" scope="col">
-                  {copy.actionsColumn}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {paged.rows.map((row, index) => {
-                const editing = editingKey === row.key
-                const saving = savingKey === row.key
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[40rem] table-fixed border-collapse text-left">
+              <colgroup>
+                <col />
+                <col className="w-56" />
+                <col className="w-40" />
+              </colgroup>
+              <thead>
+                <tr className="border-b border-(--ui-stroke-tertiary) text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                  <th className="py-2 pr-3 font-medium" scope="col">
+                    {copy.agentColumn}
+                  </th>
+                  <th className="py-2 font-medium" scope="col">
+                    {copy.assignedColumn}
+                  </th>
+                  <th className="py-2 pl-3 text-right font-medium" scope="col">
+                    {copy.actionsColumn}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {paged.rows.map((row, index) => {
+                  const editing = editingKey === row.key
+                  const saving = savingKey === row.key
 
-                return (
-                  <tr
-                    className={cn(index < paged.rows.length - 1 && 'border-b border-(--ui-stroke-tertiary)')}
-                    key={row.key}
-                  >
-                    <td className="py-3 pr-3 align-middle">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <OrganizationMark className="size-8" imageUrl={row.imageUrl} name={row.name} />
-                        <div className="min-w-0 flex-1">
-                          <span className="block truncate text-foreground" title={row.name}>
-                            {row.name}
-                          </span>
-                          <span
-                            className="mt-0.5 block truncate text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)"
-                            title={row.agentEmail}
-                          >
-                            {row.agentEmail}
-                          </span>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-3 align-middle">
-                      {editing ? (
-                        <OwnerSelect
-                          copy={copy}
-                          disabled={saving || !row.instanceId}
-                          label={copy.ownerLabel(row.name)}
-                          onChange={setDraftOwnerId}
-                          owner={row.owner}
-                          ownerOptions={state.ownerOptions}
-                          value={draftOwnerId}
-                        />
-                      ) : (
-                        <OwnerSummary className="w-56" copy={copy} owner={row.owner} />
-                      )}
-                    </td>
-                    <td className="py-3 pl-3 text-right align-middle">
-                      {state.isAdmin && row.instanceId ? (
-                        editing ? (
-                          <div className="flex items-center justify-end gap-1.5">
-                            <Button
-                              disabled={saving}
-                              loading={saving}
-                              onClick={() => void handleSave(row)}
-                              size="sm"
-                              type="button"
-                              variant="default"
+                  return (
+                    <tr
+                      className={cn(index < paged.rows.length - 1 && 'border-b border-(--ui-stroke-tertiary)')}
+                      key={row.key}
+                    >
+                      <td className="py-3 pr-3 align-middle">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <OrganizationMark className="size-8" imageUrl={row.imageUrl} name={row.name} />
+                          <div className="min-w-0 flex-1">
+                            <span className="block truncate text-foreground" title={row.name}>
+                              {row.name}
+                            </span>
+                            <span
+                              className="mt-0.5 block truncate text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)"
+                              title={row.agentEmail}
                             >
-                              {copy.save}
-                            </Button>
-                            <Button disabled={saving} onClick={cancelEdit} size="sm" type="button" variant="ghost">
-                              {copy.cancel}
-                            </Button>
+                              {row.agentEmail}
+                            </span>
                           </div>
+                        </div>
+                      </td>
+                      <td className="py-3 align-middle">
+                        {editing ? (
+                          <OwnerSelect
+                            copy={copy}
+                            disabled={saving || !row.instanceId}
+                            label={copy.ownerLabel(row.name)}
+                            onChange={setDraftOwnerId}
+                            owner={row.owner}
+                            ownerOptions={state.ownerOptions}
+                            value={draftOwnerId}
+                          />
                         ) : (
-                          <Tip label={copy.configure}>
-                            <Button
-                              aria-label={`${copy.configure} ${row.name}`}
-                              disabled={editingKey !== null || savingKey !== null}
-                              onClick={() => startEdit(row)}
-                              size="icon-sm"
-                              type="button"
-                              variant="ghost"
-                            >
-                              <Pencil />
-                            </Button>
-                          </Tip>
-                        )
-                      ) : null}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
+                          <OwnerSummary className="w-56" copy={copy} owner={row.owner} />
+                        )}
+                      </td>
+                      <td className="py-3 pl-3 text-right align-middle">
+                        {state.isAdmin && row.instanceId ? (
+                          editing ? (
+                            <div className="flex items-center justify-end gap-1.5">
+                              <Button
+                                disabled={saving}
+                                loading={saving}
+                                onClick={() => void handleSave(row)}
+                                size="sm"
+                                type="button"
+                                variant="default"
+                              >
+                                {copy.save}
+                              </Button>
+                              <Button disabled={saving} onClick={cancelEdit} size="sm" type="button" variant="ghost">
+                                {copy.cancel}
+                              </Button>
+                            </div>
+                          ) : (
+                            <Tip label={copy.configure}>
+                              <Button
+                                aria-label={`${copy.configure} ${row.name}`}
+                                disabled={editingKey !== null || savingKey !== null}
+                                onClick={() => startEdit(row)}
+                                size="icon-sm"
+                                type="button"
+                                variant="ghost"
+                              >
+                                <Pencil />
+                              </Button>
+                            </Tip>
+                          )
+                        ) : null}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </SettingsCard>
 
