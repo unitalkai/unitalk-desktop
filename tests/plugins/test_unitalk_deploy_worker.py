@@ -1,6 +1,6 @@
 """Replay Personal's v1 contract through the worker against an offline control plane."""
 
-import base64
+import hashlib
 import ipaddress
 import json
 import ssl
@@ -27,6 +27,8 @@ class OfflinePlane:
         self.artifacts = 0
         self.token = "hdep1_" + "a" * 64
         self.delivered = False
+        self.issued_keys = [[vector["public_jwk"]]]
+        self.sessions = 0
 
     def __call__(self, request):
         assert request.url.host == "control.example"
@@ -35,9 +37,12 @@ class OfflinePlane:
         if path == "/session":
             if bearer != f"Bearer {self.vector['session']['raw_key']}":
                 return httpx.Response(401)
+            keys = self.issued_keys[min(self.sessions, len(self.issued_keys) - 1)]
+            self.sessions += 1
             return httpx.Response(200, json={
                 "access_token": self.token, "expires_at": self.vector["now"] + 600,
                 "target": self.vector["payload"]["target"],
+                "signing_keys": keys,
             })
         assert bearer == f"Bearer {self.token}"
         if path == "/jobs/claim":
@@ -66,10 +71,8 @@ def plane():
 
 def _worker(plane, tmp_path, installer):
     config = plane.vector
-    jwk = config["public_jwk"]
     client = Client("https://control.example", transport=httpx.MockTransport(plane), clock=lambda: config["now"])
-    return Worker(client, {jwk["kid"]: base64.urlsafe_b64decode(jwk["x"] + "=")},
-                  config["session"]["raw_key"], tmp_path / "journal.db", installer,
+    return Worker(client, config["session"]["raw_key"], tmp_path / "journal.db", installer,
                   clock=lambda: config["now"])
 
 
@@ -107,6 +110,56 @@ def test_interrupted_write_reports_reconciliation(plane, tmp_path):
     assert not restarted.poll()
     assert plane.result["outcome"] == "needs_reconciliation"
     assert plane.artifacts == 1
+
+
+def test_worker_refreshes_session_keys_before_applying_a_job_signed_by_a_new_kid(plane, tmp_path):
+    plane.issued_keys.insert(0, [{**plane.vector["public_jwk"], "kid": "previous-key"}])
+
+    def install(job, artifact, mark_started):
+        mark_started()
+        return "verified"
+
+    assert _worker(plane, tmp_path, install).poll()
+    assert plane.sessions == 2
+    assert plane.result == plane.vector["result"]
+
+
+def test_worker_does_not_claim_without_a_session_signing_key(plane, tmp_path):
+    plane.issued_keys = [[]]
+    worker = _worker(plane, tmp_path, lambda *_: pytest.fail("no job should be applied"))
+    with pytest.raises(ControlPlaneError):
+        worker.poll()
+    assert not plane.delivered
+
+
+@pytest.mark.platforms("linux")
+def test_container_bootstrap_polls_unitalk_without_a_flag_or_trust_file(plane, tmp_path, monkeypatch):
+    from docker import deployment_worker
+    from hermes_cli import env_loader
+
+    raw_key = plane.vector["session"]["raw_key"]
+    monkeypatch.setattr(env_loader, "_LAUNCH_ENVIRON", None)
+    monkeypatch.setenv("UNITALK_API_KEY", raw_key)
+    monkeypatch.setenv("LITELLM_KEY_ID", hashlib.sha256(raw_key.encode()).hexdigest())
+    monkeypatch.delenv("UNITALK_DEPLOYMENT_WORKER", raising=False)
+    monkeypatch.setattr(deployment_worker, "get_default_hermes_root", lambda: tmp_path)
+    monkeypatch.setattr(deployment_worker.os, "umask", lambda _: None)
+    monkeypatch.setattr(deployment_worker.signal, "signal", lambda *_: None)
+    plane.delivered = True
+    paths = []
+
+    def transport(request):
+        assert str(request.url).startswith("https://unitalk.ai/")
+        paths.append(request.url.path)
+        return plane(httpx.Request(request.method, request.url.copy_with(host="control.example"),
+                                   headers=request.headers))
+
+    monkeypatch.setattr(deployment_worker, "Client", lambda origin: Client(
+        origin, transport=httpx.MockTransport(transport), clock=lambda: plane.vector["now"],
+    ))
+    monkeypatch.setattr(Worker, "run", lambda worker, _: worker.poll())
+    assert deployment_worker.main() == 0
+    assert paths == [BASE + "/session", BASE + "/jobs/claim"]
 
 
 def test_bad_bearers_and_redirects_are_rejected(plane):
@@ -171,7 +224,7 @@ def test_worker_opens_session_and_polls_over_verified_tls(plane, tmp_path):
                     http.post(BASE + "/session")
             trust = ssl.create_default_context(cafile=str(cert_file))
             client = Client(origin, transport=httpx.HTTPTransport(verify=trust), clock=lambda: plane.vector["now"])
-            worker = Worker(client, {}, plane.vector["session"]["raw_key"], tmp_path / "tls-journal.db",
+            worker = Worker(client, plane.vector["session"]["raw_key"], tmp_path / "tls-journal.db",
                             lambda *_: pytest.fail("no work"), clock=lambda: plane.vector["now"])
             assert worker.poll() is False
             assert stopping.wait(2)

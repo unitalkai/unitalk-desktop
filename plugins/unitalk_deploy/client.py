@@ -1,9 +1,12 @@
 """Outbound v1 HTTP transport. The origin is pinned for the lifetime of the worker."""
 
+import base64
 import json
 import re
 import time
 from dataclasses import dataclass, field
+from types import MappingProxyType
+from typing import Mapping
 from urllib.parse import urlsplit
 
 import httpx
@@ -25,6 +28,26 @@ class Session:
     token: str = field(repr=False)
     expires_at: int
     target: Target
+    signing_keys: Mapping[str, bytes]
+
+
+def _signing_keys(jwks):
+    if not isinstance(jwks, list) or not 1 <= len(jwks) <= 8:
+        raise ValueError("invalid signing key set")
+    keys = {}
+    for jwk in jwks:
+        if not isinstance(jwk, dict):
+            raise ValueError("invalid signing key")
+        kid, encoded = jwk.get("kid", ""), jwk.get("x", "")
+        if (jwk.get("kty") != "OKP" or jwk.get("crv") != "Ed25519" or "d" in jwk
+                or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", kid) or kid in keys
+                or not re.fullmatch(r"[A-Za-z0-9_-]{43}", encoded)):
+            raise ValueError("invalid signing key")
+        key = base64.urlsafe_b64decode(encoded + "=")
+        if base64.urlsafe_b64encode(key).decode("ascii").rstrip("=") != encoded:
+            raise ValueError("invalid signing key encoding")
+        keys[kid] = key
+    return MappingProxyType(keys)
 
 
 class Client:
@@ -63,13 +86,14 @@ class Client:
         try:
             value = json.loads(data)
             token, expires, target = value["access_token"], value["expires_at"], value["target"]
+            keys = _signing_keys(value["signing_keys"])
             ids = target["instance_id"], target["pool_agent_id"]
             if (not re.fullmatch(r"hdep1_[a-f0-9]{64}", token) or type(expires) is not int
                     or expires <= self.clock() or not all(isinstance(x, str) and 0 < len(x) <= 256 for x in ids)):
                 raise ValueError("invalid session")
         except (KeyError, TypeError, ValueError, RecursionError) as exc:
             raise ControlPlaneError() from exc
-        return Session(token, expires, Target(*ids))
+        return Session(token, expires, Target(*ids), keys)
 
     def claim(self, session):
         data = self._request("POST", "/jobs/claim", session.token, 70000, expected={200, 204})

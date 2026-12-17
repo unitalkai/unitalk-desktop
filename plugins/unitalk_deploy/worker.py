@@ -8,7 +8,7 @@ import time
 from dataclasses import asdict
 
 from .client import ControlPlaneError
-from .protocol import InvalidJob, verify_job
+from .protocol import InvalidJob, UnknownSigningKey, verify_job
 
 
 class RejectedRelease(ValueError):
@@ -16,9 +16,8 @@ class RejectedRelease(ValueError):
 
 
 class Worker:
-    def __init__(self, client, keys, raw_key, journal, installer, *, clock=time.time):
+    def __init__(self, client, raw_key, journal, installer, *, clock=time.time):
         self.client = client
-        self.keys = keys
         self.raw_key = raw_key
         self.clock = clock
         self.installer = installer
@@ -54,7 +53,16 @@ class Worker:
         compact = self.client.claim(self.session)
         if compact is None:
             return False
-        job = verify_job(compact, self.keys, self.session.target, now=int(self.clock()))
+        try:
+            job = verify_job(compact, self.session.signing_keys, self.session.target, now=int(self.clock()))
+        except UnknownSigningKey:
+            # A key may rotate between session issuance and job claim. Refresh via
+            # the authenticated session route, never from the job's JWS header.
+            target = self.session.target
+            self.session = self.client.session(self.raw_key)
+            if self.session.target != target:
+                raise InvalidJob("session target changed")
+            job = verify_job(compact, self.session.signing_keys, target, now=int(self.clock()))
         old = self.db.execute("SELECT receipt FROM receipts WHERE scope=? AND job=?", (scope, job.job_id)).fetchone()
         if old:
             self._report(scope, job.job_id, old[0])

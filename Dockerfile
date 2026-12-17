@@ -455,7 +455,7 @@ RUN set -eu; \
 
 # ---------- s6-overlay service wiring ----------
 # Static services declared at build time: main-hermes, dashboard,
-# profile-gateways and the opt-in Unitalk deployment worker. Per-profile gateway services are registered
+# profile-gateways and the Unitalk deployment worker. Per-profile gateway services are registered
 # dynamically at runtime by the profile create/delete hooks (Phase 4);
 # they live under /run/hermes-service/ (tmpfs), supervised by the
 # hermes-owned s6-svscan of the profile-gateways service, never in the

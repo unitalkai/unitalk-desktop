@@ -1,21 +1,14 @@
 # Unitalk container deployment worker
 
-The headless Linux container supports Personal's `/api/hermes-deployments/v1` protocol. The
-`unitalk-deployment` s6 service is opt-in with `UNITALK_DEPLOYMENT_WORKER=1`. It uses the
-Pool Manager's container `UNITALK_API_KEY` and its SHA-256 fingerprint `LITELLM_KEY_ID`.
+The `unitalk-deployment` s6 service starts by default in the headless Linux container. It
+uses the Pool Manager's container `UNITALK_API_KEY` and its SHA-256 fingerprint `LITELLM_KEY_ID`.
 Container startup leaves the service down without a valid pair. A rejected session backs off
 without claiming work.
 
-For an authorized test instance, mount `/etc/hermes/unitalk-deployment.json` read-only,
-owned by root and readable by `hermes`. Set the exact Convex `.convex.site` HTTPS origin and
-the production-shaped public JWKs for this **test** deployment:
-
-```json
-{
-  "origin": "https://example.convex.site",
-  "keys": [{"kid": "test-2026", "kty": "OKP", "crv": "Ed25519", "x": "<base64url-encoded public key>"}]
-}
-```
+The fixed origin is `https://unitalk.ai`, where Personal forwards
+`/api/hermes-deployments/v1` to its Convex backend. The authenticated HTTPS session supplies
+the public Ed25519 job-verification key; jobs still have to pass signature verification. The
+worker needs no feature flag or local trust JSON. Use a new signing `kid` when rotating keys.
 
 Mount the approved wheelhouse read-only at `/etc/hermes/unitalk-deployment-wheels`. It contains
 the wheels for the pinned requirements and their dependencies, built for the image's Python

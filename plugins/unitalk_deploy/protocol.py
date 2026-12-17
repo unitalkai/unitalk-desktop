@@ -18,6 +18,10 @@ class InvalidJob(ValueError):
     """The signed job cannot be accepted."""
 
 
+class UnknownSigningKey(InvalidJob):
+    """The current session does not know the key that signed this job."""
+
+
 @dataclass(frozen=True)
 class Target:
     instance_id: str
@@ -113,7 +117,7 @@ def verify_job(compact: str, trusted_keys: Mapping[str, bytes], target: Target, 
     kid = _text(header, "kid")
     key = trusted_keys.get(kid)
     if not isinstance(key, bytes) or len(key) != 32:
-        raise InvalidJob("unknown signing key")
+        raise UnknownSigningKey("unknown signing key")
     try:
         Ed25519PublicKey.from_public_bytes(key).verify(
             _decode(parts[2]), f"{parts[0]}.{parts[1]}".encode("ascii")
