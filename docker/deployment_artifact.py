@@ -3,6 +3,7 @@
 import gzip
 import hashlib
 import json
+import re
 import shutil
 import tarfile
 from pathlib import PureWindowsPath
@@ -12,11 +13,19 @@ from plugins.unitalk_deploy.client import MAX_ARTIFACT
 from plugins.unitalk_deploy.worker import RejectedRelease
 
 MAX_EXPANDED = 100 * 1024 * 1024
+DEPLOYMENT_WHEELS = "deployment-wheels"
+WHEEL_FILENAME = re.compile(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*\.whl")
 PROFILE_ROOTS = frozenset({
-    "SOUL.md", "config.yaml", "configurations", "distribution.yaml", "evaluations",
+    DEPLOYMENT_WHEELS, "SOUL.md", "config.yaml", "configurations", "distribution.yaml", "evaluations",
     "foundations", "integrations", "knowledge", "managed-deployment.json",
     "plugins", "profile.yaml", "scripts", "skills",
 })
+
+
+def _valid_wheel_member(member: tarfile.TarInfo, parts: tuple[str, ...]) -> bool:
+    if len(parts) == 1:
+        return member.isdir()
+    return len(parts) == 2 and member.isfile() and member.size > 0 and WHEEL_FILENAME.fullmatch(parts[1]) is not None
 
 
 def _check_archive(archive, expanded, kind):
@@ -28,6 +37,7 @@ def _check_archive(archive, expanded, kind):
                 raise ValueError("archive size")
             out.write(chunk)
     seen = set()
+    wheels = 0
     with tarfile.open(expanded, "r:") as tar:
         for member in tar:
             parts = tuple(normalize_archive_parts(member.name))
@@ -36,7 +46,13 @@ def _check_archive(archive, expanded, kind):
                     or any(PureWindowsPath(part).drive or part.startswith(".") for part in parts)
                     or (kind == "profile" and parts[0] not in PROFILE_ROOTS)):
                 raise ValueError("archive member")
+            if kind == "profile" and parts[0] == DEPLOYMENT_WHEELS:
+                if not _valid_wheel_member(member, parts):
+                    raise ValueError("invalid bundled wheel member")
+                wheels += member.isfile()
             seen.add(parts)
+        if kind == "profile" and (DEPLOYMENT_WHEELS,) in seen and not wheels:
+            raise ValueError("empty bundled wheel directory")
         if tar.offset > expanded.stat().st_size:
             raise ValueError("short archive")
 

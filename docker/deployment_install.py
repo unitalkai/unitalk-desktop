@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 
 from agent.runtime_scope import bind_state, scope_for_profile
-from docker.deployment_artifact import MAX_EXPANDED, stage_release
+from docker.deployment_artifact import DEPLOYMENT_WHEELS, MAX_EXPANDED, stage_release
 from hermes_cli.config import load_config
 from hermes_cli.config_backend import ConfigBackendUnavailable, read_config_doc
 from hermes_cli.env_loader import resolve_home_dotenv
@@ -125,6 +125,12 @@ class Installer:
     def _profile(self, job, staged, target, mark_started):
         if job.profile != job.package.package_id or job.profile not in REQUIREMENTS:
             raise RejectedRelease("unsupported_profile_package")
+        bundled_wheels = staged / DEPLOYMENT_WHEELS
+        wheelhouse = self.wheelhouse
+        if bundled_wheels.is_dir():
+            # Dependency artifacts are not part of the owned profile payload.
+            wheelhouse = staged.parent / DEPLOYMENT_WHEELS
+            bundled_wheels.rename(wheelhouse)
         owner = self.state / f"profile-{job.profile}.json"
         previous = json.loads(owner.read_text(encoding="utf-8")) if owner.exists() else None
         if previous is not None and previous["phase"] != "verified":
@@ -133,7 +139,7 @@ class Installer:
             raise RejectedRelease("unmanaged_profile")
         try:
             paths = _profile_payload(job, staged, target, previous["paths"] if previous else {})
-            requirements = self._requirements(staged, job.profile)
+            requirements = self._requirements(staged, job.profile, wheelhouse)
             if target.exists():
                 _verify_config(target)
             _verify_config(staged)
@@ -156,7 +162,7 @@ class Installer:
                 _storage_command(producer, "check")
             except (OSError, RuntimeError, ValueError) as exc:
                 raise RejectedRelease("prerequisite_not_ready") from exc
-        runtime = self._prepare_runtime(job, requirements)
+        runtime = self._prepare_runtime(job, requirements, wheelhouse)
         backup = self.state / f"backup-{job.job_id}"
         if previous:
             _backup_managed_files(target, previous, backup)
@@ -180,11 +186,11 @@ class Installer:
                                   "runtime": str(runtime), "backup": backup.name if previous else None}, fsync_dir=True)
         return code
 
-    def _requirements(self, staged, profile):
+    def _requirements(self, staged, profile, wheelhouse):
         role = REQUIREMENTS[profile]
         path = staged / "configurations" / "operations" / f"{role}-python-runtime-requirements.txt"
         readiness = staged / "scripts" / "equinet_snapshot_db.py"
-        if not readiness.is_file() or not path.is_file() or not self.wheelhouse.is_dir():
+        if not readiness.is_file() or not path.is_file() or not wheelhouse.is_dir():
             raise RejectedRelease("missing_runtime_inputs")
         if path.stat().st_size > 8192:
             raise RejectedRelease("unsupported_dependency")
@@ -194,12 +200,12 @@ class Installer:
             raise RejectedRelease("unsupported_dependency")
         return requirements
 
-    def _prepare_runtime(self, job, requirements):
+    def _prepare_runtime(self, job, requirements, wheelhouse):
         output = self.state / f"runtime-{job.job_id}"
         try:
             build_requirements_environment(requirements, out=output, python=Path(sys.executable),
                                            cache=self.state / "wheel-cache", env=_child_env(self.state),
-                                           wheelhouse=self.wheelhouse, offline=True, explicit=True)
+                                            wheelhouse=wheelhouse, offline=True, explicit=True)
         except (OSError, InstallError, ValueError) as exc:
             raise RejectedRelease("dependency_install_failed") from exc
         return output

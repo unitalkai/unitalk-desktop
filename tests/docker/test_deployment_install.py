@@ -52,7 +52,7 @@ def _release(kind, name, profile, files, *, version="1.0.0", settings=None, unsa
     return job, artifact
 
 
-def _profile_release(version):
+def _profile_release(version, extra_files=None):
     return _release("profile", A1, A1, {
         "distribution.yaml": f"name: {A1}\nversion: '{version}'\n"
                              "env_requires: [{name: FIXTURE_PROVIDER_KEY}]\n",
@@ -77,6 +77,7 @@ if sys.argv[1] == "initialize":
 assert database.is_file()
 print(json.dumps({"status": "ready"}))
 """,
+        **(extra_files or {}),
     }, version=version)
 
 
@@ -84,7 +85,7 @@ def test_profile_update_preserves_settings_database_and_unmanaged_skill(deployme
     home, installer = deployment
     monkeypatch.setenv("UNITALK_API_KEY", "test-only")
     monkeypatch.setenv("LITELLM_KEY_ID", "test-only")
-    monkeypatch.setattr(installer, "_prepare_runtime", lambda job, _: installer.state / job.job_id)
+    monkeypatch.setattr(installer, "_prepare_runtime", lambda job, *_: installer.state / job.job_id)
     marks = []
     assert installer(*_profile_release("1.0.0"), lambda: marks.append(1)) == "configuration_required"
     target = home / "profiles" / A1
@@ -108,6 +109,33 @@ def test_profile_update_preserves_settings_database_and_unmanaged_skill(deployme
     backup = installer.state / "backup-job-profile-2.0.0"
     assert (backup / "SOUL.md").read_text() == "Release 1.0.0\n"
     assert not any((backup / name).exists() for name in (".env", "config.yaml", "equinet-data"))
+
+
+def test_bundled_wheels_supply_offline_pm_without_becoming_profile_files(deployment, monkeypatch):
+    home, installer = deployment
+    installer.wheelhouse = home / "absent-legacy-mount"
+    wheel = "pyyaml-6.0.3-py3-none-any.whl"
+    calls = []
+
+    def build(requirements, *, out, wheelhouse, offline, **kwargs):
+        assert offline
+        assert requirements == ["PyYAML==6.0.3"]
+        assert (wheelhouse / wheel).read_text() == "wheel fixture"
+        calls.append(wheelhouse)
+        out.mkdir()
+
+    monkeypatch.setattr("docker.deployment_install.build_requirements_environment", build)
+    job, artifact = _profile_release("1.0.0", {f"deployment-wheels/{wheel}": "wheel fixture"})
+    assert installer(job, artifact, lambda: None) == "configuration_required"
+    assert len(calls) == 1 and not calls[0].exists()
+    assert not (home / "profiles" / A1 / "deployment-wheels").exists()
+
+
+def test_profile_rejects_non_wheels_in_bundled_wheel_directory(deployment):
+    _, installer = deployment
+    job, artifact = _profile_release("1.0.0", {"deployment-wheels/requirements.txt": "bad"})
+    with pytest.raises(RejectedRelease, match="invalid_artifact"):
+        installer(job, artifact, lambda: pytest.fail("unexpected mutation"))
 
 
 def test_standalone_skill_uses_quarantine_and_persists_toggle(deployment):

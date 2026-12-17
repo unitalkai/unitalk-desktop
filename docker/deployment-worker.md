@@ -12,10 +12,11 @@ worker needs no feature flag or local trust JSON. Use a new signing `kid` when r
 On session requests the worker reports the installed Hermes base version in `X-Hermes-Version`.
 Intranet uses it to check release compatibility after enrollment.
 
-Mount the approved wheelhouse read-only at `/etc/hermes/unitalk-deployment-wheels`. It contains
-the wheels for the pinned requirements and their dependencies, built for the image's Python
-and architecture. PM prepares a fresh profile-local environment from these wheels without an
-index or source builds. For Equinet the supported profile IDs are the three exact package IDs
+New Equinet releases include their pinned Python wheels in the verified archive. PM builds a
+fresh profile-local environment offline from these wheels; they do not become profile files.
+Use the bundled releases with the updated Linux/amd64 image (CPython 3.14). Older Equinet
+releases still look for the read-only mount at `/etc/hermes/unitalk-deployment-wheels`.
+For Equinet the supported profile IDs are the three exact package IDs
 in its release catalog. A1 is applied first. `initialize` and `check` are fixed offline SQLite
 operations. Missing local provider configuration yields `applied / configuration_required`.
 A standalone skill requires a pre-existing named profile; v1 applies only the optional
