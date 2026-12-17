@@ -191,8 +191,7 @@ describe('collapsed sidebar containers roll up live work (HADESK-284)', () => {
                 pending={null}
                 query=""
                 renderSessions={() => null}
-                scrollRef={{ current: null }}
-              />
+                  />
             </RootTooltipProvider>
           </StableNavigateProvider>
         </MemoryRouter>

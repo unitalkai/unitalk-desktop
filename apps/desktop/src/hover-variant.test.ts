@@ -22,6 +22,10 @@ function gatesHoverOnCapabilityQuery(css: string): boolean {
   return /@media\s*\(\s*hover\s*:\s*hover\s*\)/.test(css)
 }
 
+function gatesHoverOnAnyHoverQuery(css: string): boolean {
+  return /@media\s*\(\s*hover\s*:\s*hover\s*\)\s*,\s*\(\s*any-hover\s*:\s*hover\s*\)/.test(css)
+}
+
 describe('hover variant (Windows hover-reveal)', () => {
   it('still wraps hover utilities in the capability query without an override', async () => {
     const utilities = await utilitiesFor('@import "tailwindcss";\n')
@@ -30,12 +34,12 @@ describe('hover variant (Windows hover-reveal)', () => {
     expect(gatesHoverOnCapabilityQuery(utilities)).toBe(true)
   })
 
-  it('does not wrap the app stylesheet hover utilities in the capability query', async () => {
+  it('wraps the app stylesheet hover utilities in the hover-capable query, including any-hover', async () => {
     const utilities = await utilitiesFor('@import "./styles.css";\n')
 
     expect(utilities).toContain('.group-hover\\/attachment\\:opacity-100')
     expect(utilities).toContain('.group-hover\\/code\\:opacity-100')
     expect(utilities).toContain('.hover\\:opacity-100')
-    expect(gatesHoverOnCapabilityQuery(utilities)).toBe(false)
+    expect(gatesHoverOnAnyHoverQuery(utilities)).toBe(true)
   })
 })

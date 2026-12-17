@@ -71,7 +71,6 @@ function StatefulGroups({ many }: { many: SimplifiedAgent[] }) {
                 {one.profile} chat
               </button>
             )}
-            scrollRef={{ current: null }}
           />
         </RootTooltipProvider>
       </StableNavigateProvider>

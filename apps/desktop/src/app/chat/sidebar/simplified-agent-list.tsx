@@ -52,6 +52,8 @@ interface SimplifiedAgentListProps {
   onNewSessionSplit?: NewSessionSplitHandler
   renderSessions: (sessions: SessionInfo[], agent: SimplifiedAgent) => ReactNode
   hasMore?: (agent: SimplifiedAgent) => boolean
+  /** The sidebar's shared scroll viewport, when the host owns one. */
+  scrollElement?: HTMLElement | null
 }
 
 function useOpenAgent(owner: string | null) {
@@ -107,13 +109,13 @@ function useOpenAgent(owner: string | null) {
   return { openAgent, pending }
 }
 
-function useAgentScroll({ agents, allSessions, revealSession }: SimplifiedAgentListProps) {
-  const scrollRef = useRef<HTMLDivElement>(null)
+function useAgentScroll({ agents, allSessions, revealSession, scrollElement }: SimplifiedAgentListProps) {
+  const sectionRef = useRef<HTMLElement>(null)
   const initialScroll = useRef($sidebarAgentScroll.get())
   const restored = useRef(false)
 
   useLayoutEffect(() => {
-    const scroller = scrollRef.current
+    const scroller = scrollElement
 
     if (!scroller || restored.current) {
       return
@@ -122,16 +124,17 @@ function useAgentScroll({ agents, allSessions, revealSession }: SimplifiedAgentL
     scroller.scrollTop = initialScroll.current
     // Roster/session loading can temporarily make the list shorter than its saved position.
     restored.current = scroller.scrollHeight - scroller.clientHeight >= initialScroll.current
-  }, [agents.agents.length, allSessions.length])
+  }, [agents.agents.length, allSessions.length, scrollElement])
 
   useLayoutEffect(() => {
-    const scroller = scrollRef.current
+    const scroller = scrollElement
+    const section = sectionRef.current
 
-    if (!revealSession || !scroller) {
+    if (!revealSession || !scroller || !section) {
       return
     }
 
-    const row = [...scroller.querySelectorAll<HTMLElement>('[data-session-key]')].find(
+    const row = [...section.querySelectorAll<HTMLElement>('[data-session-key]')].find(
       element => element.dataset.sessionKey === revealSession.key
     )
 
@@ -155,10 +158,10 @@ function useAgentScroll({ agents, allSessions, revealSession }: SimplifiedAgentL
     if (delta) {
       scroller.scrollTop += delta
     }
-  }, [revealSession])
+  }, [revealSession, scrollElement])
 
   useLayoutEffect(() => {
-    const scroller = scrollRef.current
+    const scroller = scrollElement
 
     if (!scroller) {
       return
@@ -207,9 +210,9 @@ function useAgentScroll({ agents, allSessions, revealSession }: SimplifiedAgentL
       scroller.removeEventListener('touchstart', takeControl)
       scroller.removeEventListener('keydown', takeControl)
     }
-  }, [])
+  }, [scrollElement])
 
-  return scrollRef
+  return sectionRef
 }
 
 interface NewAgentFallbackProps {
@@ -266,7 +269,7 @@ function NewAgentFallback({ offers, onPick }: NewAgentFallbackProps) {
 export function SimplifiedAgentList(props: SimplifiedAgentListProps) {
   const { t } = useI18n()
   const { openAgent, pending } = useOpenAgent(props.agents.owner)
-  const scroll = useAgentScroll(props)
+  const sectionRef = useAgentScroll(props)
   const open = useStore($portalAgentsSectionOpen)
   const hidden = useStore($hiddenSidebarAgents)
   // The New agent dialog's owner: an agent of the machine whose "+" opened it.
@@ -305,6 +308,7 @@ export function SimplifiedAgentList(props: SimplifiedAgentListProps) {
       // and let go on it is unpinned by the pinned list's own drag (HADESK-58, HADESK-167).
       data-session-unpin-drop=""
       data-slot="agent-section"
+      ref={sectionRef}
     >
       <PortalSectionHeader
         action={
@@ -318,7 +322,7 @@ export function SimplifiedAgentList(props: SimplifiedAgentListProps) {
         onToggle={() => $portalAgentsSectionOpen.set(!open)}
         open={open}
       />
-      {/* Hidden, not unmounted: the scroller owns restored position and reveal listeners. */}
+      {/* Hidden, not unmounted: the shared sidebar scroller owns restored position and reveal listeners. */}
       <div className="portal-section-body" hidden={!open}>
         <RevealRowContext.Provider value={props.revealSession ?? null}>
           <PortalAgentGroups
@@ -327,7 +331,6 @@ export function SimplifiedAgentList(props: SimplifiedAgentListProps) {
             onNewAgent={setCreating}
             onOpenAgent={agent => void openAgent(agent)}
             pending={pending}
-            scrollRef={scroll}
           />
         </RevealRowContext.Provider>
       </div>
