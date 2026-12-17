@@ -29,7 +29,7 @@ import { hasBlockingPromptRequest } from '@/store/prompts'
 import { $setupGuideOnboarding } from '@/store/shell-policy'
 
 import { cloneAttachments, type QueueEditState } from '../composer-utils'
-import { onComposerSubmitRequest } from '../focus'
+import { onComposerSubmitRequest, yieldComposerFocus } from '../focus'
 import { pathifyRefs } from '../path-refs'
 import { composerPlainText } from '../rich-editor'
 import { useComposerScope, useComposerSurfaceId } from '../scope'
@@ -337,14 +337,17 @@ export function useComposerSubmit({
     [activeQueueSessionKeyRef, backendTransition, inputDisabled, paneVisible, scope.target, sessionId, surfaceId]
   )
 
-  // A phone keyboard the user put away stays down after a send, so the reply
-  // is readable; desktop always returns the caret to the composer.
-  const editorHasFocus = () => Boolean(editorRef.current?.contains(document.activeElement))
+  // Desktop returns the caret to the composer after a send; on touch the on-screen
+  // keyboard is put away so the reply it just started is readable. yieldComposerFocus
+  // also stops a queued focus retry from bringing the keyboard back.
+  const refocusAfterSend = () => {
+    if (isTouchInteraction()) {
+      yieldComposerFocus(editorRef.current)
 
-  const refocusAfterSend = (editorHadFocus: boolean) => {
-    if (editorHadFocus || !isTouchInteraction()) {
-      focusInput()
+      return
     }
+
+    focusInput()
   }
 
   // A restored send retried while the session is busy keeps its identity: it is admitted as the next
@@ -557,7 +560,7 @@ export function useComposerSubmit({
   const holdsForContinuation = (text: string, payloadPresent: boolean) =>
     replyPaused && !queueEdit && payloadPresent && !isSlashCommandText(text)
 
-  const holdForContinuation = (text: string, editorHadFocus: boolean) => {
+  const holdForContinuation = (text: string) => {
     const retry = takeDraftRetry?.(text, cloneAttachments(attachments))
 
     if (retry) {
@@ -566,7 +569,7 @@ export function useComposerSubmit({
       queueCurrentDraft()
     }
 
-    refocusAfterSend(editorHadFocus)
+    refocusAfterSend()
   }
 
   // Source the text from the DOM editor, not React state. The AUI composer
@@ -600,13 +603,12 @@ export function useComposerSubmit({
       return
     }
 
-    const editorHadFocus = editorHasFocus()
     const text = readDraftText()
     const payloadPresent = text.trim().length > 0 || attachments.length > 0
 
     // An attached `/queue` goes before the hold: it queues while the reply is paused, like the
     // plain words it carries (the guard above lets a disabled composer through only then).
-    if (refusedDuringSetup(text) || staysInComposer(text, payloadPresent) || queuedTypedPrompt(text, editorHadFocus)) {
+    if (refusedDuringSetup(text) || staysInComposer(text, payloadPresent) || queuedTypedPrompt(text)) {
       return
     }
 
@@ -620,14 +622,14 @@ export function useComposerSubmit({
     const parked = answerParkedCardWithDraft(text, payloadPresent)
 
     if (parked === 'answered') {
-      refocusAfterSend(editorHadFocus)
+      refocusAfterSend()
 
       return
     }
 
     // Ahead of `busy`, which would route the message into the running continuation.
     if (hold) {
-      holdForContinuation(text, editorHadFocus)
+      holdForContinuation(text)
 
       return
     }
@@ -654,7 +656,7 @@ export function useComposerSubmit({
       sendDraftNow(text)
     }
 
-    refocusAfterSend(editorHadFocus)
+    refocusAfterSend()
   }
 
   const sendDraftNow = (text: string) => {
@@ -673,7 +675,7 @@ export function useComposerSubmit({
   // turn (or a reply paused for its continuation) it is queued with them, the way a busy send with
   // attachments is; with no turn running it goes now, as /queue does then. Returns false when the
   // draft is not one.
-  const queuedTypedPrompt = (text: string, editorHadFocus: boolean): boolean => {
+  const queuedTypedPrompt = (text: string): boolean => {
     const prompt = attachments.length && !queueEdit ? queueSlashPrompt(text) : null
 
     if (prompt === null) {
@@ -686,7 +688,7 @@ export function useComposerSubmit({
       sendDraftNow(prompt)
     }
 
-    refocusAfterSend(editorHadFocus)
+    refocusAfterSend()
 
     return true
   }
@@ -781,7 +783,6 @@ export function useComposerSubmit({
       return
     }
 
-    const editorHadFocus = editorHasFocus()
     const retry = takeDraftRetry?.(draftRef.current, cloneAttachments(attachments))
 
     if (retry) {
@@ -790,7 +791,7 @@ export function useComposerSubmit({
       queueCurrentDraft()
     }
 
-    refocusAfterSend(editorHadFocus)
+    refocusAfterSend()
   }
 
   return { dispatchSubmit, queueDraft, steerDraft, submitDraft }
