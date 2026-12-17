@@ -336,14 +336,39 @@
   --artwork-veil: var(--portal-surface-stage-veil);
 }
 
-/* Side tool panes (Files, Review, Preview) use the sidebar's translucent veil over [data-contrib-shell]'s art. */
+/* The consolidated right side panel (Overview, Files, Review, Terminal, Browser/Preview,
+   plugin screens) shares the prompt card's solid fill, like the sessions sidebar. */
 :root[data-shell='portal']
   [data-tree-group]:not([data-pane-host], [data-composer-owner]):is(
+    [data-zone-pane='portal-overview'],
     [data-zone-pane='files'],
     [data-zone-pane='review'],
-    [data-zone-pane^='preview-tile']
+    [data-zone-pane='terminal'],
+    [data-zone-pane^='preview-tile'],
+    [data-zone-pane^='plugin-workspace:hermes-bots:screen:']
   ) {
-  background: var(--artwork-panel-noise), linear-gradient(var(--portal-sidebar-panel-background));
+  background: var(--portal-composer-fill);
+}
+
+:root[data-shell='portal']
+  :is(
+    [data-tree-group]:not([data-pane-host], [data-composer-owner]):is(
+      [data-zone-pane='portal-overview'],
+      [data-zone-pane='files'],
+      [data-zone-pane='review'],
+      [data-zone-pane='terminal'],
+      [data-zone-pane^='preview-tile'],
+      [data-zone-pane^='plugin-workspace:hermes-bots:screen:']
+    ),
+    [data-pane-host='portal-overview'],
+    [data-pane-host='files'],
+    [data-pane-host='review'],
+    [data-pane-host='terminal'],
+    [data-pane-host^='preview-tile'],
+    [data-pane-host^='plugin-workspace:hermes-bots:screen:']
+  ) {
+  --ui-sidebar-surface-background: var(--portal-composer-fill);
+  --ui-editor-surface-background: var(--portal-composer-fill);
 }
 
 /* Page bodies, the docked composer's floor, and the sticky prompt fade carry the veiled artwork. */
