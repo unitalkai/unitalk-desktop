@@ -54,6 +54,12 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.portal-sidebar-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 /* Blocks that are neither rows nor the New chat slab sit on the text inset. */

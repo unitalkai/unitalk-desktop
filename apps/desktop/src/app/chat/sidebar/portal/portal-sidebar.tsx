@@ -917,7 +917,7 @@ export function PortalSidebar(props: ComponentProps<typeof ChatSidebar>) {
           onSplit={props.onNewSessionSplit}
           sessions={all}
         />
-        <div className="portal-sidebar-scroll scrollbar-fade" ref={setSectionsEl}>
+        <div className="portal-sidebar-scroll" ref={setSectionsEl}>
           <SidebarStorageCorruptNotice />
           <PortalActiveFilterBar />
           {search.failed && (
