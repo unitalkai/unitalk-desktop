@@ -54,21 +54,14 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
     await expect(page.getByTestId('composer-compact-controls-trigger')).toHaveCount(0)
     await expect(page.locator('[data-slot="composer-model-row"]')).toHaveCount(0)
 
-    // The narrow toolbar folds model + voice options into the one `…` menu.
+    // The mobile-only More menu and voice-options chevron are temporarily hidden.
     const moreOptions = page.getByRole('button', { name: 'More options', exact: true })
 
-    await expect(moreOptions).toBeVisible()
+    await expect(moreOptions).toHaveCount(0)
+    await expect(page.locator('.portal-composer-voice-toggle')).toBeHidden()
     await expect(page.getByTestId('model-pill')).toContainText('Mock Model', { timeout: 60_000 })
 
-    // Touch: one tap opens the overflow menu and one tap toggles a row inside it.
-    await moreOptions.tap()
-    const readAloud = page.getByRole('menuitemcheckbox', { name: /Read replies aloud/ })
-    await expect(readAloud).toHaveAttribute('aria-checked', 'false')
-    await readAloud.tap()
-    await expect(readAloud).toHaveAttribute('aria-checked', 'true')
-    await page.keyboard.press('Escape')
-
-    // Touch: one tap opens the attach menu too (no hover-first second tap).
+    // Touch: one tap opens the attach menu (no hover-first second tap).
     await page.locator('.portal-composer-attach').tap()
     await expect(page.getByRole('menuitem', { name: 'Link', exact: true })).toBeVisible()
     await page.keyboard.press('Escape')
@@ -90,6 +83,7 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
           actions: visible(
             '.portal-composer-mic, .portal-composer-more, [data-slot="composer-trailing-actions"] button'
           ),
+          effort: visible("[data-testid='reasoning-pill']")[0] ?? null,
           field: box(document.querySelector('.portal-composer-field')!),
           gaps: {
             column: Number.parseFloat(getComputedStyle(body!).columnGap),
@@ -98,7 +92,9 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
           },
           leading: visible('[data-slot="composer-leading-actions"] button'),
           moreVisible: visible('.portal-composer-more').length === 1,
-          name: name ? { text: name.textContent ?? '', width: box(name).width } : null,
+          name: name
+            ? { align: getComputedStyle(name).textAlign, text: name.textContent ?? '', width: box(name).width }
+            : null,
           pill: box(document.querySelector("[data-testid='model-pill']")!),
           surface: box(surface!),
           viewport: { height: window.innerHeight, width: window.innerWidth }
@@ -106,20 +102,24 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
       })
 
     const expectPhoneLayout = (layout: Awaited<ReturnType<typeof phoneLayout>>, label: string) => {
-      const bottomRow = [...layout.leading, layout.pill, ...layout.actions]
+      const effort = layout.effort!
+      const bottomRow = [...layout.leading, layout.pill, effort, ...layout.actions]
       const centre = (rect: DOMRect) => (rect.top + rect.bottom) / 2
       const pillCentre = centre(layout.pill)
 
-      expect(layout.moreVisible, label).toBe(true)
+      expect(layout.moreVisible, label).toBe(false)
+      expect(effort, label).not.toBeNull()
+      expect(effort.width, label).toBeGreaterThan(0)
+      expect(effort.width, label).toBeLessThanOrEqual(72)
       expect(layout.name?.text, label).toBe('Mock Model')
-      expect(layout.name!.width, label).toBeGreaterThan(0)
-      expect(layout.name!.width, label).toBeLessThanOrEqual(53)
-      expect(layout.pill.width, label).toBeLessThanOrEqual(77)
+      expect(layout.name?.align, label).toMatch(/^(start|left)$/)
+      expect(layout.name!.width, label).toBeGreaterThan(53)
+      expect(layout.pill.width, label).toBeGreaterThan(77)
       expect(layout.gaps.column, label).toBeLessThanOrEqual(2)
       expect(layout.gaps.row, label).toBeLessThanOrEqual(2)
       expect(layout.gaps.tools, label).toBeLessThanOrEqual(2)
 
-      // Field on top; one bottom control row, all centred, in `+` · model · actions order.
+      // Field on top; one bottom control row, all centred, in `+` · model · effort · actions order.
       expect(layout.field.bottom, label).toBeLessThanOrEqual(Math.min(...bottomRow.map(part => part.top)) + 0.5)
 
       for (const part of bottomRow) {
@@ -129,7 +129,11 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
       }
 
       expect(Math.max(...layout.leading.map(part => part.right)), label).toBeLessThanOrEqual(layout.pill.left + 0.5)
-      expect(layout.pill.right, label).toBeLessThanOrEqual(Math.min(...layout.actions.map(part => part.left)) + 0.5)
+      expect(effort.left, label).toBeGreaterThanOrEqual(layout.pill.right - 0.5)
+      // The effort pill closes the model lane up to the action cluster (a 2px gap).
+      const actionGap = Math.min(...layout.actions.map(part => part.left)) - effort.right
+      expect(actionGap, label).toBeGreaterThanOrEqual(-0.5)
+      expect(actionGap, label).toBeLessThanOrEqual(4)
     }
 
     for (const width of [390, 430, 352]) {
@@ -156,7 +160,6 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
 
     // Just above the small-screen cutoff the desktop composer layout stays in place.
     await page.setViewportSize({ height: 900, width: 520 })
-    await expect(moreOptions).toBeHidden()
     await expect(page.locator('[data-portal-composer] [data-testid="reasoning-pill"]')).toBeVisible()
     await expect(page.getByTestId('model-pill')).toContainText('Mock Model')
     const desktop = await phoneLayout()
@@ -166,7 +169,6 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
     // Resizing to wide desktop restores the inline model pill and hides the narrow overflow menu.
     await page.setViewportSize({ height: 900, width: 1200 })
     await expect(page.getByTestId('model-pill')).toBeVisible()
-    await expect(moreOptions).toBeHidden()
     await expect(input).toContainText('portal draft survives the keyboard')
 
     await context.close()

@@ -6,6 +6,7 @@ import {
   collectRemoteHeaderSources,
   createRegistryGatewayWsUrlHandler,
   createRemoteWsHeaderStore,
+  devRemoteGatewayWsHeaderDrops,
   oauthLoginLoadUrlOptions,
   refuseAutomaticDialWhileAsleep,
   type RegistryGatewayWsConnection,
@@ -288,5 +289,59 @@ describe('OAuth login and registry extra headers', () => {
       listeners[0]({ id, url: 'https://identity.example/token', requestHeaders: { 'X-Api-Key': value } }, unrelated)
       expect(unrelated).toHaveBeenCalledWith({})
     }
+  })
+})
+
+describe('dev renderer remote gateway WebSockets', () => {
+  it('drops only browser fetch metadata on dev WebSocket dials to configured remote gateways', () => {
+    const options = { baseUrls: ['https://gateway.example/hermes'], devServer: 'http://127.0.0.1:5174' }
+
+    expect(
+      devRemoteGatewayWsHeaderDrops(
+        { url: 'wss://gateway.example/hermes/api/ws?ticket=one', resourceType: 'webSocket' },
+        options
+      )
+    ).toEqual(['origin', 'sec-fetch-site'])
+    expect(
+      devRemoteGatewayWsHeaderDrops({ url: 'wss://gateway.example/hermes/api/ws', resourceType: 'xhr' }, options)
+    ).toEqual([])
+    expect(
+      devRemoteGatewayWsHeaderDrops({ url: 'wss://other.example/api/ws', resourceType: 'webSocket' }, options)
+    ).toEqual([])
+    expect(
+      devRemoteGatewayWsHeaderDrops(
+        { url: 'wss://gateway.example/hermes/api/ws', resourceType: 'webSocket' },
+        { ...options, devServer: null }
+      )
+    ).toEqual([])
+  })
+
+  it('strips Origin and Sec-Fetch-Site while preserving configured gateway headers', () => {
+    const callback = vi.fn()
+
+    applyRemoteRequestHeaders(
+      {
+        id: 1,
+        url: 'wss://gateway.example/api/ws?ticket=one',
+        requestHeaders: {
+          Origin: 'http://127.0.0.1:5174',
+          'Sec-Fetch-Site': 'cross-site',
+          'Sec-Fetch-Mode': 'websocket',
+          'User-Agent': 'Unitalk'
+        }
+      },
+      callback,
+      () => ({ 'CF-Access-Client-Id': 'client-id' }),
+      new Map(),
+      ['origin', 'sec-fetch-site']
+    )
+
+    expect(callback).toHaveBeenCalledWith({
+      requestHeaders: {
+        'Sec-Fetch-Mode': 'websocket',
+        'User-Agent': 'Unitalk',
+        'CF-Access-Client-Id': 'client-id'
+      }
+    })
   })
 })

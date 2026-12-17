@@ -48,6 +48,7 @@ async function measure(page: Page) {
       actions: boxes('.portal-composer-mic, .portal-composer-more, [data-slot="composer-trailing-actions"] button'),
       // The caret is an <svg>, not an HTMLElement: read its box directly.
       caret: caret ? caret.getBoundingClientRect().width > 0 : false,
+      effortBox: boxes('[data-testid="reasoning-pill"]')[0] ?? null,
       effort: boxes('[data-testid="reasoning-pill"]').length > 0,
       field: boxes('.portal-composer-field')[0] ?? null,
       leading: boxes('[data-slot="composer-leading-actions"] button'),
@@ -85,12 +86,15 @@ async function sweep(page: Page, leg: string, draft: string) {
     expect(m.field, label).not.toBeNull()
     expect(m.actions.length, label).toBeGreaterThanOrEqual(2)
 
-    for (const part of [m.field!, m.pill!, ...m.leading, ...m.actions]) {
+    for (const part of [m.field!, m.pill!, ...(m.effortBox ? [m.effortBox] : []), ...m.leading, ...m.actions]) {
       expect(part.left, label).toBeGreaterThanOrEqual(m.surface!.left - 0.5)
       expect(part.right, label).toBeLessThanOrEqual(m.surface!.right + 0.5)
     }
 
     expect(overlaps(m.field!, m.pill!), label).toBe(false)
+    if (m.effortBox) {
+      expect(overlaps(m.pill!, m.effortBox), label).toBe(false)
+    }
 
     // One dropdown cue per lane: the Effort pill's ▾ while it is in the lane, the model pill's own
     // caret once Effort folds into `…` (it used to be dropped from the DOM, leaving no chevron).
@@ -102,19 +106,23 @@ async function sweep(page: Page, leg: string, draft: string) {
 
     if (viewport <= 500) {
       // One phone layout at every small-screen width: field on top, one bottom control row.
-      expect(m.effort, label).toBe(false)
-      expect(m.caret, label).toBe(true)
-      expect(m.name!.width, label).toBeLessThanOrEqual(53)
+      expect(m.effort, label).toBe(true)
+      expect(m.caret, label).toBe(false)
+      expect(m.effortBox!.width, label).toBeLessThanOrEqual(72)
+      expect(m.name!.width, label).toBeGreaterThan(53)
       expect(m.field!.bottom, label).toBeLessThanOrEqual(m.pill!.top + 0.5)
 
       const centre = (box: DOMRect) => (box.top + box.bottom) / 2
       const pillCentre = centre(m.pill!)
 
-      for (const part of [...m.leading, ...m.actions]) {
+      for (const part of [...m.leading, ...m.actions, m.effortBox!]) {
         expect(Math.abs(centre(part) - pillCentre), label).toBeLessThanOrEqual(1.5)
       }
 
-      expect(m.pill!.right, label).toBeLessThanOrEqual(Math.min(...m.actions.map(a => a.left)) + 0.5)
+      expect(m.effortBox!.left, label).toBeGreaterThanOrEqual(m.pill!.right - 0.5)
+      const actionGap = Math.min(...m.actions.map(a => a.left)) - m.effortBox!.right
+      expect(actionGap, label).toBeGreaterThanOrEqual(-0.5)
+      expect(actionGap, label).toBeLessThanOrEqual(4)
     } else {
       expect(m.effort, label).toBe(true)
       expect(m.name!.width, label).toBeGreaterThan(40)
@@ -150,6 +158,8 @@ test('the composer keeps the model name and one bottom control row from wide dow
 
     await expect(pill).toContainText('Mock Model', { timeout: 60_000 })
     await expect(pill).toHaveAttribute('aria-label', /mock-model/, { timeout: 60_000 })
+    // Big screens keep the split voice-options chevron in the footer.
+    await expect(page.locator('.portal-composer-voice-toggle')).toBeVisible()
     // The scripted model offers reasoning effort, so the wide lane shows Effort and hides the model caret.
     await expect(page.locator('[data-portal-composer] [data-testid="reasoning-pill"]')).toBeVisible({ timeout: 60_000 })
     await expect(pill).toHaveAttribute('data-caret-hidden', 'true')
