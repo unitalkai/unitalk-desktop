@@ -1,0 +1,12 @@
+#!/command/with-contenv sh
+case "${UNITALK_DEPLOYMENT_WORKER:-}" in
+    1|true|yes) ;;
+    *) exit 78 ;;
+esac
+export HOME=/opt/data
+cd /opt/hermes || exit 78
+entry='import sys; sys.path.insert(0, "/opt/hermes"); from docker.deployment_worker import main; sys.exit(main())'
+if [ "$(id -u)" = 0 ]; then
+    exec s6-setuidgid hermes /opt/hermes/.venv/bin/python -I -c "$entry"
+fi
+exec /opt/hermes/.venv/bin/python -I -c "$entry"
