@@ -2,23 +2,15 @@ import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
-import { hostHas } from '@/lib/host-capabilities'
 import { AudioLines, iconSize, Layers3, Square } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { recordAction } from '@/store/desktop-metrics'
 
 import { GHOST_ICON_BTN, PRIMARY_ICON_BTN } from '../control-classes'
 import { sendButtonDisabled } from '../paused-reply'
+import { keepEditorFocus } from '../press'
 
 import { PORTAL_TIP_DELAY } from './tip'
-
-/** Browser-hosted Desktop keeps the editor focused through a press (an iOS tap would drop the
- *  on-screen keyboard); native keeps the press's blur, which closes an open completion list. */
-function keepEditorFocus(event: { preventDefault: () => void }) {
-  if (hostHas('keepFocusOnPress')) {
-    event.preventDefault()
-  }
-}
 
 interface PortalPrimaryActionsProps {
   /** This chat's agent display name, used by the voice action's copy. */
@@ -65,6 +57,7 @@ export function PortalPrimaryActions({
             className={GHOST_ICON_BTN}
             disabled={disabled}
             onClick={onSteer}
+            onMouseDown={keepEditorFocus}
             size="icon"
             type="button"
             variant="ghost"
@@ -85,6 +78,7 @@ export function PortalPrimaryActions({
             className={cn(GHOST_ICON_BTN, 'portal-composer-queue')}
             disabled={disabled}
             onClick={onQueue}
+            onMouseDown={keepEditorFocus}
             size="icon"
             type="button"
             variant="ghost"
@@ -103,6 +97,7 @@ export function PortalPrimaryActions({
               recordAction('composer.cancel', 'click')
               onStop()
             }}
+            onMouseDown={keepEditorFocus}
             type="button"
           >
             <Square className={cn('fill-current', iconSize.xs)} />
@@ -141,6 +136,7 @@ export function PortalPrimaryActions({
               recordAction('composer.voice', 'click')
               onStartConversation()
             }}
+            onMouseDown={keepEditorFocus}
             type="button"
           >
             <AudioLines className={iconSize.sm} />

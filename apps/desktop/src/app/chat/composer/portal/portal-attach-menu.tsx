@@ -18,6 +18,7 @@ import { DESKTOP_BUTTON_ACTIONS, recordAction } from '@/store/desktop-metrics'
 
 import { useComposerAttachmentProviders } from '../contrib'
 import { GHOST_ICON_BTN } from '../control-classes'
+import { keepEditorFocus } from '../press'
 
 import { PORTAL_TIP_DELAY } from './tip'
 
@@ -69,6 +70,7 @@ export function PortalAttachMenu({
             aria-label={c.addFilesOrLinks}
             className={cn(GHOST_ICON_BTN, 'portal-composer-attach')}
             disabled={disabled || !anyAction}
+            onMouseDown={keepEditorFocus}
             size="icon"
             type="button"
             variant="ghost"

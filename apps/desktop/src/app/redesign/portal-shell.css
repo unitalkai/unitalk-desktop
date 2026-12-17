@@ -20,9 +20,12 @@
     [data-pane-host],
     [data-composer-owner],
     [data-zone-pane='sessions'],
+    [data-zone-pane='portal-overview'],
     [data-zone-pane='files'],
     [data-zone-pane='review'],
-    [data-zone-pane^='preview-tile']
+    [data-zone-pane='terminal'],
+    [data-zone-pane^='preview-tile'],
+    [data-zone-pane^='plugin-workspace:hermes-bots:screen:']
   ) {
   background: var(--artwork-stage-noise), linear-gradient(var(--artwork-veil));
 }
@@ -291,7 +294,6 @@
 
 :root[data-shell='portal'] [data-slot='global-nav'].portal-rail {
   position: relative;
-  background-color: var(--portal-composer-fill);
   min-inline-size: var(--window-native-start, 0px);
   justify-content: flex-start;
   align-items: stretch;
@@ -1758,7 +1760,7 @@ html[data-hermes-desktop-host='browser']:root[data-shell='portal'] [data-slot='g
     inset-inline-start: 0;
     display: flex;
     width: var(--portal-rail-width);
-    background-color: var(--portal-composer-fill);
+    background-color: var(--portal-surface-canvas);
     overscroll-behavior: contain;
   }
 }

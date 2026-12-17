@@ -7,6 +7,7 @@ import { iconSize, Loader2, Square } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 
 import { ACTIVE_ICON_BTN, GHOST_ICON_BTN } from './control-classes'
+import { keepEditorFocus } from './press'
 import type { ChatBarState, VoiceStatus } from './types'
 
 /**
@@ -49,6 +50,7 @@ export function DictateButton({
           triggerHaptic(dictating ? 'close' : 'open')
           onDictate()
         }}
+        onMouseDown={keepEditorFocus}
         size="icon"
         type="button"
         variant="ghost"

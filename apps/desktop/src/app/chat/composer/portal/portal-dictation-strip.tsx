@@ -10,6 +10,7 @@ import { OVERLAY_SURFACE } from '@/lib/keybinds/combo'
 import { cn } from '@/lib/utils'
 
 import { GHOST_ICON_BTN, PRIMARY_ICON_BTN } from '../control-classes'
+import { keepEditorFocus } from '../press'
 import type { VoiceActivityState } from '../types'
 
 import { PORTAL_TIP_DELAY } from './tip'
@@ -115,6 +116,7 @@ export function PortalDictationStrip({ activity, cancel, onStop, onStopAndSend }
           className={GHOST_ICON_BTN}
           disabled={transcribing}
           onClick={cancel}
+          onMouseDown={keepEditorFocus}
           size="icon"
           type="button"
           variant="ghost"
@@ -143,6 +145,7 @@ export function PortalDictationStrip({ activity, cancel, onStop, onStopAndSend }
           className={GHOST_ICON_BTN}
           disabled={transcribing}
           onClick={onStop}
+          onMouseDown={keepEditorFocus}
           size="icon"
           type="button"
           variant="ghost"
@@ -156,6 +159,7 @@ export function PortalDictationStrip({ activity, cancel, onStop, onStopAndSend }
           className={cn(PRIMARY_ICON_BTN, 'portal-composer-send')}
           disabled={transcribing}
           onClick={onStopAndSend}
+          onMouseDown={keepEditorFocus}
           type="button"
           variant="ghost"
         >

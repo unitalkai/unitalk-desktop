@@ -15,6 +15,7 @@ import { reasoningEffortClamp, reasoningEffortLabel } from '@/lib/reasoning-effo
 import { cn } from '@/lib/utils'
 import { $defaultReasoningEffort } from '@/store/session'
 
+import { keepEditorFocus } from './press'
 import type { ChatBarState } from './types'
 
 const PILL = cn(
@@ -79,6 +80,7 @@ export function ReasoningPill({ disabled, model }: { disabled: boolean; model: C
             className={PILL}
             data-testid="reasoning-pill"
             disabled={disabled}
+            onMouseDown={keepEditorFocus}
             type="button"
             variant="ghost"
           >
