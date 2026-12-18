@@ -55,7 +55,6 @@ import { $selectedStoredSessionId } from '@/store/session'
 import { $focusedSessionIsTile } from '@/store/session-focus'
 import { applySidebarNavPrefs, SIDEBAR_NAV_PREFS_AREA } from '@/store/sidebar-nav'
 
-import { useConnectionsCopy } from '../../capabilities/connectors/redesign/connections-copy'
 import { $pageHasSidebar, togglePageSidebar } from '../../overlays/page-sidebar'
 import { preloadRailPage } from '../../page-views'
 import { $widthClass } from '../../redesign/breakpoints'
@@ -65,7 +64,6 @@ import {
   appViewForPath,
   ARTIFACTS_ROUTE,
   CAPABILITIES_ROUTE,
-  CONNECTIONS_ROUTE,
   CRON_ROUTE,
   isOverlayView,
   NEW_CHAT_ROUTE,
@@ -798,7 +796,6 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
   // tile returns to the layout it sits in instead of being pulled into the main pane.
   const sessionId = useStore($selectedStoredSessionId)
   const panelFor = usePanelToggle()
-  const connCopy = useConnectionsCopy()
   const {
     announcement,
     ariaValueText,
@@ -863,25 +860,12 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
 
   const movable = [
     {
-      // The redesign's Connections keeps the splash's capability spotlight: its "connections" row
-      // points at the apps surface this rail button opens.
-      id: 'connections',
-      label: connCopy.page.title,
-      icon: 'symbol-misc',
-      area: 'connections',
-      route: CONNECTIONS_ROUTE,
-      active: view === 'connections',
-      metric: 'ia.rail.capabilities',
-      spot: 'capabilities'
-    },
-    {
       id: 'capabilities',
-      label: 'Hermes Market',
+      label: t.sidebar.nav.capabilities,
       icon: 'plug',
       area: 'capabilities',
       route: CAPABILITIES_ROUTE,
       active: view === 'capabilities',
-      // One counter covers both halves of the split, so the telemetry schema stays put.
       metric: 'ia.rail.capabilities',
       spot: null
     },
@@ -996,7 +980,6 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
     >
       <div className="portal-nav-header" data-slot="global-nav-header" data-window-drag="">
         <GlobalNavBrandBadge collapsed={collapsed} compact={compact} navId={navId} onToggle={toggleNav} />
-        <span className="portal-nav-brand">Hermes Agent</span>
         <Tip label={t.titlebar.search}>
           <Button
             aria-hidden={progress < 1 ? true : undefined}
