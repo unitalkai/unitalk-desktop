@@ -1626,24 +1626,22 @@ button.portal-section-title:hover {
   --portal-agent-card-fill: var(--portal-sidebar-agent-fill);
   --portal-agent-card-rule: var(--portal-sidebar-agent-rule);
   --portal-agent-card-hover: transparent;
-/* The CRT texture (Nous / Wallpaper / CRT / Dark, 16292:15600; HADESK-549) cover-fits the card so
-   widening the sidebar never leaves blank side bands. The dodge is this pseudo's own `background-blend-mode` over a copy of the
-   card's ground: a `mix-blend-mode` layer instead takes its backdrop from the compositor, and when
-   the card's collapse/expand animation promotes a layer inside the isolated heading (its `will-change`
-   caret, its WAAPI outline and height) the backdrop can drop for a frame — that frame paints the raw
-   texture, the dark brushed-metal flash seen on the agent card in light mode. Both sides of a
-   `background-blend-mode` live in one paint, so no frame can lose its ground. */
-.portal-sidebar [data-slot='agent-heading']::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  position: relative;
+  display: flex;
+  isolation: isolate;
+  overflow: hidden;
+  align-items: center;
+  gap: 0.125rem;
+  padding: var(--portal-sidebar-agent-pad-block) calc(var(--portal-sidebar-agent-pad-end) - 0.5rem)
+    var(--portal-sidebar-agent-pad-block) var(--portal-sidebar-agent-pad-start);
+  border-radius: var(--portal-sidebar-agent-radius);
   background:
-    url('../../../../assets/sidebar-agent-crt.avif') center / cover no-repeat,
-    var(--portal-agent-card-ground);
-  background-blend-mode: color-dodge, normal, normal, normal;
-  opacity: var(--portal-sidebar-agent-texture-opacity);
-  pointer-events: none;
+    linear-gradient(var(--portal-agent-card-hover), var(--portal-agent-card-hover)),
+    var(--portal-agent-card-fill),
+    var(--portal-sidebar-background);
+  box-shadow: var(--portal-sidebar-agent-shadow);
+  outline: 1px solid var(--portal-agent-card-rule);
+  outline-offset: -1px;
 }
 
 .portal-sidebar [data-slot='agent-heading'][data-active-agent] {

@@ -5,12 +5,12 @@ import { PreviewPane } from './preview-pane'
 
 afterEach(() => {
   cleanup()
-  delete document.documentElement.dataset.hermesDesktopHost
+  delete globalThis.document.documentElement.dataset.hermesDesktopHost
   vi.restoreAllMocks()
 })
 
 it('runs self-contained remote pages only inside a restricted, opaque child document', async () => {
-  document.documentElement.dataset.hermesDesktopHost = 'browser'
+  globalThis.document.documentElement.dataset.hermesDesktopHost = 'browser'
   const postMessage = vi.fn()
   vi.spyOn(HTMLIFrameElement.prototype, 'contentWindow', 'get').mockReturnValue({ postMessage } as unknown as Window)
   const markup = `<button onclick="this.textContent='Mobile'">Web</button><script>document.title='Ready'</script>`

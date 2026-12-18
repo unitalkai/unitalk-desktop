@@ -185,6 +185,7 @@
      padding, and rows pad 12px top and bottom with no side padding so every page shares one text
      edge. */
   --portal-settings-column: 40rem;
+  --portal-settings-page-pad: 1rem;
   --portal-settings-top: 3rem;
   --portal-settings-inset: 1.5rem;
   /* The Messaging platform sheet's card and banner bleed past its text edge (HADESK-528,

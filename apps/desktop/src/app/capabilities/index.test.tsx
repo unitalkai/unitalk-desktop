@@ -1109,7 +1109,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
         )
       })
       expect(registry.getArea(CAPABILITIES_TABS_AREA).some(tab => tab.id === 'pipedream-apps:apps')).toBe(true)
-      const tab = document.querySelector<HTMLElement>('[data-tour="tab-pipedream-apps:apps"]')
+      const tab = globalThis.document.querySelector<HTMLElement>('[data-tour="tab-pipedream-apps:apps"]')
       expect(tab?.getAttribute('aria-selected')).toBe('true')
       expect(await screen.findByText('Pipedream is not configured')).toBeTruthy()
     } finally {
@@ -1136,7 +1136,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
         )
       })
       expect(registry.getArea(CAPABILITIES_TABS_AREA).some(tab => tab.id === 'knowledge-base:bases')).toBe(true)
-      const tab = document.querySelector<HTMLElement>('[data-tour="tab-knowledge-base:bases"]')
+      const tab = globalThis.document.querySelector<HTMLElement>('[data-tour="tab-knowledge-base:bases"]')
       expect(tab?.getAttribute('aria-selected')).toBe('true')
       expect(await screen.findByText('Knowledge base not configured')).toBeTruthy()
     } finally {

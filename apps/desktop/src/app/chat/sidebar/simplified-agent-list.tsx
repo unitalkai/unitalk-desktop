@@ -158,7 +158,7 @@ function useAgentScroll({ agents, allSessions, revealSession, scrollElement }: S
     if (delta) {
       scroller.scrollTop += delta
     }
-  }, [revealSession])
+  }, [revealSession, scrollElement])
 
   useLayoutEffect(() => {
     const scroller = scrollElement
@@ -210,7 +210,7 @@ function useAgentScroll({ agents, allSessions, revealSession, scrollElement }: S
       scroller.removeEventListener('touchstart', takeControl)
       scroller.removeEventListener('keydown', takeControl)
     }
-  }, [])
+  }, [scrollElement])
 
   return sectionRef
 }

@@ -36,10 +36,11 @@ vi.mock('@hermes/plugin-sdk', async importOriginal => {
 
   const LocalMcpServersPanel = (props: Record<string, unknown>) => {
     sdkMocks.localMcpPanel(props)
+    const onCountChange = props.onCountChange as ((count: number) => void) | undefined
 
     useEffect(() => {
-      ;(props.onCountChange as ((count: number) => void) | undefined)?.(sdkMocks.localMcpCount.value)
-    }, [props.onCountChange])
+      onCountChange?.(sdkMocks.localMcpCount.value)
+    }, [onCountChange])
 
     return <div data-query={String(props.query ?? '')} data-testid="local-mcp-panel" />
   }

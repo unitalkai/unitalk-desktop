@@ -671,7 +671,7 @@ const SwitchProviderAction: FC<{ className: string; label: string }> = ({ classN
     triggerHaptic('selection')
 
     if (!requestModelMenuToggle()) {
-      navigate(`${SETTINGS_ROUTE}?tab=config:model`)
+      void navigate(`${SETTINGS_ROUTE}?tab=config:model`)
     }
   }, [navigate])
 

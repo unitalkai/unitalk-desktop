@@ -736,7 +736,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-raw-blue-ink-dark` | `#8585ff` | ″ | The blue lightened to AA for thin marks (rings, links, counts) on navy. |
 | `--portal-raw-loading-subtitle-light` | `#565883` | ″ | The loading screen's subtitle (HADESK-464): a cool slate, one step off the ink ladder so the brand headline keeps the eye. The light mode's slate is ~6:1 on #f2f2f2. |
 | `--portal-raw-loading-subtitle-dark` | `#9ea0c7` | ″ | The dark mode's slate: ~7.9:1 on the navy (#07071a). |
-| `--portal-raw-violet` | `#6d28d9` | ″ | "Make it yours" (Onboarding 18695:18059): the seven other colours the brand gesture can wear, in the swatches' order. Each is a fill, the ink on it, the brand ink on light and the brand ink on navy. Deep fills (violet, pink, red, orange) take white ink and are their own light ink; bright ones (yellow, green, cyan: Figma's secondary colours as drawn) take the navy ink and a darkened light ink. Every set keeps the blue's contrast duties: 4.5:1 for the on-brand ink, the brand ink on every light and dark panel, and the text on a brand selection (portal-accent-contrast.test.ts). |
+| `--portal-raw-violet` | `#6d28d9` | ″ | "Make it yours" (Onboarding 18695:18059): the seven other colours the brand gesture can wear, in the swatches' order. Each is a fill, the ink on it, the brand ink on light and the brand ink on navy. Deep fills (violet, pink, red, orange, magenta) take white ink and are their own light ink; bright ones (yellow, green, cyan: Figma's secondary colours as drawn) take the navy ink and a darkened light ink. Every set keeps the blue's contrast duties: 4.5:1 for the on-brand ink, the brand ink on every light and dark panel, and the text on a brand selection (portal-accent-contrast.test.ts). |
 | `--portal-raw-violet-ink-dark` | `#b79cff` | ″ |  |
 | `--portal-raw-pink` | `#b0124f` | ″ |  |
 | `--portal-raw-pink-ink-dark` | `#ff80b0` | ″ |  |
@@ -1131,7 +1131,8 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-panel-title-inset` | `1.875rem` | ″ |  |
 | `--portal-panel-title-line` | `2.25rem` | ″ |  |
 | `--portal-panel-first-row` | `7.625rem` | ″ |  |
-| `--portal-settings-column` | `40rem` | ″ | Global Settings ("Prod - Desktop" 06 · Settings/Account, Panel/flexible 16292:16447) and shared page cards (HADESK-379): a 640px column centred in the stage, its header 48px under the stage's top (HADESK-387: the same top as every page), or the page top less the breadcrumb band when a subpage shows one; every card bleeds 24px (16px under 640px) past the text edge with 8px block padding, and rows pad 12px top and bottom with no side padding so every page shares one text edge. `(min-width: 1440px)`: `52rem`; `(min-width: 1760px)`: `58rem`. |
+| `--portal-settings-column` | `40rem` | ″ | Global Settings ("Prod - Desktop" 06 · Settings/Account, Panel/flexible 16292:16447) and shared page cards (HADESK-379): a 640px column centred in the stage, its header 48px under the stage's top (HADESK-387: the same top as every page), or the page top less the breadcrumb band when a subpage shows one; every card bleeds 24px (16px under 640px) past the text edge with 8px block padding, and rows pad 12px top and bottom with no side padding so every page shares one text edge. |
+| `--portal-settings-page-pad` | `1rem` | ″ |  |
 | `--portal-settings-top` | `3rem` | ″ | `(max-width: 1023.98px)`: `var(--portal-page-top)`. |
 | `--portal-settings-inset` | `1.5rem` | ″ | `(max-width: 639.98px)`: `1rem`. |
 | `--portal-sheet-bleed` | `1.5rem` | ″ | The Messaging platform sheet's card and banner bleed past its text edge (HADESK-528, Foundations 02/06): 24px at the 640 sheet, 16px under 640, matching the page's cards. `(max-width: 639.98px)`: `1rem`. |
@@ -1323,8 +1324,8 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-chat-ink` | `var(--ui-text-quaternary)` | ″ |  |
 | `--portal-sidebar-row-selected-ink` | `var(--ui-text-primary)` | ″ |  |
 | `--portal-sidebar-chat-radius` | `var(--portal-radius-surface)` | ″ |  |
-| `--portal-sidebar-row-selected` | `var(--portal-surface-brand-selected)` | ″ | HADESK-834: the open chat (pinned or an agent's) takes the pages' AA brand-selection surface, so it reads above the agent card, which is only the active container. The inset rule traces the pill inside its rounded edge rather than drawing a second box around it. |
-| `--portal-sidebar-row-selected-rule` | `color-mix(in srgb, var(--portal-text-brand) 45%, transparent)` | `color-mix(in srgb, var(--portal-text-brand) 38%, transparent)` |  |
+| `--portal-sidebar-row-selected` | `var(--portal-surface-brand-selected)` | `var(--portal-raw-ink-10)` | HADESK-834: the open chat (pinned or an agent's) takes the pages' AA brand-selection surface, so it reads above the agent card, which is only the active container. The inset rule traces the pill inside its rounded edge rather than drawing a second box around it. |
+| `--portal-sidebar-row-selected-rule` | `color-mix(in srgb, var(--portal-text-brand) 45%, transparent)` | `var(--portal-stroke-control)` |  |
 | `--portal-sidebar-row-selected-shadow` | `inset 0 0 0 1px var(--portal-sidebar-row-selected-rule)` | ″ | The open chat's inset rule (and, in the dark palette, its lift); a mode or skin replaces the whole shadow, never a piece of it. |
 | `--portal-sidebar-row-hover-rule` | `var(--portal-raw-ink-20)` | ″ |  |
 | `--portal-sidebar-row-hover-rule-width` | `1.5px` | ″ |  |
@@ -1352,7 +1353,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-agent-avatar` | `2rem` | ″ | `(max-width: 639.98px)`: `1.75rem`. |
 | `--portal-sidebar-agent-avatar-radius` | `var(--portal-radius-round)` | ″ |  |
 | `--portal-sidebar-agent-shadow` | `0 1px 4px var(--portal-raw-shadow-20)` | `0 0 transparent` |  |
-| `--portal-sidebar-agent-fill` | `linear-gradient(var(--portal-surface-canvas), var(--portal-surface-canvas))` | ″ | The gradient lets the renderer composite the flat canvas color as an image layer. |
+| `--portal-sidebar-agent-fill` | `linear-gradient(var(--portal-surface-canvas), var(--portal-surface-canvas))` | ″ | The card composites this fill as an image layer. |
 | `--portal-sidebar-agent-fill-open` | `var(--portal-sidebar-agent-fill)` | ″ |  |
 | `--portal-sidebar-agent-fill-bot` | `var(--portal-sidebar-agent-fill-open)` | ″ |  |
 | `--portal-sidebar-agent-rule` | `var(--portal-stroke-control)` | ″ |  |

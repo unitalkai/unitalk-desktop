@@ -1338,7 +1338,9 @@ def run_check(*, list_all: bool = False, write_baseline: bool = False, write_doc
     baseline = json.loads(BASELINE.read_text(encoding="utf-8-sig"))["files"] if BASELINE.exists() else {}
     defined, refs = references(SRC)
     undefined = sorted(
-        Finding(rel, line, "undefined-token", name) for name, sites in refs.items() if name not in defined for rel, line in sites
+        (Finding(rel, line, "undefined-token", name)
+         for name, sites in refs.items() if name not in defined for rel, line in sites),
+        key=lambda finding: (finding.file, finding.line, finding.text),
     )
     token_names = set()
     for stem in TOKEN_FILES:
