@@ -61,9 +61,12 @@ test('Portal shell replaces the compact sheet with the simplified single-row com
     await expect(page.locator('.portal-composer-voice-toggle')).toBeHidden()
     await expect(page.getByTestId('model-pill')).toContainText('Mock Model', { timeout: 60_000 })
 
-    // Touch: one tap opens the attach menu (no hover-first second tap).
+    // Touch: one tap opens the attach menu, and its rows also act on the first tap.
     await page.locator('.portal-composer-attach').tap()
-    await expect(page.getByRole('menuitem', { name: 'Link', exact: true })).toBeVisible()
+    const linkRow = page.getByRole('menuitem', { name: 'Link', exact: true })
+    await expect(linkRow).toBeVisible()
+    await linkRow.tap()
+    await expect(page.getByRole('dialog')).toBeVisible()
     await page.keyboard.press('Escape')
 
     // One phone layout at every mobile width: the prompt owns the top row and every control sits

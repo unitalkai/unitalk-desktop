@@ -94,9 +94,8 @@
   --portal-sidebar-machine-pad: 0.3125rem;
   --portal-sidebar-machine-head: 2.5rem;
   /* Agent cards (16292:15592): radius 9, 6px leading pad (12 to the name past the 32px tile), 16px
-     trailing, 12px over and under, a soft drop shadow. Cards use white .10 / black .60 / blue .30
-     (16292:15630). Light draws them as blue .10 on white .80 under a 1px brand rule, solid for the
-     open one (16292:25188, 16292:25226). */
+     trailing, 12px over and under, a soft drop shadow. The card takes the global nav's window
+     canvas fill so it reads as one surface with the rail beside the sidebar. */
   --portal-sidebar-agent-inset: 0.25rem;
   --portal-sidebar-agent-radius: 9px;
   --portal-sidebar-agent-pad-block: 0.75rem;
@@ -107,16 +106,8 @@
   --portal-sidebar-agent-avatar: 2rem;
   --portal-sidebar-agent-avatar-radius: var(--portal-radius-round);
   --portal-sidebar-agent-shadow: 0 1px 4px var(--portal-raw-shadow-20);
-  --portal-sidebar-agent-fill: color-mix(
-    in srgb,
-    var(--portal-raw-pure-white) 10%,
-    color-mix(in srgb, var(--portal-raw-black) 60%, color-mix(in srgb, var(--portal-raw-blue) 30%, transparent))
-  );
-  --portal-sidebar-agent-fill-open: color-mix(
-    in srgb,
-    var(--portal-sidebar-background) 80%,
-    var(--portal-raw-pure-white)
-  );
+  --portal-sidebar-agent-fill: var(--portal-surface-canvas);
+  --portal-sidebar-agent-fill-open: var(--portal-surface-canvas);
   --portal-sidebar-agent-rule: var(--portal-stroke-control);
   --portal-sidebar-agent-rule-open: var(--portal-text-brand);
   --portal-sidebar-agent-hover: var(--portal-raw-ink-4);
@@ -222,11 +213,6 @@
 }
 
 :root[data-shell='portal']:not(.dark) {
-  --portal-sidebar-agent-fill: color-mix(
-    in srgb,
-    var(--portal-raw-blue) 10%,
-    color-mix(in srgb, var(--portal-raw-pure-white) 80%, transparent)
-  );
   --portal-sidebar-agent-shadow: 0 0 transparent;
   --portal-sidebar-agent-subtitle-open: var(--ui-text-quaternary);
   --portal-sidebar-count-fill: var(--portal-raw-brand-10);
@@ -238,7 +224,4 @@
   --portal-sidebar-action: var(--portal-raw-ink-5);
 }
 
-/* Custom skins (Noir, VS Code, YAML skins) drop Portal's blue tint from sidebar agent cards. */
-:root[data-shell='portal'][data-custom-skin] {
-  --portal-sidebar-agent-fill: var(--ui-bg-card);
-}
+
