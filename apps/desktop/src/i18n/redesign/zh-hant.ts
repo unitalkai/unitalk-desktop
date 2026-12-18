@@ -32,7 +32,7 @@ export const zhHantRedesign: RedesignOverlay = {
       gatewaySignInRequired: '需要機器登入'
     },
     failure: {
-      description: 'AI Collaborator 的背景服務未啟動。請嘗試下面的復原步驟。這裡的操作不會刪除您的對話或設定。',
+      description: 'Unitalk 的背景服務未啟動。請嘗試下面的復原步驟。這裡的操作不會刪除您的對話或設定。',
       remoteTitle: '需要重新登入遠端機器',
       remoteDescription: '您的遠端機器工作階段已過期。請重新登入以重新連線。這裡的操作不會刪除您的對話或設定。',
       useLocalGateway: '使用本機',
@@ -48,11 +48,9 @@ export const zhHantRedesign: RedesignOverlay = {
     }
   },
   notifications: {
-    sharedProfileWarning:
-      '另一個 AI Collaborator 安裝實例正在使用此智慧體。兩個實例共用此智慧體的設定和資料，因此變更可能發生衝突。你可以繼續使用，也可以在變更前關閉另一個實例。',
     errors: {
       gatewayAuthFailed:
-        '此 AI Collaborator 不再接受你儲存的登入資訊。請開啟「機器」並重新登入（或貼上新的存取權杖），然後重試。'
+        '此 Unitalk 不再接受你儲存的登入資訊。請開啟「機器」並重新登入（或貼上新的存取權杖），然後重試。'
     },
     voice: {
       couldNotStartSession: '無法啟動語音對話'
@@ -69,7 +67,7 @@ export const zhHantRedesign: RedesignOverlay = {
       subagentFallback: '子智慧體',
       configFooter: '請在「設定」中變更，或在連線的機器上用 `hermes config edit` 編輯 config.yaml。',
       saveLegacyRefused:
-        '未儲存：此機器無法匯出遮蔽、指定檔名或非 JSON 的副本。請更新 AI Collaborator，或不帶選項執行 /save，在連線的機器上寫入原始 JSON。',
+        '未儲存：此機器無法匯出遮蔽、指定檔名或非 JSON 的副本。請更新 Unitalk，或不帶選項執行 /save，在連線的機器上寫入原始 JSON。',
       savedOnHost: (path: string) => `已儲存到連線的機器：${path}`,
       exportRemote:
         '/export 會從連線的機器打包智慧體，而連線的機器不是這台電腦。請在該機器上執行 `hermes profile export`。',
@@ -89,7 +87,7 @@ export const zhHantRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      '這會將偵錯套件上傳到 Unitalk 內部儲存空間（並非公開貼上板）。內容包括系統資訊（作業系統、版本、服務商、已設定的 API 金鑰種類 — 絕不包含金鑰本身）以及完整的智慧體、AI Collaborator 服務與桌面端日誌（每個最多 512 KB，很可能包含對話內容、工具輸出與檔案路徑）。上傳前會先遮罩機密資訊。僅 Unitalk 員工與獲准的 Discord 版主可檢視，14 天後自動刪除。'
+      '這會將偵錯套件上傳到 Nous 內部儲存空間（並非公開貼上板）。內容包括系統資訊（作業系統、版本、服務商、已設定的 API 金鑰種類 — 絕不包含金鑰本身）以及完整的智慧體、Unitalk 服務與桌面端日誌（每個最多 512 KB，很可能包含對話內容、工具輸出與檔案路徑）。上傳前會先遮罩機密資訊。僅 Unitalk 員工與獲准的 Discord 版主可檢視，14 天後自動刪除。'
   },
   settings: {
     subpages: {
@@ -170,25 +168,26 @@ export const zhHantRedesign: RedesignOverlay = {
     uninstallSection: {
       options: {
         gui: {
-          description: '移除此桌面應用程式。AI Collaborator 智慧體、你的設定和對話都會保留。',
+          description: '移除此桌面應用程式。Unitalk 智慧體、你的設定和對話都會保留。',
           title: '僅解除安裝對話 GUI',
           consequence: '桌面對話 GUI（此應用程式及其資料）'
         },
         lite: {
           title: '解除安裝 GUI 與智慧體，保留資料',
-          description: '移除應用程式和 AI Collaborator 智慧體，但保留設定、對話和機密，以便日後重新安裝。',
-          consequence: '對話 GUI 和 AI Collaborator 智慧體（設定、對話和機密會保留）'
+          description: '移除應用程式和 Unitalk 智慧體，但保留設定、對話和機密，以便日後重新安裝。',
+          consequence: '對話 GUI 和 Unitalk 智慧體（設定、對話和機密會保留）'
         },
         full: {
           description: '移除應用程式、智慧體和所有使用者資料——設定、對話、例行任務、機密和日誌。',
-          consequence: '全部內容——對話 GUI、AI Collaborator 智慧體，以及你的所有設定、對話、機密和日誌'
+          consequence: '全部內容——對話 GUI、Unitalk 智慧體，以及你的所有設定、對話、機密和日誌'
         }
       }
     },
     about: {
       channel: {
+        backendTitle: '機器更新頻道',
         heldBody: (v: string) =>
-          `此版本比穩定版 ${v} 更新，且你的對話已在使用 ${v} 無法開啟的 AI Collaborator 執行環境。在更新的穩定版發布前，AI Collaborator 會維持目前版本。`
+          `此版本比版本 ${v} 更新，且你的對話已在使用 ${v} 無法開啟的 Unitalk 執行環境。在更新的版本發布前，Unitalk 會維持目前版本。`
       }
     },
     gateway: {
@@ -196,30 +195,30 @@ export const zhHantRedesign: RedesignOverlay = {
       unavailableTitle: '機器設定不可用',
       unavailableDesc: '桌面 IPC 橋接器未公開機器設定。',
       webappHostDesc:
-        'Webapp 一律在提供它的機器上執行。下方已儲存的連線是這台機器的清單，與 Unitalk 應用程式共用；其他機器透過這台機器連線。',
+        'Webapp 一律在提供它的機器上執行。下方已儲存的連線是這台機器的清單，與 Unitalk Desktop 應用程式共用；其他機器透過這台機器連線。',
       webappOauthPaste: {
         description: '如果登入分頁停在無法開啟的位址（此瀏覽器不在連線的機器上），請將該位址貼到這裡。'
       },
       webAccess: {
-        pendingOn: '已儲存。AI Collaborator 重新啟動後將提供網頁應用程式。',
-        pendingOff: '已關閉，但 AI Collaborator 在重新啟動前仍會繼續提供網頁應用程式。',
-        unavailableDetail: reason => `AI Collaborator 無法提供網頁應用程式：${reason}`,
-        restartBusy: '已儲存。有對話正在進行，因此 AI Collaborator 沒有重新啟動。對話結束後請選擇「重新啟動 AI Collaborator」。',
-        restartFailed: '已儲存，但 AI Collaborator 無法重新啟動。請選擇「重新啟動 AI Collaborator」重試。',
-        restartFailedBecause: reason => `AI Collaborator 無法重新啟動：${reason}`,
-        startTimedOut: 'AI Collaborator 未能在 90 秒內提供網頁應用程式。',
-        stopTimedOut: 'AI Collaborator 未能在 90 秒內停止提供網頁應用程式。',
+        pendingOn: '已儲存。Unitalk 重新啟動後將提供網頁應用程式。',
+        pendingOff: '已關閉，但 Unitalk 在重新啟動前仍會繼續提供網頁應用程式。',
+        unavailableDetail: reason => `Unitalk 無法提供網頁應用程式：${reason}`,
+        restartBusy: '已儲存。有對話正在進行，因此 Hermes 沒有重新啟動。對話結束後請選擇「重新啟動 Unitalk」。',
+        restartFailed: '已儲存，但 Hermes 無法重新啟動。請選擇「重新啟動 Unitalk」重試。',
+        restartFailedBecause: reason => `Unitalk 無法重新啟動：${reason}`,
+        startTimedOut: 'Unitalk 未能在 90 秒內提供網頁應用程式。',
+        stopTimedOut: 'Unitalk 未能在 90 秒內停止提供網頁應用程式。',
         startStages: {
-          restarting: '正在重新啟動 AI Collaborator 以提供網頁應用程式。'
+          restarting: '正在重新啟動 Unitalk 以提供網頁應用程式。'
         },
-        restartGateway: '重新啟動 AI Collaborator'
+        restartGateway: '重新啟動 Unitalk'
       },
       title: '機器連線',
-      intro: '預設使用本機。若此應用程式應在其他地方執行 AI Collaborator，請使用遠端。連線一台機器即可探索其智慧體。',
+      intro: '預設使用本機。若此應用程式應在其他地方執行 Unitalk，請使用遠端。連線一台機器即可探索其智慧體。',
       localTitle: '本機',
-      localDesc: '在這台電腦上執行的 AI Collaborator。',
+      localDesc: '在這台電腦上執行的 Unitalk。',
       cloudDesc: '為您代管，無需安裝。',
-      remoteDesc: '在您自己伺服器上執行的 AI Collaborator。',
+      remoteDesc: '在您自己伺服器上執行的 Unitalk。',
       sshDesc: '透過 SSH 連線到一台機器。',
       remoteTitle: '遠端機器',
       probing: '正在檢查此機器的驗證方式…',
@@ -231,7 +230,7 @@ export const zhHantRedesign: RedesignOverlay = {
       plainTextConfirmTitle: '以純文字儲存存取 Token？',
       keychainEncryptionDesc:
         '預設關閉。開啟後，存取 Token 與登入憑證將使用系統鑰匙圈（Keychain Access、GNOME Keyring 或 Windows DPAPI）加密——系統可能會要求授權或密碼。關閉時，它們以僅目前使用者可讀的一般檔案形式儲存。',
-      diagnosticsDesc: '在檔案管理員中顯示 desktop.log，AI Collaborator 啟動失敗時很有用。',
+      diagnosticsDesc: '在檔案管理員中顯示 desktop.log，Unitalk 啟動失敗時很有用。',
       incompleteTitle: '遠端機器設定不完整',
       restartingTitle: '正在重新連線機器',
       savedTitle: '機器設定已儲存',
@@ -241,8 +240,8 @@ export const zhHantRedesign: RedesignOverlay = {
       testFailed: '遠端機器測試失敗',
       applyFailed: '無法套用機器設定',
       saveFailed: '無法儲存機器設定',
-      webappHostTitle: 'AI Collaborator 機器',
-      envOverrideTitle: '此連線由 AI Collaborator 的啟動方式固定。',
+      webappHostTitle: 'Unitalk 機器',
+      envOverrideTitle: '此連線由 Unitalk 的啟動方式固定。',
       plainTextConfirmDesc:
         '在此機器上找不到作業系統的金鑰環服務，因此 Token 將以未加密的純文字儲存在應用程式的連線設定檔中，以該使用者身分執行的任何處理程序皆可讀取。請安裝或啟用系統鑰匙圈（Linux 上為 GNOME Keyring 或 KWallet）以進行加密儲存。',
       plainTextStoredDesc:
@@ -298,10 +297,10 @@ export const zhHantRedesign: RedesignOverlay = {
           pluginDisabled: 'Advanced Delegation 已安裝，但此智慧體尚未啟用它。',
           modeFailed: '無法變更子智慧體路由',
           loadFailed: '無法載入子智慧體路由',
-          blockedDetail: '此模式已儲存，因此 AI Collaborator 會拒絕每個子智慧體，而不是悄悄改用預設。',
+          blockedDetail: '此模式已儲存，因此 Unitalk 會拒絕每個子智慧體，而不是悄悄改用預設。',
           blockedMissing: '安裝 Advanced Delegation 之前，子智慧體不會啟動。',
           blockedDisabled: '為此智慧體開啟 Advanced Delegation 之前，子智慧體不會啟動。',
-          blockedNotLoaded: 'AI Collaborator 載入 Advanced Delegation 之前，子智慧體不會啟動。重新啟動 AI Collaborator 以完成。',
+          blockedNotLoaded: 'Unitalk 載入 Advanced Delegation 之前，子智慧體不會啟動。重新啟動 Unitalk 以完成。',
           blockedUnavailable: label => `${label} 能在此處執行之前，子智慧體不會啟動。其外掛回報無法執行。`,
           blockedUnregistered: name => `安裝並開啟提供「${name}」的外掛之前，子智慧體不會啟動。`,
           modelRoutesEmpty: '尚無路由。新增路由之前，子智慧體會使用主智慧體的模型。',
@@ -330,7 +329,7 @@ export const zhHantRedesign: RedesignOverlay = {
           message: '你的工作階段已登出。請從「設定 → 機器」重新登入。'
         },
         transport: {
-          message: '帳單請求在到達 AI Collaborator 前失敗。'
+          message: '帳單請求在到達 Unitalk 前失敗。'
         }
       }
     },
@@ -359,11 +358,11 @@ export const zhHantRedesign: RedesignOverlay = {
       'delegation.maxConcurrentChildren': '平行子智慧體',
       'delegation.childTimeoutSeconds': '子智慧體逾時',
       'delegation.reasoningEffort': '子智慧體推理強度',
-      'voice.voiceChatMode': '語音對話模式'
+      'voice.voiceChatMode': '通話類型'
     },
     fieldDescriptions: {
       'browser.useRealProfile':
-        '本機瀏覽會使用你的真實登入狀態。AI Collaborator 會將預設瀏覽器的設定（Cookie、登入資訊與偏好）複製成受管理的快照，再以內建的 Chromium 驅動它——不會直接開啟你正在使用的設定檔，且每次執行都會從目前的設定檔重新整理副本。設定雲端瀏覽器後端時，也允許智慧體視需要開啟本機真實設定檔工作階段。僅支援 Chromium 系瀏覽器（Chrome、Edge、Brave、Brave Origin、Chromium）；若預設瀏覽器並非 Chromium 系，會顯示明確錯誤。預設關閉。',
+        '本機瀏覽會使用你的真實登入狀態。Unitalk 會將預設瀏覽器的設定（Cookie、登入資訊與偏好）複製成受管理的快照，再以內建的 Chromium 驅動它——不會直接開啟你正在使用的設定檔，且每次執行都會從目前的設定檔重新整理副本。設定雲端瀏覽器後端時，也允許智慧體視需要開啟本機真實設定檔工作階段。僅支援 Chromium 系瀏覽器（Chrome、Edge、Brave、Brave Origin、Chromium）；若預設瀏覽器並非 Chromium 系，會顯示明確錯誤。預設關閉。',
       model: '除非你在輸入框選擇其他模型，否則新對話會使用此模型。',
       'display.personality': '新對話的預設助手風格。',
       'memory.memoryEnabled': '儲存有助於未來對話的持久記憶。',
@@ -395,7 +394,7 @@ export const zhHantRedesign: RedesignOverlay = {
       halfAgentIn: (profile: string) => `智慧體 ${profile}`,
       pageBlurb: '外掛可以擴充本應用程式、智慧體，或兩者 — 每一部分都有自己的開關。',
       autoUpdateTip: (hours: number) =>
-        `AI Collaborator 檢查時（每 ${hours} 小時）自動套用外掛更新。更新後的程式碼會在新對話中載入。`
+        `Unitalk 檢查時（每 ${hours} 小時）自動套用外掛更新。更新後的程式碼會在新對話中載入。`
     },
     remotePluginHint: '在此智慧體所屬的機器上開啟它以管理外掛。外掛安裝使用已連線的機器。',
     openAgentSettings: '智慧體設定',
@@ -429,11 +428,11 @@ export const zhHantRedesign: RedesignOverlay = {
     },
     gatewayRunning: '訊息服務執行中',
     gatewayStopped: '訊息服務已停止',
-    restartGateway: '重新啟動 AI Collaborator',
-    gatewayRestartFailed: 'AI Collaborator 重新啟動失敗。',
-    sharedGatewayRestartTitle: '為所有智慧體重新啟動 AI Collaborator？',
+    restartGateway: '重新啟動 Unitalk',
+    gatewayRestartFailed: 'Unitalk 重新啟動失敗。',
+    sharedGatewayRestartTitle: '為所有智慧體重新啟動 Unitalk？',
     sharedGatewayRestartDescription: bots => `此裝置上的所有智慧體都會重新連線：${bots}`,
-    sharedGatewayRestarted: count => `共用 AI Collaborator 已重新啟動（${count} 個智慧體）`,
+    sharedGatewayRestarted: count => `共用 Unitalk 已重新啟動（${count} 個智慧體）`,
     searchPlaceholder: '搜尋對話、檢視和動作',
     goToSession: '前往對話',
     archivedChats: '已封存對話',
@@ -455,34 +454,34 @@ export const zhHantRedesign: RedesignOverlay = {
     exportSession: '匯出對話',
     deleteSession: '刪除對話',
     noSessions: '尚無對話。',
-    hermesActiveSessions: (version, count) => `AI Collaborator ${version} · 活躍對話 ${count}`,
+    hermesActiveSessions: (version, count) => `Unitalk ${version} · 活躍對話 ${count}`,
     statSessions: '對話'
   },
   messaging: {
     states: {
       gateway_stopped: '訊息服務已停止'
     },
-    hintPendingRestart: '在狀態列重新啟動 AI Collaborator 以套用此變更。',
-    sharedListenerUrl: '透過共享 AI Collaborator 監聽器提供，位址為',
-    hintGatewayStopped: '在狀態列啟動 AI Collaborator 以建立連線。',
+    hintPendingRestart: '在狀態列重新啟動 Unitalk 以套用此變更。',
+    sharedListenerUrl: '透過共享 Unitalk 監聽器提供，位址為',
+    hintGatewayStopped: '在狀態列啟動 Unitalk 以建立連線。',
     gatewayStopped: '訊息服務已停止',
-    restartToApply: '此變更將在 AI Collaborator 重新啟動後生效。',
-    restartToReconnect: '新憑證將在 AI Collaborator 重新啟動後生效。',
-    appliedLive: '已套用到執行中的 AI Collaborator。',
-    connectingLive: '執行中的 AI Collaborator 正在使用新憑證連線。',
-    restartNeeded: '已儲存。請重新啟動 AI Collaborator 以套用新設定。',
-    restartFailedManual: 'AI Collaborator 重新啟動失敗 — 請手動重新啟動並檢查 AI Collaborator 日誌。',
+    restartToApply: '此變更將在 Unitalk 重新啟動後生效。',
+    restartToReconnect: '新憑證將在 Unitalk 重新啟動後生效。',
+    appliedLive: '已套用到執行中的 Unitalk。',
+    connectingLive: '執行中的 Unitalk 正在使用新憑證連線。',
+    restartNeeded: '已儲存。請重新啟動 Unitalk 以套用新設定。',
+    restartFailedManual: 'Unitalk 重新啟動失敗 — 請手動重新啟動並檢查 Unitalk 日誌。',
     relayLink: {
       intro: (platform: string) =>
-        `${platform} 透過共用的 AI Collaborator 機器人連到這個智慧體。連結你的 ${platform} 帳號，再傳訊息給機器人就能和智慧體對話。`,
+        `${platform} 透過共用的 Hermes 機器人連到這個智慧體。連結你的 ${platform} 帳號，再傳訊息給機器人就能和智慧體對話。`,
       linked: (platform: string) => `${platform} 帳號已連結。傳訊息給機器人就能和智慧體對話。`,
       managedNote: (platform: string) =>
-        `此執行個體的訊息由 Team Gateway 承載，因此 AI Collaborator 每次啟動都會關閉 ${platform} 的直接連線。若要與中繼同時使用，請在 AI Collaborator 環境中設定 GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true（直接連線會使執行個體無法縮減到零，並可能重複傳遞訊息）。`,
+        `此執行個體的訊息由 Team Gateway 承載，因此 Hermes 每次啟動都會關閉 ${platform} 的直接連線。若要與中繼同時使用，請在 Unitalk 環境中設定 GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true（直接連線會使執行個體無法縮減到零，並可能重複傳遞訊息）。`,
       managedIntro: '此智慧體的帳號在 Unitalk Portal 中連結。'
     },
     telegramQr: {
-      savedRestarting: 'Telegram 已儲存；AI Collaborator 正在重新啟動…',
-      savedRestartFailed: detail => `Telegram 已儲存；AI Collaborator 重新啟動失敗${detail}`
+      savedRestarting: 'Telegram 已儲存；Unitalk 正在重新啟動…',
+      savedRestartFailed: detail => `Telegram 已儲存；Unitalk 重新啟動失敗${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -506,12 +505,12 @@ export const zhHantRedesign: RedesignOverlay = {
     exported: '智慧體已匯出',
     failedImport: '匯入智慧體失敗',
     failedExport: '匯出智慧體失敗',
-    exportNeedsHost: name => `瀏覽器無法儲存智慧體封存檔。請在執行 AI Collaborator 的機器上執行：hermes profile export ${name}`,
+    exportNeedsHost: name => `瀏覽器無法儲存智慧體封存檔。請在執行 Unitalk 的機器上執行：hermes profile export ${name}`,
     allProfiles: '全部智慧體',
     showAllProfiles: '顯示全部智慧體',
     manageProfiles: '管理智慧體…',
     remoteOverride: {
-      description: '此智慧體的對話將在你指定的遠端 AI Collaborator 上執行，而不是這台電腦。',
+      description: '此智慧體的對話將在你指定的遠端 Unitalk 上執行，而不是這台電腦。',
       collisionWarning: (label: string) => `設定中已存在名為「${label}」的機器。此智慧體的連線是獨立的，不會變更它。`,
       confirmTitle: '將此智慧體連線至遠端機器？',
       savedTitle: '智慧體已連線',
@@ -522,7 +521,7 @@ export const zhHantRedesign: RedesignOverlay = {
       authFailedTitle: '遠端機器拒絕了已儲存的權杖'
     },
     defaultProfile: '預設智慧體',
-    defaultDescription: '用於 AI Collaborator 啟動和新建對話。現有對話仍保留在各自的智慧體中。',
+    defaultDescription: '用於 Unitalk 啟動和新建對話。現有對話仍保留在各自的智慧體中。',
     failedSetDefault: '無法設定預設智慧體',
     noProfiles: '尚無智慧體。',
     selectPrompt: '選擇一個智慧體以檢視其詳細資訊。',
@@ -545,8 +544,8 @@ export const zhHantRedesign: RedesignOverlay = {
     failedCreate: '建立智慧體失敗',
     failedRename: '重新命名智慧體失敗',
     fleet: {
-      localDevice: '此裝置（本機後端——若未安裝 AI Collaborator 則會安裝，否則開啟新的對話）',
-      installDeviceDesc: '這會在本機安裝 AI Collaborator，然後在這台電腦上開啟新的對話。確認之前不會開始安裝。'
+      localDevice: '此裝置（本機後端——若未安裝 Unitalk 則會安裝，否則開啟新的對話）',
+      installDeviceDesc: '這會在本機安裝 Unitalk，然後在這台電腦上開啟新的對話。確認之前不會開始安裝。'
     },
     created: '智慧體已建立',
     renamed: '智慧體已重新命名',
@@ -599,6 +598,8 @@ export const zhHantRedesign: RedesignOverlay = {
       grouping: '機器與智慧體',
       aliasHint: '僅變更顯示名稱；機器和智慧體名稱維持不變。'
     },
+    hidePinnedDetails: '隱藏智慧體與機器',
+    showPinnedDetails: '顯示智慧體與機器',
     profileRail: '智慧體列',
     nav: {
       cron: '例行任務',
@@ -663,7 +664,7 @@ export const zhHantRedesign: RedesignOverlay = {
       '/learn': '從你描述的任何內容（目錄、URL、此對話、筆記）學習可重用的技能',
       '/model': '切換此對話的模型'
     },
-    queueLostDiscardTip: 'AI Collaborator 在該回合進行中重新啟動，無法完成。捨棄後其後的排隊回合將繼續執行。',
+    queueLostDiscardTip: 'Unitalk 在該回合進行中重新啟動，無法完成。捨棄後其後的排隊回合將繼續執行。',
     newSessionPlaceholders: [
       '我們要建立什麼？',
       '給智慧體一個任務',
@@ -694,19 +695,19 @@ export const zhHantRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      'AI Collaborator 執行環境已更新,但桌面應用程式本身仍是舊建置——在應用程式更新之前,新的介面功能(如智慧體模式)不會顯示。請執行下方的更新以重新建置應用程式。如果此警告仍未消除,請從最新的桌面安裝程式重新安裝。',
-    bundleSwapPendingDesc: '更新後的應用程式已安裝完成，只需重新啟動 AI Collaborator 即可載入新版本。對話和設定不會受到影響。',
+      'Unitalk 執行環境已更新,但桌面應用程式本身仍是舊建置——在應用程式更新之前,新的介面功能(如智慧體模式)不會顯示。請執行下方的更新以重新建置應用程式。如果此警告仍未消除,請從最新的桌面安裝程式重新安裝。',
+    bundleSwapPendingDesc: '更新後的應用程式已安裝完成，只需重新啟動 Unitalk 即可載入新版本。對話和設定不會受到影響。',
     applyStatus: {
-      noReturn: '後端未恢復連線。更新可能未完成——請檢查執行 AI Collaborator 的機器。'
+      noReturn: '後端未恢復連線。更新可能未完成——請檢查執行 Unitalk 的機器。'
     }
   },
   install: {
-    setupChoiceDesc: '將此應用程式連線至已執行 AI Collaborator 的機器，或在這台電腦上本機安裝 AI Collaborator。',
-    remoteSetupDesc: '輸入機器 URL。Unitalk 會偵測需要權杖還是瀏覽器登入。',
+    setupChoiceDesc: '將此應用程式連線至已執行 Unitalk 的機器，或在這台電腦上本機安裝 Unitalk。',
+    remoteSetupDesc: '輸入機器 URL。Unitalk Desktop 會偵測需要權杖還是瀏覽器登入。',
     remoteUrlTitle: '機器 URL',
-    remoteUrlDesc: '使用 AI Collaborator 機器的基礎 URL；遠端位址請包含 https://。',
+    remoteUrlDesc: '使用 Unitalk 機器的基礎 URL；遠端位址請包含 https://。',
     probing: '正在偵測機器驗證方式...',
-    probeError: '無法連線到該 AI Collaborator 機器。',
+    probeError: '無法連線到該 Unitalk 機器。',
     authNeedsOauth: provider => `測試此機器前請先使用 ${provider} 登入。`,
     enterUrlFirst: '請先輸入機器 URL。',
     tokenDesc: '貼上遠端機器 .env 檔案中的工作階段權杖。',
@@ -719,7 +720,7 @@ export const zhHantRedesign: RedesignOverlay = {
       gateway: '機器',
       reconnectGateway: '重新連線機器',
       machineSettings: '機器',
-      restartTitle: '在這台機器上重新啟動 AI Collaborator？',
+      restartTitle: '在這台機器上重新啟動 Unitalk？',
       switchToMachine: '切換到這台機器',
       restartBody: '這台機器上正在執行的回覆會停止。幾秒後它會恢復並自動重新連線。'
     },
@@ -748,6 +749,9 @@ export const zhHantRedesign: RedesignOverlay = {
     terminalGatewayRemoved: '已移除的機器',
     terminalGatewayRemovedBody: '此終端機所在的機器已被移除，無法重新開啟。請關閉此分頁。',
     terminalGatewayNoShellBody: '此機器不提供 Shell 存取，此終端機無法重新開啟。請關閉此分頁。',
+    terminalGatewayTooOldBody:
+      '此機器上的 Unitalk 版本太舊，不支援遠端終端機。請在那裡更新 Unitalk，然後開啟新的終端機。',
+    terminalGatewayUnresolvedBody: 'Desktop 無法載入已儲存的機器，此終端機暫時無法開啟。載入完成後會自動開啟。',
     addToChat: '新增至對話'
   },
   preview: {
@@ -791,7 +795,7 @@ export const zhHantRedesign: RedesignOverlay = {
         },
         session_read_only: {
           title: '此對話為唯讀',
-          body: '它是 AI Collaborator 只能顯示、無法繼續的已儲存歷史記錄，因此你的訊息未被執行。請開始新的對話後再傳送。'
+          body: '它是 Unitalk 只能顯示、無法繼續的已儲存歷史記錄，因此你的訊息未被執行。請開始新的對話後再傳送。'
         },
         workspace_unavailable: {
           title: '此對話的資料夾已不存在',
@@ -803,11 +807,11 @@ export const zhHantRedesign: RedesignOverlay = {
         },
         agent_init_failed: {
           title: '無法開始此對話',
-          body: provider => `AI Collaborator 無法為此對話連線到 ${provider}。請重試；若持續失敗，請在設定中檢查服務商。`
+          body: provider => `Unitalk 無法為此對話連線到 ${provider}。請重試；若持續失敗，請在設定中檢查服務商。`
         },
         SESSION_NOT_OWNED: {
           title: '對話已在別處開啟',
-          body: '此對話已在另一個 AI Collaborator 視窗或終端機中開啟。請在這裡開始新的對話，或先在那裡關閉它。'
+          body: '此對話已在另一個 Unitalk 視窗或終端機中開啟。請在這裡開始新的對話，或先在那裡關閉它。'
         },
         free_tier_disabled: {
           title: '登入以繼續對話',
@@ -833,10 +837,10 @@ export const zhHantRedesign: RedesignOverlay = {
     },
     approval: {
       access: {
-        alwaysDescription: '此資料夾將加入此智慧體的沙箱。AI Collaborator 在任何對話中都不會再詢問。'
+        alwaysDescription: '此資料夾將加入此智慧體的沙箱。Unitalk 在任何對話中都不會再詢問。'
       },
       network: {
-        alwaysDescription: '此網站將加入此智慧體的允許網站。AI Collaborator 在任何對話中都不會再詢問。'
+        alwaysDescription: '此網站將加入此智慧體的允許網站。Unitalk 在任何對話中都不會再詢問。'
       },
       gatewayDisconnected: '機器未連線',
       allowSession: '允許本對話',
@@ -888,11 +892,11 @@ export const zhHantRedesign: RedesignOverlay = {
     noProfileNamed: (target, available) => `沒有名為「${target}」的智慧體。可用的：${available}`,
     newChatsProfile: name => `新對話將使用智慧體 ${name}。`,
     setProfileFailed: '無法切換智慧體',
-    resumeStrandedBody: '與此對話的連線失敗，自動重試已停止。請確認 AI Collaborator 正在該機器上執行，然後重試。',
+    resumeStrandedBody: '與此對話的連線失敗，自動重試已停止。請確認 Unitalk 正在該機器上執行，然後重試。',
     poolSlotTimeoutBody:
       '同時執行的智慧體過多，已達此電腦的上限。請在「設定」→「進階」中提高上限，或等待其中一個完成後重試。',
     handoff: {
-      timedOut: '等待 AI Collaborator 逾時。`hermes gateway` 是否正在執行？'
+      timedOut: '等待 Unitalk 逾時。`hermes gateway` 是否正在執行？'
     },
     sessionUnavailable: '對話不可用',
     createSessionFailed: '無法建立新對話',
@@ -941,8 +945,11 @@ export const zhHantRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        '此機器上的 AI Collaborator 需要更新才能進行無對話設定。請在該機器上執行 hermes update，重新啟動 AI Collaborator，然後重試。你的對話保持不變。',
+        '此機器上的 Unitalk 需要更新才能進行無對話設定。請在該機器上執行 hermes update，重新啟動 Unitalk，然後重試。你的對話保持不變。',
       intro: '完成幾項可選的偏好設定後，即可開始正常對話。設定過程不會建立對話。'
+    },
+    intro: {
+      greeting: '你好，我是你的智慧體。'
     }
   },
   catalog: {
@@ -956,7 +963,7 @@ export const zhHantRedesign: RedesignOverlay = {
     emptyHelp: '此機器上的 Claude Code 和 Codex 對話將顯示在這裡。',
     searchHelp: '嘗試其他標題或資料夾，或載入更多對話。',
     more: '載入更多對話',
-    chooseHelp: '選擇對話，在匯入 AI Collaborator 前查看歷程記錄。'
+    chooseHelp: '選擇對話，在匯入 Unitalk 前查看歷程記錄。'
   },
   titlebar: {
     searchTitle: '搜尋對話、檢視和動作',

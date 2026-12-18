@@ -9,6 +9,7 @@ import { esCloudSignIn } from './es_cloud_sign_in'
 import { esConnectorAccounts } from './es_connector_accounts'
 import { esConnectorCard } from './es_connector_card'
 import { esCronControl } from './es_cron_control'
+import { esDesktopHalf } from './es_desktop_half'
 import { esErrorCard } from './es_error_card'
 import { esErrorCodes } from './es_error_codes'
 import { esFirstRun } from './es_first_run'
@@ -27,6 +28,7 @@ import { esPluginUpdate } from './es_plugin_update'
 import { esPluginUpdateAll } from './es_plugin_update_all'
 import { esPreviewWeb } from './es_preview_web'
 import { esProjects } from './es_projects'
+import { esReportExport } from './es_report_export'
 import { esSharedMetrics } from './es_shared_metrics'
 import { esThemePicker } from './es_theme_picker'
 import { esUpdateChannel } from './es_update_channel'
@@ -479,10 +481,11 @@ export const esOverrides = {
     },
     configIssues: {
       title: 'Problemas en config.yaml',
-      message: (count: number) => `AI Collaborator encontró ${count} ${count === 1 ? 'problema' : 'problemas'} en config.yaml. Esos ajustes pueden ignorarse hasta que se corrijan.`
+      message: (count: number) => `Unitalk encontró ${count} ${count === 1 ? 'problema' : 'problemas'} en config.yaml. Esos ajustes pueden ignorarse hasta que se corrijan.`
     },
     errors: {
       elevenLabsNeedsKey: 'La entrada de voz necesita una clave de ElevenLabs. Añade una en Configuración → Claves.',
+      noSttProvider: 'Ningún proveedor de voz a texto está listo para este agente. Elige uno en Ajustes → Voz.',
       elevenLabsRejectedKey:
         'ElevenLabs no aceptó tu clave API. Actualízala en Configuración → Claves e inténtalo de nuevo.',
       diskFull: 'Disco lleno — libera espacio y vuelve a intentarlo.',
@@ -502,17 +505,30 @@ export const esOverrides = {
       codeSkewRestartRequired:
         'Unitalk se actualizó, pero sigue ejecutando la versión anterior. Reinícialo para terminar la actualización.',
       rpcOutOfSync: 'La app y el backend están en versiones distintas. Actualiza ambos.',
-      restartHermesFailed: 'No se pudo reiniciar Unitalk'
+      restartHermesFailed: 'No se pudo reiniciar Unitalk',
+      gatewayNoReply: 'Unitalk está tardando demasiado en responder. Puede que esté ocupado; inténtalo de nuevo en un momento.',
+      gatewayDisconnected: 'Se perdió la conexión con Unitalk. Se reconecta sola; inténtalo de nuevo en un momento.',
+      gatewayConnectionChanged: 'Unitalk se reconectó mientras esto estaba en curso. Inténtalo de nuevo.',
+      gatewayNotConnected: 'Unitalk aún no está conectado. Inténtalo de nuevo en un momento.',
+      gatewayUnreachable: 'No se puede contactar con Unitalk. Comprueba que está en ejecución e inténtalo de nuevo.',
+      gatewayRestarting: 'Unitalk se está reiniciando. Inténtalo de nuevo en un momento.'
     },
     actions: {
       restartHermes: 'Reiniciar Unitalk',
       openKeys: 'Abrir Claves',
       openGateways: 'Abrir Gateways',
-      openMaintenance: 'Abrir Mantenimiento'
+      openMaintenance: 'Abrir Mantenimiento',
+      undoArchive: 'Deshacer'
     },
     voice: {
       configureSpeechToText: 'Configura voz a texto para usar el modo de voz.',
       couldNotStartSession: 'No se pudo iniciar la sesión de voz',
+      autoFallback: (engine, vendor, next) => `${engine} no se inició con tu cuenta de ${vendor}, así que Auto usa ${next} en esta llamada.`,
+      authFallbackQuota: (engine, account, vendor) => `Se agotó tu cupo de voz de ${account}, así que esta llamada de ${engine} usa tu clave API de ${vendor} (se cobra por minuto).`,
+      authFallbackRefused: (engine, account, vendor) => `Tu plan de ${account} rechazó ${engine}, así que esta llamada usa tu clave API de ${vendor} (se cobra por minuto).`,
+      authFallbackToNous: (engine, account, vendor, fromKey) => (fromKey ? `Tu clave API de ${vendor} no pudo atender esta llamada de ${engine}, así que usa tus créditos de Unitalk (se cobra por segundo).` : `Tu plan de ${account} no pudo atender esta llamada de ${engine}, así que usa tus créditos de Unitalk (se cobra por segundo).`),
+      subscriptionRefused: (engine, account, vendor, hasKey) => hasKey ? `${engine} no pudo iniciarse con tu plan de ${account}: se agotó el cupo de voz o el plan no incluye voz. Cambia ${engine} a tu clave API de ${vendor} para seguir hablando.` : `${engine} no pudo iniciarse con tu plan de ${account}: se agotó el cupo de voz o el plan no incluye voz. Añade una clave API de ${vendor} para seguir hablando.`,
+      useApiKey: vendor => `Usar clave API de ${vendor}`,
       microphoneAccessDenied: 'Acceso al micrófono denegado.',
       microphoneConstraintsUnsupported: 'Este dispositivo no admite las restricciones del micrófono.',
       microphoneFailed: 'Falló el micrófono',
@@ -525,6 +541,25 @@ export const esOverrides = {
       noMicrophone: 'No se encontró ningún micrófono.',
       noSpeechDetected: 'No se detectó voz',
       playbackFailed: 'Falló la reproducción de voz',
+      ackCode: 'Estoy en ello.',
+      ackDefault: 'Un momento.',
+      ackSteer: 'Entendido, lo añado.',
+      ackWeb: 'Lo compruebo ahora.',
+      promptApproval: what => `Unitalk quiere ${what}. ¿Sigue adelante? Di sí o no.`,
+      promptChoices: list => `Tus opciones: ${list}.`,
+      fullAnswerInChat: 'La respuesta completa está en el chat.',
+      progressCode: 'Sigo en ello, revisando los detalles.',
+      progressCodeLater: 'Sigo trabajando, juntándolo todo.',
+      progressDefault: 'Sigo trabajando en ello.',
+      progressDefaultLater: 'Sigo en ello, esto lleva un poco.',
+      progressRead: 'Sigo investigando, leyendo los detalles.',
+      progressReadLater: 'Sigo leyendo, sacando lo importante.',
+      progressSearch: 'Sigo investigando, revisando las fuentes.',
+      progressSearchLater: 'Sigo investigando, comparando lo que encontré.',
+      speechFailed: p => `No se pueden leer las respuestas: ${p} falló. Las respuestas siguen en el chat; revisa Ajustes > Voz.`,
+      speechKeyRejected: p => `No se pueden leer las respuestas: ${p} rechazó la clave. Corrígelo en Ajustes > Voz.`,
+      speechProviderUnknown: 'el proveedor de voz',
+      speechUnavailable: 'No se pueden leer las respuestas: este agente no tiene una voz configurada. Las respuestas siguen en el chat.',
       recordingFailed: 'Falló la grabación de voz',
       sayStopToEnd: phrase => `Di "${phrase}" para terminar el chat de voz.`,
       transcriptionFailed: 'Falló la transcripción de voz',
@@ -534,10 +569,12 @@ export const esOverrides = {
       liveEnded: 'Sesión de voz en vivo finalizada',
       liveEndedConnectionLost: 'La sesión de voz en vivo perdió la conexión.',
       liveEndedClosed: 'El servicio cerró la sesión de voz en vivo.',
+      liveEndedSessionLimit: 'La llamada de voz en vivo alcanzó el límite de 10 minutos del servicio.',
+      liveCallAgain: 'Llamar de nuevo',
       liveError: 'Voz en vivo',
       liveDelegationFailed: 'No se pudo pasar la solicitud a Unitalk',
       liveUnavailable: reason =>
-        `El chat de voz GPT-Live no está disponible: ${reason}. Se usará voz a texto en su lugar.`
+        `El chat de voz en vivo no está disponible: ${reason}. Se usará voz a texto en su lugar.`
     },
     native: {
       approvalTitle: 'Se necesita aprobación',
@@ -567,7 +604,7 @@ export const esOverrides = {
   sendDiagnostics: {
     title: 'Enviar diagnóstico a Unitalk',
     privacyNotice:
-      'Esto sube un paquete de depuración a un almacenamiento interno de Unitalk (no a un sitio público). Incluye información del sistema (SO, versiones, proveedor y qué claves API están configuradas, nunca las claves en sí) y los registros completos del agente, del gateway y de la app de escritorio (hasta 512 KB cada uno), que probablemente contengan contenido de conversaciones, salidas de herramientas y rutas de archivos. Los secretos se ocultan antes de subirlo. Solo el personal de Unitalk y los moderadores autorizados de Discord pueden ver el paquete, que se elimina automáticamente a los 14 días.',
+      'Esto sube un paquete de depuración a un almacenamiento interno de Nous (no a un sitio público). Incluye información del sistema (SO, versiones, proveedor y qué claves API están configuradas, nunca las claves en sí) y los registros completos del agente, del gateway y de la app de escritorio (hasta 512 KB cada uno), que probablemente contengan contenido de conversaciones, salidas de herramientas y rutas de archivos. Los secretos se ocultan antes de subirlo. Solo el personal de Unitalk y los moderadores autorizados de Discord pueden ver el paquete, que se elimina automáticamente a los 14 días.',
     upload: 'Subir',
     uploading: 'Subiendo…',
     cancel: 'Cancelar',
@@ -653,11 +690,13 @@ export const esOverrides = {
       'session.focusSearch': 'Buscar sesiones',
       'session.togglePin': 'Fijar / desfijar sesión actual',
       'session.archive': 'Archivar la sesión actual',
+      'session.undoArchive': 'Deshacer archivado',
       'workspace.newWorktree': 'Nuevo worktree',
       'workspace.openFolder': 'Abrir carpeta como proyecto',
       'composer.focus': 'Enfocar compositor',
       'composer.modelPicker': 'Abrir selector de modelo',
       'composer.voice': 'Iniciar / detener conversación por voz',
+      'composer.dictate': 'Iniciar / detener dictado',
       'composer.reasoningUp': 'Subir nivel de razonamiento',
       'composer.reasoningDown': 'Bajar nivel de razonamiento',
       'view.toggleSidebar': 'Alternar barra lateral de sesiones',
@@ -799,10 +838,7 @@ export const esOverrides = {
       appUpdates: 'Versión y actualizaciones',
       uninstall: 'Desinstalar',
       billingOverview: 'Resumen',
-      billingPlans: 'Planes',
-      billingAiUsage: 'Uso de créditos',
-      billingBuyCredits: 'Comprar créditos',
-      billingMySubscription: 'Mi suscripción'
+      billingPlans: 'Planes'
     },
     closeSettings: 'Cerrar configuración',
     exportConfig: 'Exportar configuración',
@@ -821,7 +857,6 @@ export const esOverrides = {
       missing: 'Este plugin no tiene página de ajustes. Puede que esté desactivado o desinstalado.'
     },
     nav: {
-      profile: 'Perfil',
       providers: 'Proveedores',
       providerAccounts: 'Cuentas',
       providerApiKeys: 'Claves API',
@@ -841,33 +876,9 @@ export const esOverrides = {
       backup: 'Copia de seguridad y transferencia',
       backupOnly: 'Copia de seguridad',
       about: 'Acerca de',
-      organization: 'Organización',
-      organizationGeneral: 'Información general',
-      organizationMembers: 'Miembros',
-      aiCollaborators: 'Colaboradores de IA',
       billing: 'Facturación',
       notifications: 'Notificaciones',
       vault: 'Contraseñas e inicios de sesión'
-    },
-    identity: {
-      aiCollaborator: 'Tu colaborador de IA',
-      nameLabel: 'Nombre del colaborador de IA',
-      namePlaceholder: 'Introduce el nombre',
-      avatarAlt: 'Avatar del perfil',
-      uploadAvatar: 'Subir imagen',
-      uploading: 'Subiendo…',
-      avatarUploadFailed: 'No se pudo subir el avatar',
-      saveFailed: 'No se pudo guardar la identidad',
-      ownershipTitle: 'Propiedad y verificación',
-      ownershipDesc:
-        'Datos del propietario verificado e identidad de la organización para confianza y cumplimiento.',
-      verifiedOwner: 'Propietario verificado',
-      unverifiedEmail: 'Correo no verificado',
-      creatorName: 'Nombre del creador',
-      creatorEmail: 'Correo del creador',
-      verified: 'Verificado',
-      unverified: 'No verificado',
-      owner: 'Propietario'
     },
     plugins: {
       title: 'Plugins de escritorio',
@@ -1015,8 +1026,9 @@ export const esOverrides = {
       saving: 'Guardando…',
       updated: 'Elemento guardado actualizado',
       keepSecretPlaceholder: 'Déjalo en blanco para conservarlo',
+      editOutdated: 'El elemento ha cambiado. Ciérralo y vuelve a abrirlo para editar la última versión.',
       editUnsupported:
-        'Esta versión de AI Collaborator aún no puede editar elementos guardados. Actualiza AI Collaborator, o elimina este elemento y vuelve a añadirlo.',
+        'Esta versión de Unitalk aún no puede editar elementos guardados. Actualiza Unitalk, o elimina este elemento y vuelve a añadirlo.',
       otpField: 'Clave del autenticador',
       otpPlaceholder: 'Secreto Base32 o enlace otpauth://',
       otpHint:
@@ -1163,6 +1175,11 @@ export const esOverrides = {
       },
       backdropTitle: 'Fondo del chat',
       backdropDesc: 'La tenue imagen de la estatua detrás de la conversación.',
+      edgeHoverRevealTitle: 'Mostrar barras laterales ocultas al pasar el cursor por el borde',
+      edgeHoverRevealDesc: 'Pasar el cursor por el borde de la ventana desliza la barra lateral o el panel de archivos oculto. Desactivado, permanecen cerrados hasta usar el botón o el atajo.',
+      composerAutopredictTitle: 'Sugerencias del compositor',
+      composerAutopredictDesc:
+        'Muestra mientras escribes completados en texto fantasma de prompts anteriores y sugerencias para el próximo mensaje.',
       userBubbleTitle: 'Burbuja de mensaje',
       userBubbleDesc: 'Cuánta transparencia tienen tus propios mensajes. Opaca en 0; en 100 solo queda el contorno.',
       textDirectionTitle: 'Dirección del texto',
@@ -1260,6 +1277,11 @@ export const esOverrides = {
       }
     },
     fieldLabels: defineFieldCopy({
+      'voice.clientDirect': 'Llamar directamente a los proveedores de voz',
+      'stt.streaming': 'Transcripción en vivo',
+      'stt.openai.streamingModel': 'Modelo de transcripción en vivo de OpenAI',
+      'stt.xai.model': 'Modelo STT de xAI',
+      'stt.deepinfra.model': 'Modelo STT de DeepInfra',
       model: 'Modelo predeterminado',
       modelContextLength: 'Ventana de contexto del modelo principal (forzada)',
       fallbackProviders: 'Modelos de respaldo',
@@ -1319,15 +1341,36 @@ export const esOverrides = {
         maxSnapshots: 'Límite de checkpoints'
       },
       voice: {
+        instructions: 'Instrucciones de voz',
+        conciseResponses: 'Respuestas habladas breves',
         maxRecordingSeconds: 'Duración máxima de grabación',
         autoTts: 'Leer respuestas en voz alta',
-        voiceChatMode: 'Modo de chat de voz',
+        voiceChatMode: 'Tipo de llamada',
         gptLive: {
           voice: 'Voz de GPT-Live',
           instructions: 'Personalidad de GPT-Live'
+        },
+        greeting: 'Saludar al conectar',
+        grokLive: {
+          model: 'Modelo de Grok Voice',
+          voice: 'Voz de Grok Voice',
+          instructions: 'Persona de Grok Voice'
+        },
+        elevenlabsLive: {
+          model: 'Modelo de ElevenLabs Realtime',
+          voice: 'Voz de ElevenLabs Realtime',
+          instructions: 'Persona de ElevenLabs Realtime'
+        },
+        geminiLive: {
+          model: 'Modelo de Gemini Live',
+          voice: 'Voz de Gemini Live',
+          instructions: 'Personalidad de Gemini Live',
+          googleSearch: 'Búsqueda de Google en Gemini Live',
+          turnDetection: 'Detección de turnos de Gemini Live'
         }
       },
       stt: {
+        language: 'Idioma hablado',
         enabled: 'Voz a texto',
         echoTranscripts: 'Eco de transcripciones',
         provider: 'Proveedor de voz a texto',
@@ -1436,6 +1479,10 @@ export const esOverrides = {
       }
     }),
     fieldDescriptions: defineFieldCopy({
+      'voice.clientDirect':
+        'Cuando esta app está conectada a una máquina remota, llama ella misma a los proveedores de voz a texto y de texto a voz con la configuración y la clave de esa máquina, en lugar de pasar el audio por ella. Desactivado: todo el audio pasa por la máquina.',
+      'stt.streaming':
+        'Muestra el texto mientras hablas (OpenAI, xAI, ElevenLabs). Ante cualquier fallo usa la grabación.',
       model: 'Se usa para chats nuevos salvo que elijas otro modelo en el compositor.',
       modelContextLength:
         'Sustituye la ventana de contexto detectada solo del modelo de chat PRINCIPAL (en tokens). Déjalo en 0 para usar el valor detectado del modelo seleccionado. No afecta a los modelos auxiliares/MoA.',
@@ -1500,13 +1547,34 @@ export const esOverrides = {
         }
       },
       voice: {
+        instructions: 'Cómo debe hablarte Unitalk en cada conversación de voz, con tus propias palabras (idioma, nivel de detalle, pronunciación). Se envían con cada turno hablado y se añaden a la personalidad de GPT-Live; los mensajes escritos nunca las ven.',
+        conciseResponses: 'Pide unas pocas frases breves y fáciles de decir (sin tablas ni bloques de código) cuando la respuesta se va a leer en voz alta. Desactívalo para tratar el dictado como texto escrito.',
         autoTts: 'Lee automáticamente en voz alta las respuestas del asistente.',
         voiceChatMode:
-          'chained: voz a texto → Unitalk → texto a voz con los proveedores de abajo. gpt-live: un modelo de voz full-duplex de OpenAI (gpt-live-1) escucha y habla, y pasa cada solicitud real a Unitalk; el modelo que hayas seleccionado responde con todas las herramientas. Requiere una clave API de OpenAI; la capa de voz cuesta 0,05 US$ por minuto.',
+          'chained: voz a texto → Unitalk → texto a voz con los proveedores de abajo. gpt-live: un modelo de voz full-duplex de OpenAI (gpt-live-1.1) escucha y habla, y pasa cada solicitud real a Unitalk; el modelo que hayas seleccionado responde con todas las herramientas. Usa tu sesión de ChatGPT o una clave API de OpenAI (con la clave, la capa de voz cuesta 0,05 US$ por minuto); las cuentas de abajo eligen cuál. En Auto, gpt-live usa primero la sesión, luego la clave y por último tus créditos de Unitalk (cuenta de Unitalk con acceso de pago, se cobra por segundo), también cuando las otras no pueden atender la llamada.',
         gptLive: {
           voice: 'Voz del modo GPT-Live. Se aceptan ID de voz personalizados.',
           instructions:
             'Frases adicionales para la personalidad de voz en vivo (tono, ritmo, idioma). Unitalk mantiene su propio prompt de sistema.'
+        },
+        greeting: 'La voz en vivo dice un breve saludo («Hola, ¿qué puedo hacer?») en cuanto se conecta una llamada.',
+        grokLive: {
+          model: 'Modelo de voz en tiempo real de xAI para el chat de voz full-duplex.',
+          voice: 'Voz para el modo Grok Voice.',
+          instructions: 'Frases adicionales para la persona de Grok Voice (tono, ritmo, idioma). Unitalk mantiene su propio prompt de sistema.'
+        },
+        elevenlabsLive: {
+          model: 'Modelo de ElevenLabs Realtime: Mini es el más rápido y barato, Max razona antes de responder.',
+          voice: 'Voz del modo ElevenLabs Realtime (un nombre de voz de ElevenLabs Realtime).',
+          instructions: 'Frases adicionales para la persona de voz de ElevenLabs (tono, ritmo, idioma). Unitalk mantiene su propio prompt de sistema.'
+        },
+        geminiLive: {
+          model: 'Modelo de audio nativo de Gemini Live usado para el chat de voz full-duplex.',
+          voice: 'Voz del modo Gemini Live.',
+          instructions:
+            'Frases adicionales para la personalidad de voz de Gemini Live (tono, ritmo, idioma). Unitalk mantiene su propio prompt de sistema.',
+          googleSearch: 'Permite que Gemini Live fundamente respuestas rápidas con la Búsqueda de Google.',
+          turnDetection: 'Sensibilidad de detección de actividad vocal para los turnos de Gemini Live.'
         }
       },
       tts: {
@@ -1526,6 +1594,7 @@ export const esOverrides = {
         }
       },
       stt: {
+        language: 'El idioma en que hablas; se envía a cada proveedor de transcripción como pista (en, es, …). Déjalo en blanco para que el proveedor lo detecte.',
         enabled: 'Activa transcripción de voz local o respaldada por proveedor.',
         echoTranscripts: 'Publica la transcripción sin procesar 🎙️ de los mensajes de voz en el chat.',
         elevenlabs: {
@@ -1621,17 +1690,18 @@ export const esOverrides = {
       updates: 'Actualizaciones',
       channel: esUpdateChannel,
       prestageTitle: 'Preparar actualizaciones en segundo plano',
-      prestageDesc: 'Descargar y preparar actualizaciones mientras AI Collaborator se ejecuta para reiniciar en segundos.',
+      prestageDesc: 'Descargar y preparar actualizaciones mientras Unitalk se ejecuta para reiniciar en segundos.',
       prestageFailed: 'No se pudo guardar el ajuste de preparación en segundo plano'
     },
     config: {
       minimizeToTrayTitle: 'Minimizar a la bandeja',
       minimizeToTrayDesc:
-        'Al minimizar las ventanas o cerrar la ventana principal, se ocultan en la bandeja del sistema (barra de menús en macOS) y Unitalk sigue ejecutándose. Usa Salir de Unitalk en el menú de la bandeja o Cmd+Q para salir. Desactivado por defecto; se aplica solo a este dispositivo.',
+        'Al minimizar las ventanas o cerrar la ventana principal, se ocultan en la bandeja del sistema (barra de menús en macOS) y Hermes sigue ejecutándose. Usa Salir de Unitalk en el menú de la bandeja o Cmd+Q para salir. Desactivado por defecto; se aplica solo a este dispositivo.',
       minimizeToTrayUnavailable:
         'La bandeja del sistema no está disponible. Las ventanas se minimizarán y cerrarán con normalidad. Desactiva y vuelve a activar esta opción para reintentarlo.',
       none: 'Ninguno',
       noneParen: '(ninguno)',
+      builtinEngine: 'Integrado',
       builtinOnly: 'Solo integradas',
       notSet: 'Sin definir',
       commaSeparated: 'valores separados por comas',
@@ -1661,6 +1731,9 @@ export const esOverrides = {
         'Tamaño máximo de archivo local que el escritorio cargará para vistas previas y adjuntos de imagen, en MB. El valor por defecto es 16. Los adjuntos remotos no-imagen usan un límite separado de 256 MB. Un valor muy alto carga el archivo completo en memoria y puede congelar o bloquear la app.',
       attachmentSizeUnit: 'MB',
       attachmentSizeLabel: 'Tamaño máximo de vista previa / carga de imagen en megabytes',
+      voiceShortcutHintTitle: 'Atajo de grabación de voz',
+      voiceShortcutHintDesc:
+        'Configura el atajo de grabación de voz en Ajustes → Atajos de teclado («Iniciar / detener conversación por voz»). El valor de configuración voice.record_key solo se aplica a la CLI y la TUI.',
       desktopReadAloudTitle: 'Leer respuestas en voz alta en esta app',
       desktopReadAloudDesc:
         'Lee cada respuesta terminada en Desktop. Es el mismo interruptor que el del compositor; se aplica a todas las ventanas abiertas, y al apagarlo se detiene una respuesta a mitad de frase. «Leer respuestas en voz alta» abajo es para mensajería y la CLI.',
@@ -1673,9 +1746,9 @@ export const esOverrides = {
       permission:
         'Permite Unitalk en Ajustes del Sistema → Privacidad y seguridad → Monitorización de entrada y vuelve a intentarlo. Este gesto no registra pulsaciones de teclas ni captura tu pantalla.',
       unavailable:
-        'El asistente del gesto del HUD no pudo iniciarse o se detuvo de forma inesperada. Reinténtalo o reinicia Unitalk. El atajo del HUD existente sigue funcionando dentro de Unitalk.',
+        'El asistente del gesto del HUD no pudo iniciarse o se detuvo de forma inesperada. Reinténtalo o reinicia Hermes. El atajo del HUD existente sigue funcionando dentro de Unitalk.',
       missingHelper:
-        'A esta instalación de Unitalk le falta el asistente del gesto del HUD. Actualiza o reinstala Unitalk y vuelve a intentarlo.',
+        'A esta instalación de Hermes le falta el asistente del gesto del HUD. Actualiza o reinstala Unitalk y vuelve a intentarlo.',
       unsupportedSession:
         'Esta sesión de escritorio no admite pulsaciones globales de teclas modificadoras. Linux requiere X11; Wayland no es compatible.'
     },
@@ -1689,9 +1762,9 @@ export const esOverrides = {
       starting: 'Iniciando la escucha del atajo. Todavía no está listo.',
       ready: 'El atajo está listo. Las capturas se adjuntan a tu borrador actual sin enviarse.',
       inputPermission:
-        'El permiso de Monitorización de entrada permite a Unitalk detectar las dos teclas Comando mientras otra app está activa. Permite Unitalk en Ajustes del Sistema → Privacidad y seguridad → Monitorización de entrada, vuelve aquí y reinténtalo.',
+        'El permiso de Monitorización de entrada permite a Hermes detectar las dos teclas Comando mientras otra app está activa. Permite Unitalk en Ajustes del Sistema → Privacidad y seguridad → Monitorización de entrada, vuelve aquí y reinténtalo.',
       screenPermission:
-        'El permiso de Grabación de pantalla permite a Unitalk capturar la ventana frontal cuando usas este atajo. Permite Unitalk en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla, vuelve aquí y reinténtalo. Reinicia Unitalk si macOS te lo pide.',
+        'El permiso de Grabación de pantalla permite a Hermes capturar la ventana frontal cuando usas este atajo. Permite Unitalk en Ajustes del Sistema → Privacidad y seguridad → Grabación de pantalla, vuelve aquí y reinténtalo. Reinicia Unitalk si macOS te lo pide.',
       openSettings: 'Abrir Ajustes del Sistema',
       retry: 'Reintentar',
       unavailable: 'El atajo de captura no está disponible. Reinténtalo o desactívalo.',
@@ -1711,7 +1784,29 @@ export const esOverrides = {
       shortcutDesc: 'Necesita al menos un modificador, p. ej. CommandOrControl+Shift+Espacio.',
       active: 'El atajo está activo.',
       takenBy: 'Otra app ya usa este atajo — elige uno diferente.',
-      invalidShortcut: 'No es un atajo válido. Incluye al menos una tecla modificadora.'
+      invalidShortcut: 'No es un atajo válido. Incluye al menos una tecla modificadora.',
+      ask: 'Pregunta a Unitalk…',
+      disconnected: 'Sin conexión. Abre Unitalk para volver a conectarte.',
+      sendTo: 'Enviar a',
+      targetSession: 'Sesión de destino',
+      currentChat: 'Chat actual',
+      newSession: 'Nueva sesión',
+      captureExpired: 'La captura de la ventana ha caducado.',
+      unconfirmed: 'Envío sin confirmar. Revisa el chat antes de reenviar. Pulsa Esc para cerrar.',
+      sendFailed: 'No se pudo enviar el mensaje.',
+      wrongChat: 'Es posible que el mensaje haya llegado a otro chat. Compruébalo antes de reenviar.',
+      attachWindow: 'Ventana…',
+      windowSearch: 'Buscar una ventana por nombre',
+      windowNone: 'Ninguna ventana abierta coincide.',
+      windowRemove: 'Quitar ventana',
+      windowCaptureFailed: 'Esa ventana está cerrada o no se pudo capturar. No se adjuntó nada.',
+      windowExpired: 'Esa lista de ventanas está desactualizada. Busca de nuevo.',
+      windowPermission: 'Permite la grabación de pantalla a Unitalk para capturar la ventana de otra app.',
+      windowOwnerUnavailable: 'No se puede verificar a qué aplicación pertenecen estas ventanas. Prueba con una ventana de otra aplicación.',
+      windowX11FrameUnavailable: 'No se pueden verificar los marcos de X11. Usa un gestor que asigne un marco a cada ventana o envía solo texto.',
+      windowX11Unavailable: 'No se pueden listar las ventanas. Comprueba que X11 o XWayland esté activo y que xprop y xwininfo estén instalados.',
+      windowListFailed: 'No se pudieron listar las ventanas abiertas.',
+      windowReattach: 'La imagen de la ventana no se envió. Vuelve a adjuntar la ventana para incluirla.'
     },
     credentials: {
       pasteKey: 'Pegar clave',
@@ -1768,13 +1863,17 @@ export const esOverrides = {
         'Unitalk se actualiza y reinicia en cada uno de estos. Los turnos en curso se detienen hasta que vuelva.',
       updateSkippedCloud: 'Administrado por Unitalk Cloud',
       updateSkippedTargetChanged: 'No actualizado: ahora apunta a una dirección distinta de la que confirmaste',
+      updateUpToDate: 'Al día',
+      updateAvailableShort: 'Actualización disponible',
+      updateAllNothing: 'Todas las instancias están al día.',
+      updateAllUnknown: 'No se pudo comprobar, se deja como está',
       kindLocal: 'Local',
       kindRemote: 'Gateway remoto',
       kindCloud: 'Unitalk Cloud',
       kindSsh: 'SSH',
       kindLocalDesc: 'El entorno de ejecución de Unitalk administrado por esta app.',
       kindRemoteDesc: 'Un gateway de Unitalk accesible por HTTP(S): LAN, Tailscale o internet.',
-      kindCloudDesc: 'Una instancia alojada detectada a través de tu cuenta de Unitalk Cloud.',
+      kindCloudDesc: 'Una máquina de Unitalk Cloud que se guarda automáticamente al iniciar sesión.',
       kindSshDesc: 'Una instalación de Unitalk accesible por SSH.',
       labelTitle: 'Nombre',
       labelDesc:
@@ -1795,7 +1894,7 @@ export const esOverrides = {
       sameBackendHint: (label: string) => `Mismo backend que “${label}”`,
       localAddHint: 'Local no está disponible: la conexión local administrada ya existe (solo puede haber una).',
       cloudAddHint:
-        'Consejo: al iniciar sesión en Unitalk Cloud arriba, tus agentes se detectan automáticamente; usa este formulario solo para registrar a mano la URL de una instancia conocida.',
+        'Consejo: al iniciar sesión en Unitalk Cloud arriba, tus máquinas se añaden automáticamente; usa este formulario solo para registrar a mano la URL de una máquina conocida.',
       save: 'Guardar conexión',
       saving: 'Guardando…',
       cancel: 'Cancelar',
@@ -1840,9 +1939,9 @@ export const esOverrides = {
       cloudTitle: 'Unitalk Cloud',
       cloudDesc:
         'Inicia sesión una vez en Unitalk Cloud y elige uno de los agentes de tu cuenta; no tienes que pegar ninguna URL.',
+      ...esCloudSignIn,
       cloudConnectFailed: 'No se pudo conectar con ese agente',
       cloudSignInFailed: 'Falló el inicio de sesión en Unitalk Cloud',
-      ...esCloudSignIn,
       remoteUrlTitle: 'URL remota',
       remoteUrlDesc: 'URL base del backend del dashboard remoto. Se admiten prefijos de ruta, por ejemplo /hermes.',
       probing: 'Comprobando cómo se autentica este gateway…',
@@ -1947,7 +2046,7 @@ export const esOverrides = {
       empty: 'Aún no hay nada configurado en esta categoría.',
       customTitle: 'Claves personalizadas',
       customHint:
-        'Variables de entorno del .env que AI Collaborator no define por sí mismo. Úsalas para skills, scripts, servidores MCP o tus propias herramientas.',
+        'Variables de entorno del .env que Unitalk no define por sí mismo. Úsalas para skills, scripts, servidores MCP o tus propias herramientas.',
       addCustomKey: 'Añadir una clave personalizada',
       customKeyName: 'Nombre de la variable',
       customKeyNamePlaceholder: 'p. ej. MY_SERVICE_API_KEY',
@@ -2014,35 +2113,6 @@ export const esOverrides = {
     model: esModelSettings,
     localModels: esLocalModels,
     billing: {
-      portalUnavailable: 'El portal de facturación no está disponible en este momento',
-      spend: {
-        spendDetails: 'Detalles de gasto',
-        signedOutTitle: 'Inicia sesión para ver el uso de IA',
-        signedOutBody:
-          'El uso de IA pertenece a tu organización de Unitalk. Inicia sesión para ver los detalles de gasto.',
-        period: 'Período',
-        to: 'hasta',
-        model: 'Modelo',
-        allModels: 'Todos los modelos',
-        user: 'Usuario',
-        allUsers: 'Todos los usuarios',
-        date: 'Fecha',
-        username: 'Usuario',
-        provider: 'Proveedor',
-        type: 'Tipo',
-        tokens: 'Tokens',
-        totalTokens: 'Tokens totales',
-        inputTokens: 'Tokens de entrada',
-        outputTokens: 'Tokens de salida',
-        cacheReadTokens: 'Tokens de lectura de caché',
-        credits: 'Créditos',
-        totalCredits: 'Créditos totales',
-        downloadCsv: 'Descargar CSV',
-        loadingData: 'Cargando datos de gasto…',
-        noData: 'No se encontraron datos de gasto.',
-        pageOf: (page, totalPages, totalCount) => `Página ${page} de ${totalPages} (${totalCount} registros)`,
-        loadFailed: 'No se pudieron cargar los datos de gasto.'
-      },
       perMonth: (amount: string) => `${amount}/mes`,
       creditsPerMonth: (amount: string) => `${amount} créditos/mes`,
       usageLabel: (label: string) => `Uso de ${label}`,
@@ -2116,25 +2186,10 @@ export const esOverrides = {
         customAmount: 'Importe de créditos personalizado',
         title: 'Comprar créditos ahora',
         buyButton: 'Comprar',
-        portalAction: 'Comprar créditos',
         processing: 'Procesando… comprobando la liquidación',
         added: (amount: string) => `Se añadieron ${amount}. El saldo se está actualizando.`,
         retry: 'Reintentar',
-        openPortal: 'Abrir el portal',
-        dialogTitle: 'Comprar créditos de IA',
-        dialogDescription:
-          'Los créditos son la moneda que usas para chatear, buscar en la web, hablar con tus aplicaciones o generar imágenes y vídeos con cualquier modelo de Unitalk',
-        viewDetails: 'Ver detalles',
-        creditsLabel: credits => `${credits} créditos de IA`,
-        custom: 'Personalizado',
-        customPlaceholder: (min, max) => `Introduce un importe (${min} – ${max})`,
-        creditsGateOutTitle: '¡Vaya, te has quedado sin créditos de IA!',
-        creditsGateOutDescription: '¡Sin problema! Para seguir, puedes comprar más créditos desde solo 10 €.',
-        creditsGateLowTitle: '¡No tienes suficientes créditos para esto!',
-        creditsGateLowDescription: (required, remaining) =>
-          `Esta acción requiere ${required} créditos, pero solo te quedan ${remaining}. Recargar desde solo 10 € te pondrá de nuevo en marcha.`,
-        creditsGateBuyAction: 'Comprar créditos de IA',
-        creditsBannerMessage: 'Te has quedado sin créditos de IA.'
+        openPortal: 'Abrir el portal'
       },
       plan: {
         title: 'Planes',
@@ -2386,7 +2441,7 @@ export const esOverrides = {
       signOutLocal: 'Cerrar sesión en este dispositivo',
       disconnectAccount: 'Desconectar cuenta',
       signOutConfirm: 'Los demás dispositivos con esta cuenta seguirán conectados.',
-      disconnectConfirm: 'Esto revoca el acceso de AI Collaborator en el proveedor y elimina las credenciales de este dispositivo.',
+      disconnectConfirm: 'Esto revoca el acceso de Unitalk en el proveedor y elimina las credenciales de este dispositivo.',
       failedRemove: provider => `No se pudo eliminar ${provider}`,
       noProviderKeys: 'No hay claves API de proveedores disponibles.',
       searchKeys: 'Buscar proveedores…',
@@ -2433,6 +2488,9 @@ export const esOverrides = {
       clearDirFailed: 'No se pudo limpiar el directorio predeterminado'
     },
     backup: {
+      restoreUnknown:
+        'No se pudo verificar si la restauración terminó. El agente sigue reservado. «Comprobar de nuevo» consulta el estado sin reiniciar la restauración.',
+      sourceChanged: 'La dirección de origen cambió o no se pudo verificar. Vuelve a empezar para confirmar el origen antes de la transferencia.',
       unavailableHere:
         'No disponible para este agente: su configuración vive en una configuración remota en lugar de un archivo de ajustes en su máquina, y la copia de seguridad y la transferencia copian ese archivo.'
     },
@@ -2461,7 +2519,7 @@ export const esOverrides = {
       activeBackend: 'Activo',
       activeBackendHint: 'Este es tu backend activo',
       useBackend: 'Usar este backend',
-      nousIncluded: 'Incluido con una suscripción de Unitalk: inicia sesión con tu cuenta de Unitalk para activarlo.',
+      nousIncluded: 'Incluido con una suscripción de Nous: inicia sesión con tu cuenta de Unitalk para activarlo.',
       nousAuthNeededTitle: 'Inicia sesión con tu cuenta de Unitalk',
       nousAuthNeededMessage: (provider: string) =>
         `${provider} está guardado, pero solo funcionará cuando inicies sesión con tu cuenta de Unitalk.`,
@@ -2471,6 +2529,9 @@ export const esOverrides = {
       nousAuthFailed: 'No se completó el inicio de sesión en Unitalk',
       nousAuthFailedMessage: 'Vuelve a intentarlo.',
       nousAuthTryAgain: 'Reintentar',
+      oauthAuthDoneTitle: provider => `${provider} conectado`,
+      oauthAuthDoneMessage: 'Inicio de sesión completado. Este backend está listo para usarse.',
+      oauthAuthFailed: provider => `No se completó el inicio de sesión en ${provider}`,
       noApiKeyRequired: 'No se requiere clave API.',
       postSetupHint: step =>
         `Este backend necesita una instalación única (${step}). Se ejecuta en esta máquina y puede tardar unos minutos.`,
@@ -2536,9 +2597,9 @@ export const esOverrides = {
       },
       browserRealProfile: {
         unavailable:
-          'No disponible: la máquina que ejecuta AI Collaborator no tiene Chrome, Edge, Brave ni Chromium como navegador predeterminado, así que no hay ningún perfil que copiar. Los agentes en la nube nunca tienen uno.',
+          'No disponible: la máquina que ejecuta Unitalk no tiene Chrome, Edge, Brave ni Chromium como navegador predeterminado, así que no hay ningún perfil que copiar. Los agentes en la nube nunca tienen uno.',
         unavailableNoProfile:
-          'Aún no disponible: el navegador predeterminado de la máquina que ejecuta AI Collaborator nunca se ha abierto, así que no tiene ningún perfil que copiar. Ábrelo una vez para crearlo y vuelve.',
+          'Aún no disponible: el navegador predeterminado de la máquina que ejecuta Unitalk nunca se ha abierto, así que no tiene ningún perfil que copiar. Ábrelo una vez para crearlo y vuelve.',
         label: 'Usar mi perfil real del navegador',
         description:
           'Copia los inicios de sesión y las cookies de tu navegador predeterminado en una instantánea administrada con la que navega el agente, y también inicia sesión con ellos en el navegador integrado. Tu perfil en uso nunca se abre directamente. Se aplica a las sesiones nuevas.',
@@ -2670,12 +2731,12 @@ export const esOverrides = {
       loadFailed: 'No se pudieron cargar los plugins del agente',
       toggleFailed: (name: string) => `No se pudo cambiar ${name}`,
       restartRequired: 'Reinicio necesario',
-      restartRequiredTip: 'Reinicia AI Collaborator para que este plugin surta efecto.',
-      restartRequiredToast: (name: string) => `${name} está activado. Reinicia AI Collaborator para que surta efecto.`,
+      restartRequiredTip: 'Reinicia Unitalk para que este plugin surta efecto.',
+      restartRequiredToast: (name: string) => `${name} está activado. Reinicia Unitalk para que surta efecto.`,
       restartRequiredBanner: (count: number, names: string) =>
         count === 1
-          ? `${names} necesita reiniciar AI Collaborator para surtir efecto.`
-          : `${count} plugins necesitan reiniciar AI Collaborator para surtir efecto: ${names}.`,
+          ? `${names} necesita reiniciar Unitalk para surtir efecto.`
+          : `${count} plugins necesitan reiniciar Unitalk para surtir efecto: ${names}.`,
       toolsetOn: (name: string, profile: string) => `Herramientas de agente de ${name} activadas para ${profile}`,
       toolsetOff: (name: string, profile: string) => `Herramientas de agente de ${name} desactivadas para ${profile}`,
       toolsetToggleFailed: (name: string) =>
@@ -2702,6 +2763,7 @@ export const esOverrides = {
       pinnedBadge: (sha: string) => `fijado @ ${sha}`,
       ...esPluginUpdate,
       ...esPluginUpdateAll,
+      ...esDesktopHalf,
       ...esPluginPreviewAccess,
       uninstall: 'Desinstalar',
       uninstallTip: (name: string, profile: string) => `Desinstalar ${name} de ${profile}`,
@@ -2846,7 +2908,7 @@ export const esOverrides = {
     agentsCount: count => `${count} ${count === 1 ? 'agente' : 'agentes'}`,
     activeCount: count => `${count} activos`,
     failedCount: count => `${count} fallidos`,
-    toolsCount: count => `${count} herramientas`,
+    toolsCount: count => `${count} herramienta${count === 1 ? '' : 's'}`,
     filesCount: count => `${count} archivos`,
     updatedAgo: age => `actualizado ${age}`,
     ageNow: 'ahora',
@@ -3050,15 +3112,24 @@ export const esOverrides = {
       backupDesc: 'Comprimir la configuración, memorias, skills y sesiones en un archivo ZIP',
       debugShare: 'Compartir datos de depuración',
       debugShareDesc:
-        'Sube un resumen (versiones, claves de configuración, recuentos de errores; sin texto de registros) y obtén un enlace para compartir (se elimina automáticamente en 6 h)',
-      debugShareConfirm: '¿Subir el informe de depuración a un paste público?',
+        'Envía un paquete de depuración con los registros completos de forma privada al equipo de Unitalk (no es un paste público; se elimina automáticamente a los 14 días)',
+      debugShareConfirm: '¿Enviar el informe de depuración de forma privada al equipo de Unitalk?',
       debugShareConfirmDesc:
-        'Sube un resumen a un servicio de paste público: versiones de AI Collaborator, Python y del sistema operativo, nombres de las plataformas conectadas y de los toolsets, claves de configuración (sin valores) y recuentos de advertencias/errores. No contiene líneas de registro ni texto de mensajes. Los pastes se eliminan automáticamente a las 6 horas; si paste.rs no está disponible, la alternativa dpaste.com los mantiene públicos 1 día y no se pueden eliminar antes.',
-      debugShareRunning: 'Subiendo informe de depuración…',
-      debugShareLinks: 'Enlaces para compartir',
+        'Sube un paquete de depuración al almacenamiento interno de Unitalk, no a un paste público. Incluye información del sistema (sistema operativo, versiones de Python y Unitalk, proveedor, qué claves de API están configuradas, nunca las claves) y los registros completos del agente, del servicio Unitalk y de la app de escritorio (hasta 512 KB cada uno, más los registros de actualización si existen), que probablemente contienen contenido de conversaciones, salidas de herramientas y rutas de archivos. Los secretos se ocultan antes de subirlo. Solo el personal de Unitalk y los moderadores de Discord autorizados pueden verlo, y se elimina automáticamente a los 14 días.',
+      debugShareSend: 'Enviar a Unitalk',
+      debugShareRunning: 'Enviando a Unitalk…',
+      debugShareSent: 'Enviado de forma privada al equipo de Unitalk',
+      debugShareSentDesc:
+        'Solo el personal de Unitalk puede abrir este enlace. Compártelo, o el ID de referencia, en tu hilo de soporte. El paquete se elimina automáticamente a los 14 días.',
+      debugShareViewLink: 'Enlace para el equipo',
+      debugShareReference: 'ID de referencia',
       debugShareFailed: 'No se pudieron compartir los datos de depuración',
+      debugShareBackendTooOld:
+        'No se envió: el Unitalk al que está conectada esta app es demasiado antiguo para compartir datos de depuración en privado. Actualiza Unitalk en esa máquina y vuelve a intentarlo.',
       copyLink: 'Copiar enlace',
       linkCopied: 'Enlace copiado',
+      copyId: 'Copiar ID',
+      idCopied: 'ID de referencia copiado',
       curator: 'Curador de skills',
       curatorDesc: 'Revisión en segundo plano que archiva skills creados por agentes que ya no se usan',
       curatorPaused: 'En pausa',
@@ -3103,14 +3174,14 @@ export const esOverrides = {
       sectionTitle: 'Disponibles para instalar',
       badges: { official: 'Oficial', verified: 'Verificado' },
       notInstalled: 'No instalado',
-      intro: (name: string) => `${name} es un plugin del catálogo de AI Collaborator. Al instalarlo se activa y luego puedes introducir sus credenciales aquí.`,
+      intro: (name: string) => `${name} es un plugin del catálogo de Unitalk. Al instalarlo se activa y luego puedes introducir sus credenciales aquí.`,
       disclosure: 'Aviso:',
       install: 'Instalar',
       installing: 'Instalando…',
       installed: (name: string) => `${name} instalado`,
       installedDetail: 'Introduce sus credenciales para conectarlo.',
       installFailed: (name: string) => `No se pudo instalar ${name}`,
-      lazyOff: 'Las instalaciones automáticas de plugins están desactivadas (security.allow_lazy_installs), así que AI Collaborator no lo instala desde aquí.',
+      lazyOff: 'Las instalaciones automáticas de plugins están desactivadas (security.allow_lazy_installs), así que Unitalk no lo instala desde aquí.',
       runCommand: 'Instálalo desde una terminal:',
     },
     search: 'Buscar mensajería...',
@@ -3205,7 +3276,8 @@ export const esOverrides = {
     relayLink: {
       title: 'Team Gateway',
       badge: 'Sin token de bot',
-      intro: (platform: string) => `${platform} llega a este agente a través del bot compartido de Unitalk. Vincula tu cuenta de ${platform} y escribe al bot para hablar con tu agente.`,
+      intro: (platform: string) =>
+        `${platform} llega a este agente a través del bot compartido de Unitalk. Vincula tu cuenta de ${platform} y escribe al bot para hablar con tu agente.`,
       link: (platform: string) => `Vincular ${platform}`,
       linkAnother: (platform: string) => `Vincular otra cuenta de ${platform}`,
       linkedAccounts: 'Cuentas vinculadas',
@@ -3213,7 +3285,7 @@ export const esOverrides = {
       unlinkFailed: 'No se pudo desvincular la cuenta',
       unlinkConfirmTitle: '¿Desvincular esta cuenta?',
       unlinkConfirmDesc: (account, platform) =>
-        `${account} ya no podrá escribir a AI Collaborator en ${platform} hasta que se vuelva a vincular.`,
+        `${account} ya no podrá escribir a Unitalk en ${platform} hasta que se vuelva a vincular.`,
       stepOpen: (platform: string) => `1. Escanea el código con el móvil o abre el bot en ${platform}.`,
       stepSend: '2. Envía al bot este mensaje desde la cuenta que quieres vincular:',
       open: (platform: string) => `Abrir ${platform}`,
@@ -3616,6 +3688,7 @@ export const esOverrides = {
     failedDelete: 'No se pudo eliminar el perfil',
     failedCopy: 'No se pudo copiar el comando de configuración',
     failedLoadSoul: 'No se pudo cargar SOUL.md',
+    unfinishedDelete: 'Eliminación sin terminar',
     failedSaveSoul: 'No se pudo guardar SOUL.md',
     failedCreate: 'No se pudo crear el perfil',
     failedRename: 'No se pudo renombrar el perfil'
@@ -3889,6 +3962,9 @@ export const esOverrides = {
     noMatch: query => `Ninguna sesión coincide con “${query}”.`,
     results: 'Resultados',
     pinned: 'Fijadas',
+    resizePinned: 'Redimensionar Fijadas (doble clic para restablecer)',
+    hidePinnedDetails: 'Ocultar perfil y gateway',
+    showPinnedDetails: 'Mostrar perfil y gateway',
     sessions: 'Sesiones',
     terminal: 'Terminal',
     files: 'Archivos',
@@ -4015,6 +4091,7 @@ export const esOverrides = {
     placeholderStarting: 'Iniciando Unitalk...',
     placeholderReconnecting: 'Reconectando con Unitalk…',
     placeholderFollowUp: 'Enviar seguimiento',
+    useSuggestion: 'Usar sugerencia',
     browseAllSessions: 'Ver todas las sesiones…',
     newSessionPlaceholders: [
       '¿Qué vamos a construir?',
@@ -4059,10 +4136,49 @@ export const esOverrides = {
     voiceEngine: 'Motor del chat de voz',
     voiceEngineChained: 'Voz a texto + voz de Unitalk',
     voiceEngineLive: 'GPT-Live (full-duplex, delega en Unitalk)',
-    voiceEngineLiveNeedsKey: 'Requiere una clave API de OpenAI',
+    voiceEngineLiveNeedsKey: 'GPT-Live: inicia sesión en Unitalk o ChatGPT, o añade una clave API de OpenAI',
+    voiceEngineGeminiLive: 'Gemini Live (full-duplex, delega en Unitalk)',
+    voiceEngineGeminiLiveNeedsKey: 'Gemini Live: añade una clave API de Gemini',
+    voiceEngineNotInNous: 'GPT-Live usa tu cuenta de Nous (acceso de pago), tu sesión de ChatGPT o una clave de OpenAI; las demás voces en vivo usan tu propia cuenta de xAI, Google o ElevenLabs. La transcripción + la voz de Unitalk funcionan con Unitalk.',
+    voiceAccessDescription: 'Las voces en vivo usan tu suscripción, tu propia clave API o (GPT-Live) tu cuenta de Nous. En Auto va primero tu propia suscripción, luego tu clave API y luego los créditos de Unitalk, cada uno cuando el anterior no puede atender la llamada.',
+    voiceAccessUse: engine => `${engine} usa`,
+    voiceAccessAuto: 'Primero suscripción, luego clave API',
+    voiceAccessAutoNous: 'Primero suscripción, luego clave API, luego Unitalk',
+    voiceAccessSubscriptionOnly: 'Solo suscripción',
+    voiceAccessApiKeyOnly: vendor => `Solo clave API de ${vendor}`,
+    voiceAccessNousOnly: 'Solo créditos de Unitalk',
+    voiceAccessSignedIn: account => `Sesión de ${account}: conectada`,
+    voiceAccessNotSignedIn: account => `Sesión de ${account}: no conectada`,
+    voiceAccessNoSubscription: (engine, vendor) =>
+      `${engine} no tiene opción de inicio de sesión: funciona con tu clave API de ${vendor}.`,
+    voiceAccessKeyAdded: vendor => `Clave API de ${vendor}: añadida`,
+    voiceAccessKeyMissing: vendor => `Clave API de ${vendor}: no añadida`,
+    voiceAccessNous: held => (held ? 'Créditos de Nous: disponibles (cuenta de Unitalk de pago)' : 'Créditos de Nous: no disponibles (requiere una cuenta de Unitalk de pago)'),
+    voiceAccessNousRefresh: 'Créditos de Unitalk: tu sesión de Unitalk se renovará al empezar una llamada',
+    voiceAccessAddKey: 'Añadir clave API',
+    voiceAccessNextSubscription: account => `Próxima llamada: tu plan de ${account}`,
+    voiceAccessNextChain: steps => `Próxima llamada: ${steps}, cada uno cuando el anterior no puede atender la llamada`,
+    voiceAccessThen: (before, after) => `${before}, luego ${after}`,
+    voiceAccessStepPlan: account => `tu plan de ${account}`,
+    voiceAccessStepApiKey: vendor => `tu clave API de ${vendor}`,
+    voiceAccessStepNous: 'tus créditos de Unitalk',
+    voiceAccessNextApiKey: vendor => `Próxima llamada: tu clave API de ${vendor} (se cobra por minuto)`,
+    voiceAccessNextNous: 'Próxima llamada: tus créditos de Unitalk (se cobra por segundo)',
+    voiceAccessNextNone: 'Próxima llamada: aún no disponible.',
+    voiceAccessNextPinned: 'Próxima llamada: no disponible con esta opción. Inicia sesión o elige otra opción arriba.',
     voiceEngineChangeFailed: 'No se pudo cambiar el motor del chat de voz',
     voiceEngineChainedShort: 'voz a texto',
     voiceEngineLiveShort: 'GPT-Live',
+    voiceEngineGeminiLiveShort: 'Gemini Live',
+    voiceEngineAuto: 'Automático (la mejor voz en directo con clave)',
+    voiceEngineAutoPicked: name => `Automático — ${name}`,
+    voiceEngineGrokLive: 'Grok Voice (full-duplex, delega en Unitalk)',
+    voiceEngineGrokLiveNeedsKey: 'Grok Voice: inicia sesión o añade una clave API de xAI',
+    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (full-duplex, delega en Unitalk)',
+    voiceEngineElevenLabsLiveNeedsKey: 'ElevenLabs Realtime: añade una clave API de ElevenLabs',
+    voiceEngineElevenLabsLiveShort: 'ElevenLabs',
+    voiceEngineGrokLiveShort: 'Grok Voice',
+    voiceEngineSignIn: account => `Iniciar sesión con ${account}`,
     voiceDictation: 'Dictado por voz',
     speakReplies: 'Leer las respuestas en voz alta',
     stopSpeakingReplies: 'Dejar de leer las respuestas en voz alta',
@@ -4083,7 +4199,7 @@ export const esOverrides = {
       '/resume': 'Reanudar una sesión guardada',
       '/details': 'controlar el nivel de detalle de la transcripción',
       '/copy': 'copiar selección o último mensaje del asistente',
-      '/quit': 'salir de AI Collaborator',
+      '/quit': 'salir de hermes',
       '/start': 'Confirmar los pings de inicio de la plataforma sin responder',
       '/new': 'Iniciar un chat nuevo de escritorio',
       '/topic': 'Activar o inspeccionar las sesiones por tema de los MD de Telegram',
@@ -4244,6 +4360,7 @@ export const esOverrides = {
     subagent: 'Subagente',
     goalActive: 'Objetivo activo',
     goalBlocked: 'Objetivo bloqueado',
+    goalNeedsYou: 'Objetivo esperando por ti',
     goalDone: 'Objetivo completado',
     goalPaused: 'Objetivo en pausa',
     goalWaiting: 'Objetivo esperando',
@@ -4267,6 +4384,7 @@ export const esOverrides = {
       criterionLabel: 'Criterio',
       pauseGoal: 'Pausar objetivo',
       resumeGoal: 'Reanudar objetivo',
+      continueGoal: (turns: number) => `Continuar ${turns} turnos más`,
       resumeNow: 'Reanudar ahora',
       clearGoal: 'Borrar objetivo',
       clearGoalConfirmTitle: '¿Borrar el objetivo?',
@@ -4314,6 +4432,9 @@ export const esOverrides = {
       stopLoopConfirmTitle: '¿Detener el bucle?',
       stopLoopConfirmBody: '¿Seguro que quieres detener este bucle?',
       dismissLoop: 'Descartar bucle',
+      dismissGoal: 'Descartar objetivo',
+      goalIdleHours: hours => `inactivo ${hours} h`,
+      goalIdleDays: days => `inactivo ${days} d`,
       loopPromptLabel: 'Prompt',
       loopCadenceLabel: 'Frecuencia',
       loopUntilLabel: 'Condición de fin',
@@ -4375,6 +4496,8 @@ export const esOverrides = {
       scopeUncommitted: 'Sin confirmar',
       scopeBranch: 'Rama',
       scopeLastTurn: 'Último turno',
+      pinnedTo: title => `Fijado a ${title}`,
+      pinnedToOtherChat: 'Fijado a otro chat',
       commit: 'Hacer commit',
       commitAndPush: 'Hacer commit y enviar',
       commitPlaceholder: (shortcut: string) => `Mensaje (${shortcut} para hacer commit)`,
@@ -4408,7 +4531,7 @@ export const esOverrides = {
     releaseAvailable: tag => `La versión ${tag} está disponible.`,
     checkingShort: 'Comprobando…',
     availableBodyAppInstaller:
-      'Hay una nueva versión de Unitalk. Unitalk se cerrará, Windows terminará la actualización y Unitalk volverá a abrirse automáticamente.',
+      'Hay una nueva versión de Hermes. Unitalk se cerrará, Windows terminará la actualización y Unitalk volverá a abrirse automáticamente.',
     applyingBodyAppInstaller:
       'Unitalk se cerrará y Windows terminará la actualización. Unitalk volverá a abrirse al finalizar; no tienes que hacer nada.',
     applyingCloseAppInstaller:
@@ -4587,7 +4710,7 @@ export const esOverrides = {
     retryAfterRun: 'Ya lo ejecuté -- reintentar',
     setupChoiceTitle: 'Configurar Unitalk Desktop',
     setupChoiceDesc:
-      'Conecta esta app con un gateway de Unitalk que ya esté en ejecución o instala Unitalk localmente en este equipo.',
+      'Conecta esta app con un gateway de Hermes que ya esté en ejecución o instala Unitalk localmente en este equipo.',
     connectExistingTitle: 'Conectar con un Unitalk existente',
     connectExistingShort: 'Conectar existente',
     connectExistingDesc:
@@ -4655,7 +4778,7 @@ export const esOverrides = {
     mainModel: 'El modelo con el que empiezan los chats nuevos y cuánto piensa antes de responder.',
     behavior: 'Cómo te hablan tus agentes y qué muestran en un chat.',
     projectsDiscovery:
-      'Dónde trabajan tus agentes en este ordenador y qué carpetas revisa AI Collaborator en busca de proyectos.'
+      'Dónde trabajan tus agentes en este ordenador y qué carpetas revisa Unitalk en busca de proyectos.'
   },
   freeTier: {
     providerRowTitle: 'Unitalk · plan gratuito',
@@ -4670,7 +4793,7 @@ export const esOverrides = {
     openModelPicker: 'Abrir selector de modelos',
     dismiss: 'Descartar',
     providerName: 'Unitalk',
-    statusLabel: (model: string) => `Unitalk · ${model}`,
+    statusLabel: (model: string) => `Nous · ${model}`,
     signIn: 'Iniciar sesión',
     signInHeading: 'Inicia sesión con una cuenta de Unitalk para desbloquear más modelos y herramientas.',
     settingUp: 'Configurando la inferencia gratuita…',
@@ -4698,7 +4821,7 @@ export const esOverrides = {
     busyBody: (wait: string) =>
       `Unitalk no pudo terminar de iniciar tu sesión porque el servicio de Unitalk está ocupado. Vuelve a intentarlo en ${wait}. Mientras tanto, tu sesión sigue aquí.`,
     unreachableBody:
-      'Unitalk no pudo llegar al servicio de Unitalk para terminar de iniciar tu sesión. Comprueba tu conexión a internet y vuelve a intentarlo. Tu sesión sigue aquí.',
+      'Hermes no pudo llegar al servicio de Nous para terminar de iniciar tu sesión. Comprueba tu conexión a internet y vuelve a intentarlo. Tu sesión sigue aquí.',
     alreadySignedInHeading: 'Ya has iniciado sesión.',
     alreadySignedInBody: 'Este Unitalk ya tiene la sesión iniciada en una cuenta de Unitalk.',
     offer: {
@@ -4713,7 +4836,7 @@ export const esOverrides = {
       paused:
         'El uso de Unitalk sin iniciar sesión está en pausa por un momento. Unitalk seguirá comprobándolo. Iniciar sesión es gratis y te permite empezar ahora mismo.',
       rateLimited: (wait: string) =>
-        `Mucha gente está empezando ahora mismo, así que Unitalk volverá a intentarlo en ${wait}. Iniciar sesión es gratis y te ahorra la espera.`,
+        `Mucha gente está empezando ahora mismo, así que Hermes volverá a intentarlo en ${wait}. Iniciar sesión es gratis y te ahorra la espera.`,
       unreachable:
         'Unitalk no pudo llegar al servicio de Unitalk. Comprueba tu conexión a internet y pulsa Reintentar. O conecta otro proveedor por ahora.',
       serverError:
@@ -4750,6 +4873,7 @@ export const esOverrides = {
     customModel: 'Modelo personalizado',
     addCustomModelAction: 'Añadir modelo personalizado…',
     customModelPlaceholder: 'Escribe un ID de modelo, p. ej., openai/gpt-5',
+    customModelUse: (model, provider) => `Usar «${model}» como modelo personalizado en ${provider}`,
     today: 'Hoy',
     week: 'Semana',
     month: 'Mes',
@@ -4807,6 +4931,7 @@ export const esOverrides = {
       xhigh: 'Extra alto',
       max: 'Máximo',
       ultra: 'Ultra',
+      persistent: 'Persistente',
       sendsOnRoute: (level: string) => `envía ${level} en esta ruta`,
       updateFailed: 'No se pudo actualizar la opción del modelo',
       fastFailed: 'No se pudo actualizar el modo rápido',
@@ -4834,6 +4959,7 @@ export const esOverrides = {
       machineStatus: (machine, status) => `Estado de ${machine}: ${status}`,
 
       address: 'Dirección',
+      cloudMachine: 'Máquina de Unitalk Cloud',
       deviceActions: device => `Detalles y acciones del dispositivo: ${device}`,
       expandAgentsFor: device => `Expandir los agentes de ${device}`,
       collapseAgentsFor: device => `Contraer los agentes de ${device}`,
@@ -4858,7 +4984,9 @@ export const esOverrides = {
       smart: 'Inteligente',
       smartDescription: 'Evaluar automáticamente las acciones y preguntar cuando sea necesario',
       off: 'Desactivado',
-      offDescription: 'Ejecutar sin solicitudes de aprobación'
+      offDescription: 'Ejecutar sin solicitudes de aprobación',
+      unread: 'Desconocido',
+      unreadDescription: 'Este agente no está conectado ahora, así que aún no se puede leer su modo de aprobación.'
     },
     statusbar: {
       unknown: 'desconocido',
@@ -4912,6 +5040,7 @@ export const esOverrides = {
       toggleVersion: 'Versión y actualizaciones',
       toggleFreeTier: 'Plan gratuito',
       toggleWorkspace: 'Espacio de trabajo',
+      moreProjects: 'Más proyectos',
       cacheHitRateTitle:
         'Tasa de aciertos de la caché de prompts en esta sesión: los tokens en caché cuestan menos, así que cuanto más alta, más barato',
       tokensPerSecondTitle: 'Tokens de salida por segundo, promediados en las últimas 10 llamadas al modelo',
@@ -4939,6 +5068,16 @@ export const esOverrides = {
         toggle: 'Recursos del sistema'
       },
       contextUsagePanel: {
+        allowance: {
+          failed: when => `No se pudo actualizar el uso (próximo intento ${when})`,
+          freshChat: 'Todos los chats de este plan la comparten. Un chat nuevo libera contexto, no cuota.',
+          lastRead: ago => `Última lectura ${ago}, no en vivo.`,
+          resetsIn: when => `se restablece en ${when}`,
+          throttled: when => `Las lecturas de uso están limitadas (próximo intento ${when})`,
+          title: 'Cuota del plan',
+          unavailable: 'El uso no está disponible ahora',
+          used: percent => `${percent} usado`
+        },
         categories: {
           conversation: 'Conversación',
           mcp: 'MCP',
@@ -5026,6 +5165,8 @@ export const esOverrides = {
       'Se eliminó el gateway donde se ejecutaba esta terminal, así que no puede reabrirse. Cierra esta pestaña.',
     terminalGatewayNoShellBody:
       'Este gateway no ofrece acceso a shell, así que esta terminal no puede reabrirse. Cierra esta pestaña.',
+    terminalGatewayTooOldBody: 'El Unitalk de este gateway es demasiado antiguo para terminales remotas. Actualiza Unitalk allí y abre una terminal nueva.',
+    terminalGatewayUnresolvedBody: 'Desktop no pudo cargar sus gateways guardados, así que esta terminal aún no puede abrirse. Se abrirá en cuanto se carguen.',
     terminalDisconnectedBody:
       'Terminal desconectada. Pulsa Intro para iniciar una nueva shell; el historial se conserva.',
     addToChat: 'Añadir al chat'
@@ -5051,19 +5192,11 @@ export const esOverrides = {
     diff: 'Diferencias',
     unknownSize: 'tamaño desconocido',
     binaryTitle: 'Esto parece un archivo binario',
-    officePartialSheet: 'Se muestra una parte de esta hoja de cálculo.',
-    officeSlide: 'Diapositiva',
-    officeTimedOut: 'La vista previa de este archivo tardó demasiado.',
-    officeTooLarge: 'Este archivo es demasiado grande para la vista previa.',
-    officeUnreadable: 'No se pudo leer este archivo. Puede estar dañado o protegido con contraseña.',
-    officeWorksheet: 'Hoja de cálculo',
     binaryBody: label => `Previsualizar ${label} puede mostrar texto ilegible.`,
     largeTitle: 'Este archivo es grande',
-    largeBody: (label, size) => `${label} pesa ${size}. Unitalk solo mostrará los primeros 512 KB.`,
+    largeBody: (label, size) => `${label} pesa ${size}. Los archivos grandes pueden tardar un momento en cargarse.`,
     previewAnyway: 'Previsualizar de todos modos',
-    runInteractiveHtml: 'Iniciar vista previa interactiva',
-    showStaticHtml: 'Mostrar vista previa estática',
-    truncated: 'Mostrando los primeros 512 KB.',
+    truncated: 'Vista previa truncada en el límite de tamaño.',
     noInlineTitle: 'Sin vista previa inline',
     noInlineBody: mimeType => `${mimeType || 'Este tipo de archivo'} aún puede adjuntarse como contexto.`,
     edit: 'Editar',
@@ -5097,7 +5230,8 @@ export const esOverrides = {
       sentMessage: count =>
         `${count} ${count === 1 ? 'entrada de registro añadida' : 'entradas de registro añadidas'} al compositor`
     },
-    web: esPreviewWeb
+    web: esPreviewWeb,
+    reportExport: esReportExport
   },
   interfaceMode: {
     title: 'Modo de interfaz',
@@ -5204,6 +5338,14 @@ export const esOverrides = {
       loadingResponse: 'Unitalk está cargando una respuesta',
       loadingLocalModel: (model: string) => `Cargando ${model} en memoria`,
       processingPrompt: 'Procesando el prompt',
+      waitingForModel: model => `Esperando a ${model}`,
+      waitingForResponse: 'Esperando respuesta',
+      waitingFirstToken: model => `Esperando a ${model} · primer token`,
+      waitingSlowModel: model => `Esperando a ${model} · tarda más de lo habitual`,
+      waitingSlowResponse: 'Tarda más de lo habitual',
+      stillThinking: 'Sigue pensando',
+      reviewingToolOutput: 'Revisando resultado de la herramienta',
+      continuingWithModel: model => `Continuando con ${model}`,
       resumeWhenBackgroundDone: count =>
         count === 1
           ? 'Se reanudará cuando termine la tarea en segundo plano.'
@@ -5215,6 +5357,7 @@ export const esOverrides = {
       worked: 'Trabajó',
       workedFor: duration => `Trabajó durante ${duration}`,
       turnDuration: duration => `Este turno tomó ${duration}`,
+      reviewGroup: count => `${count} revisiones de automejora`,
       today: time => `Hoy, ${time}`,
       yesterday: time => `Ayer, ${time}`,
       copy: 'Copiar',
@@ -5399,6 +5542,10 @@ export const esOverrides = {
       errorRetryAtResetShort: (time: string) => `Reintentar a las ${time}`,
       errorRateLimitResetBody: (provider: string, time: string) =>
         `Alcanzaste el límite de solicitudes de ${provider}. Se restablece a las ${time}.`,
+      errorRateLimitQuotaTitle: (provider: string) => `Límite de uso de ${provider} alcanzado`,
+      errorRateLimitQuotaResetBody: (provider: string) =>
+        `Tu límite de uso de ${provider} se restableció. Reintenta para enviarlo de nuevo.`,
+      errorResolvedNote: (title: string) => `${title} · Resuelto, una respuesta posterior llegó.`,
       errorGenericProvider: 'El servicio de IA',
       errorToastTitle: 'Unitalk no pudo terminar la respuesta',
       errorRetry: 'Reintentar',
@@ -5430,6 +5577,8 @@ export const esOverrides = {
       filesChanged: count => (count === 1 ? '1 archivo cambiado' : `${count} archivos cambiados`),
       reviewChanges: 'Revisar',
       readAloudFailed: 'Falló la lectura en voz alta',
+      saidAloud: 'Dicho en voz alta',
+      youSaid: 'Dijiste:',
       preparingAudio: 'Preparando audio...',
       stopReading: 'Detener lectura',
       readAloud: 'Leer en voz alta',
@@ -5506,6 +5655,16 @@ export const esOverrides = {
       toolCount: count => (count === 1 ? '1 herramienta' : `${count} herramientas`),
       launchCommand: target => `Ejecuta: ${target}`,
       launchRemote: target => `Se conecta a: ${target}`,
+      updateTitle: 'Actualizar servidores MCP',
+      updated: server => `${server} actualizado`,
+      disableTitle: 'Desactivar servidores MCP',
+      removeTitle: 'Eliminar servidores MCP',
+      updateAction: 'Actualizar',
+      disableAction: 'Desactivar',
+      removeAction: 'Eliminar',
+      disabled: server => `${server} desactivado`,
+      removed: server => `${server} eliminado`,
+      launchPrevious: target => `Anterior: ${target}`,
       launchEnv: keys => `Entorno: ${keys}`,
       launchCwd: dir => `Directorio de trabajo: ${dir}`,
       envRequired: 'Rellena primero las credenciales obligatorias',
@@ -5711,7 +5870,7 @@ export const esOverrides = {
     secretSendFailed: 'No se pudo enviar el secreto',
     sudoTitle: 'Contraseña de administrador',
     sudoDesc:
-      'Revisa el comando antes de introducir tu contraseña de sudo. AI Collaborator la guarda en memoria y se la pasa a sudo, no al modelo, para este comando y para cualquier comando sudo posterior en esta sesión. La salida del comando sigue llegando al modelo.',
+      'Revisa el comando antes de introducir tu contraseña de sudo. Unitalk la guarda en memoria y se la pasa a sudo, no al modelo, para este comando y para cualquier comando sudo posterior en esta sesión. La salida del comando sigue llegando al modelo.',
     sudoCommandUnavailable: 'Este agente no indicó el comando. Cancela si no puedes verificarlo en la conversación.',
     sudoInstallDesc:
       'Unitalk necesita tu contraseña de sudo para instalar los paquetes de Bot Screen (TigerVNC + Xfce) en el host del gateway. Solo se envía a ese host.',
@@ -5757,8 +5916,8 @@ export const esOverrides = {
     promptFailed: 'Falló el prompt',
     providerCredentialRequired: 'Añade una credencial de proveedor antes de enviar tu primer mensaje.',
     emptySlashCommand: 'comando slash vacío',
-    steerAttachmentsIgnoredBody:
-      'Steer no puede llevar archivos adjuntos; usa /queue o envíalo cuando termine el turno.',
+    slashCommandIgnoredTitle: 'Archivos adjuntos no enviados',
+    slashCommandIgnoredBody: 'Este comando no envió tus archivos adjuntos. Siguen en el borrador.',
     desktopCommands: 'Comandos de escritorio',
     skillCommandsAvailable: count => `${count} comandos de skill disponibles.`,
     warningLine: message => `advertencia: ${message}`,
@@ -5774,8 +5933,10 @@ export const esOverrides = {
     newChatsProfile: name => `Los chats nuevos usarán el perfil ${name}.`,
     setProfileFailed: 'No se pudo definir el perfil',
     sttDisabled: 'Voz a texto está deshabilitado en la configuración.',
+    sttCheckFailed: 'No se pudo comprobar si voz a texto está activado para este agente. Inténtalo de nuevo.',
     stopFailed: 'No se pudo detener',
     stopRetry: 'Reintentar',
+    stopHoldNotStored: 'Detenido, pero no se pudo guardar la pausa de la cola: reiniciar Unitalk ejecutaría los mensajes en cola.',
     regenerateFailed: 'No se pudo regenerar',
     editFailed: 'No se pudo editar',
     editTurnUnavailable: 'Este turno ya no está en el historial del servidor (puede haber sido comprimido).',
@@ -5797,6 +5958,9 @@ export const esOverrides = {
     sessionBusy: 'Sesión ocupada',
     branchStopCurrent: 'Detén el turno actual antes de ramificar este chat.',
     branchNoText: 'Este mensaje no tiene texto desde el que ramificar.',
+    branchHistoryMissing: 'Este turno ya no está en el historial guardado del chat, así que no hay nada desde lo que ramificar.',
+    branchHistoryTooLarge: 'Este chat es demasiado grande para cargarlo completo, así que no se puede ramificar desde un turno del historial anterior. Ramifica desde un turno más reciente.',
+    branchHistoryUnreadable: 'No se pudo leer el historial guardado del chat, así que este turno no se ramificó. Inténtalo de nuevo.',
     branchTitle: n => `Borrador: rama n.º ${n}`,
     branchFailed: 'No se pudo ramificar',
     deleteFailed: 'No se pudo eliminar',

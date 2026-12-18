@@ -184,6 +184,17 @@ describe.skip('the rename splash in the shell', () => {
     )
   })
 
+  it('shows the kept Library count without reading chat transcripts to refresh it', () => {
+    renderShell()
+    act(() => {
+      $sessions.set([chat])
+      $sessionsLoading.set(false)
+    })
+
+    expect(splash()).not.toBeNull()
+    expect(Object.values($itemIndex.get()).some(owner => owner.refreshing)).toBe(false)
+  })
+
   it('says every row’s line at rest, and lights a row’s place only once it is hovered or focused', () => {
     renderShell()
     act(() => {

@@ -9,15 +9,17 @@ import { SegmentedControl } from '@/components/ui/segmented-control'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { $chatTextScale, CHAT_TEXT_SCALE_PRESETS, setChatTextScale } from '@/store/chat-text-scale'
+import { $composerAutopredict, setComposerAutopredict } from '@/store/composer-autopredict'
+import { $edgeHoverReveal, setEdgeHoverReveal } from '@/store/edge-hover-reveal'
 import { recordIaAction } from '@/store/ia-metrics'
 import { $spentTipCount, $tipsEnabled, resetTips, setTipsEnabled } from '@/store/tips'
 import { $toursEnabled, setToursEnabled } from '@/store/tours'
 import { useTheme } from '@/themes/context'
 
-import { MakeItYours } from '../discovery/make-it-yours'
 import { $artworkChoice, NO_ARTWORK, setArtworkShown } from '../redesign/artwork'
 
 import { appearanceOverviewCopy } from './appearance-overview-copy'
+import { AccentRow, ColorModeRow, SidebarViewRow } from './appearance-theme-rows'
 import { InterfaceModeSettings, RedesignedInterfaceToggle } from './interface-mode-settings'
 import { ListRow, RowFootnoteAction, SettingsContent, ToggleRow } from './primitives'
 import { SettingsCard, SettingsDisclosure, SettingsGroup, SettingsPageDescription } from './settings-card'
@@ -41,9 +43,11 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
   const { t, locale, isSavingLocale } = useI18n()
   const copy = appearanceOverviewCopy(locale)
   const pages = useSettingsPagesCopy()
-  const { defaultThemeName, themeName } = useTheme()
+  const { defaultThemeName, setTheme, themeName } = useTheme()
   const ownsArtwork = themeName === defaultThemeName
   const chatTextScale = useStore($chatTextScale)
+  const composerAutopredict = useStore($composerAutopredict)
+  const edgeHoverReveal = useStore($edgeHoverReveal)
   const tipsEnabled = useStore($tipsEnabled)
   const toursEnabled = useStore($toursEnabled)
   const spentTips = useStore($spentTipCount)
@@ -92,8 +96,13 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
               <span className="portal-section-meta">{forHost(pages.savedHere)}</span>
             </div>
           </div>
-          {/* Hidden for now: the "Make it beautiful" artwork picker. */}
-          <MakeItYours showArtwork={false} />
+          {/* Color mode, accent and sidebar view as titled rows (HADESK-644); Spacing stays in Window &
+              layout and Advanced › Layout, since it also sizes every other list. */}
+          <SettingsCard>
+            <ColorModeRow />
+            <AccentRow />
+            <SidebarViewRow />
+          </SettingsCard>
         </section>
 
         <SettingsGroup meta={forHost(pages.savedHere)} title={copy.reading}>
@@ -102,6 +111,20 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
                 opening Advanced or finding Window & layout. */}
             <InterfaceModeSettings includeShellToggle={false} />
             <RedesignedInterfaceToggle />
+            <ToggleRow
+              checked={edgeHoverReveal}
+              description={t.settings.appearance.edgeHoverRevealDesc}
+              id={settingElementId(ids.edgeHoverReveal)}
+              label={t.settings.appearance.edgeHoverRevealTitle}
+              onChange={setEdgeHoverReveal}
+            />
+            <ToggleRow
+              checked={composerAutopredict}
+              description={t.settings.appearance.composerAutopredictDesc}
+              id={settingElementId(ids.composerAutopredict)}
+              label={t.settings.appearance.composerAutopredictTitle}
+              onChange={setComposerAutopredict}
+            />
             <ListRow
               action={
                 <SegmentedControl
@@ -146,18 +169,28 @@ export function AppearanceOverview({ advanced, search }: AppearanceOverviewProps
                 }}
               />
             </div>
-            {ownsArtwork && (
-              <ToggleRow
-                checked={artworkChoice !== NO_ARTWORK}
-                description={copy.artworkDescription}
-                id={settingElementId(ids.artwork)}
-                label={copy.artwork}
-                onChange={shown => {
-                  setArtworkShown(shown)
-                  recordIaAction(shown ? 'ia.theme_pick.art_default' : 'ia.theme_pick.art_none')
-                }}
-              />
-            )}
+            <ToggleRow
+              below={
+                !ownsArtwork && (
+                  <RowFootnoteAction onClick={() => setTheme(defaultThemeName)}>
+                    {copy.switchToPortal}
+                  </RowFootnoteAction>
+                )
+              }
+              checked={ownsArtwork && artworkChoice !== NO_ARTWORK}
+              description={ownsArtwork ? copy.artworkDescription : copy.artworkDisabledNote}
+              disabled={!ownsArtwork}
+              id={settingElementId(ids.artwork)}
+              label={copy.artwork}
+              onChange={shown => {
+                if (!ownsArtwork) {
+                  return
+                }
+
+                setArtworkShown(shown)
+                recordIaAction(shown ? 'ia.theme_pick.art_default' : 'ia.theme_pick.art_none')
+              }}
+            />
           </SettingsCard>
         </SettingsGroup>
 

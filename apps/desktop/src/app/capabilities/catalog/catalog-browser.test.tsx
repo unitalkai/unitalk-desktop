@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { queryClient } from '@/lib/query-client'
 import { $shellChoice } from '@/store/shell-variant'
 
-import { PageSearchShell, PageStickySecondaryTrailing } from '../../page-search-shell'
+import { PageSearchShell, PageStickySecondaryControls as PageStickySecondaryTrailing } from '../../page-search-shell'
 
 import { CatalogBrowser } from './catalog-browser'
 import { type CatalogEntry, type CatalogKind, parseCatalog } from './catalog-data'

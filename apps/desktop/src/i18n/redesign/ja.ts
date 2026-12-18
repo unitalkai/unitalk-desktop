@@ -34,7 +34,7 @@ export const jaRedesign: RedesignOverlay = {
     },
     failure: {
       description:
-        'バックグラウンドの AI Collaborator が起動しませんでした。以下の回復手順をお試しください。チャットや設定は削除されません。',
+        'バックグラウンドの Unitalk が起動しませんでした。以下の回復手順をお試しください。チャットや設定は削除されません。',
       remoteTitle: 'リモートマシンへのサインインが必要です',
       remoteDescription:
         'リモートマシンのセッションが期限切れです。再接続するにはもう一度サインインしてください。チャットや設定は削除されません。',
@@ -50,11 +50,9 @@ export const jaRedesign: RedesignOverlay = {
     }
   },
   notifications: {
-    sharedProfileWarning:
-      '別の AI Collaborator インストールがこのエージェントを使用しています。両方が設定とデータを共有しているため、変更が競合する可能性があります。このまま続けるか、変更する前にもう一方を終了してください。',
     errors: {
       gatewayAuthFailed:
-        'この AI Collaborator は保存済みのサインインを受け付けなくなりました。「マシン」を開いてもう一度サインインするか（または新しいアクセストークンを貼り付けて）、再試行してください。'
+        'この Unitalk は保存済みのサインインを受け付けなくなりました。「マシン」を開いてもう一度サインインするか（または新しいアクセストークンを貼り付けて）、再試行してください。'
     },
     voice: {
       couldNotStartSession: '音声チャットを開始できませんでした'
@@ -69,7 +67,7 @@ export const jaRedesign: RedesignOverlay = {
       configFooter:
         '設定画面で変更するか、接続先のマシンで `hermes config edit` を使って config.yaml を編集してください。',
       saveLegacyRefused:
-        '保存されませんでした: このマシンは秘匿化・ファイル名指定・JSON 以外のコピーを書き出せません。AI Collaborator を更新するか、オプションなしで /save を実行して接続先のマシンに生の JSON を書き込んでください。',
+        '保存されませんでした: このマシンは秘匿化・ファイル名指定・JSON 以外のコピーを書き出せません。Unitalk を更新するか、オプションなしで /save を実行して接続先のマシンに生の JSON を書き込んでください。',
       savedOnHost: (path: string) => `接続先のマシンに保存しました: ${path}`,
       exportRemote:
         '/export は接続先のマシンからエージェントをパッケージ化しますが、そのマシンはこのコンピューターではありません。そのマシンで `hermes profile export` を実行してください。',
@@ -92,7 +90,7 @@ export const jaRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      'デバッグバンドルを Unitalk 内部ストレージにアップロードします（公開ペーストではありません）。システム情報（OS、バージョン、プロバイダー、設定済み API キーの種類 — キー自体は含まれません）と、エージェント/AI Collaborator サービス/デスクトップの完全なログ（各最大 512 KB。会話内容、ツール出力、ファイルパスを含む可能性が高い）が含まれます。シークレットはアップロード前にマスクされます。閲覧できるのは Unitalk スタッフと許可された Discord モデレーターのみで、14 日後に自動削除されます。'
+      'デバッグバンドルを Nous 内部ストレージにアップロードします（公開ペーストではありません）。システム情報（OS、バージョン、プロバイダー、設定済み API キーの種類 — キー自体は含まれません）と、エージェント/Unitalk サービス/デスクトップの完全なログ（各最大 512 KB。会話内容、ツール出力、ファイルパスを含む可能性が高い）が含まれます。シークレットはアップロード前にマスクされます。閲覧できるのは Unitalk スタッフと許可された Discord モデレーターのみで、14 日後に自動削除されます。'
   },
   settings: {
     subpages: {
@@ -134,8 +132,9 @@ export const jaRedesign: RedesignOverlay = {
     },
     about: {
       channel: {
+        backendTitle: 'マシンのアップデートチャンネル',
         heldBody: (v: string) =>
-          `このビルドは安定版 ${v} より新しく、チャットはすでに ${v} では開けない AI Collaborator ランタイムを使っています。新しい安定版が出るまで、AI Collaborator はこのビルドのままです。`
+          `このビルドはリリース ${v} より新しく、チャットはすでに ${v} では開けない Unitalk ランタイムを使っています。新しいリリースが出るまで、Unitalk はこのビルドのままです。`
       }
     },
     gateway: {
@@ -143,34 +142,34 @@ export const jaRedesign: RedesignOverlay = {
       unavailableTitle: 'マシン設定は利用できません',
       unavailableDesc: 'デスクトップ IPC ブリッジはマシン設定を公開していません。',
       webappHostDesc:
-        'Webapp は常にそれを配信する AI Collaborator マシン上で動作します。下の保存済み接続はこのマシンの一覧で、Unitalk アプリと共有されます。他のマシンにはこのマシン経由で接続します。',
+        'Webapp は常にそれを配信する Hermes マシン上で動作します。下の保存済み接続はこのマシンの一覧で、Unitalk Desktop アプリと共有されます。他のマシンにはこのマシン経由で接続します。',
       webappOauthPaste: {
         description:
           'サインインのタブが読み込めないアドレスで止まった場合（このブラウザが接続先のマシン上にない場合）、そのアドレスをここに貼り付けてください。'
       },
       webAccess: {
-        pendingOn: '保存しました。AI Collaborator の再起動後に Web アプリが提供されます。',
-        pendingOff: 'オフにしましたが、AI Collaborator は再起動するまで Web アプリを提供し続けます。',
-        unavailableDetail: reason => `AI Collaborator が Web アプリを提供できませんでした: ${reason}`,
+        pendingOn: '保存しました。Unitalk の再起動後に Web アプリが提供されます。',
+        pendingOff: 'オフにしましたが、Unitalk は再起動するまで Web アプリを提供し続けます。',
+        unavailableDetail: reason => `Unitalk が Web アプリを提供できませんでした: ${reason}`,
         restartBusy:
-          '保存しました。チャットが実行中のため、AI Collaborator は再起動しませんでした。終了したら「AI Collaborator を再起動」を選んでください。',
+          '保存しました。チャットが実行中のため、Hermes は再起動しませんでした。終了したら「Unitalk を再起動」を選んでください。',
         restartFailed:
-          '保存しましたが、AI Collaborator を再起動できませんでした。「AI Collaborator を再起動」を選んで再試行してください。',
-        restartFailedBecause: reason => `AI Collaborator を再起動できませんでした: ${reason}`,
-        startTimedOut: 'AI Collaborator が 90 秒以内に Web アプリを提供しませんでした。',
-        stopTimedOut: 'AI Collaborator が 90 秒以内に Web アプリの提供を停止しませんでした。',
+          '保存しましたが、Hermes を再起動できませんでした。「Unitalk を再起動」を選んで再試行してください。',
+        restartFailedBecause: reason => `Unitalk を再起動できませんでした: ${reason}`,
+        startTimedOut: 'Unitalk が 90 秒以内に Web アプリを提供しませんでした。',
+        stopTimedOut: 'Unitalk が 90 秒以内に Web アプリの提供を停止しませんでした。',
         startStages: {
-          restarting: 'Web アプリを提供するために AI Collaborator を再起動しています。'
+          restarting: 'Web アプリを提供するために Unitalk を再起動しています。'
         },
-        restartGateway: 'AI Collaborator を再起動'
+        restartGateway: 'Unitalk を再起動'
       },
       title: 'マシン接続',
       intro:
-        'Unitalk はデフォルトでこのマシン上の AI Collaborator に接続します。別のマシンや信頼できるプロキシの背後で動作する AI Collaborator を使用する場合は、リモートマシンに接続してください。マシンへの接続はこの端末の設定として保存され、エージェントは接続先のマシンから検出されます。',
+        'Hermes Desktop はデフォルトでこのマシン上の Hermes に接続します。別のマシンや信頼できるプロキシの背後で動作する Unitalk を使用する場合は、リモートマシンに接続してください。マシンへの接続はこの端末の設定として保存され、エージェントは接続先のマシンから検出されます。',
       localTitle: 'ローカルマシン',
-      localDesc: 'このコンピューターで動く AI Collaborator。',
+      localDesc: 'このコンピューターで動く Unitalk。',
       cloudDesc: 'ホスティング済み。インストール不要。',
-      remoteDesc: 'ご自身で運用するサーバー上の AI Collaborator。',
+      remoteDesc: 'ご自身で運用するサーバー上の Unitalk。',
       sshDesc: 'SSH でマシンに接続します。',
       remoteTitle: 'リモートマシン',
       probing: 'このマシンの認証方法を確認中…',
@@ -185,7 +184,7 @@ export const jaRedesign: RedesignOverlay = {
       plainTextConfirmTitle: 'マシントークンを平文で保存しますか？',
       keychainEncryptionDesc:
         'デフォルトはオフです。オンにすると、マシンのトークンとサインイン資格情報がシステムのキーチェーン（Keychain Access、GNOME Keyring、Windows DPAPI）で暗号化されます。システムから許可やパスワードを求められる場合があります。オフの場合は、現在のユーザーのみが読める通常ファイルとして保存されます。',
-      diagnosticsDesc: 'ファイルマネージャーで desktop.log を表示します。AI Collaborator の起動に失敗した際に役立ちます。',
+      diagnosticsDesc: 'ファイルマネージャーで desktop.log を表示します。Unitalk の起動に失敗した際に役立ちます。',
       incompleteTitle: 'リモートマシンの設定が不完全です',
       restartingTitle: 'マシンに再接続中',
       savedTitle: 'マシン設定を保存しました',
@@ -195,8 +194,8 @@ export const jaRedesign: RedesignOverlay = {
       testFailed: 'リモートマシンのテストに失敗しました',
       applyFailed: 'マシン設定を適用できませんでした',
       saveFailed: 'マシン設定を保存できませんでした',
-      webappHostTitle: 'AI Collaborator マシン',
-      envOverrideTitle: 'この接続は AI Collaborator の起動方法によって固定されています。'
+      webappHostTitle: 'Unitalk マシン',
+      envOverrideTitle: 'この接続は Unitalk の起動方法によって固定されています。'
     },
     profileScope: {
       editsProfile: profile => `このページの変更はエージェント「${profile}」に適用されます。`
@@ -294,7 +293,7 @@ export const jaRedesign: RedesignOverlay = {
     plugins: {
       halfAgentIn: (profile: string) => `エージェント：${profile}`,
       autoUpdateTip: (hours: number) =>
-        `AI Collaborator の確認時（${hours} 時間ごと）にプラグインの更新を自動で適用します。更新されたコードは新しいチャットで読み込まれます。`
+        `Unitalk の確認時（${hours} 時間ごと）にプラグインの更新を自動で適用します。更新されたコードは新しいチャットで読み込まれます。`
     },
     remotePluginHint:
       'プラグインを管理するには、このエージェントをそのマシンで開いてください。プラグインのインストールには接続中のマシンを使用します。',
@@ -319,11 +318,11 @@ export const jaRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'メッセージングが実行中',
     gatewayStopped: 'メッセージングが停止中',
-    restartGateway: 'AI Collaborator を再起動',
-    gatewayRestartFailed: 'AI Collaborator の再起動に失敗しました。',
-    sharedGatewayRestartTitle: 'すべてのエージェントの AI Collaborator を再起動しますか？',
+    restartGateway: 'Unitalk を再起動',
+    gatewayRestartFailed: 'Unitalk の再起動に失敗しました。',
+    sharedGatewayRestartTitle: 'すべてのエージェントの Unitalk を再起動しますか？',
     sharedGatewayRestartDescription: bots => `このデバイス上のすべてのエージェントが再接続します: ${bots}`,
-    sharedGatewayRestarted: count => `AI Collaborator を再起動しました（エージェント ${count} 件）`,
+    sharedGatewayRestarted: count => `Unitalk を再起動しました（エージェント ${count} 件）`,
     searchPlaceholder: 'チャット、ビュー、アクションを検索',
     goToSession: 'チャットへ移動',
     sections: {
@@ -344,30 +343,30 @@ export const jaRedesign: RedesignOverlay = {
     exportSession: 'チャットをエクスポート',
     deleteSession: 'チャットを削除',
     noSessions: 'チャットはまだありません。',
-    hermesActiveSessions: (version, count) => `AI Collaborator ${version} · アクティブチャット ${count}`,
+    hermesActiveSessions: (version, count) => `Unitalk ${version} · アクティブチャット ${count}`,
     statSessions: 'チャット'
   },
   messaging: {
     states: {
       gateway_stopped: 'メッセージングが停止中'
     },
-    hintPendingRestart: 'この変更を適用するにはステータスバーから AI Collaborator を再起動してください。',
+    hintPendingRestart: 'この変更を適用するにはステータスバーから Unitalk を再起動してください。',
     sharedListenerUrl: '利用可能なアドレス:',
-    hintGatewayStopped: 'ステータスバーから AI Collaborator を起動して接続してください。',
+    hintGatewayStopped: 'ステータスバーから Unitalk を起動して接続してください。',
     gatewayStopped: 'メッセージングが停止中',
-    restartToApply: 'この変更は AI Collaborator の再起動後に有効になります。',
-    restartToReconnect: '新しい認証情報は AI Collaborator の再起動後に有効になります。',
-    appliedLive: 'AI Collaborator を再起動せずに適用しました。',
+    restartToApply: 'この変更は Unitalk の再起動後に有効になります。',
+    restartToReconnect: '新しい認証情報は Unitalk の再起動後に有効になります。',
+    appliedLive: 'Unitalk を再起動せずに適用しました。',
     connectingLive: '新しい認証情報で接続しています。',
-    restartNeeded: '保存しました。新しい設定を反映するには AI Collaborator を再起動してください。',
-    restartFailedManual: 'AI Collaborator の再起動に失敗しました。手動で再起動し、AI Collaborator のログを確認してください。',
+    restartNeeded: '保存しました。新しい設定を反映するには Unitalk を再起動してください。',
+    restartFailedManual: 'Unitalk の再起動に失敗しました。手動で再起動し、Unitalk のログを確認してください。',
     relayLink: {
       managedNote: (platform: string) =>
-        `このインスタンスではメッセージを Team Gateway が扱うため、AI Collaborator は起動のたびに ${platform} の直接接続をオフにします。リレーと併用するには、AI Collaborator の環境に GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true を設定してください（直接接続があるとインスタンスがゼロまでスケールダウンできず、メッセージが二重に届くことがあります）。`
+        `このインスタンスではメッセージを Team Gateway が扱うため、Hermes は起動のたびに ${platform} の直接接続をオフにします。リレーと併用するには、Unitalk の環境に GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true を設定してください（直接接続があるとインスタンスがゼロまでスケールダウンできず、メッセージが二重に届くことがあります）。`
     },
     telegramQr: {
-      savedRestarting: 'Telegram を保存しました。AI Collaborator を再起動中…',
-      savedRestartFailed: detail => `Telegram を保存しましたが、AI Collaborator の再起動に失敗しました${detail}`
+      savedRestarting: 'Telegram を保存しました。Unitalk を再起動中…',
+      savedRestartFailed: detail => `Telegram を保存しましたが、Unitalk の再起動に失敗しました${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -392,12 +391,12 @@ export const jaRedesign: RedesignOverlay = {
     failedImport: 'エージェントのインポートに失敗しました',
     failedExport: 'エージェントのエクスポートに失敗しました',
     exportNeedsHost: name =>
-      `ブラウザーではエージェントのアーカイブを保存できません。AI Collaborator を実行しているマシンで次を実行してください: hermes profile export ${name}`,
+      `ブラウザーではエージェントのアーカイブを保存できません。Unitalk を実行しているマシンで次を実行してください: hermes profile export ${name}`,
     allProfiles: 'すべてのエージェント',
     showAllProfiles: 'すべてのエージェントを表示',
     manageProfiles: 'エージェントを管理…',
     remoteOverride: {
-      description: 'このエージェントのチャットは、このパソコンではなく指定したリモートの AI Collaborator で実行されます。',
+      description: 'このエージェントのチャットは、このパソコンではなく指定したリモートの Unitalk で実行されます。',
       collisionWarning: (label: string) =>
         `「${label}」という名前のマシンが設定に既に存在します。このエージェントの接続は別物であり、それを変更しません。`,
       confirmTitle: 'このエージェントをリモートマシンに接続しますか？',
@@ -409,7 +408,7 @@ export const jaRedesign: RedesignOverlay = {
       authFailedTitle: 'リモートマシンが保存済みトークンを拒否しました'
     },
     defaultProfile: 'デフォルトのエージェント',
-    defaultDescription: 'AI Collaborator の起動時と新しいチャットに使用します。既存のチャットのエージェントは変わりません。',
+    defaultDescription: 'Unitalk の起動時と新しいチャットに使用します。既存のチャットのエージェントは変わりません。',
     failedSetDefault: 'デフォルトのエージェントを設定できませんでした',
     noProfiles: 'エージェントはまだありません。',
     selectPrompt: '詳細を表示するにはエージェントを選択してください。',
@@ -435,9 +434,9 @@ export const jaRedesign: RedesignOverlay = {
     failedRename: 'エージェントの名前変更に失敗しました',
     fleet: {
       localDevice:
-        'このデバイス（ローカルバックエンド — AI Collaborator が無ければインストールし、あれば新しいチャットを開きます）',
+        'このデバイス（ローカルバックエンド — Unitalk が無ければインストールし、あれば新しいチャットを開きます）',
       installDeviceDesc:
-        'AI Collaborator をローカルにインストールしてから、このコンピュータで新しいチャットを開きます。確認するまでインストールは始まりません。'
+        'Unitalk をローカルにインストールしてから、このコンピュータで新しいチャットを開きます。確認するまでインストールは始まりません。'
     },
     created: 'エージェントを作成しました',
     renamed: 'エージェントの名前を変更しました',
@@ -495,6 +494,8 @@ export const jaRedesign: RedesignOverlay = {
       grouping: 'マシンとエージェント',
       aliasHint: '表示名のみ変更します。マシン名とエージェント名は変わりません。'
     },
+    hidePinnedDetails: 'エージェントとマシンを隠す',
+    showPinnedDetails: 'エージェントとマシンを表示',
     profileRail: 'エージェントバー',
     nav: {
       cron: 'ルーティン',
@@ -556,7 +557,7 @@ export const jaRedesign: RedesignOverlay = {
       '/model': 'このチャットのモデルを切り替え'
     },
     queueLostDiscardTip:
-      'ターン中に AI Collaborator が再起動したため完了できません。破棄すると後続のキュー済みターンが実行されます。',
+      'ターン中に Unitalk が再起動したため完了できません。破棄すると後続のキュー済みターンが実行されます。',
     newSessionPlaceholders: [
       '何を作りますか？',
       'エージェントにタスクを与える',
@@ -574,21 +575,21 @@ export const jaRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      'AI Collaborator ランタイムは更新されましたが、デスクトップアプリ自体は古いビルドのままです。アプリを更新するまで、新しいインターフェース機能（エージェントモードなど）は表示されません。下の更新を実行してアプリを再ビルドしてください。それでもこの警告が消えない場合は、最新のデスクトップインストーラーから再インストールしてください。',
+      'Unitalk ランタイムは更新されましたが、デスクトップアプリ自体は古いビルドのままです。アプリを更新するまで、新しいインターフェース機能（エージェントモードなど）は表示されません。下の更新を実行してアプリを再ビルドしてください。それでもこの警告が消えない場合は、最新のデスクトップインストーラーから再インストールしてください。',
     applyStatus: {
       noReturn:
-        'バックエンドがオンラインに戻りませんでした。更新が完了していない可能性があります。AI Collaborator を実行しているマシンを確認してください。'
+        'バックエンドがオンラインに戻りませんでした。更新が完了していない可能性があります。Unitalk を実行しているマシンを確認してください。'
     }
   },
   install: {
     setupChoiceDesc:
-      'AI Collaborator がすでに動作しているマシンに接続するか、このコンピューターに AI Collaborator をローカルインストールします。',
+      'Unitalk がすでに動作しているマシンに接続するか、このコンピューターに Unitalk をローカルインストールします。',
     remoteSetupDesc:
-      'マシン URL を入力してください。Unitalk がトークンとブラウザーサインインのどちらが必要かを検出します。',
+      'マシン URL を入力してください。Unitalk Desktop がトークンとブラウザーサインインのどちらが必要かを検出します。',
     remoteUrlTitle: 'マシン URL',
-    remoteUrlDesc: 'AI Collaborator マシンのベース URL を使用します。リモートの場合は https:// を含めてください。',
+    remoteUrlDesc: 'Unitalk マシンのベース URL を使用します。リモートの場合は https:// を含めてください。',
     probing: 'マシン認証方式を検出中...',
-    probeError: 'その AI Collaborator マシンに到達できませんでした。',
+    probeError: 'その Unitalk マシンに到達できませんでした。',
     authNeedsOauth: provider => `このマシンをテストする前に ${provider} でサインインしてください。`,
     enterUrlFirst: '先にマシン URL を入力してください。',
     tokenDesc: 'リモートマシンの .env ファイルからセッショントークンを貼り付けます。',
@@ -602,7 +603,7 @@ export const jaRedesign: RedesignOverlay = {
       gateway: 'マシン',
       reconnectGateway: 'マシンに再接続',
       machineSettings: 'マシン',
-      restartTitle: 'このマシンで AI Collaborator を再起動しますか？',
+      restartTitle: 'このマシンで Unitalk を再起動しますか？',
       switchToMachine: 'このマシンに切り替える',
       restartBody: 'このマシンで実行中の応答は停止します。数秒で復帰し、自動で再接続します。'
     },
@@ -622,7 +623,9 @@ export const jaRedesign: RedesignOverlay = {
     terminalGatewayRemovedBody:
       'このターミナルが動作していたマシンは削除されたため、再度開けません。このタブを閉じてください。',
     terminalGatewayNoShellBody:
-      'このマシンにはシェルアクセスがないため、このターミナルは再度開けません。このタブを閉じてください。'
+      'このマシンにはシェルアクセスがないため、このターミナルは再度開けません。このタブを閉じてください。',
+    terminalGatewayTooOldBody: 'このマシンの Unitalk はリモートターミナルに対応していない古いバージョンです。そちらの Unitalk を更新してから、新しいターミナルを開いてください。',
+    terminalGatewayUnresolvedBody: 'Desktop が保存済みのマシンを読み込めなかったため、このターミナルはまだ開けません。読み込まれると開きます。'
   },
   preview: {
     saveScopeChanged: 'この下書きを保存するには、元の接続とエージェントに戻ってください。',
@@ -671,11 +674,11 @@ export const jaRedesign: RedesignOverlay = {
     approval: {
       access: {
         alwaysDescription:
-          'フォルダーがこのエージェントのサンドボックスに追加されます。AI Collaborator はどのチャットでも再度尋ねません。'
+          'フォルダーがこのエージェントのサンドボックスに追加されます。Unitalk はどのチャットでも再度尋ねません。'
       },
       network: {
         alwaysDescription:
-          'サイトがこのエージェントの許可済みサイトに追加されます。AI Collaborator はどのチャットでも再度尋ねません。'
+          'サイトがこのエージェントの許可済みサイトに追加されます。Unitalk はどのチャットでも再度尋ねません。'
       },
       gatewayDisconnected: 'マシンに接続されていません',
       allowSession: 'このチャットで許可',
@@ -727,11 +730,11 @@ export const jaRedesign: RedesignOverlay = {
     newChatsProfile: name => `新しいチャットはエージェント「${name}」を使用します。`,
     setProfileFailed: 'エージェントの設定に失敗しました',
     resumeStrandedBody:
-      'このチャットへの接続に失敗し、自動再試行も停止しました。マシン上で AI Collaborator が実行中か確認してから、もう一度お試しください。',
+      'このチャットへの接続に失敗し、自動再試行も停止しました。マシン上で Unitalk が実行中か確認してから、もう一度お試しください。',
     poolSlotTimeoutBody:
       'すべてのローカルエージェントのバックエンドスロットが使用中です。「設定」→「詳細設定」で待機状態に保つエージェントのバックエンド数を増やすか、アイドル状態のバックエンドが解放された後に再試行してください。',
     handoff: {
-      timedOut: 'AI Collaborator の待機がタイムアウトしました。`hermes gateway` は起動していますか？'
+      timedOut: 'Unitalk の待機がタイムアウトしました。`hermes gateway` は起動していますか？'
     },
     sessionUnavailable: 'チャットが利用できません',
     createSessionFailed: '新しいチャットを作成できませんでした',
@@ -777,7 +780,10 @@ export const jaRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'チャットなしのセットアップには、このマシン上の AI Collaborator の更新が必要です。そのマシンで hermes update を実行し、AI Collaborator を再起動してから再試行してください。チャットは変更されません。'
+        'チャットなしのセットアップには、このマシン上の Unitalk の更新が必要です。そのマシンで hermes update を実行し、Unitalk を再起動してから再試行してください。チャットは変更されません。'
+    },
+    intro: {
+      greeting: 'こんにちは、あなたのエージェントです。'
     }
   },
   catalog: {

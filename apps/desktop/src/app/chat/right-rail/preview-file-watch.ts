@@ -6,7 +6,7 @@ import { sessionFileOwnerScope } from '@/api/client'
 import type { Translations } from '@/i18n'
 import { desktopFsCacheKey, isDesktopFsRemoteMode, isReadFileErrorResult, readDesktopFileDataUrl } from '@/lib/desktop-fs'
 import { hostHas } from '@/lib/host-capabilities'
-import { remoteHtmlPreviewDocument, validatedRemoteHtmlDataUrl } from '@/lib/local-preview'
+import { decodeRemoteHtml, sanitizeRemoteHtml, validatedRemoteHtmlDataUrl } from '@/lib/local-preview'
 import type { PreviewTarget } from '@/store/preview'
 import { $connection } from '@/store/session'
 
@@ -189,7 +189,11 @@ export function useRemoteHtmlPreviewData(
   }, [isRemoteHtml, key, reloadState.forKey, reloadState.seq, sessionId, target.dataUrl, target.path, target.source, target.url])
 
   const dataUrl = refreshed?.forKey === key ? refreshed.dataUrl : target.dataUrl
-  const document = useMemo(() => (isRemoteHtml && dataUrl ? remoteHtmlPreviewDocument(dataUrl) : null), [dataUrl, isRemoteHtml])
+  const document = useMemo(() => {
+    const html = isRemoteHtml && dataUrl ? decodeRemoteHtml(dataUrl) : null
+
+    return html === null ? null : sanitizeRemoteHtml(html)
+  }, [dataUrl, isRemoteHtml])
 
   return { dataUrl, document, reload }
 }

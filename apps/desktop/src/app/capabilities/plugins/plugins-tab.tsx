@@ -59,7 +59,7 @@ import { $capabilitiesManagedPerAgent } from '@/store/shell-policy'
 import { usePortalShell } from '@/store/shell-variant'
 import { $gatewayRestarting, runGatewayRestart } from '@/store/system-actions'
 
-import { PageStickySecondaryTrailing } from '../../page-search-shell'
+import { PageStickySecondaryControls as PageStickySecondaryTrailing } from '../../page-search-shell'
 import { Pill } from '../../settings/primitives'
 import { useSettingsOwner } from '../../settings/profile-scope'
 import { useSettingsGatewayRequest } from '../../settings/settings-owner-request'

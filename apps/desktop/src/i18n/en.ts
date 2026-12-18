@@ -14,6 +14,7 @@ import { enConnectorAccounts } from './en_connector_accounts'
 import { enConnectorCard } from './en_connector_card'
 import { enCronControl } from './en_cron_control'
 import { enGatewayGroupOpen, enSkillDeepLink } from './en_deep_links'
+import { enDesktopHalf } from './en_desktop_half'
 import { enErrorCard } from './en_error_card'
 import { enErrorCodes } from './en_error_codes'
 import { enExternalOpenFailed } from './en_external_open'
@@ -36,6 +37,7 @@ import { enPluginUpdate } from './en_plugin_update'
 import { enPluginUpdateAll } from './en_plugin_update_all'
 import { enPreviewWeb } from './en_preview_web'
 import { enProjects } from './en_projects'
+import { enReportExport } from './en_report_export'
 import { enSandbox } from './en_sandbox'
 import { enSharedMetrics } from './en_shared_metrics'
 import { enThemePicker } from './en_theme_picker'
@@ -205,7 +207,7 @@ export const en: Translations = {
       rulesReadOnly: 'Rules cannot be changed right now.',
       rulesAppOff: (name: string) => `Turn ${name} on to change its tools.`,
       rulesSignIn: 'Sign in to change what Unitalk may do here.',
-      orgNote: (count: number) => `Your organisation turned ${count} tools off.`,
+      orgNote: (count: number) => `Your organisation turned ${count} ${count === 1 ? 'tool' : 'tools'} off.`,
       orgLink: 'Open the connectors admin',
       connectEnded: 'The sign-in did not finish.',
       connectOpenAgain: 'Open the link again',
@@ -233,7 +235,7 @@ export const en: Translations = {
       facetSwitch: (facet: string) => `Turn ${facet} tools on or off`,
       moreHints: (count: number) => `+${count}`,
       staleSignIn: 'Sign in to read the latest tool list.',
-      searchCountPlaceholder: (count: number) => `Search ${count} tools`,
+      searchCountPlaceholder: (count: number) => `Search ${count} ${count === 1 ? 'tool' : 'tools'}`,
       toolList: (name: string) => `${name} tools`,
       categorySelect: (count: number) => `${count} categories`,
       showDeprecated: (count: number) => `Show ${count} deprecated`,
@@ -401,8 +403,6 @@ export const en: Translations = {
   boot: enBoot.boot,
 
   notifications: {
-    sharedProfileWarning:
-      'Another Unitalk installation is using this profile. Both installations share its settings and data, so changes can conflict. You can continue, or close the other installation before making changes.',
     region: 'Notifications',
     hide: 'Hide',
     show: 'Show',
@@ -440,10 +440,11 @@ export const en: Translations = {
     },
     configIssues: {
       title: 'Problems in config.yaml',
-      message: count => `AI Collaborator found ${count} problem${count === 1 ? '' : 's'} in config.yaml. Those settings may be ignored until they are fixed.`
+      message: count => `Unitalk found ${count} problem${count === 1 ? '' : 's'} in config.yaml. Those settings may be ignored until they are fixed.`
     },
     errors: {
       elevenLabsNeedsKey: 'Voice input needs an ElevenLabs key. Add one in Settings → Keys.',
+      noSttProvider: 'No speech-to-text provider is ready for this agent. Choose one in Settings → Voice.',
       elevenLabsRejectedKey: "ElevenLabs didn't accept your API key. Update it in Settings → Keys, then try again.",
       diskFull: 'Disk full — free some space, then try again.',
       storageFailure: "Unitalk couldn't save to its data folder. Open Maintenance to check and repair it.",
@@ -461,17 +462,30 @@ export const en: Translations = {
       codeSkewRestartRequired:
         'Unitalk was updated but is still running the old version. Restart it to finish the update.',
       rpcOutOfSync: 'The app and the backend are on different versions. Update both.',
+      gatewayNoReply: 'Unitalk is taking too long to answer. It may be busy; try again in a moment.',
+      gatewayDisconnected: 'Lost the connection to Unitalk. It reconnects on its own; try again in a moment.',
+      gatewayConnectionChanged: 'Unitalk reconnected while this was in progress. Try again.',
+      gatewayNotConnected: "Unitalk isn't connected yet. Try again in a moment.",
+      gatewayUnreachable: "Can't reach Unitalk. Make sure it's running, then try again.",
+      gatewayRestarting: 'Unitalk is restarting. Try again in a moment.',
       restartHermesFailed: "Couldn't restart Unitalk"
     },
     actions: {
       restartHermes: 'Restart Unitalk',
       openKeys: 'Open Keys',
       openGateways: 'Open Gateways',
-      openMaintenance: 'Open Maintenance'
+      openMaintenance: 'Open Maintenance',
+      undoArchive: 'Undo'
     },
     voice: {
       configureSpeechToText: 'Configure speech-to-text to use voice mode.',
       couldNotStartSession: 'Could not start voice session',
+      autoFallback: (engine, vendor, next) => `${engine} didn't start with your ${vendor} account, so Auto is using ${next} for this call.`,
+      authFallbackQuota: (engine, account, vendor) => `Your ${account} voice allowance is used up, so this ${engine} call runs on your ${vendor} API key (billed per minute).`,
+      authFallbackRefused: (engine, account, vendor) => `Your ${account} plan refused ${engine}, so this call runs on your ${vendor} API key (billed per minute).`,
+      authFallbackToNous: (engine, account, vendor, fromKey) => (fromKey ? `Your ${vendor} API key couldn't take this ${engine} call, so it runs on your Unitalk credits (billed per second).` : `Your ${account} plan couldn't take this ${engine} call, so it runs on your Unitalk credits (billed per second).`),
+      subscriptionRefused: (engine, account, vendor, hasKey) => hasKey ? `${engine} couldn't start on your ${account} plan: its voice allowance is used up or voice isn't included. Switch ${engine} to your ${vendor} API key to keep talking.` : `${engine} couldn't start on your ${account} plan: its voice allowance is used up or voice isn't included. Add an ${vendor} API key to keep talking.`,
+      useApiKey: vendor => `Use ${vendor} API key`,
       microphoneAccessDenied: 'Microphone access denied.',
       microphoneConstraintsUnsupported: 'Microphone constraints are not supported by this device.',
       microphoneFailed: 'Microphone failed',
@@ -484,6 +498,25 @@ export const en: Translations = {
       noMicrophone: 'No microphone was found.',
       noSpeechDetected: 'No speech detected',
       playbackFailed: 'Voice playback failed',
+      ackCode: 'Working on it.',
+      ackDefault: 'One moment.',
+      ackSteer: 'Got it, adding that.',
+      ackWeb: 'Checking that now.',
+      promptApproval: what => `Unitalk wants to ${what}. Should it go ahead? Say yes or no.`,
+      promptChoices: list => `Your options: ${list}.`,
+      fullAnswerInChat: 'The full answer is in the chat.',
+      progressCode: 'Still on it, working through the details now.',
+      progressCodeLater: 'Still working, putting it all together.',
+      progressDefault: 'Still working on it.',
+      progressDefaultLater: 'Still on it, this one takes a little while.',
+      progressRead: 'Still researching, reading through the details now.',
+      progressReadLater: 'Still reading, pulling out what matters.',
+      progressSearch: 'Still researching, looking through sources now.',
+      progressSearchLater: 'Still researching, comparing what I found.',
+      speechFailed: p => `Can't speak replies: ${p} failed. Replies stay in the chat; check Settings > Voice.`,
+      speechKeyRejected: p => `Can't speak replies: ${p} rejected the key. Fix it in Settings > Voice.`,
+      speechProviderUnknown: 'the voice provider',
+      speechUnavailable: 'Can\'t speak replies: no voice is set up for this agent. Replies stay in the chat.',
       recordingFailed: 'Voice recording failed',
       sayStopToEnd: phrase => `Say "${phrase}" to end the voice chat.`,
       transcriptionFailed: 'Voice transcription failed',
@@ -493,9 +526,11 @@ export const en: Translations = {
       liveEnded: 'Live voice session ended',
       liveEndedConnectionLost: 'The live voice session lost its connection.',
       liveEndedClosed: 'The live voice session was closed by the service.',
+      liveEndedSessionLimit: 'The live voice call reached the service\'s 10-minute limit.',
+      liveCallAgain: 'Call again',
       liveError: 'Live voice',
       liveDelegationFailed: 'Could not hand the request to Unitalk',
-      liveUnavailable: reason => `GPT-Live voice chat is not available: ${reason}. Using speech-to-text instead.`
+      liveUnavailable: reason => `Live voice chat is not available: ${reason}. Using speech-to-text instead.`
     },
     native: {
       approvalTitle: 'Approval needed',
@@ -618,6 +653,7 @@ export const en: Translations = {
       'session.focusSearch': 'Search sessions',
       'session.togglePin': 'Pin / unpin current session',
       'session.archive': 'Archive current session',
+      'session.undoArchive': 'Undo archive',
       'conversation.scrollPageUp': 'Scroll conversation up one page',
       'conversation.scrollPageDown': 'Scroll conversation down one page',
       'workspace.newWorktree': 'New worktree',
@@ -766,10 +802,7 @@ export const en: Translations = {
       appUpdates: 'Version & updates',
       uninstall: 'Uninstall',
       billingOverview: 'Overview',
-      billingPlans: 'Plans',
-      billingAiUsage: 'Credit usage',
-      billingBuyCredits: 'Buy credits',
-      billingMySubscription: 'My subscription'
+      billingPlans: 'Plans'
     },
     closeSettings: 'Close settings',
     exportConfig: 'Export config',
@@ -966,11 +999,13 @@ export const en: Translations = {
       saving: 'Saving…',
       updated: 'Saved item updated',
       keepSecretPlaceholder: 'Leave blank to keep',
+      editOutdated: 'This item changed. Close and reopen it to edit the latest version.',
       editUnsupported:
-        'This AI Collaborator version can’t edit saved items yet. Update AI Collaborator, or delete this item and add it again.',
+        'This Unitalk version can’t edit saved items yet. Update Unitalk, or delete this item and add it again.',
       otpField: 'Authenticator key',
       otpPlaceholder: 'Base32 secret or otpauth:// link',
-      otpHint: 'The "setup key" the site shows when you enable 2FA. With it saved, Unitalk generates the codes itself.',
+      otpHint:
+        'The "setup key" the site shows when you enable 2FA. With it saved, Unitalk generates the codes itself.',
       twoFactorBadge: '2FA auto',
       deleteTitle: 'Delete this item?',
       deleteDescription: label => `"${label}" will be removed. This cannot be undone.`,
@@ -1099,6 +1134,11 @@ export const en: Translations = {
       },
       backdropTitle: 'Chat Backdrop',
       backdropDesc: 'The faint statue image behind the conversation.',
+      edgeHoverRevealTitle: 'Reveal Hidden Sidebars on Edge Hover',
+      edgeHoverRevealDesc: 'Pressing the pointer against a window edge slides in a hidden sidebar or files pane. Off keeps them closed until you use its toggle or shortcut.',
+      composerAutopredictTitle: 'Composer autopredict',
+      composerAutopredictDesc:
+        'Show inline ghost-text completions from past prompts and next-message suggestions while typing.',
       userBubbleTitle: 'Message Bubble',
       userBubbleDesc: 'How see-through your own messages are. Solid at 0; only the outline remains at 100.',
       textDirectionTitle: 'Text direction',
@@ -1248,7 +1288,7 @@ export const en: Translations = {
       updates: 'Updates',
       channel: enUpdateChannel,
       prestageTitle: 'Prepare updates in the background',
-      prestageDesc: 'Download and stage app updates while AI Collaborator runs so restarting takes seconds.',
+      prestageDesc: 'Download and stage app updates while Unitalk runs so restarting takes seconds.',
       prestageFailed: 'Could not save background update setting'
     },
     config: {
@@ -1259,6 +1299,7 @@ export const en: Translations = {
         'The system tray is unavailable. Windows will minimize and close normally. Turn this off and on to retry.',
       none: 'None',
       noneParen: '(none)',
+      builtinEngine: 'Built-in',
       builtinOnly: 'Built-in only',
       notSet: 'Not set',
       commaSeparated: 'comma-separated values',
@@ -1305,9 +1346,9 @@ export const en: Translations = {
       permission:
         'Allow Unitalk in System Settings → Privacy & Security → Input Monitoring, then retry. This gesture does not record keystrokes or capture your screen.',
       unavailable:
-        'The HUD gesture helper could not start or stopped unexpectedly. Retry, or restart Unitalk. The existing HUD shortcut still works inside Unitalk.',
+        'The HUD gesture helper could not start or stopped unexpectedly. Retry, or restart Hermes. The existing HUD shortcut still works inside Unitalk.',
       missingHelper:
-        'This Unitalk installation is missing the HUD gesture helper. Update or reinstall Unitalk, then retry.',
+        'This Hermes installation is missing the HUD gesture helper. Update or reinstall Unitalk, then retry.',
       unsupportedSession:
         'This desktop session does not support global modifier taps. Linux requires X11; Wayland is not supported.'
     },
@@ -1321,7 +1362,7 @@ export const en: Translations = {
       starting: 'Starting the shortcut listener. It is not ready yet.',
       ready: 'Shortcut is ready. Screenshots attach to your current draft without sending.',
       inputPermission:
-        'Input Monitoring permission lets Unitalk detect both Command keys while another app is active. Allow Unitalk in System Settings → Privacy & Security → Input Monitoring, then return here and retry.',
+        'Input Monitoring permission lets Hermes detect both Command keys while another app is active. Allow Unitalk in System Settings → Privacy & Security → Input Monitoring, then return here and retry.',
       screenPermission:
         'Screen Recording permission lets Unitalk capture the frontmost app window when you use this shortcut. Allow Unitalk in System Settings → Privacy & Security → Screen Recording, then return here and retry. Restart Unitalk if macOS asks.',
       openSettings: 'Open System Settings',
@@ -1342,7 +1383,29 @@ export const en: Translations = {
       shortcutDesc: 'Needs at least one modifier, e.g. CommandOrControl+Shift+Space.',
       active: 'Shortcut is active.',
       takenBy: 'Another app already uses this shortcut — pick a different one.',
-      invalidShortcut: 'Not a valid shortcut. Include at least one modifier key.'
+      invalidShortcut: 'Not a valid shortcut. Include at least one modifier key.',
+      ask: 'Ask Unitalk…',
+      disconnected: 'Not connected — open Unitalk to reconnect',
+      sendTo: 'Send to',
+      targetSession: 'Target chat',
+      currentChat: 'Current chat',
+      newSession: 'New chat',
+      captureExpired: 'This window capture has expired.',
+      unconfirmed: 'Delivery unconfirmed. Check the chat before sending again. Press Esc to dismiss.',
+      sendFailed: 'The prompt could not be sent.',
+      wrongChat: 'The prompt may have reached another chat. Check before sending again.',
+      attachWindow: 'Window…',
+      windowSearch: 'Find a window by name',
+      windowNone: 'No open window matches.',
+      windowRemove: 'Remove window',
+      windowCaptureFailed: 'That window is closed or could not be captured. Nothing was attached.',
+      windowExpired: 'That window list is out of date. Search again.',
+      windowPermission: 'Allow Screen Recording for Unitalk to capture another app’s window.',
+      windowOwnerUnavailable: 'Unitalk can’t verify which app owns these windows. Try a window from another app.',
+      windowX11FrameUnavailable: 'Cannot verify X11 window frames. Use a window manager that gives each window its own frame, or send text only.',
+      windowX11Unavailable: 'Cannot list windows. Check that X11 or XWayland is running and xprop and xwininfo are installed.',
+      windowListFailed: 'Could not list open windows.',
+      windowReattach: 'The window image was not sent. Attach the window again to include it.'
     },
     credentials: {
       pasteKey: 'Paste key',
@@ -1367,7 +1430,8 @@ export const en: Translations = {
     // v2 multi-connection registry: Settings → Gateways.
     connections: {
       title: 'Registered gateways',
-      intro: 'Manage this device and every Unitalk gateway it can reach through remote, SSH, or Cloud connections.',
+      intro:
+        'Manage this device and every Unitalk gateway it can reach through remote, SSH, or Cloud connections.',
       stagedNote:
         'Every gateway stays connected. Profiles, chats, messaging, and cron jobs stay with their gateway, and Sessions can show all of them at once.',
       launchModeTitle: 'At startup, return to Sessions on the last-used gateway',
@@ -1399,13 +1463,17 @@ export const en: Translations = {
         'Unitalk updates and restarts on each of these. Turns running on them stop until it is back.',
       updateSkippedCloud: 'Managed by Unitalk Cloud',
       updateSkippedTargetChanged: 'Not updated: it now points at a different address than the one you confirmed',
+      updateUpToDate: 'Up to date',
+      updateAvailableShort: 'Update available',
+      updateAllNothing: 'Every instance is up to date.',
+      updateAllUnknown: 'Couldn’t check, so it is left as is',
       kindLocal: 'Local',
       kindRemote: 'Remote gateway',
       kindCloud: 'Unitalk Cloud',
       kindSsh: 'SSH',
       kindLocalDesc: 'The Unitalk runtime managed by this app.',
       kindRemoteDesc: 'A Unitalk gateway reachable over HTTP(S) — LAN, Tailscale, or the internet.',
-      kindCloudDesc: 'A hosted instance discovered through your Unitalk Cloud account.',
+      kindCloudDesc: 'A Unitalk Cloud machine, saved automatically once you sign in.',
       kindSshDesc: 'A Unitalk install reached over SSH.',
       labelTitle: 'Name',
       labelDesc: 'Required. Shown everywhere this instance appears; must be unique (e.g. “Homelab”, “Work laptop”).',
@@ -1425,7 +1493,7 @@ export const en: Translations = {
       sameBackendHint: (label: string) => `Same backend as “${label}”`,
       localAddHint: 'Local is unavailable: the managed local connection already exists (there is only ever one).',
       cloudAddHint:
-        'Tip: signing in under Unitalk Cloud above discovers your agents automatically — use this form only to register a known instance URL by hand.',
+        'Tip: signing in under Unitalk Cloud above adds your machines automatically — use this form only to register a known machine URL by hand.',
       save: 'Save connection',
       saving: 'Saving…',
       cancel: 'Cancel',
@@ -1465,9 +1533,9 @@ export const en: Translations = {
       remoteTitle: 'Remote gateway',
       remoteDesc: 'Connect this desktop shell to a remote Unitalk backend.',
       remoteAuthHint: 'Hosted gateways use OAuth or a username and password; self-hosted ones may use a session token.',
-      ...enCloudSignIn,
       cloudTitle: 'Unitalk Cloud',
       cloudDesc: 'Sign in once to Unitalk Cloud and pick from the agents on your account — no URL to paste.',
+      ...enCloudSignIn,
       cloudConnectFailed: 'Could not connect to that agent',
       cloudSignInFailed: 'Unitalk Cloud sign-in failed',
       remoteUrlTitle: 'Remote URL',
@@ -1573,7 +1641,7 @@ export const en: Translations = {
       empty: 'Nothing configured in this category yet.',
       customTitle: 'Custom Keys',
       customHint:
-        'Environment variables in .env that AI Collaborator doesn\'t define itself. Use them for skills, scripts, MCP servers or your own tools.',
+        'Environment variables in .env that Unitalk doesn\'t define itself. Use them for skills, scripts, MCP servers or your own tools.',
       addCustomKey: 'Add a custom key',
       customKeyName: 'Variable name',
       customKeyNamePlaceholder: 'e.g. MY_SERVICE_API_KEY',
@@ -1610,7 +1678,7 @@ export const en: Translations = {
       remove: 'Remove',
       test: 'Test connection',
       capabilitySummary: (tools, prompts, resources) =>
-        `${[`${tools} tools`, ...(prompts ? [`${prompts} prompts`] : []), ...(resources ? [`${resources} resources`] : [])].join(', ')} enabled`,
+        `${[`${tools} ${tools === 1 ? 'tool' : 'tools'}`, ...(prompts ? [`${prompts} ${prompts === 1 ? 'prompt' : 'prompts'}`] : []), ...(resources ? [`${resources} ${resources === 1 ? 'resource' : 'resources'}`] : [])].join(', ')} enabled`,
       costTokens: tokens => `~${tokens} tok/call`,
       usage30d: uses => `${uses} uses/30d`,
       statusConnecting: 'Connecting…',
@@ -1619,7 +1687,7 @@ export const en: Translations = {
       statusOff: 'Off',
       allServers: 'All servers',
       authenticatedTitle: 'Authenticated',
-      authenticatedMessage: (server, count) => `${server}: ${count} tools`,
+      authenticatedMessage: (server, count) => `${server}: ${count} ${count === 1 ? 'tool' : 'tools'}`,
       authenticate: 'Authenticate',
       noOutput: 'No output yet.',
       deepLinkTitle: 'Add MCP server?',
@@ -2008,7 +2076,7 @@ export const en: Translations = {
       signOutLocal: 'Sign out on this device',
       disconnectAccount: 'Disconnect account',
       signOutConfirm: 'Other devices signed in to this account stay connected.',
-      disconnectConfirm: 'This revokes AI Collaborator\' access with the provider and removes credentials on this device.',
+      disconnectConfirm: 'This revokes Unitalk\' access with the provider and removes credentials on this device.',
       failedRemove: provider => `Could not remove ${provider}`,
       noProviderKeys: 'No provider API keys available.',
       searchKeys: 'Search providers…',
@@ -2077,7 +2145,7 @@ export const en: Translations = {
       activeBackend: 'Active',
       activeBackendHint: 'This is your active backend',
       useBackend: 'Use this backend',
-      nousIncluded: 'Included with a Unitalk subscription — sign in with your Unitalk account to activate.',
+      nousIncluded: 'Included with a Nous subscription — sign in with your Unitalk account to activate.',
       nousAuthNeededTitle: 'Sign in with your Unitalk account',
       nousAuthNeededMessage: provider =>
         `${provider} is saved but will only work once you sign in with your Unitalk account.`,
@@ -2087,6 +2155,9 @@ export const en: Translations = {
       nousAuthFailed: 'Unitalk sign-in did not complete',
       nousAuthFailedMessage: 'Try again.',
       nousAuthTryAgain: 'Try again',
+      oauthAuthDoneTitle: provider => `${provider} connected`,
+      oauthAuthDoneMessage: 'Sign-in complete. This backend is ready to use.',
+      oauthAuthFailed: provider => `${provider} sign-in did not complete`,
       noApiKeyRequired: 'No API key required.',
       postSetupHint: step =>
         `This backend needs a one-time install (${step}). Runs on this machine — may take a few minutes.`,
@@ -2150,9 +2221,9 @@ export const en: Translations = {
       },
       browserRealProfile: {
         unavailable:
-          'Not available: the machine running AI Collaborator has no Chrome, Edge, Brave or Chromium set as its default browser, so there is no profile to copy. Cloud agents never have one.',
+          'Not available: the machine running Unitalk has no Chrome, Edge, Brave or Chromium set as its default browser, so there is no profile to copy. Cloud agents never have one.',
         unavailableNoProfile:
-          'Not available yet: the default browser on the machine running AI Collaborator has never been opened, so it has no profile to copy. Open it once to create one, then come back.',
+          'Not available yet: the default browser on the machine running Unitalk has never been opened, so it has no profile to copy. Open it once to create one, then come back.',
         label: 'Use My Real Browser Profile',
         description:
           "Copies your default browser's logins and cookies into a managed snapshot the agent browses with, and signs the in-app Browser tab in with them too. Your live profile is never opened directly. Applies to new sessions.",
@@ -2264,6 +2335,12 @@ export const en: Translations = {
       halfAgent: 'Agent',
       halfAgentIn: (profile: string) => `Agent in ${profile}`,
       defaultProfile: 'Unitalk (default)',
+      pluginOptions: 'Plugin options',
+      updatesSection: 'Updates',
+      autoUpdateHint: 'Updates automatically on launch',
+      localFilesSection: 'Local Files',
+      reloadLocalPlugins: 'Reload local plugins',
+      reloadLocalPluginsHint: 'Re-read manual edits from disk',
       kindAgent: 'Agent',
       kindDesktop: 'Desktop',
       kindBoth: 'Agent + Desktop',
@@ -2284,12 +2361,12 @@ export const en: Translations = {
       loadFailed: 'Could not load agent plugins',
       toggleFailed: (name: string) => `Could not toggle ${name}`,
       restartRequired: 'Restart required',
-      restartRequiredTip: 'Restart AI Collaborator for this plugin to take effect.',
-      restartRequiredToast: (name: string) => `${name} is on. Restart AI Collaborator for it to take effect.`,
+      restartRequiredTip: 'Restart Unitalk for this plugin to take effect.',
+      restartRequiredToast: (name: string) => `${name} is on. Restart Unitalk for it to take effect.`,
       restartRequiredBanner: (count: number, names: string) =>
         count === 1
-          ? `${names} needs an AI Collaborator restart to take effect.`
-          : `${count} plugins need an AI Collaborator restart to take effect: ${names}.`,
+          ? `${names} needs a Unitalk restart to take effect.`
+          : `${count} plugins need a Unitalk restart to take effect: ${names}.`,
       toolsetOn: (name: string, profile: string) => `${name} agent tools enabled for ${profile}`,
       toolsetOff: (name: string, profile: string) => `${name} agent tools disabled for ${profile}`,
       toolsetToggleFailed: (name: string) =>
@@ -2314,6 +2391,7 @@ export const en: Translations = {
       pinnedBadge: (sha: string) => `pinned @ ${sha}`,
       ...enPluginUpdate,
       ...enPluginUpdateAll,
+      ...enDesktopHalf,
       ...enPluginPreviewAccess,
       uninstall: 'Uninstall',
       uninstallTip: (name: string, profile: string) => `Uninstall ${name} from ${profile}`,
@@ -2461,7 +2539,7 @@ export const en: Translations = {
     agentsCount: count => `${count} ${count === 1 ? 'agent' : 'agents'}`,
     activeCount: count => `${count} active`,
     failedCount: count => `${count} failed`,
-    toolsCount: count => `${count} tools`,
+    toolsCount: count => `${count} ${count === 1 ? 'tool' : 'tools'}`,
     filesCount: count => `${count} files`,
     updatedAgo: age => `updated ${age}`,
     ageNow: 'now',
@@ -2635,15 +2713,25 @@ export const en: Translations = {
       backup: 'Create backup',
       backupDesc: 'Zip config, memories, skills, and sessions',
       debugShare: 'Debug share',
-      debugShareDesc: 'Upload a summary (versions, config keys, error counts; no log text), get a shareable link (auto-deletes in 6h)',
-      debugShareConfirm: 'Upload debug report to a public paste?',
+      debugShareDesc:
+        'Send a debug bundle with full logs privately to the Unitalk team (not a public paste; auto-deletes after 14 days)',
+      debugShareConfirm: 'Send debug report privately to the Unitalk team?',
       debugShareConfirmDesc:
-        'Uploads a summary to a public paste service: AI Collaborator, Python and OS versions, connected platform and toolset names, config key names (no values) and warning/error counts. It contains no log lines or message text. Pastes auto-delete after 6 hours; if paste.rs is unreachable, the dpaste.com fallback keeps them public for 1 day and they cannot be deleted early.',
-      debugShareRunning: 'Uploading debug report...',
-      debugShareLinks: 'Share links',
+        'Uploads a debug bundle to Unitalk-internal storage, not a public paste. It includes system info (OS, Python and Unitalk versions, provider, which API keys are configured, never the keys themselves) and the full agent, Unitalk service and desktop logs (up to 512 KB each, plus update logs when present), which likely contain conversation content, tool outputs and file paths. Secrets are redacted before upload. Only Unitalk staff and allowlisted Discord moderators can view it, and it auto-deletes after 14 days.',
+      debugShareSend: 'Send to Unitalk',
+      debugShareRunning: 'Sending to Unitalk...',
+      debugShareSent: 'Sent privately to the Unitalk team',
+      debugShareSentDesc:
+        'Only Unitalk staff can open this link. Share it, or the reference ID, in your support thread. The bundle auto-deletes after 14 days.',
+      debugShareViewLink: 'Staff link',
+      debugShareReference: 'Reference ID',
       debugShareFailed: 'Debug share failed',
+      debugShareBackendTooOld:
+        'Not sent: the Unitalk this app is connected to is too old for private debug sharing. Update Unitalk where it runs, then try again.',
       copyLink: 'Copy link',
       linkCopied: 'Link copied',
+      copyId: 'Copy ID',
+      idCopied: 'Reference ID copied',
       curator: 'Skill curator',
       curatorDesc: 'Background review that archives stale agent-created skills',
       curatorPaused: 'Paused',
@@ -2689,14 +2777,14 @@ export const en: Translations = {
       sectionTitle: 'Available to install',
       badges: { official: 'Official', verified: 'Verified' },
       notInstalled: 'Not installed',
-      intro: (name: string) => `${name} is a plugin from the AI Collaborator catalog. Install turns it on, then you can enter its credentials here.`,
+      intro: (name: string) => `${name} is a plugin from the Unitalk catalog. Install turns it on, then you can enter its credentials here.`,
       disclosure: 'Disclosure:',
       install: 'Install',
       installing: 'Installing…',
       installed: (name: string) => `${name} installed`,
       installedDetail: 'Enter its credentials to connect it.',
       installFailed: (name: string) => `Could not install ${name}`,
-      lazyOff: 'Automatic plugin installs are off (security.allow_lazy_installs), so AI Collaborator does not install it from here.',
+      lazyOff: 'Automatic plugin installs are off (security.allow_lazy_installs), so Unitalk does not install it from here.',
       runCommand: 'Install it from a terminal:',
     },
     search: 'Search messaging...',
@@ -2788,7 +2876,8 @@ export const en: Translations = {
     relayLink: {
       title: 'Team Gateway',
       badge: 'No bot token needed',
-      intro: (platform: string) => `${platform} reaches this agent through the shared Unitalk bot. Link your ${platform} account to it and message the bot to talk to your agent.`,
+      intro: (platform: string) =>
+        `${platform} reaches this agent through the shared Unitalk bot. Link your ${platform} account to it and message the bot to talk to your agent.`,
       link: (platform: string) => `Link ${platform}`,
       linkAnother: (platform: string) => `Link another ${platform} account`,
       linkedAccounts: 'Linked accounts',
@@ -2796,7 +2885,7 @@ export const en: Translations = {
       unlinkFailed: 'Couldn’t unlink that account',
       unlinkConfirmTitle: 'Unlink this account?',
       unlinkConfirmDesc: (account, platform) =>
-        `${account} can no longer message AI Collaborator on ${platform} until it links again.`,
+        `${account} can no longer message Unitalk on ${platform} until it links again.`,
       stepOpen: (platform: string) => `1. Scan the code with your phone, or open the bot in ${platform}.`,
       stepSend: '2. Send the bot this message from the account you want to link:',
       open: (platform: string) => `Open ${platform}`,
@@ -3155,6 +3244,7 @@ export const en: Translations = {
     failedDelete: 'Failed to delete profile',
     failedCopy: 'Failed to copy setup command',
     failedLoadSoul: 'Failed to load SOUL.md',
+    unfinishedDelete: 'Delete did not finish',
     failedSaveSoul: 'Failed to save SOUL.md',
     failedCreate: 'Failed to create profile',
     failedRename: 'Failed to rename profile'
@@ -3429,6 +3519,9 @@ export const en: Translations = {
     noMatch: query => `No sessions match “${query}”.`,
     results: 'Results',
     pinned: 'Pinned',
+    resizePinned: 'Resize Pinned (double-click to reset)',
+    hidePinnedDetails: 'Hide profile and gateway',
+    showPinnedDetails: 'Show profile and gateway',
     sessions: 'Sessions',
     terminal: 'Terminal',
     files: 'Files',
@@ -3555,6 +3648,7 @@ export const en: Translations = {
     placeholderStarting: 'Starting Unitalk...',
     placeholderReconnecting: 'Reconnecting to Unitalk…',
     placeholderFollowUp: 'Send follow-up',
+    useSuggestion: 'Use suggestion',
     browseAllSessions: 'Browse all sessions…',
     newSessionPlaceholders: [
       'What are we building?',
@@ -3599,16 +3693,58 @@ export const en: Translations = {
     voiceEngine: 'Voice chat engine',
     voiceEngineChained: 'Speech-to-text + Unitalk voice',
     voiceEngineLive: 'GPT-Live (full-duplex, delegates to Unitalk)',
-    voiceEngineLiveNeedsKey: 'Needs an OpenAI API key',
+    voiceEngineLiveNeedsKey: 'GPT-Live: sign in to Unitalk or ChatGPT, or add an OpenAI API key',
+    voiceEngineGeminiLive: 'Gemini Live (full-duplex, delegates to Unitalk)',
+    voiceEngineGeminiLiveNeedsKey: 'Gemini Live: add a Gemini API key',
+    voiceEngineNotInNous: 'GPT-Live runs on your Nous account (paid access), your ChatGPT sign-in or an OpenAI key; the other live voices run on your own xAI, Google or ElevenLabs account. Speech-to-text + Unitalk voice works with Unitalk.',
+    voiceAccessDescription: 'Live voices run on your subscription sign-in, your own API key or (GPT-Live) your Nous account. Under Auto your own sign-in goes first, then your API key, then Unitalk credits, each used when the one before can\'t take the call.',
+    voiceAccessUse: engine => `${engine} runs on`,
+    voiceAccessAuto: 'Subscription first, then API key',
+    voiceAccessAutoNous: 'Subscription first, then API key, then Unitalk',
+    voiceAccessSubscriptionOnly: 'Subscription only',
+    voiceAccessApiKeyOnly: vendor => `${vendor} API key only`,
+    voiceAccessNousOnly: 'Unitalk credits only',
+    voiceAccessSignedIn: account => `${account} sign-in: connected`,
+    voiceAccessNotSignedIn: account => `${account} sign-in: not connected`,
+    voiceAccessNoSubscription: (engine, vendor) =>
+      `${engine} has no sign-in option: it runs on your ${vendor} API key.`,
+    voiceAccessKeyAdded: vendor => `${vendor} API key: added`,
+    voiceAccessKeyMissing: vendor => `${vendor} API key: not added`,
+    voiceAccessNous: held => (held ? 'Nous credits: available (paid Unitalk account)' : 'Nous credits: not available (needs a paid Unitalk account)'),
+    voiceAccessNousRefresh: 'Unitalk credits: your Unitalk login refreshes when a call starts',
+    voiceAccessAddKey: 'Add API key',
+    voiceAccessNextSubscription: account => `Next call: your ${account} plan`,
+    voiceAccessNextChain: steps => `Next call: ${steps}, each used when the one before can't take the call`,
+    voiceAccessThen: (before, after) => `${before}, then ${after}`,
+    voiceAccessStepPlan: account => `your ${account} plan`,
+    voiceAccessStepApiKey: vendor => `your ${vendor} API key`,
+    voiceAccessStepNous: 'your Unitalk credits',
+    voiceAccessNextApiKey: vendor => `Next call: your ${vendor} API key (billed per minute)`,
+    voiceAccessNextNous: 'Next call: your Unitalk credits (billed per second)',
+    voiceAccessNextNone: 'Next call: not available yet.',
+    voiceAccessNextPinned: 'Next call: not available with this choice. Sign in, or pick another option above.',
     voiceEngineChangeFailed: 'Could not change the voice chat engine',
     voiceEngineChainedShort: 'speech-to-text',
     voiceEngineLiveShort: 'GPT-Live',
+    voiceEngineGeminiLiveShort: 'Gemini Live',
+    voiceEngineAuto: 'Auto (best live voice with a key)',
+    voiceEngineAutoPicked: name => `Auto — ${name}`,
+    voiceEngineGrokLive: 'Grok Voice (full-duplex, delegates to Unitalk)',
+    voiceEngineGrokLiveNeedsKey: 'Grok Voice: sign in or add an xAI API key',
+    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (full-duplex, delegates to Unitalk)',
+    voiceEngineElevenLabsLiveNeedsKey: 'ElevenLabs Realtime: add an ElevenLabs API key',
+    voiceEngineElevenLabsLiveShort: 'ElevenLabs',
+    voiceEngineGrokLiveShort: 'Grok Voice',
+    voiceEngineSignIn: account => `Sign in with ${account}`,
     voiceDictation: 'Voice dictation',
     speakReplies: 'Read replies aloud',
     stopSpeakingReplies: 'Stop reading replies aloud',
     wakeWord: phrase => `Wake word "${phrase}"`,
     wakeWordLabel: 'Wake word',
     wakeWordHint: phrase => `Say "${phrase}" to start`,
+    wakeWordUnspellable: phrases => `The wake model can't recognise ${phrases}; pick a phrase in plain letters`,
+    wakeWordPhraseTaken: (phrase, agent, winner) => `${phrase} is also set for ${agent}; it opens ${winner}`,
+    wakeWordNotSaved: reason => `Wake word is on for now but couldn't be saved: ${reason}`,
     wakeWordListening: phrase => `Wake word: "${phrase}" — listening`,
     wakeWordOff: phrase => `Wake word: "${phrase}" — off`,
     wakeWordPausedVoice: phrase => `Wake word: "${phrase}" — paused during voice chat`,
@@ -3625,7 +3761,7 @@ export const en: Translations = {
       '/resume': 'Resume a saved session',
       '/details': 'control transcript detail level',
       '/copy': 'copy selection or last assistant message',
-      '/quit': 'exit AI Collaborator',
+      '/quit': 'exit hermes',
       '/start': 'Acknowledge platform start pings without a reply',
       '/new': 'Start a new desktop chat',
       '/topic': 'Enable or inspect Telegram DM topic sessions',
@@ -3760,7 +3896,7 @@ export const en: Translations = {
     snippetsDesc: 'Pick a starter prompt to drop into the composer.',
     dropFiles: 'Drop files to attach',
     dropSession: 'Drop to link this chat',
-    messageHermes: 'Message AI Collaborator',
+    messageHermes: 'Message Unitalk',
     portalPlaceholders: [
       agent => `Ask ${agent} anything`,
       agent => `Give ${agent} a task`,
@@ -3768,12 +3904,13 @@ export const en: Translations = {
     ],
     talkToHermes: agent => `Talk to ${agent}`,
     dictate: 'Dictate',
+    turnOffDictation: 'Turn off dictation',
     cancelDictation: 'Cancel dictation',
     stopAndSend: 'Stop and send',
     dictationStarted: 'Dictation started',
     dictationAdded: 'Dictation added to your message',
     dictationCanceled: 'Dictation canceled',
-    hermesWorking: 'AI Collaborator is working',
+    hermesWorking: 'Unitalk is working',
     stopAnnouncement: 'Stopped',
     hermesListening: agent => `${agent} is listening…`,
     hermesTalking: agent => `${agent} is talking…`,
@@ -3820,6 +3957,7 @@ export const en: Translations = {
     subagent: 'Subagent',
     goalActive: 'Goal active',
     goalBlocked: 'Goal blocked',
+    goalNeedsYou: 'Goal waiting on you',
     goalDone: 'Goal done',
     goalPaused: 'Goal paused',
     goalWaiting: 'Goal waiting',
@@ -3843,6 +3981,7 @@ export const en: Translations = {
       criterionLabel: 'Criterion',
       pauseGoal: 'Pause goal',
       resumeGoal: 'Resume goal',
+      continueGoal: turns => `Continue for ${turns} more turns`,
       resumeNow: 'Resume now',
       clearGoal: 'Clear goal',
       clearGoalConfirmTitle: 'Clear goal?',
@@ -3890,6 +4029,9 @@ export const en: Translations = {
       stopLoopConfirmTitle: 'Stop loop?',
       stopLoopConfirmBody: 'Are you sure you want to stop this loop?',
       dismissLoop: 'Dismiss loop',
+      dismissGoal: 'Dismiss goal',
+      goalIdleHours: hours => `idle ${hours}h`,
+      goalIdleDays: days => `idle ${days}d`,
       loopPromptLabel: 'Prompt',
       loopCadenceLabel: 'Cadence',
       loopUntilLabel: 'Until condition',
@@ -3948,6 +4090,8 @@ export const en: Translations = {
       scopeUncommitted: 'Uncommitted',
       scopeBranch: 'Branch',
       scopeLastTurn: 'Last turn',
+      pinnedTo: title => `Pinned to ${title}`,
+      pinnedToOtherChat: 'Pinned to another chat',
       readOnlyScope: 'Read-only view — stage, revert, and commit apply to Uncommitted',
       commit: 'Commit',
       commitAndPush: 'Commit & Push',
@@ -4017,7 +4161,7 @@ export const en: Translations = {
     availableBodyBackend: 'A newer version of the connected Unitalk backend is ready to install.',
     availableBodyNoChangelog: 'A newer version is ready. Release notes aren’t available for this install type.',
     availableBodyAppInstaller:
-      'A new version of Unitalk is ready. Unitalk will close, Windows will finish the update, and Unitalk will reopen on its own.',
+      'A new version of Hermes is ready. Unitalk will close, Windows will finish the update, and Unitalk will reopen on its own.',
     updateNow: 'Update now',
     restartToUpdate: 'Restart to update',
     updateStagedReady: 'Update ready — restart to apply',
@@ -4038,7 +4182,7 @@ export const en: Translations = {
     copied: 'Copied',
     done: 'Done',
     applyingBody:
-      'The Unitalk updater takes over in its own window and reopens Unitalk automatically when it’s done. Please don’t reopen Unitalk yourself while it’s updating.',
+      'The Hermes updater takes over in its own window and reopens Unitalk automatically when it’s done. Please don’t reopen Unitalk yourself while it’s updating.',
     applyingBodyBackend:
       'The remote backend is applying the update and will restart. Unitalk reconnects automatically when it’s back.',
     applyingClose: 'This window will close while the update runs, then Unitalk reopens on its own.',
@@ -4157,7 +4301,7 @@ export const en: Translations = {
     retryAfterRun: 'I’ve run it -- retry',
     setupChoiceTitle: 'Set up Unitalk Desktop',
     setupChoiceDesc:
-      'Connect this app to a Unitalk gateway you already run, or install Unitalk locally on this computer.',
+      'Connect this app to a Hermes gateway you already run, or install Unitalk locally on this computer.',
     setupChoiceDescLocal: 'Install Unitalk on this computer, or connect to a Unitalk gateway you already run.',
     connectExistingTitle: 'Connect to existing Unitalk',
     connectExistingShort: 'Connect existing',
@@ -4282,7 +4426,7 @@ export const en: Translations = {
         "Unitalk couldn't reach the Unitalk service. Check your internet connection, then tap Try again. Or connect another provider for now.",
       serverError: 'The Unitalk service had a hiccup. Tap Try again in a moment, or connect another provider for now.',
       powRequired:
-        "The Unitalk server asked for a proof of work, but that isn't implemented in your Agent yet. Sign in or create a free Unitalk account to continue.",
+        "The Unitalk server asked for a proof of work, but that isn't implemented in your Agent yet. Sign in or create a free Nous account to continue.",
       locked: "This session can't continue without signing in. Sign in or create a free Unitalk account to keep going.",
       generic:
         "Unitalk couldn't set up free access without signing in. Signing in is free, or connect another provider.",
@@ -4313,6 +4457,7 @@ export const en: Translations = {
     customModel: 'Custom model',
     addCustomModelAction: 'Add custom model…',
     customModelPlaceholder: 'Type a model id, e.g. openai/gpt-5',
+    customModelUse: (model, provider) => `Use “${model}” as a custom model on ${provider}`,
     today: 'Today',
     week: 'Week',
     month: 'Month',
@@ -4372,6 +4517,7 @@ export const en: Translations = {
       xhigh: 'Extra High',
       max: 'Max',
       ultra: 'Ultra',
+      persistent: 'Persistent',
       sendsOnRoute: (level: string) => `sends ${level} on this route`,
       updateFailed: 'Model option update failed',
       fastFailed: 'Fast mode update failed',
@@ -4399,6 +4545,7 @@ export const en: Translations = {
       machineStatus: (machine, status) => `${machine} status: ${status}`,
 
       address: 'Address',
+      cloudMachine: 'Unitalk Cloud Machine',
       deviceActions: device => `Device details and actions: ${device}`,
       expandAgentsFor: device => `Expand agents for ${device}`,
       collapseAgentsFor: device => `Collapse agents for ${device}`,
@@ -4423,7 +4570,9 @@ export const en: Translations = {
       smart: 'Smart',
       smartDescription: 'Automatically assess actions and ask when needed',
       off: 'Off',
-      offDescription: 'Run without approval prompts'
+      offDescription: 'Run without approval prompts',
+      unread: 'Unknown',
+      unreadDescription: "This agent isn't connected right now, so its approval mode can't be read yet."
     },
     statusbar: {
       unknown: 'unknown',
@@ -4481,6 +4630,7 @@ export const en: Translations = {
       toggleVersion: 'Version & updates',
       toggleFreeTier: 'Free tier',
       toggleWorkspace: 'Workspace',
+      moreProjects: 'More projects',
       cacheHitRateTitle: 'Prompt cache hit rate this session — cached tokens cost less, so higher is cheaper',
       tokensPerSecondTitle: 'Output tokens per second, averaged over the last 10 model calls',
       togglePlanUsage: 'Plan usage',
@@ -4511,6 +4661,16 @@ export const en: Translations = {
         toggle: 'System resources'
       },
       contextUsagePanel: {
+        allowance: {
+          failed: when => `Usage could not be refreshed (next try ${when})`,
+          freshChat: 'Every chat on this plan shares it. A new chat frees context, not allowance.',
+          lastRead: ago => `Last read ${ago}, not live.`,
+          resetsIn: when => `resets in ${when}`,
+          throttled: when => `Usage reads are rate limited (next try ${when})`,
+          title: 'Plan allowance',
+          unavailable: 'Usage is not available right now',
+          used: percent => `${percent} used`
+        },
         categories: {
           conversation: 'Conversation',
           mcp: 'MCP',
@@ -4599,6 +4759,8 @@ export const en: Translations = {
     terminalGatewayRemoved: 'Removed gateway',
     terminalGatewayRemovedBody: 'The gateway this terminal ran on was removed, so it can\'t reopen. Close this tab.',
     terminalGatewayNoShellBody: 'This gateway has no shell access, so this terminal can\'t reopen. Close this tab.',
+    terminalGatewayTooOldBody: 'This gateway\'s Unitalk is too old for remote terminals. Update Unitalk there, then open a new terminal.',
+    terminalGatewayUnresolvedBody: "Desktop couldn't load its saved gateways, so this terminal can't open yet. It opens once they load.",
     terminalDisconnectedBody: 'Terminal disconnected. Press Enter to start a new shell; scrollback is preserved.',
     terminalDropUploadFailed: name => `Could not upload ${name}`,
     terminalDropTooLargeTitle: 'Too large to upload',
@@ -4642,11 +4804,11 @@ export const en: Translations = {
     officeWorksheet: 'Worksheet',
     binaryBody: label => `Previewing ${label} may show unreadable text.`,
     largeTitle: 'This file is large',
-    largeBody: (label, size) => `${label} is ${size}. Unitalk will only show the first 512 KB.`,
+    largeBody: (label, size) => `${label} is ${size}. Large files may take a moment to load.`,
     previewAnyway: 'Preview anyway',
     runInteractiveHtml: 'Run interactive preview',
     showStaticHtml: 'Show static preview',
-    truncated: 'Showing first 512 KB.',
+    truncated: 'Preview truncated at the size limit.',
     noInlineTitle: 'No inline preview',
     noInlineBody: mimeType => `${mimeType || 'This file type'} can still be attached as context.`,
     edit: 'Edit',
@@ -4679,7 +4841,8 @@ export const en: Translations = {
       sentTitle: 'Sent to chat',
       sentMessage: count => `${count} log entr${count === 1 ? 'y' : 'ies'} added to composer`
     },
-    web: enPreviewWeb
+    web: enPreviewWeb,
+    reportExport: enReportExport
   },
 
   interfaceMode: {
@@ -4786,6 +4949,14 @@ export const en: Translations = {
       loadingResponse: 'Unitalk is loading a response',
       loadingLocalModel: model => `Loading ${model} into memory`,
       processingPrompt: 'Processing prompt',
+      waitingForModel: model => `Waiting for ${model}`,
+      waitingForResponse: 'Waiting for response',
+      waitingFirstToken: model => `Waiting for ${model} · first token`,
+      waitingSlowModel: model => `Waiting for ${model} · taking longer than usual`,
+      waitingSlowResponse: 'Taking longer than usual',
+      stillThinking: 'Still thinking',
+      reviewingToolOutput: 'Reviewing tool output',
+      continuingWithModel: model => `Continuing with ${model}`,
       resumeWhenBackgroundDone: count =>
         count === 1
           ? 'Will resume when the background task finishes'
@@ -4797,6 +4968,7 @@ export const en: Translations = {
       worked: 'Worked',
       workedFor: duration => `Worked for ${duration}`,
       turnDuration: duration => `This turn took ${duration}`,
+      reviewGroup: count => `${count} self-improvement reviews`,
       today: time => `Today, ${time}`,
       yesterday: time => `Yesterday, ${time}`,
       copy: 'Copy',
@@ -4837,6 +5009,10 @@ export const en: Translations = {
       errorChooseModelLink: 'Choose another model',
       errorRetryAtResetShort: time => `Retry at ${time}`,
       errorRateLimitResetBody: (provider, time) => `You've hit ${provider}'s rate limit. It resets at ${time}.`,
+      errorRateLimitQuotaTitle: provider => `${provider} usage limit reached`,
+      errorRateLimitQuotaResetBody: provider =>
+        `Your ${provider} usage limit has reset. Retry to send it again.`,
+      errorResolvedNote: title => `${title} · Resolved, a later reply went through.`,
       errorGenericProvider: 'The AI service',
       errorToastTitle: "Unitalk couldn't finish the reply",
       errorRetry: 'Retry',
@@ -4867,6 +5043,8 @@ export const en: Translations = {
       filesChanged: count => (count === 1 ? '1 file changed' : `${count} files changed`),
       reviewChanges: 'Review',
       readAloudFailed: 'Read aloud failed',
+      saidAloud: 'Said aloud',
+      youSaid: 'You said:',
       preparingAudio: 'Preparing audio...',
       stopReading: 'Stop reading',
       readAloud: 'Read aloud',
@@ -4896,18 +5074,28 @@ export const en: Translations = {
     catalogInstall: enCatalogInstall,
     mcpSetup: {
       installTitle: 'Add MCP servers',
+      updateTitle: 'Update MCP servers',
       enableTitle: 'Enable MCP servers',
+      disableTitle: 'Disable MCP servers',
+      removeTitle: 'Remove MCP servers',
       authorizeTitle: 'Authorize MCP servers',
       installAction: 'Install',
+      updateAction: 'Update',
       enableAction: 'Enable',
+      disableAction: 'Disable',
+      removeAction: 'Remove',
       authorizeAction: 'Authorize',
       installed: server => `Installed ${server}`,
+      updated: server => `Updated ${server}`,
       enabled: server => `Enabled ${server}`,
+      disabled: server => `Disabled ${server}`,
+      removed: server => `Removed ${server}`,
       authorized: server => `Authorized ${server}`,
       failed: server => `Setup failed for ${server}`,
       toolCount: count => (count === 1 ? '1 tool' : `${count} tools`),
       launchCommand: target => `Runs: ${target}`,
       launchRemote: target => `Connects to: ${target}`,
+      launchPrevious: target => `Previously: ${target}`,
       launchEnv: keys => `Env: ${keys}`,
       launchCwd: dir => `Working dir: ${dir}`,
       envRequired: 'Fill in the required credentials first',
@@ -5033,7 +5221,7 @@ export const en: Translations = {
     secretSendFailed: 'Could not send secret',
     sudoTitle: 'Administrator password',
     sudoDesc:
-      'Review the command before entering your sudo password. AI Collaborator keeps it in memory and passes it to sudo, not to the model, for this command and any later sudo command in this session. The command output still goes to the model.',
+      'Review the command before entering your sudo password. Unitalk keeps it in memory and passes it to sudo, not to the model, for this command and any later sudo command in this session. The command output still goes to the model.',
     sudoCommandUnavailable:
       'This agent did not provide the command. Cancel if you cannot verify it in the conversation.',
     sudoInstallDesc:
@@ -5081,10 +5269,8 @@ export const en: Translations = {
     promptFailed: 'Prompt failed',
     providerCredentialRequired: 'Add a provider credential before sending your first message.',
     emptySlashCommand: 'empty slash command',
-    slashCommandIgnoredTitle: 'Command not sent',
-    slashCommandIgnoredBody:
-      'Slash commands cannot be combined with attachments. Remove the attachment or send the command separately.',
-    steerAttachmentsIgnoredBody: "Steer can't carry attachments; use /queue or send it after the turn.",
+    slashCommandIgnoredTitle: 'Attachments not sent',
+    slashCommandIgnoredBody: 'This command didn’t send your attachments. They’re still in the composer.',
     desktopCommands: 'Desktop commands',
     skillCommandsAvailable: count => `${count} skill commands available.`,
     warningLine: message => `warning: ${message}`,
@@ -5100,8 +5286,10 @@ export const en: Translations = {
     newChatsProfile: name => `New chats will use profile ${name}.`,
     setProfileFailed: 'Failed to set profile',
     sttDisabled: 'Speech-to-text is disabled in settings.',
+    sttCheckFailed: "Couldn't check whether speech-to-text is on for this agent. Try again.",
     stopFailed: 'Stop failed',
     stopRetry: 'Retry',
+    stopHoldNotStored: "Stopped, but the queue's pause could not be saved: restarting Unitalk would run the queued messages.",
     regenerateFailed: 'Regenerate failed',
     editFailed: 'Edit failed',
     editTurnUnavailable: 'This turn is no longer in server history (it may have been compressed away).',
@@ -5122,6 +5310,9 @@ export const en: Translations = {
     sessionBusy: 'Session busy',
     branchStopCurrent: 'Stop the current turn before branching this chat.',
     branchNoText: 'This message has no text to branch from.',
+    branchHistoryMissing: 'This turn is no longer in the chat\'s saved history, so there is nothing to branch from.',
+    branchHistoryTooLarge: 'This chat is too large to load in full, so a turn from earlier history can\'t be branched. Branch a more recent turn instead.',
+    branchHistoryUnreadable: 'The chat\'s saved history couldn\'t be read, so this turn wasn\'t branched. Try again.',
     branchTitle: n => `Draft: Branch #${n}`,
     branchFailed: 'Branch failed',
     deleteFailed: 'Delete failed',
@@ -5234,7 +5425,7 @@ export const en: Translations = {
     mainModel: 'The model new chats start with, backup models if it fails, and how hard it thinks.',
     behavior: 'How your agents talk to you and what they show in a chat.',
     projectsDiscovery:
-      'Where your agents work on this computer, and which folders AI Collaborator checks for projects.'
+      'Where your agents work on this computer, and which folders Unitalk checks for projects.'
   },
 
   errors: {

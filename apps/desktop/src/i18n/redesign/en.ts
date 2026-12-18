@@ -34,9 +34,12 @@ export const enRedesign: RedesignOverlay = {
     }
   },
   firstRun: {
+    intro: {
+      greeting: "Hi, I'm your agent."
+    },
     guide: {
       upgradeRequired:
-        'AI Collaborator on this machine needs an update for chatless setup. On that machine, run hermes update, restart AI Collaborator, then retry. Your chats are unchanged.'
+        'Unitalk on this machine needs an update for chatless setup. On that machine, run hermes update, restart Unitalk, then retry. Your chats are unchanged.'
     }
   },
   connectors: {
@@ -105,11 +108,9 @@ export const enRedesign: RedesignOverlay = {
     }
   },
   notifications: {
-    sharedProfileWarning:
-      'Another AI Collaborator installation is using this agent. Both installations share its settings and data, so changes can conflict. You can continue, or close the other installation before making changes.',
     errors: {
       gatewayAuthFailed:
-        'This AI Collaborator no longer accepts your saved sign-in. Open Machines and sign in again (or paste a new access token), then retry.'
+        'This Unitalk no longer accepts your saved sign-in. Open Machines and sign in again (or paste a new access token), then retry.'
     },
     actions: {
       openGateways: 'Open Machines'
@@ -136,22 +137,22 @@ export const enRedesign: RedesignOverlay = {
     },
     desktopCommands: {
       configFooter:
-        'Change settings in Settings, or edit config.yaml with `hermes config edit` on the machine running AI Collaborator.',
+        'Change settings in Settings, or edit config.yaml with `hermes config edit` on the machine running Unitalk.',
       historyHermes: 'Agent',
       saveLegacyRefused:
-        'Not saved: AI Collaborator on this machine cannot export a redacted, named or non-JSON copy. Update AI Collaborator, or run /save with no options to write raw JSON on that machine.',
-      savedOnHost: path => `Saved on the machine running AI Collaborator: ${path}`,
+        'Not saved: Unitalk on this machine cannot export a redacted, named or non-JSON copy. Update Unitalk, or run /save with no options to write raw JSON on that machine.',
+      savedOnHost: path => `Saved on the machine running Unitalk: ${path}`,
       exportRemote:
-        '/export packages an agent from the machine running AI Collaborator, which is not this computer. Run `hermes profile export` on that machine.',
+        '/export packages an agent from the machine running Unitalk, which is not this computer. Run `hermes profile export` on that machine.',
       importRemote:
-        '/import installs an agent on the machine running AI Collaborator, which is not this computer. Run `hermes profile import <archive>` on that machine.',
+        '/import installs an agent on the machine running Unitalk, which is not this computer. Run `hermes profile import <archive>` on that machine.',
       checkpointsDisabled: 'Checkpoints are not enabled for this chat (set checkpoints.enabled in config.yaml).',
       backupUsage: 'usage: /backup export [agent] | /backup import — /backup snapshot runs in the terminal'
     }
   },
   sendDiagnostics: {
     privacyNotice:
-      'This uploads a debug bundle to Unitalk-internal storage (not a public paste). It includes system info (OS, versions, provider, which API keys are configured — never the keys themselves) and full agent, AI Collaborator service, and desktop logs (up to 512 KB each), which likely contain conversation content, tool outputs, and file paths. Secrets are redacted before upload. The bundle is viewable only by Unitalk staff and allowlisted Discord moderators, and auto-deletes after 14 days.'
+      'This uploads a debug bundle to Unitalk-internal storage (not a public paste). It includes system info (OS, versions, provider, which API keys are configured — never the keys themselves) and full agent, Unitalk service, and desktop logs (up to 512 KB each), which likely contain conversation content, tool outputs, and file paths. Secrets are redacted before upload. The bundle is viewable only by Unitalk staff and allowlisted Discord moderators, and auto-deletes after 14 days.'
   },
   keybinds: {
     categories: {
@@ -226,7 +227,7 @@ export const enRedesign: RedesignOverlay = {
         'One file with everything: every agent, settings, memory, skills, routines, chat history and keys. Keep it private.',
       replaces: ['Memory', 'Persona', 'Skills', 'Conversations', 'Routines', 'Settings', 'API keys and logins'],
       gatewayDown: agent =>
-        `The files arrived, but ${agent} did not start again, so its bots and routines are not running. Restart it from the AI Collaborator Cloud portal, or run \`hermes gateway start\` on it.`,
+        `The files arrived, but ${agent} did not start again, so its bots and routines are not running. Restart it from the Unitalk Cloud portal, or run \`hermes gateway start\` on it.`,
       routinesPaused: (count, agent) =>
         `${count} ${count === 1 ? 'routine' : 'routines'} came over paused on ${agent}, so each still runs only here. When you're ready, move them on the Routines page: pause here, resume there.`
     },
@@ -280,26 +281,28 @@ export const enRedesign: RedesignOverlay = {
     },
     about: {
       channel: {
+        backendTitle: 'Machine update channel',
         heldBody: v =>
-          `This build is newer than stable release ${v}. Your chats already use an AI Collaborator runtime that ${v} cannot open, so AI Collaborator stays on this build until a newer stable release ships.`
+          `This build is newer than release ${v}. Your chats already use a Unitalk runtime that ${v} cannot open, so Unitalk stays on this build until a newer release ships.`
       }
     },
     connections: {
       title: 'Registered machines',
       intro:
-        'Manage this device and every machine running AI Collaborator it can reach through remote, SSH, or Cloud connections.',
+        'Manage this device and every machine running Unitalk it can reach through remote, SSH, or Cloud connections.',
       stagedNote:
         'Every machine stays connected. Agents, chats, messaging, and routines stay with their machine, and Chats can show all of them at once.',
       launchModeTitle: 'At startup, return to Chats on the last-used machine',
       launchModeDesc: 'When off, Chats opens on the primary machine.',
       searchPlaceholder: 'Search machines…',
       noSearchResults: 'No machines match your search.',
+      addConnection: 'Add machine',
       kindRemote: 'Remote machine',
-      kindRemoteDesc: 'A machine running AI Collaborator reachable over HTTP(S) — LAN, Tailscale, or the internet.',
+      kindRemoteDesc: 'A machine running Unitalk reachable over HTTP(S) — LAN, Tailscale, or the internet.',
       urlTitle: 'Machine URL',
       headersTitle: 'Extra connection headers',
       headersDesc:
-        'Sent with every HTTP and WebSocket request to this machine — for access proxies such as Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Values are stored encrypted. Headers AI Collaborator manages (Authorization, Cookie, Host…) are ignored.',
+        'Sent with every HTTP and WebSocket request to this machine — for access proxies such as Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Values are stored encrypted. Headers Unitalk manages (Authorization, Cookie, Host…) are ignored.',
       duplicateUrl: (label: string) => `A connection to this machine URL already exists (“${label}”).`
     },
     managedUpdates: {
@@ -313,34 +316,34 @@ export const enRedesign: RedesignOverlay = {
       loading: 'Loading machine settings...',
       unavailableTitle: 'Machine settings unavailable',
       webappHostDesc:
-        "The Webapp always runs on the machine that serves it. The saved connections below are this machine's list, shared with the Unitalk app; other machines are reached through this one.",
+        "The Webapp always runs on the machine that serves it. The saved connections below are this machine's list, shared with the Unitalk Desktop app; other machines are reached through this one.",
       webappOauthPaste: {
         description:
-          'If the sign-in tab ended on an address that would not load (this browser is not on the machine running AI Collaborator), paste that address here.'
+          'If the sign-in tab ended on an address that would not load (this browser is not on the machine running Unitalk), paste that address here.'
       },
       webAccess: {
-        pendingOn: 'Saved. The web app will be available after AI Collaborator restarts.',
-        pendingOff: 'Turned off. The web app stays available until AI Collaborator restarts.',
-        unavailableDetail: reason => `AI Collaborator couldn't start the web app: ${reason}`,
-        restartBusy: "Saved. A chat is running, so AI Collaborator didn't restart. Choose Restart AI Collaborator once it ends.",
-        restartFailed: "Saved, but AI Collaborator couldn't restart. Choose Restart AI Collaborator to try again.",
-        restartFailedBecause: reason => `AI Collaborator couldn't restart: ${reason}`,
-        startTimedOut: "AI Collaborator didn't start the web app within 90 seconds.",
-        stopTimedOut: "AI Collaborator didn't stop the web app within 90 seconds.",
+        pendingOn: 'Saved. The web app will be available after Unitalk restarts.',
+        pendingOff: 'Turned off. The web app stays available until Unitalk restarts.',
+        unavailableDetail: reason => `Unitalk couldn't start the web app: ${reason}`,
+        restartBusy: "Saved. A chat is running, so Unitalk didn't restart. Choose Restart Hermes once it ends.",
+        restartFailed: "Saved, but Unitalk couldn't restart. Choose Restart Unitalk to try again.",
+        restartFailedBecause: reason => `Unitalk couldn't restart: ${reason}`,
+        startTimedOut: "Unitalk didn't start the web app within 90 seconds.",
+        stopTimedOut: "Unitalk didn't stop the web app within 90 seconds.",
         startStages: {
-          restarting: 'Restarting AI Collaborator to start the web app.'
+          restarting: 'Restarting Unitalk to start the web app.'
         },
-        restartGateway: 'Restart AI Collaborator',
+        restartGateway: 'Restart Unitalk',
         multiAccount: providers =>
-          `Sign-in through ${providers} can let in more than one account. Everyone who signs in acts as you, with the same chats, memory, agents and terminal. Give each person their own agent or AI Collaborator install.`
+          `Sign-in through ${providers} can let in more than one account. Everyone who signs in acts as you, with the same chats, memory, agents and terminal. Give each person their own agent or Unitalk install.`
       },
       title: 'Machine connection',
       intro:
-        'Local by default. Use remote when this app should run AI Collaborator elsewhere. Connect a machine to discover its agents.',
+        'Local by default. Use remote when this app should run Unitalk elsewhere. Connect a machine to discover its agents.',
       localTitle: 'Local machine',
-      localDesc: 'AI Collaborator running on this computer.',
+      localDesc: 'Unitalk running on this computer.',
       cloudDesc: 'Hosted for you. Nothing to install.',
-      remoteDesc: 'AI Collaborator on a server you run.',
+      remoteDesc: 'Unitalk on a server you run.',
       sshDesc: 'Connect to a machine over SSH.',
       remoteTitle: 'Remote machine',
       remoteAuthHint: 'Hosted machines use OAuth or a username and password; self-hosted ones may use a session token.',
@@ -353,7 +356,7 @@ export const enRedesign: RedesignOverlay = {
       plainTextConfirmTitle: 'Store the access token in plain text?',
       keychainEncryptionDesc:
         'Off by default. When on, access tokens and sign-in credentials are encrypted with your system keychain (Keychain Access, GNOME Keyring, or Windows DPAPI) — your system may ask for permission or a password. When off, they are stored as plain files readable only by your user account.',
-      diagnosticsDesc: 'Reveal desktop.log in your file manager — useful when AI Collaborator fails to start.',
+      diagnosticsDesc: 'Reveal desktop.log in your file manager — useful when Unitalk fails to start.',
       incompleteTitle: 'Remote machine setup incomplete',
       restartingTitle: 'Machine connection restarting',
       savedTitle: 'Machine settings saved',
@@ -363,7 +366,7 @@ export const enRedesign: RedesignOverlay = {
       testFailed: 'Remote machine test failed',
       applyFailed: 'Could not apply machine settings',
       saveFailed: 'Could not save machine settings',
-      webappHostTitle: 'AI Collaborator machine'
+      webappHostTitle: 'Unitalk machine'
     },
     profileScope: {
       editsProfile: profile => `Changes on this page apply to the “${profile}” agent.`
@@ -409,7 +412,7 @@ export const enRedesign: RedesignOverlay = {
           message: 'Your session was logged out. Sign in again from Settings → Machines.'
         },
         transport: {
-          message: 'Billing request failed before reaching AI Collaborator.'
+          message: 'Billing request failed before reaching Unitalk.'
         }
       }
     },
@@ -452,7 +455,7 @@ export const enRedesign: RedesignOverlay = {
   skills: {
     plugins: {
       agentBlurb:
-        'Add tools, hooks, and providers to the selected agent. Changes take effect after you restart AI Collaborator.',
+        'Add tools, hooks, and providers to the selected agent. Changes take effect after you restart Unitalk.',
       halfDesktopHint: 'this app, same for every agent',
       halfAgentIn: (profile: string) => `Agent: ${profile}`,
       defaultProfile: 'Default agent',
@@ -460,12 +463,12 @@ export const enRedesign: RedesignOverlay = {
         'The agent half is not installed for this agent, and this package was copied in by hand (no catalog entry or git remote), so it cannot be installed from here. Copy its folder into the agent’s directory or reinstall from Git.',
       empty: 'No plugins installed for this agent.',
       alreadyInstalled: (name: string) => `${name} is already installed for this agent.`,
-      updated: (name: string) => `${name} updated to the current catalog pin. Restart AI Collaborator to apply.`,
+      updated: (name: string) => `${name} updated to the current catalog pin. Restart Unitalk to apply.`,
       autoUpdateTip: hours =>
-        `Apply plugin updates automatically when AI Collaborator checks (every ${hours} h). Updated code loads in new chats.`,
+        `Apply plugin updates automatically when Unitalk checks (every ${hours} h). Updated code loads in new chats.`,
       uninstallConfirmBody: (name: string, profile: string) =>
         `This deletes the plugin's files from the ${profile} agent. Any desktop half it shipped is removed with it. Reinstall it from the catalog or from Git at any time.`,
-      uninstalled: (name: string) => `${name} uninstalled. Restart AI Collaborator to unload it.`,
+      uninstalled: (name: string) => `${name} uninstalled. Restart Unitalk to unload it.`,
       settingsForm: {
         secretStoredAs: (env: string) =>
           `Stored in the agent's .env as ${env}, never in config.yaml; leave blank to keep the current value.`
@@ -497,11 +500,11 @@ export const enRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'Messaging is running',
     gatewayStopped: 'Messaging is stopped',
-    restartGateway: 'Restart AI Collaborator',
-    gatewayRestartFailed: 'AI Collaborator restart failed.',
-    sharedGatewayRestartTitle: 'Restart AI Collaborator for all agents?',
+    restartGateway: 'Restart Unitalk',
+    gatewayRestartFailed: 'Unitalk restart failed.',
+    sharedGatewayRestartTitle: 'Restart Unitalk for all agents?',
     sharedGatewayRestartDescription: bots => `All agents on this device reconnect: ${bots}`,
-    sharedGatewayRestarted: count => `AI Collaborator restarted (${count} ${count === 1 ? 'agent' : 'agents'})`,
+    sharedGatewayRestarted: count => `Unitalk restarted (${count} ${count === 1 ? 'agent' : 'agents'})`,
     searchPlaceholder: 'Search chats, views, and actions',
     goToSession: 'Go to chat',
     newSessionInProject: project => `New chat in ${project}`,
@@ -523,7 +526,7 @@ export const enRedesign: RedesignOverlay = {
     exportSession: 'Export chat',
     deleteSession: 'Delete chat',
     noSessions: 'No chats yet.',
-    hermesActiveSessions: (version, count) => `AI Collaborator ${version} · Active chats ${count}`,
+    hermesActiveSessions: (version, count) => `Unitalk ${version} · Active chats ${count}`,
     statSessions: 'Chats',
     maintenance: {
       backupDesc: 'Zip config, memories, skills, and chats',
@@ -534,22 +537,22 @@ export const enRedesign: RedesignOverlay = {
     states: {
       gateway_stopped: 'Messaging is stopped'
     },
-    hintPendingRestart: 'Restart AI Collaborator from the status bar to apply this change.',
+    hintPendingRestart: 'Restart Unitalk from the status bar to apply this change.',
     sharedListenerUrl: 'Available at',
-    hintGatewayStopped: 'Start AI Collaborator from the status bar to connect.',
+    hintGatewayStopped: 'Start Unitalk from the status bar to connect.',
     gatewayStopped: 'Messaging is stopped',
-    restartToApply: 'This change takes effect after you restart AI Collaborator.',
-    restartToReconnect: 'New credentials take effect after you restart AI Collaborator.',
-    appliedLive: 'Applied without restarting AI Collaborator.',
+    restartToApply: 'This change takes effect after you restart Unitalk.',
+    restartToReconnect: 'New credentials take effect after you restart Unitalk.',
+    appliedLive: 'Applied without restarting Unitalk.',
     connectingLive: 'Connecting with the new credentials.',
-    restartNeeded: 'Saved. Restart AI Collaborator to apply your messaging settings.',
+    restartNeeded: 'Saved. Restart Unitalk to apply your messaging settings.',
     relayLink: {
       managedNote: (platform: string) =>
-        `Team Gateway carries messaging on this deployment, so AI Collaborator turns the direct ${platform} connection off at every start. To run it alongside the relay, set GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true in the AI Collaborator service's environment (a direct connection keeps the instance from scaling to zero and can deliver messages twice).`
+        `Team Gateway carries messaging on this deployment, so Hermes turns the direct ${platform} connection off at every start. To run it alongside the relay, set GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true in the Unitalk service's environment (a direct connection keeps the instance from scaling to zero and can deliver messages twice).`
     },
     telegramQr: {
-      savedRestarting: 'Telegram saved; restarting AI Collaborator…',
-      savedRestartFailed: detail => `Telegram saved; AI Collaborator could not restart${detail}`
+      savedRestarting: 'Telegram saved; restarting Unitalk…',
+      savedRestartFailed: detail => `Telegram saved; Unitalk could not restart${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -563,11 +566,11 @@ export const enRedesign: RedesignOverlay = {
   webhooks: {
     disabledBody:
       'Webhooks work independently of chat channels. Enable them here to accept incoming HTTP events; chat channels are only needed when a subscription delivers to Telegram, Discord, Slack, or another channel.',
-    restarting: 'Restarting AI Collaborator...',
-    restartNeeded: 'Webhooks are enabled. Restart AI Collaborator to start receiving events.',
-    restartGateway: 'Restart AI Collaborator',
-    restartFailed: (detail: string) => `AI Collaborator could not restart${detail}`,
-    enabledRestarting: 'Webhooks enabled; restarting AI Collaborator...'
+    restarting: 'Restarting Unitalk...',
+    restartNeeded: 'Webhooks are enabled. Restart Unitalk to start receiving events.',
+    restartGateway: 'Restart Unitalk',
+    restartFailed: (detail: string) => `Unitalk could not restart${detail}`,
+    enabledRestarting: 'Webhooks enabled; restarting Unitalk...'
   },
   profiles: {
     close: 'Close agents',
@@ -583,7 +586,7 @@ export const enRedesign: RedesignOverlay = {
     failedImport: 'Failed to import agent',
     failedExport: 'Failed to export agent',
     exportNeedsHost: name =>
-      `The browser can't save an agent archive. On the machine running AI Collaborator, run: hermes profile export ${name}`,
+      `The browser can't save an agent archive. On the machine running Unitalk, run: hermes profile export ${name}`,
     allProfiles: 'All agents',
     showAllProfiles: 'Show all agents',
     manageProfiles: 'Manage agents…',
@@ -591,12 +594,12 @@ export const enRedesign: RedesignOverlay = {
     fleet: {
       allOnGateway: 'All agents on this machine',
       gateway: gateway => `Agents on ${gateway}`,
-      localDevice: 'This device (local backend — installs AI Collaborator if missing, otherwise opens a fresh chat)',
+      localDevice: 'This device (local backend — installs Unitalk if missing, otherwise opens a fresh chat)',
       installDeviceDesc:
-        'This will install AI Collaborator locally, then open a fresh chat on this computer. Nothing is installed until you confirm.'
+        'This will install Unitalk locally, then open a fresh chat on this computer. Nothing is installed until you confirm.'
     },
     remoteOverride: {
-      description: 'This agent’s chats will run on the remote AI Collaborator you choose, instead of this computer.',
+      description: 'This agent’s chats will run on the remote Unitalk you choose, instead of this computer.',
       collisionWarning: (label: string) =>
         `A machine named “${label}” already exists in Settings. This agent connection is separate and will not change it.`,
       confirmTitle: 'Connect this agent to a remote machine?',
@@ -608,7 +611,7 @@ export const enRedesign: RedesignOverlay = {
       authFailedTitle: 'Remote machine rejected the saved token'
     },
     defaultProfile: 'Default agent',
-    defaultDescription: 'Used when AI Collaborator opens and for new chats. Existing chats stay with their agents.',
+    defaultDescription: 'Used when Unitalk opens and for new chats. Existing chats stay with their agents.',
     failedSetDefault: 'Could not set the default agent',
     noProfiles: 'No agents yet.',
     selectPrompt: 'Select an agent to view its details.',
@@ -689,6 +692,8 @@ export const enRedesign: RedesignOverlay = {
       grouping: 'Machine & agent',
       aliasHint: 'Display name only; machine and agent names stay unchanged.'
     },
+    hidePinnedDetails: 'Hide agent and machine',
+    showPinnedDetails: 'Show agent and machine',
     profileRail: 'Agent rail',
     nav: {
       cron: 'Routines',
@@ -697,10 +702,10 @@ export const enRedesign: RedesignOverlay = {
     },
     cronJobs: 'Routines',
     storageCorrupt: {
-      action: 'Quit AI Collaborator for this agent, then inspect the file without changing it, or restore a snapshot:',
+      action: 'Quit Unitalk for this agent, then inspect the file without changing it, or restore a snapshot:',
       title: 'Chat database is damaged',
       body: profiles =>
-        `AI Collaborator can't read all of the chat history for ${profiles}. Chats missing from this list were not deleted; the file they are stored in is damaged.`
+        `Unitalk can't read all of the chat history for ${profiles}. Chats missing from this list were not deleted; the file they are stored in is damaged.`
     },
     projects: {
       createdInPreviousContext:
@@ -742,6 +747,9 @@ export const enRedesign: RedesignOverlay = {
     ],
     voiceEngineChained: 'Speech-to-text + agent voice',
     voiceEngineLive: 'GPT-Live (full-duplex, delegates to the agent)',
+    voiceEngineGeminiLive: 'Gemini Live (full-duplex, delegates to the agent)',
+    voiceEngineGrokLive: 'Grok Voice (full-duplex, delegates to the agent)',
+    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (full-duplex, delegates to the agent)',
     commandDescs: {
       '/export': 'Export an agent (settings, skills, theme) to a shareable archive',
       '/import': 'Import an agent archive as a new agent',
@@ -761,7 +769,7 @@ export const enRedesign: RedesignOverlay = {
     },
     attachUrlDesc: 'The agent will fetch the page and include it as context for this turn.',
     queueLostDiscardTip:
-      'AI Collaborator restarted mid-turn and cannot finish this one. Discard it so the queued turns behind it run.',
+      'Unitalk restarted mid-turn and cannot finish this one. Discard it so the queued turns behind it run.',
     newSessionPlaceholders: [
       'What are we building?',
       'Give the agent a task',
@@ -789,15 +797,15 @@ export const enRedesign: RedesignOverlay = {
   },
   install: {
     setupChoiceDesc:
-      'Connect this app to a machine already running AI Collaborator, or install AI Collaborator locally on this computer.',
-    setupChoiceDescLocal: 'Install AI Collaborator on this computer, or connect to a machine already running AI Collaborator.',
-    remoteSetupDesc: 'Enter your machine URL. Unitalk will detect whether it needs a token or browser sign-in.',
+      'Connect this app to a machine already running Unitalk, or install Unitalk locally on this computer.',
+    setupChoiceDescLocal: 'Install Unitalk on this computer, or connect to a machine already running Unitalk.',
+    remoteSetupDesc: 'Enter your machine URL. Unitalk Desktop will detect whether it needs a token or browser sign-in.',
     remoteUrlTitle: 'Machine URL',
-    remoteUrlDesc: 'Use the base URL of AI Collaborator on the machine, including https:// when remote.',
+    remoteUrlDesc: 'Use the base URL of Unitalk on the machine, including https:// when remote.',
     probing: 'Detecting machine authentication...',
     authNeedsOauth: provider => `Sign in with ${provider} before testing this machine.`,
     enterUrlFirst: 'Enter a machine URL first.',
-    tokenDesc: 'Paste the session token from the AI Collaborator .env file on the remote machine.',
+    tokenDesc: 'Paste the session token from the Unitalk .env file on the remote machine.',
     incompleteSignInTest: 'Sign in before testing this machine that uses OAuth.',
     incompleteTokenTest: 'Enter a session token before testing this machine.',
     connectExistingDesc: 'Use a remote machine with a session token or browser sign-in. No local install will start.',
@@ -811,7 +819,7 @@ export const enRedesign: RedesignOverlay = {
       gateway: 'Machine',
       reconnectGateway: 'Reconnect machine',
       machineSettings: 'Machines',
-      restartTitle: 'Restart AI Collaborator on this machine?',
+      restartTitle: 'Restart Unitalk on this machine?',
       switchToMachine: 'Switch to this machine',
       restartBody: 'Turns running on this machine stop. It comes back in a few seconds and reconnects on its own.'
     },
@@ -831,7 +839,11 @@ export const enRedesign: RedesignOverlay = {
   rightSidebar: {
     terminalGatewayRemoved: 'Removed machine',
     terminalGatewayRemovedBody: "The machine this terminal ran on was removed, so it can't reopen. Close this tab.",
-    terminalGatewayNoShellBody: "This machine has no shell access, so this terminal can't reopen. Close this tab."
+    terminalGatewayNoShellBody: "This machine has no shell access, so this terminal can't reopen. Close this tab.",
+    terminalGatewayTooOldBody:
+      "This machine's Unitalk is too old for remote terminals. Update Unitalk there, then open a new terminal.",
+    terminalGatewayUnresolvedBody:
+      "Desktop couldn't load its saved machines, so this terminal can't open yet. It opens once they load."
   },
   preview: {
     saveScopeChanged: 'Switch back to the original connection and agent to save this draft.',
@@ -878,7 +890,7 @@ export const enRedesign: RedesignOverlay = {
           body: 'This chat only runs its routine. Your message was not run. Start a new chat to send it.'
         },
         SESSION_OWNER_UNCONFIRMED: {
-          body: 'AI Collaborator did not confirm your message in time. If it was queued, it runs once the earlier turn finishes or is resolved. Check the chat before sending it again.'
+          body: 'Unitalk did not confirm your message in time. If it was queued, it runs once the earlier turn finishes or is resolved. Check the chat before sending it again.'
         },
         launch_credentials_unavailable: {
           body: 'This chat started with an API key that has since changed or been removed, so your message was not sent. An open chat never switches to a different key on its own. Start a new chat to use your current key.'
@@ -890,10 +902,10 @@ export const enRedesign: RedesignOverlay = {
     },
     approval: {
       access: {
-        alwaysDescription: 'The folder is added to this agent’s sandbox. AI Collaborator won’t ask again for it in any chat.'
+        alwaysDescription: 'The folder is added to this agent’s sandbox. Unitalk won’t ask again for it in any chat.'
       },
       network: {
-        alwaysDescription: 'The site is added to this agent’s allowed sites. AI Collaborator won’t ask again for it in any chat.'
+        alwaysDescription: 'The site is added to this agent’s allowed sites. Unitalk won’t ask again for it in any chat.'
       },
       timedOutSystemLine:
         'Approval timed out — the command was not run. Ask the agent to try again, or raise the limit in Settings → Safety → Approval timeout.',
@@ -945,7 +957,7 @@ export const enRedesign: RedesignOverlay = {
     newChatsProfile: name => `New chats will use agent ${name}.`,
     setProfileFailed: 'Failed to set agent',
     resumeStrandedBody:
-      'The connection to this chat failed and automatic retries gave up. Check that AI Collaborator is running on the machine, then try again.',
+      'The connection to this chat failed and automatic retries gave up. Check that Unitalk is running on the machine, then try again.',
     poolSlotTimeoutBody:
       "Too many agents are running at once for this computer's limit. Raise the limit in Settings → Advanced, or wait for one to finish and retry.",
     sessionUnavailable: 'Chat unavailable',
@@ -989,7 +1001,7 @@ export const enRedesign: RedesignOverlay = {
     emptyHelp: 'Claude Code and Codex chats on this machine will appear here.',
     searchHelp: 'Try another title or folder, or load more chats.',
     more: 'Load more chats',
-    chooseHelp: 'Choose a chat to read its history before bringing it into AI Collaborator.'
+    chooseHelp: 'Choose a chat to read its history before bringing it into Unitalk.'
   },
   titlebar: {
     searchTitle: 'Search chats, views, and actions',
@@ -1014,14 +1026,14 @@ export const enRedesign: RedesignOverlay = {
   },
   updates: {
     applyStatus: {
-      noReturn: 'Backend didn’t come back online. The update may not have completed — check the machine running AI Collaborator.'
+      noReturn: 'Backend didn’t come back online. The update may not have completed — check the machine running Unitalk.'
     }
   },
   freeTier: {
     busyBody: wait =>
-      `AI Collaborator couldn't finish signing you in because the Unitalk service is busy. Try again in ${wait}. Your chat is still here in the meantime.`,
+      `Unitalk couldn't finish signing you in because the Unitalk service is busy. Try again in ${wait}. Your chat is still here in the meantime.`,
     unreachableBody:
-      "AI Collaborator couldn't reach the Unitalk service to finish signing you in. Check your internet connection and try again. Your chat is still here.",
+      "Unitalk couldn't reach the Unitalk service to finish signing you in. Check your internet connection and try again. Your chat is still here.",
     setupFailed: {
       locked: "This chat can't continue without signing in. Sign in or create a free Unitalk account to keep going."
     }

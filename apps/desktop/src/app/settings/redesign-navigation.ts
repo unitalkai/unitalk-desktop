@@ -134,6 +134,12 @@ export function redesignSettingsNavigation(
 const REDESIGN_LANDING_PAGES: Partial<Record<SettingsView, string>> = {
   'config:model': 'main',
   'config:appearance': 'general',
+  'config:chat': 'behavior',
+  'config:workspace': 'projects',
+  'config:browser': 'profile',
+  'config:memory': 'persistent',
+  'config:voice': 'conversation',
+  vault: 'credentials',
   billing: 'overview',
   notifications: 'alerts',
   keybinds: 'shortcuts',

@@ -562,7 +562,6 @@ function CatalogControlRows({
       onUpdates={filters.toggleUpdates}
       resultCount={resultCount}
       sortControl={sortControl}
-      sortInline={twoRow}
       sources={sources}
       tags={tags}
       updateCount={updateCount}

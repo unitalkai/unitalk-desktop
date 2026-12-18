@@ -3,7 +3,9 @@ import type { TranslationOverrides } from './define-locale'
 // The boot screen's copy (including the update-hold screen), composed by fr.ts.
 export const frBoot = {
   boot: {
-    ready: 'Unitalk est prêt',
+    ready: 'Unitalk Desktop est prêt',
+    loadingDesktopHeadline: 'Chargement de l’app de bureau…',
+    loadingSubtitle: 'Elle s’ouvre ici dès que votre agent est prêt. Cela peut prendre un moment.',
     desktopBootFailedWithMessage: message => `Échec du démarrage : ${message}`,
     steps: {
       connectingGateway: 'Connexion au gateway desktop',
@@ -16,6 +18,7 @@ export const frBoot = {
     // Les textes de démarrage de la Webapp : un onglet de navigateur ne nomme pas l’app de bureau (lib/boot-copy).
     webapp: {
       ready: 'Unitalk est prêt',
+      loadingHeadline: 'Chargement de l’app web…',
       steps: {
         startingConnection: 'Démarrage de la connexion',
         startingHermes: 'Démarrage de Unitalk…'

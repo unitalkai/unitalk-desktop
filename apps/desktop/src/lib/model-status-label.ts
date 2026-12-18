@@ -39,6 +39,7 @@ export const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
   unitalk: 'Unitalk Cloud',
   anthropic: 'Anthropic Account',
   'claude-code': 'Anthropic OAuth: Required Extra Usage Credits to Use Subscription',
+  'google-ai-ultra': 'Google AI Ultra plan',
   'minimax-oauth': 'MiniMax',
   nous: 'Unitalk Portal',
   'openai-codex': 'ChatGPT or Codex Subscription',

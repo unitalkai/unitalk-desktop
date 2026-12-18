@@ -17,13 +17,6 @@ import figmaRobot from '@/assets/figma-rail-robot.svg'
 import unitalkIcon from '@/assets/icon.png'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger
-} from '@/components/ui/context-menu'
 import { OrganizationMark } from '@/components/ui/organization-mark'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { Slot } from '@/contrib/react/slot'
@@ -51,7 +44,6 @@ import {
   GLOBAL_NAV_MAX_WIDTH,
   GLOBAL_NAV_MIN_WIDTH,
   globalNavProgress,
-  globalNavSnapDuration,
   setGlobalNavCollapsed,
   setGlobalNavWidth
 } from '@/store/global-nav'
@@ -59,23 +51,21 @@ import { recordIaAction } from '@/store/ia-metrics'
 import type { IaAction } from '@/store/ia-metrics-contract'
 import { $inboxAvailable, $inboxUnreadCount } from '@/store/inbox'
 import { $sidebarOpen, toggleSidebarOpen } from '@/store/layout'
-import { openRouteTile } from '@/store/route-tiles'
 import { $selectedStoredSessionId } from '@/store/session'
 import { $focusedSessionIsTile } from '@/store/session-focus'
 import { applySidebarNavPrefs, SIDEBAR_NAV_PREFS_AREA } from '@/store/sidebar-nav'
 
-// Hidden for now: the left-rail "Connections" (connectors/apps) row is commented out below.
-// import { useConnectionsCopy } from '../../capabilities/connectors/redesign/connections-copy'
+import { useConnectionsCopy } from '../../capabilities/connectors/redesign/connections-copy'
 import { $pageHasSidebar, togglePageSidebar } from '../../overlays/page-sidebar'
 import { preloadRailPage } from '../../page-views'
-import { $globalNavCollapsedEffective, $widthClass } from '../../redesign/breakpoints'
+import { $widthClass } from '../../redesign/breakpoints'
 import { PortalSettingsMenu } from '../../redesign/portal-settings-menu'
 import { PortalUpdateRow } from '../../redesign/portal-update-row'
 import {
   appViewForPath,
   ARTIFACTS_ROUTE,
   CAPABILITIES_ROUTE,
-  // CONNECTIONS_ROUTE,
+  CONNECTIONS_ROUTE,
   CRON_ROUTE,
   isOverlayView,
   NEW_CHAT_ROUTE,
@@ -90,7 +80,6 @@ import { $openSheet } from '../../shell/shell-sheet'
 import type { SidebarNavItem } from '../../types'
 
 import { INBOX_NAV_ITEM, inboxNavShown } from './inbox-nav-badge'
-import { CONTEXT_SPLIT_KIT, SplitSubmenu } from './split-submenu'
 import { useIaNavigationMetrics } from './use-ia-navigation-metrics'
 import { useSimplifiedPluginPages } from './use-simplified-plugin-pages'
 
@@ -201,11 +190,12 @@ function RailButton({
       aria-expanded={panel ? panel.shown : undefined}
       aria-label={label}
       className="portal-nav-row"
-      // Chats has no split action; other destinations own their context menu.
-      data-context-menu-skip={area === 'chat' ? '' : undefined}
+      // Rail destinations have no right-click menu: skip the app-wide fallback
+      // menu, and keep the browser's own menu off in the Webapp too.
+      data-context-menu-skip=""
       data-nav-spot={spot === null ? undefined : (spot ?? area)}
       onClick={handleClick}
-      onContextMenu={area === 'chat' ? event => event.preventDefault() : undefined}
+      onContextMenu={event => event.preventDefault()}
       onFocus={() => preloadRailPage(area)}
       onPointerEnter={() => preloadRailPage(area)}
       type="button"
@@ -235,62 +225,56 @@ function RailButton({
   )
 }
 
-/** The active organization's mark and name in the redesigned global navigation. A plugin may claim
- *  the badge slot (`GLOBAL_NAV_BRAND_AREA`) — the user panel turns the mark and its name into one
- *  account-menu trigger (so core paints no name beside it); otherwise the active Clerk organization
- *  (logo or initials) is the fallback, and the fork's mark when there is no organization. */
-function GlobalNavBrandBadge() {
+/** Keep the organization's badge and plugin contribution separate from the rail control. */
+function GlobalNavBrandBadge({
+  collapsed,
+  compact,
+  navId,
+  onToggle
+}: {
+  collapsed: boolean
+  compact: boolean
+  navId: string
+  onToggle: () => void
+}) {
   const { t } = useI18n()
   const items = useContributions(GLOBAL_NAV_BRAND_AREA)
   const organization = useStore($clerkSession).activeOrganization
-  const claimed = items.some(item => item.render)
   const name = organization?.name ?? t.updates.appName
 
-  if (claimed) {
-    return <Slot area={GLOBAL_NAV_BRAND_AREA} />
-  }
-
-  return (
+  const badge = items.some(item => item.render) ? <Slot area={GLOBAL_NAV_BRAND_AREA} /> : (
     <>
       {organization ? (
         <span className="contents" data-slot="global-nav-badge">
-          <OrganizationMark className="size-7" imageUrl={organization.imageUrl} name={organization.name} />
+          <OrganizationMark className="size-7" imageUrl={organization.imageUrl} name={name} />
         </span>
       ) : (
         <img alt="" className="size-7 shrink-0 object-contain" data-slot="global-nav-badge" src={unitalkIcon} />
       )}
-      <span className="portal-nav-brand">{name}</span>
+      {!compact && !collapsed && <span className="portal-nav-brand">{name}</span>}
     </>
   )
-}
 
-interface RailSplitMenuProps {
-  children: ReactNode
-  label: string
-  openInSplitLabel: string
-  splitRoute: string
-  settingsAction?: { label: string; onSelect: () => void }
-}
-
-function RailSplitMenu({ children, label, openInSplitLabel, settingsAction, splitRoute }: RailSplitMenuProps) {
   return (
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <span className="contents">{children}</span>
-      </ContextMenuTrigger>
-      <ContextMenuContent aria-label={label}>
-        {settingsAction && (
-          <>
-            <ContextMenuItem onSelect={settingsAction.onSelect}>
-              <Codicon name="settings-gear" />
-              {settingsAction.label}
-            </ContextMenuItem>
-            <ContextMenuSeparator />
-          </>
-        )}
-        <SplitSubmenu kit={CONTEXT_SPLIT_KIT} label={openInSplitLabel} onSplit={dir => openRouteTile(splitRoute, dir)} />
-      </ContextMenuContent>
-    </ContextMenu>
+    <>
+      {badge}
+      {!compact && (
+        <Tip label={collapsed ? t.titlebar.showSidebar : t.titlebar.hideSidebar} placement="left-rail">
+          <Button
+            aria-controls={navId}
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="portal-nav-search-btn"
+            onClick={onToggle}
+            size="icon-xs"
+            type="button"
+            variant="ghost"
+          >
+            <Codicon name={collapsed ? 'chevron-right' : 'chevron-left'} />
+          </Button>
+        </Tip>
+      )}
+    </>
   )
 }
 
@@ -309,18 +293,6 @@ function useRoutinesAlert(): string | undefined {
 const COLLAPSING_LABEL_START = 0.45
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value))
-
-function prefersReducedMotion(): boolean {
-  if (typeof window === 'undefined') {
-    return false
-  }
-
-  if (document.documentElement.hasAttribute('data-renderer-animations-paused')) {
-    return true
-  }
-
-  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
 
 function describeNavWidth(collapsed: boolean, width: number): string {
   return collapsed ? 'Collapsed' : `Expanded, ${Math.round(width)} pixels wide`
@@ -383,7 +355,7 @@ function useGlobalNavResize() {
   const widthClass = useStore($widthClass)
   const compact = widthClass === 'compact'
   const storedCollapsed = useStore($globalNavCollapsed)
-  const collapsed = useStore($globalNavCollapsedEffective)
+  const collapsed = compact || storedCollapsed
   const dragWidth = useStore($globalNavDragWidth)
   const storedEffectiveWidth = useStore($globalNavEffectiveWidth)
   const effectiveWidth = compact ? GLOBAL_NAV_COLLAPSED_WIDTH : storedEffectiveWidth
@@ -396,7 +368,6 @@ function useGlobalNavResize() {
   const dragRef = useRef<{ moved: boolean; startX: number; startWidth: number } | null>(null)
   const navRef = useRef<HTMLElement | null>(null)
   const cleanupDragRef = useRef<(() => void) | null>(null)
-  const frameRef = useRef<number | null>(null)
   const crossedCollapseSnap = useRef(false)
   const navId = useId()
 
@@ -408,13 +379,6 @@ function useGlobalNavResize() {
   const pointerInsideRef = useRef(false)
   const suppressHoverRef = useRef(false)
   const keyboardFocusRef = useRef(false)
-
-  const cancelSnap = useCallback(() => {
-    if (frameRef.current !== null) {
-      cancelAnimationFrame(frameRef.current)
-      frameRef.current = null
-    }
-  }, [])
 
   const cancelTipTimer = useCallback(() => {
     if (tipTimerRef.current !== null) {
@@ -470,59 +434,31 @@ function useGlobalNavResize() {
     [cancelTipTimer, canHoverOpenTip, closeResizeTip]
   )
 
-  const commit = useCallback((nextCollapsed: boolean, width: number) => {
+  /** Fold or unfold the rail in ONE layout pass. The click path never animates the painted
+   *  width: a per-frame width change relaid out the workspace, the transcript and the terminal
+   *  (with every ResizeObserver they own) 15–30 times for a motion the user reads in two. The
+   *  rail's own label/count fades ride the compositor (portal-shell.css) instead. */
+  const settle = useCallback((nextCollapsed: boolean, width: number) => {
+    const start = $globalNavEffectiveWidth.get()
+    const target = nextCollapsed ? GLOBAL_NAV_COLLAPSED_WIDTH : clampGlobalNavWidth(width)
+
+    setDirection(target < start ? 'collapsing' : 'expanding')
+    setAriaValueText(describeNavWidth(nextCollapsed, target))
+
+    if (nextCollapsed !== $globalNavCollapsed.get()) {
+      setAnnouncement(nextCollapsed ? 'Sidebar collapsed' : 'Sidebar expanded')
+    }
+
     setGlobalNavCollapsed(nextCollapsed)
 
     if (!nextCollapsed) {
       setGlobalNavWidth(width)
     }
 
+    // Clear LAST: while it is set the painted width is already the target, so neither the old
+    // expanded width nor the collapsed strip can flash between the store writes.
     $globalNavDragWidth.set(null)
   }, [])
-
-  /** Settle on a width over the snap's distance-scaled budget, every frame painting width/progress. */
-  const startSnap = useCallback(
-    (nextCollapsed: boolean, width: number, from?: number) => {
-      const start = from ?? $globalNavEffectiveWidth.get()
-      const target = nextCollapsed ? GLOBAL_NAV_COLLAPSED_WIDTH : clampGlobalNavWidth(width)
-
-      cancelSnap()
-      setDirection(target < start ? 'collapsing' : 'expanding')
-      setAriaValueText(describeNavWidth(nextCollapsed, target))
-
-      if (nextCollapsed !== $globalNavCollapsed.get()) {
-        setAnnouncement(nextCollapsed ? 'Sidebar collapsed' : 'Sidebar expanded')
-      }
-
-      if (start === target || prefersReducedMotion() || typeof window.requestAnimationFrame !== 'function') {
-        commit(nextCollapsed, width)
-
-        return
-      }
-
-      const duration = globalNavSnapDuration(start, target, nextCollapsed)
-      const begin = performance.now()
-      $globalNavDragWidth.set(start)
-
-      const frame = (now: number) => {
-        const t = Math.min(1, (now - begin) / duration)
-        const eased = 1 - Math.pow(1 - t, 3)
-
-        if (t >= 1) {
-          frameRef.current = null
-          commit(nextCollapsed, width)
-
-          return
-        }
-
-        $globalNavDragWidth.set(start + (target - start) * eased)
-        frameRef.current = window.requestAnimationFrame(frame)
-      }
-
-      frameRef.current = window.requestAnimationFrame(frame)
-    },
-    [cancelSnap, commit]
-  )
 
   const toggleNav = useCallback(() => {
     // Compact lays the rail out at its icon width; there is no remembered width to open here, and
@@ -532,20 +468,19 @@ function useGlobalNavResize() {
     }
 
     if (globalNavProgress($globalNavEffectiveWidth.get()) === 0) {
-      startSnap(false, $globalNavWidth.get())
+      settle(false, $globalNavWidth.get())
     } else {
-      startSnap(true, GLOBAL_NAV_COLLAPSED_WIDTH)
+      settle(true, GLOBAL_NAV_COLLAPSED_WIDTH)
     }
-  }, [compact, startSnap])
+  }, [compact, settle])
 
   useEffect(() => {
     return () => {
-      cancelSnap()
       cancelTipTimer()
       cleanupDragRef.current?.()
       $globalNavDragWidth.set(null)
     }
-  }, [cancelSnap, cancelTipTimer])
+  }, [cancelTipTimer])
 
   // Mirror live sidebar width onto :root so workspace frames, overlays, and status bar stay aligned.
   useLayoutEffect(() => {
@@ -618,7 +553,6 @@ function useGlobalNavResize() {
     // No mouse focus on the separator: Radix opens a tip on ANY trigger focus, so a click or drag
     // would latch the hint to the strip after the pointer left.
     event.preventDefault()
-    cancelSnap()
     cleanupDragRef.current?.()
 
     const pointerId = event.pointerId
@@ -724,9 +658,9 @@ function useGlobalNavResize() {
 
       if (!drag.moved) {
         if (wasCollapsed) {
-          startSnap(false, $globalNavWidth.get(), drag.startWidth)
+          settle(false, $globalNavWidth.get())
         } else {
-          startSnap(true, GLOBAL_NAV_COLLAPSED_WIDTH, drag.startWidth)
+          settle(true, GLOBAL_NAV_COLLAPSED_WIDTH)
         }
 
         return
@@ -734,18 +668,18 @@ function useGlobalNavResize() {
 
       if (wasCollapsed) {
         if (finalWidth > GLOBAL_NAV_EXPAND_SNAP_PX) {
-          startSnap(false, Math.max(GLOBAL_NAV_MIN_WIDTH, finalWidth), finalWidth)
+          settle(false, Math.max(GLOBAL_NAV_MIN_WIDTH, finalWidth))
         } else {
-          startSnap(true, GLOBAL_NAV_COLLAPSED_WIDTH, finalWidth)
+          settle(true, GLOBAL_NAV_COLLAPSED_WIDTH)
         }
 
         return
       }
 
       if (finalWidth < GLOBAL_NAV_COLLAPSE_SNAP_PX) {
-        startSnap(true, GLOBAL_NAV_COLLAPSED_WIDTH, finalWidth)
+        settle(true, GLOBAL_NAV_COLLAPSED_WIDTH)
       } else {
-        startSnap(false, finalWidth, finalWidth)
+        settle(false, finalWidth)
       }
     }
 
@@ -775,15 +709,15 @@ function useGlobalNavResize() {
     } else if (event.key === 'ArrowRight') {
       event.preventDefault()
       event.stopPropagation()
-      startSnap(false, isCollapsed ? $globalNavWidth.get() : clampGlobalNavWidth(current + 8), current)
+      settle(false, isCollapsed ? $globalNavWidth.get() : clampGlobalNavWidth(current + 8))
     } else if (event.key === 'ArrowLeft' && !isCollapsed) {
       event.preventDefault()
       event.stopPropagation()
 
       if (current <= GLOBAL_NAV_MIN_WIDTH) {
-        startSnap(true, GLOBAL_NAV_COLLAPSED_WIDTH, current)
+        settle(true, GLOBAL_NAV_COLLAPSED_WIDTH)
       } else {
-        startSnap(false, clampGlobalNavWidth(current - 8), current)
+        settle(false, clampGlobalNavWidth(current - 8))
       }
     }
   }
@@ -864,6 +798,7 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
   // tile returns to the layout it sits in instead of being pulled into the main pane.
   const sessionId = useStore($selectedStoredSessionId)
   const panelFor = usePanelToggle()
+  const connCopy = useConnectionsCopy()
   const {
     announcement,
     ariaValueText,
@@ -901,7 +836,6 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
   const inboxUnreadCount = useStore($inboxUnreadCount)
   const routinesAlert = useRoutinesAlert()
   useIaNavigationMetrics(view)
-
   // (the session list, the profile switcher), so a nav preference never moves or hides them, just as
   // Settings stays at the foot. The rest are classic's nav rows by the same ids, and plugin pages.
   const anchored = [
@@ -928,22 +862,21 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
   ] as const
 
   const movable = [
-    // Hidden for now: the left-rail "Connections" (connectors/apps) row.
-    // {
-    //   // The redesign's Connections keeps the splash's capability spotlight: its "connections" row
-    //   // points at the apps surface this rail button opens.
-    //   id: 'connections',
-    //   label: connCopy.page.title,
-    //   icon: 'symbol-misc',
-    //   area: 'connections',
-    //   route: CONNECTIONS_ROUTE,
-    //   active: view === 'connections',
-    //   metric: 'ia.rail.capabilities',
-    //   spot: 'capabilities'
-    // },
+    {
+      // The redesign's Connections keeps the splash's capability spotlight: its "connections" row
+      // points at the apps surface this rail button opens.
+      id: 'connections',
+      label: connCopy.page.title,
+      icon: 'symbol-misc',
+      area: 'connections',
+      route: CONNECTIONS_ROUTE,
+      active: view === 'connections',
+      metric: 'ia.rail.capabilities',
+      spot: 'capabilities'
+    },
     {
       id: 'capabilities',
-      label: t.sidebar.nav.capabilities,
+      label: 'Hermes Market',
       icon: 'plug',
       area: 'capabilities',
       route: CAPABILITIES_ROUTE,
@@ -1026,53 +959,26 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
   const primaryItems = items.slice(0, pluginSplit)
   const pluginItems = items.slice(pluginSplit)
 
-  const renderRailItem = (item: (typeof items)[number]) => {
-    const button = (
-      <RailButton
-        active={item.active}
-        alert={item.area === 'cron' ? routinesAlert : undefined}
-        area={item.area}
-        collapsed={collapsed}
-        key={item.id}
-        label={item.label}
-        metric={item.metric}
-        onNavigate={() => {
-          RAIL_LANDINGS[item.area]?.()
-          onNavigate(item)
-        }}
-        panel={panelFor(item.area, item.active)}
-        spot={item.spot}
-        unreadCount={item.area === 'inbox' ? inboxUnreadCount : undefined}
-      >
-        <item.icon />
-      </RailButton>
-    )
-
-    if (item.area === 'chat' || !item.route) {
-      return button
-    }
-
-    const settingsRoute = 'settingsRoute' in item && typeof item.settingsRoute === 'string' ? item.settingsRoute : undefined
-
-    return (
-      <RailSplitMenu
-        key={item.id}
-        label={item.label}
-        openInSplitLabel={t.sidebar.row.openInSplit}
-        settingsAction={
-          settingsRoute
-            ? {
-                label: t.skills.plugins.settingsToggle(item.label),
-                onSelect: () => onNavigate({ ...item, route: settingsRoute })
-              }
-            : undefined
-        }
-        splitRoute={item.route}
-      >
-        {button}
-      </RailSplitMenu>
-    )
-  }
+  const renderRailItem = (item: (typeof items)[number]) => (
+    <RailButton
+      active={item.active}
+      alert={item.area === 'cron' ? routinesAlert : undefined}
+      area={item.area}
+      collapsed={collapsed}
+      key={item.id}
+      label={item.label}
+      metric={item.metric}
+      onNavigate={() => {
+        RAIL_LANDINGS[item.area]?.()
+        onNavigate(item)
+      }}
+      panel={panelFor(item.area, item.active)}
+      spot={item.spot}
+      unreadCount={item.area === 'inbox' ? inboxUnreadCount : undefined}
+    >
+      <item.icon />
+    </RailButton>
+  )
 
   return (
     <nav
@@ -1088,22 +994,9 @@ export function SimplifiedGlobalNav({ onNavigate, footer }: SimplifiedGlobalNavP
       ref={navRef}
       style={{ ...navProgressStyle(effectiveWidth, direction), width: `${effectiveWidth}px` }}
     >
-      <div className="portal-nav-header" data-slot="global-nav-header">
-        <GlobalNavBrandBadge />
-        {!compact && (
-          <Button
-            aria-controls={navId}
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="portal-nav-search-btn"
-            onClick={toggleNav}
-            size="icon-xs"
-            type="button"
-            variant="ghost"
-          >
-            <Codicon name={collapsed ? 'chevron-right' : 'chevron-left'} />
-          </Button>
-        )}
+      <div className="portal-nav-header" data-slot="global-nav-header" data-window-drag="">
+        <GlobalNavBrandBadge collapsed={collapsed} compact={compact} navId={navId} onToggle={toggleNav} />
+        <span className="portal-nav-brand">Hermes Agent</span>
         <Tip label={t.titlebar.search}>
           <Button
             aria-hidden={progress < 1 ? true : undefined}

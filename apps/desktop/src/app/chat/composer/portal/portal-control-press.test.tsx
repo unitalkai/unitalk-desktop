@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { atom } from 'nanostores'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -72,7 +73,7 @@ describe('Portal composer one-tap controls', () => {
   it('keeps the editor focused through a press on mic, Talk, attach, model and effort', () => {
     wrap(
       <>
-        <PortalMicButton disabled={false} onDictate={vi.fn()} status="idle" />
+        <PortalMicButton disabled={false} levelStore={atom(0)} onDictate={vi.fn()} status="idle" />
         <PortalPrimaryActions {...primaryProps} />
         <PortalAttachMenu {...attachProps} />
         <ModelPill disabled={false} model={model} />
@@ -99,7 +100,7 @@ describe('Portal composer one-tap controls', () => {
 
     wrap(
       <>
-        <PortalMicButton disabled={false} onDictate={onDictate} status="idle" />
+        <PortalMicButton disabled={false} levelStore={atom(0)} onDictate={onDictate} status="idle" />
         <PortalPrimaryActions {...primaryProps} onStartConversation={onStartConversation} />
       </>
     )
@@ -126,7 +127,7 @@ describe('Portal composer one-tap controls', () => {
 
   it('leaves the press blur to native Desktop', () => {
     delete window.document.documentElement.dataset.hermesDesktopHost
-    wrap(<PortalMicButton disabled={false} onDictate={vi.fn()} status="idle" />)
+    wrap(<PortalMicButton disabled={false} levelStore={atom(0)} onDictate={vi.fn()} status="idle" />)
 
     expect(fireEvent.mouseDown(screen.getByRole('button', { name: 'Dictate' }))).toBe(true)
   })

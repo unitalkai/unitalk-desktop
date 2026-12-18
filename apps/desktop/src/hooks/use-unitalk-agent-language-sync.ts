@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef } from 'react'
 
-import { isSupportedLocaleValue, type Locale, normalizeLocale, useI18n } from '@/i18n'
+import { isSupportedLocaleValue, type Locale, normalizeLocale, useI18n, useI18nConfigStatus } from '@/i18n'
 import { $clerkSession } from '@/store/clerk-session'
 import { $unitalkAgentLanguageApplied, unitalkAgentSessionKey } from '@/store/unitalk-agent'
 
@@ -20,7 +20,8 @@ export function resolveAgentLanguageLocale(agentLanguage: null | string | undefi
  * `$unitalkAgentLanguageApplied`, so a manual language pick afterwards is
  * respected on later launches; only a new agent-language value applies again. */
 export function useUnitalkAgentLanguageSync(): void {
-  const { configLoadError, isLoadingConfig, isSavingLocale, locale, setLocale } = useI18n()
+  const { isSavingLocale, locale, setLocale } = useI18n()
+  const { configLoadError, isLoadingConfig } = useI18nConfigStatus()
   const session = useStore($clerkSession)
   const agentLanguage = useUnitalkAgentLanguage()
   const applied = useStore($unitalkAgentLanguageApplied)
