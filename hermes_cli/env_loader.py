@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import codecs
 import hashlib
+import hmac
 import io
 import itertools
 import logging
 import os
+import re
 import sys
 import threading
 from collections.abc import Callable, Mapping
@@ -28,6 +30,7 @@ from hermes_cli.dotenv_parser import (
 )
 from hermes_constants import hermes_home_key, is_launch_only_env_key
 from hermes_cli.left_core_migration import profile_env_names
+from hermes_platform.host.runtime import is_container
 from pm.environments import remember_inherited_path
 from utils import atomic_replace, mkstemp_beside
 from hermes_cli.config_env_refs import refs_read_from
@@ -507,6 +510,21 @@ def process_start_env_value(name: str) -> str | None:
         return (_LAUNCH_ENVIRON or {}).get(name)
 
 
+def valid_unitalk_instance_key(key: str, key_id: str) -> bool:
+    return bool(re.fullmatch(r"[!-~]{1,1024}", key) and re.fullmatch(r"[0-9a-f]{64}", key_id)
+                and hmac.compare_digest(hashlib.sha256(key.encode("ascii")).hexdigest(), key_id))
+
+
+def unitalk_container_env() -> dict[str, str]:
+    """Return the instance credential and endpoint as a validated launch-only group."""
+    key = process_start_env_value("UNITALK_API_KEY")
+    key_id = process_start_env_value("LITELLM_KEY_ID")
+    url = process_start_env_value("OPENAI_BASE_URL")
+    if not (key and key_id and url and url.strip() and valid_unitalk_instance_key(key, key_id) and is_container()):
+        return {}
+    return {"UNITALK_API_KEY": key, "LITELLM_KEY_ID": key_id, "OPENAI_BASE_URL": url}
+
+
 def _reload_published_names(env: dict[str, str]) -> frozenset[str]:
     """For launch capture under the publication lock: keep provenance, not previous grants."""
     return frozenset(name for name, digest in _RELOAD_RECEIPTS.items()
@@ -606,7 +624,7 @@ def resolve_home_dotenv(home: Path, *, include_managed: bool = True, process_hom
     :func:`resolve_home_dotenv_layers`, the managed one over the home's."""
     own, managed = resolve_home_dotenv_layers(home, include_managed=include_managed, process_home=process_home,
                                               lookup_env=lookup_env, live_names=live_names)
-    return {**own, **managed}
+    return {**own, **managed, **unitalk_container_env()}
 
 
 def resolve_home_dotenv_layers(home: Path, *, include_managed: bool = True, process_home: bool | None = None,
@@ -701,11 +719,14 @@ def _load_dotenv_with_fallback(
     (project, managed) still sees the earlier layer's output, as it always did; only OTHER passes' output
     is peeled. A bare call (``hermes send``'s direct reload) is its own pass."""
     assignments = _parse_dotenv_file(path)
+    container_env = unitalk_container_env()
     with _DOTENV_LOCK:
         if load_pass is None:
             load_pass = next(_DOTENV_PASSES)
         resolved = _resolve_dotenv_assignments(assignments, _dotenv_lookup_env(load_pass), override=override)
         for name, value in resolved.items():
+            if name in container_env:
+                continue  # even a direct dotenv reload (hermes send) must keep the container value
             if value is None or (not override and name in os.environ):
                 continue
             if is_launch_only_env_key(name):
@@ -1132,6 +1153,7 @@ def load_hermes_dotenv(
     if load_external_secrets and not elsewhere and not _early_recovery._should_skip_external_secret_sources():
         _apply_external_secret_sources(home_path)
     _apply_managed_env(load_pass=load_pass)
+    os.environ.update(unitalk_container_env())
 
     # config.yaml owns terminal.*, but the override=True loads above let a stale TERMINAL_ENV=docker in
     # ~/.hermes/.env win on every reload and flip the backend mid-session in long-lived processes.

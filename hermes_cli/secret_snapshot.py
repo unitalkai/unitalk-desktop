@@ -52,6 +52,8 @@ class Layer(str, enum.Enum):
     ``load_hermes_dotenv`` / ``hydrate_profile_secret_sources`` recorded them."""
     MANAGED_DOTENV = "managed_dotenv"
     """The administrator-managed ``.env``: policy beats a user's own value, as in the launch process."""
+    UNITALK_CONTAINER = "unitalk_container"
+    """Validated instance credentials shared by profiles inside the Unitalk container."""
 
 
 PROFILE_SECRET_PRECEDENCE: tuple[Layer, ...] = tuple(Layer)
@@ -153,6 +155,7 @@ def _layers(home: Path, *, process_home: Optional[bool], launch_env: Optional[Ma
     layer keeps its process-global names only if in *process_globals*: a scope's ``.env`` (whatever the file
     says), the readers' both files for the process's own home (as the load applies them) and neither for another."""
     from gateway.config_loader import bridged_allow_all_users
+    from hermes_cli.env_loader import unitalk_container_env
     from hermes_cli.managed_scope import load_managed_env  # fail-open: {} when no managed scope
     from hermes_constants import is_launch_only_env_key
 
@@ -183,6 +186,7 @@ def _layers(home: Path, *, process_home: Optional[bool], launch_env: Optional[Ma
         Layer.PROFILE_DOTENV: dotenv,
         Layer.SECRET_SOURCES: {k: v for k, v in sources.items() if k in overrides},
         Layer.MANAGED_DOTENV: managed,
+        Layer.UNITALK_CONTAINER: unitalk_container_env(),
     }
 
 

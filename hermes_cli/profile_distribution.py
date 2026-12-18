@@ -317,9 +317,13 @@ def _has_cron_jobs(staged: Path) -> bool:
 
 def plan_install(source: str, workdir: Path, override_name: Optional[str] = None) -> InstallPlan:
     """Stage *source* and produce a plan describing what install would do."""
+    staged, provenance = _stage_source(source, workdir)
+    return _plan_staged_install(staged, provenance, override_name)
+
+
+def _plan_staged_install(staged: Path, provenance: str, override_name: Optional[str]) -> InstallPlan:
     from hermes_cli.profiles import _canon_valid, get_profile_dir
     from hermes_cli.version_info import get_version_info
-    staged, provenance = _stage_source(source, workdir)
     _reject_distribution_symlinks(staged)
     manifest = read_manifest(staged)
     if manifest is None:
@@ -666,6 +670,28 @@ def update_distribution(profile_name: str, force_config: bool = False) -> Instal
         plan.preserves_config = not force_config
         _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=plan.preserves_config)
         return plan
+
+
+def update_distribution_from_staged(profile_name: str, staged_dir: Path) -> InstallPlan:
+    """Update an existing distribution from a caller-verified local directory.
+
+    The caller owns verification and must keep the staging directory stable during
+    the update. Preserve the installed source rather than recording a temporary path.
+    This does not establish that the staged release owns the target profile.
+    """
+    canon, target = _existing_profile(profile_name)
+    existing_manifest = read_manifest(target)
+    if existing_manifest is None:
+        raise DistributionError(
+            f"Profile '{canon}' is not a distribution (no {MANIFEST_FILENAME})."
+        )
+    staged = Path(staged_dir).resolve()
+    if not staged.is_dir():
+        raise DistributionError("Staged distribution must be a local directory.")
+    plan = _plan_staged_install(staged, existing_manifest.source, canon)
+    plan.preserves_config = True
+    _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=True)
+    return plan
 
 
 def describe_distribution(profile_name: str) -> dict[str, Any]:

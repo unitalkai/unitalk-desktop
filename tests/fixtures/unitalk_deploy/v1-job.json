@@ -1,0 +1,44 @@
+{
+    "now": 1800000001,
+    "public_jwk": {
+        "kty": "OKP",
+        "crv": "Ed25519",
+        "kid": "offline-fixture-v1",
+        "x": "qwzkUgPxf4ZV7v8idIUikjvDrDs8nrf746frwGw0rz0"
+    },
+    "session": {
+        "raw_key": "offline-fixture-bearer",
+        "key_id": "bbb413a1c7ef8c1cfb7dab7b1d11eff97c23ce9c4c20076e34df466def275238",
+        "rejected_bearers": ["bbb413a1c7ef8c1cfb7dab7b1d11eff97c23ce9c4c20076e34df466def275238", "other-fixture-key"]
+    },
+    "payload": {
+        "v": 1,
+        "aud": "unitalk-hermes-deployment-worker",
+        "job_id": "fixture-job",
+        "lease_id": "fixture-lease",
+        "target": {
+            "instance_id": "fixture-instance",
+            "pool_agent_id": "fixture-agent"
+        },
+        "profile": "equinet-a1-icp-discovery",
+        "package": {
+            "kind": "profile",
+            "release_id": "fixture-a1-v1",
+            "package_id": "equinet-a1-icp-discovery",
+            "version": "0.0.0-fixture.1",
+            "artifact_sha256": "7af674a9813e0527482ae69116018d7220411df606fb9f6e70563f735d97f591"
+        },
+        "settings": {},
+        "iat": 1800000000,
+        "exp": 1800000300
+    },
+    "job_jws": "eyJhbGciOiJFZERTQSIsImtpZCI6Im9mZmxpbmUtZml4dHVyZS12MSJ9.eyJ2IjoxLCJhdWQiOiJ1bml0YWxrLWhlcm1lcy1kZXBsb3ltZW50LXdvcmtlciIsImpvYl9pZCI6ImZpeHR1cmUtam9iIiwibGVhc2VfaWQiOiJmaXh0dXJlLWxlYXNlIiwidGFyZ2V0Ijp7Imluc3RhbmNlX2lkIjoiZml4dHVyZS1pbnN0YW5jZSIsInBvb2xfYWdlbnRfaWQiOiJmaXh0dXJlLWFnZW50In0sInByb2ZpbGUiOiJlcXVpbmV0LWExLWljcC1kaXNjb3ZlcnkiLCJwYWNrYWdlIjp7ImtpbmQiOiJwcm9maWxlIiwicmVsZWFzZV9pZCI6ImZpeHR1cmUtYTEtdjEiLCJwYWNrYWdlX2lkIjoiZXF1aW5ldC1hMS1pY3AtZGlzY292ZXJ5IiwidmVyc2lvbiI6IjAuMC4wLWZpeHR1cmUuMSIsImFydGlmYWN0X3NoYTI1NiI6IjdhZjY3NGE5ODEzZTA1Mjc0ODJhZTY5MTE2MDE4ZDcyMjA0MTFkZjYwNmZiOWY2ZTcwNTYzZjczNWQ5N2Y1OTEifSwic2V0dGluZ3MiOnt9LCJpYXQiOjE4MDAwMDAwMDAsImV4cCI6MTgwMDAwMDMwMH0.6bMxxIIcGT-fUCkKnU_kmzrctPnBPpG1rEN7mzfHWCIQWR6zIah2hJNsXo8w7LhfMhgmCxQvWGFvQiEQF7VCBA",
+    "bad_signature_jws": "eyJhbGciOiJFZERTQSIsImtpZCI6Im9mZmxpbmUtZml4dHVyZS12MSJ9.eyJ2IjoxLCJhdWQiOiJ1bml0YWxrLWhlcm1lcy1kZXBsb3ltZW50LXdvcmtlciIsImpvYl9pZCI6ImZpeHR1cmUtam9iIiwibGVhc2VfaWQiOiJmaXh0dXJlLWxlYXNlIiwidGFyZ2V0Ijp7Imluc3RhbmNlX2lkIjoiZml4dHVyZS1pbnN0YW5jZSIsInBvb2xfYWdlbnRfaWQiOiJmaXh0dXJlLWFnZW50In0sInByb2ZpbGUiOiJlcXVpbmV0LWExLWljcC1kaXNjb3ZlcnkiLCJwYWNrYWdlIjp7ImtpbmQiOiJwcm9maWxlIiwicmVsZWFzZV9pZCI6ImZpeHR1cmUtYTEtdjEiLCJwYWNrYWdlX2lkIjoiZXF1aW5ldC1hMS1pY3AtZGlzY292ZXJ5IiwidmVyc2lvbiI6IjAuMC4wLWZpeHR1cmUuMSIsImFydGlmYWN0X3NoYTI1NiI6IjdhZjY3NGE5ODEzZTA1Mjc0ODJhZTY5MTE2MDE4ZDcyMjA0MTFkZjYwNmZiOWY2ZTcwNTYzZjczNWQ5N2Y1OTEifSwic2V0dGluZ3MiOnt9LCJpYXQiOjE4MDAwMDAwMDAsImV4cCI6MTgwMDAwMDMwMH0.6LMxxIIcGT-fUCkKnU_kmzrctPnBPpG1rEN7mzfHWCIQWR6zIah2hJNsXo8w7LhfMhgmCxQvWGFvQiEQF7VCBA",
+    "result": {
+        "lease_id": "fixture-lease",
+        "outcome": "applied",
+        "release_id": "fixture-a1-v1",
+        "artifact_sha256": "7af674a9813e0527482ae69116018d7220411df606fb9f6e70563f735d97f591",
+        "code": "verified"
+    }
+}

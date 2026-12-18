@@ -37,6 +37,7 @@ from hermes_cli.profile_distribution import (
     plan_install,
     read_manifest,
     update_distribution,
+    update_distribution_from_staged,
     write_manifest,
 )
 
@@ -658,6 +659,40 @@ class TestUpdate:
         update_distribution("t2", force_config=False)
         assert "gpt-5" in (plan.target_dir / "config.yaml").read_text()
         assert "user override" in (plan.target_dir / "config.yaml").read_text()
+
+    def test_staged_update_uses_new_release_preserving_local_state(self, profile_env):
+        original = _make_staging_dir(profile_env, "original")
+        installed = install_distribution(str(original), name="managed")
+        target = installed.target_dir
+        (target / "config.yaml").write_text("model:\n  model: local\n")
+        (target / ".env").write_text("SECRET=local\n")
+        (target / "equinet-data").mkdir()
+        (target / "equinet-data" / "data.db").write_bytes(b"local data")
+        custom = target / "skills" / "custom"
+        custom.mkdir()
+        (custom / "SKILL.md").write_text("local skill")
+
+        release = _make_staging_dir(profile_env, "release")
+        (release / "SOUL.md").write_text("new release\n")
+        write_manifest(release, DistributionManifest(name="release", version="2.0.0"))
+        result = update_distribution_from_staged("managed", release)
+
+        assert result.preserves_config
+        assert (target / "SOUL.md").read_text() == "new release\n"
+        assert (target / "config.yaml").read_text() == "model:\n  model: local\n"
+        assert (target / ".env").read_text() == "SECRET=local\n"
+        assert (target / "equinet-data" / "data.db").read_bytes() == b"local data"
+        assert (custom / "SKILL.md").read_text() == "local skill"
+        assert read_manifest(target).source == str(original.resolve())
+        assert read_manifest(target).version == "2.0.0"
+
+    def test_staged_update_refuses_unmanaged_profile(self, profile_env):
+        from hermes_cli.profiles import create_profile
+
+        create_profile(name="plain", no_alias=True)
+        release = _make_staging_dir(profile_env, "release")
+        with pytest.raises(DistributionError, match="not a distribution"):
+            update_distribution_from_staged("plain", release)
 
 
     def test_update_missing_manifest_errors(self, profile_env):

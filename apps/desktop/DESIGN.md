@@ -1342,22 +1342,22 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-machine-radius` | `12px` | ″ |  |
 | `--portal-sidebar-machine-pad` | `0.3125rem` | ″ |  |
 | `--portal-sidebar-machine-head` | `2.5rem` | ″ |  |
-| `--portal-sidebar-agent-inset` | `0.375rem` | ″ | Agent cards (16292:15592; HADESK-505 / HADESK-861 "After B"): radius 9, 10px leading pad + 6px inset (16px total leading, matching 16px trailing), 12px over and under, a soft drop shadow and a 1px top highlight. The resting card is a cool lavender veil; the open chat is the brand's Cobalt ramp, and an agent whose own Bot Chat is the focused tab wears the deeper solid Bot Mode cobalt. Light: blue .10 / white .80 under a 1px brand rule, the open one brand .35, the others brand .10 (16292:25188, 16292:25226), the CRT texture at 90%. The fill roles are gradient IMAGE layers: the card's ground composites them as a layer, so a flat fill is wrapped the same way. |
+| `--portal-sidebar-agent-inset` | `0.25rem` | ″ | Agent cards (16292:15592): radius 9, 6px leading pad (12 to the name past the 32px tile), 16px trailing, 12px over and under, a soft drop shadow. The card takes the global nav's window canvas fill so it reads as one surface with the rail beside the sidebar. |
 | `--portal-sidebar-agent-radius` | `9px` | ″ |  |
 | `--portal-sidebar-agent-pad-block` | `0.75rem` | ″ |  |
-| `--portal-sidebar-agent-pad-start` | `0.625rem` | ″ | `(max-width: 639.98px)`: `0.5rem`. |
+| `--portal-sidebar-agent-pad-start` | `0.375rem` | ″ | `(max-width: 639.98px)`: `0.5rem`. |
 | `--portal-sidebar-agent-pad-end` | `1rem` | ″ | `(max-width: 639.98px)`: `0.25rem`. |
 | `--portal-sidebar-agent-gap` | `0.75rem` | ″ | `(max-width: 639.98px)`: `0.5rem`. |
 | `--portal-sidebar-agent-action-gap` | `0.25rem` | ″ | `(max-width: 639.98px)`: `0`. |
 | `--portal-sidebar-agent-avatar` | `2rem` | ″ | `(max-width: 639.98px)`: `1.75rem`. |
 | `--portal-sidebar-agent-avatar-radius` | `var(--portal-radius-round)` | ″ |  |
-| `--portal-sidebar-agent-shadow` | `inset 0 1px 0 var(--portal-raw-agent-idle-highlight), 0 1px 4px var(--portal-raw-shadow-20)` | `0 0 transparent` |  |
-| `--portal-sidebar-agent-fill` | `linear-gradient( 135deg, var(--portal-raw-agent-idle-from), var(--portal-raw-agent-idle-to) )` | `linear-gradient( color-mix(in srgb, var(--portal-raw-blue) 10%, color-mix(in srgb, var(--portal-raw-pure-white) 80%, transparent)), color-mix(in srgb, var(--portal-raw-blue) 10%, color-mix(in srgb, var(--portal-raw-pure-white) 80%, transparent)) )` | Light's cards are one flat blue .10 / white .80 wash: wrapped as a gradient so the card's ground can composite it as an image layer in every mode (HADESK-861). |
-| `--portal-sidebar-agent-fill-open` | `linear-gradient( 115deg, var(--portal-raw-agent-chat-from), var(--portal-raw-agent-chat-to) )` | `var(--portal-sidebar-agent-fill)` |  |
-| `--portal-sidebar-agent-fill-bot` | `linear-gradient( 125deg, var(--portal-raw-agent-bot-from), var(--portal-raw-agent-bot-to) )` | `var(--portal-sidebar-agent-fill)` |  |
-| `--portal-sidebar-agent-rule` | `var(--portal-raw-agent-idle-rim)` | `color-mix(in srgb, var(--portal-raw-blue) 10%, transparent)` |  |
-| `--portal-sidebar-agent-rule-open` | `var(--portal-raw-agent-chat-rim)` | `color-mix(in srgb, var(--portal-raw-blue) 35%, transparent)` |  |
-| `--portal-sidebar-agent-rule-bot` | `var(--portal-raw-agent-bot-rim)` | `var(--portal-sidebar-agent-rule-open)` |  |
+| `--portal-sidebar-agent-shadow` | `0 1px 4px var(--portal-raw-shadow-20)` | `0 0 transparent` |  |
+| `--portal-sidebar-agent-fill` | `linear-gradient(var(--portal-surface-canvas), var(--portal-surface-canvas))` | ″ | The gradient lets the renderer composite the flat canvas color as an image layer. |
+| `--portal-sidebar-agent-fill-open` | `var(--portal-sidebar-agent-fill)` | ″ |  |
+| `--portal-sidebar-agent-fill-bot` | `var(--portal-sidebar-agent-fill-open)` | ″ |  |
+| `--portal-sidebar-agent-rule` | `var(--portal-stroke-control)` | ″ |  |
+| `--portal-sidebar-agent-rule-open` | `var(--portal-text-brand)` | ″ |  |
+| `--portal-sidebar-agent-rule-bot` | `var(--portal-sidebar-agent-rule-open)` | ″ |  |
 | `--portal-sidebar-agent-hover` | `var(--portal-raw-ink-4)` | ″ |  |
 | `--portal-sidebar-agent-subtitle` | `var(--ui-text-quaternary)` | ″ |  |
 | `--portal-sidebar-agent-subtitle-open` | `var(--ui-text-secondary)` | `var(--ui-text-quaternary)` | On the open agent's card the floor needs .7 to hold 4.5:1. |

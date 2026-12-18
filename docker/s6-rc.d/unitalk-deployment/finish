@@ -1,0 +1,3 @@
+#!/command/with-contenv sh
+[ "${1:-}" != 78 ] || exit 125
+exit 0
