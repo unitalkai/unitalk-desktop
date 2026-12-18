@@ -188,6 +188,7 @@ describe('the full-page Settings home (HADESK-440)', () => {
     fireEvent.click(within(home()).getByRole('button', { name: 'Manage AI Collaborators' }))
 
     expect(location().params.get('tab')).toBe('ai-collaborators')
+    expect(screen.getByRole('heading', { level: 1, name: 'Manage AI Collaborators' })).toBeTruthy()
     expect(screen.getByText('AI Collaborators page')).toBeTruthy()
   })
 

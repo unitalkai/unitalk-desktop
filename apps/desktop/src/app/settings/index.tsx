@@ -743,7 +743,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
                 organizationNavGroup({
                   activeView,
                   copy: {
-                    aiCollaborators: t.settings.nav.aiCollaborators,
+                    aiCollaborators: aiCollaboratorsCopy(locale).manageTitle,
                     general: t.settings.nav.organizationGeneral,
                     members: t.settings.nav.organizationMembers,
                     organization: t.settings.nav.organization
@@ -787,6 +787,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged, statu
       hasActiveOrganization,
       isOrgAdmin,
       keysView,
+      locale,
       plugins,
       pluginSections,
       providerView,
