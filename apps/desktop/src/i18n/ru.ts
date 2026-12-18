@@ -9,6 +9,7 @@ import { ruCatalog, ruSkillDeepLink } from './ru_catalog'
 import { ruClarify } from './ru_clarify'
 import { ruConnectors } from './ru_connectors'
 import { ruCronControl } from './ru_cron_control'
+import { ruDesktopHalf } from './ru_desktop_half'
 import { ruErrorCard } from './ru_error_codes'
 import { ruFirstRun } from './ru_first_run'
 import { ruGatewayHost } from './ru_gateway_host'
@@ -26,6 +27,7 @@ import { ruPluginSettings, ruPluginsTab } from './ru_plugins'
 import { RU_NOUN, RU_PLURAL } from './ru_plural'
 import { ruPreviewWeb } from './ru_preview_web'
 import { ruProjects } from './ru_projects'
+import { ruReportExport } from './ru_report_export'
 import { ruSharedMetrics } from './ru_shared_metrics'
 import { ruThemePicker } from './ru_theme_picker'
 import { ruUpdateChannel } from './ru_update_channel'
@@ -61,11 +63,6 @@ export const ruOverrides = {
     opening: 'Открываем групповой чат…',
     lookupFailed: "Не удалось найти эту группу на шлюзе. Попробуйте ещё раз.",
     missing: 'Этот групповой чат больше не существует.'
-  },
-  intro: {
-    stock: {
-      none: ['Над чем будем работать?']
-    }
   },
   catalog: ruCatalog,
   connectors: ruConnectors.connectors,
@@ -141,8 +138,6 @@ export const ruOverrides = {
   },
   boot: ruBoot.boot,
   notifications: {
-    sharedProfileWarning:
-      'Другая установка Unitalk использует этот профиль. Обе установки используют общие настройки и данные, поэтому изменения могут конфликтовать. Можно продолжить работу или закрыть другую установку перед внесением изменений.',
     region: 'Уведомления',
     hide: 'Скрыть',
     show: 'Показать',
@@ -180,10 +175,11 @@ export const ruOverrides = {
     },
     configIssues: {
       title: 'Проблемы в config.yaml',
-      message: (count: number) => `AI Collaborator нашёл в config.yaml проблем: ${count}. Эти настройки могут игнорироваться, пока их не исправят.`
+      message: (count: number) => `Unitalk нашёл в config.yaml проблем: ${count}. Эти настройки могут игнорироваться, пока их не исправят.`
     },
     errors: {
       elevenLabsNeedsKey: 'Для STT ElevenLabs нужен ELEVENLABS_API_KEY.',
+      noSttProvider: 'Для этого агента нет готового провайдера распознавания речи. Выберите его в Настройки → Голос.',
       elevenLabsRejectedKey: 'ElevenLabs отклонил API-ключ (401).',
       diskFull: 'Диск заполнен — освободите место и повторите.',
       gatewayAuthFailed: 'Аутентификация шлюза не удалась — проверьте API_SERVER_KEY.',
@@ -195,11 +191,23 @@ export const ruOverrides = {
           ? 'Сервер вернул ошибку. Попробуйте ещё раз.'
           : `Сервер вернул ошибку (${status}). Попробуйте ещё раз.`,
       openaiRejectedApiKey: 'OpenAI отклонил API-ключ.',
-      openaiTtsNeedsKey: 'Для TTS OpenAI нужен VOICE_TOOLS_OPENAI_KEY или OPENAI_API_KEY.'
+      openaiTtsNeedsKey: 'Для TTS OpenAI нужен VOICE_TOOLS_OPENAI_KEY или OPENAI_API_KEY.',
+      gatewayNoReply: 'Unitalk слишком долго не отвечает. Возможно, он занят; повторите через минуту.',
+      gatewayDisconnected: 'Соединение с Unitalk потеряно. Оно восстановится само; повторите через минуту.',
+      gatewayConnectionChanged: 'Unitalk переподключился во время операции. Повторите.',
+      gatewayNotConnected: 'Unitalk ещё не подключён. Повторите через минуту.',
+      gatewayUnreachable: 'Unitalk недоступен. Убедитесь, что он запущен, и повторите.',
+      gatewayRestarting: 'Unitalk перезапускается. Повторите через минуту.'
     },
     voice: {
       configureSpeechToText: 'Настройте распознавание речи, чтобы использовать голосовой режим.',
       couldNotStartSession: 'Не удалось начать голосовой сеанс',
+      autoFallback: (engine, vendor, next) => `${engine} не запустился с вашим аккаунтом ${vendor}, поэтому Auto использует для этого звонка ${next}.`,
+      authFallbackQuota: (engine, account, vendor) => `Голосовой лимит ${account} исчерпан, поэтому этот звонок ${engine} идёт через ваш API-ключ ${vendor} (поминутная оплата).`,
+      authFallbackRefused: (engine, account, vendor) => `План ${account} отклонил ${engine}, поэтому этот звонок идёт через ваш API-ключ ${vendor} (поминутная оплата).`,
+      authFallbackToNous: (engine, account, vendor, fromKey) => (fromKey ? `API-ключ ${vendor} не смог принять этот звонок ${engine}, поэтому он идёт за счёт ваших кредитов Unitalk (посекундная оплата).` : `План ${account} не смог принять этот звонок ${engine}, поэтому он идёт за счёт ваших кредитов Unitalk (посекундная оплата).`),
+      subscriptionRefused: (engine, account, vendor, hasKey) => hasKey ? `${engine} не запустился по плану ${account}: голосовой лимит исчерпан или голос не входит в план. Переключите ${engine} на API-ключ ${vendor}, чтобы продолжить.` : `${engine} не запустился по плану ${account}: голосовой лимит исчерпан или голос не входит в план. Добавьте API-ключ ${vendor}, чтобы продолжить.`,
+      useApiKey: vendor => `Использовать API-ключ ${vendor}`,
       microphoneAccessDenied: 'Доступ к микрофону запрещён.',
       microphoneConstraintsUnsupported: 'Ограничения микрофона не поддерживаются этим устройством.',
       microphoneFailed: 'Ошибка микрофона',
@@ -212,12 +220,40 @@ export const ruOverrides = {
       noMicrophone: 'Микрофон не найден.',
       noSpeechDetected: 'Речь не обнаружена',
       playbackFailed: 'Не удалось воспроизвести голос',
+      ackCode: 'Уже работаю.',
+      ackDefault: 'Секунду.',
+      ackSteer: 'Понял, добавлю.',
+      ackWeb: 'Сейчас проверю.',
+      promptApproval: what => `Unitalk хочет ${what}. Продолжить? Скажите да или нет.`,
+      promptChoices: list => `Варианты: ${list}.`,
+      fullAnswerInChat: 'Полный ответ — в чате.',
+      progressCode: 'Всё ещё работаю, разбираюсь в деталях.',
+      progressCodeLater: 'Всё ещё работаю, собираю всё вместе.',
+      progressDefault: 'Всё ещё работаю над этим.',
+      progressDefaultLater: 'Всё ещё работаю, это займёт немного времени.',
+      progressRead: 'Всё ещё изучаю, читаю подробности.',
+      progressReadLater: 'Всё ещё читаю, выбираю главное.',
+      progressSearch: 'Всё ещё изучаю, просматриваю источники.',
+      progressSearchLater: 'Всё ещё изучаю, сравниваю найденное.',
+      speechFailed: p => `Не удаётся озвучить ответы: ошибка ${p}. Ответы остаются в чате; проверьте Настройки > Голос.`,
+      speechKeyRejected: p => `Не удаётся озвучить ответы: ${p} отклонил ключ. Исправьте в Настройки > Голос.`,
+      speechProviderUnknown: 'голосовой провайдер',
+      speechUnavailable: 'Не удаётся озвучивать ответы: для этого агента не настроен голос. Ответы остаются в чате.',
       recordingFailed: 'Не удалось записать голос',
       sayStopToEnd: phrase => `Скажите «${phrase}», чтобы закончить голосовой чат.`,
       transcriptionFailed: 'Не удалось расшифровать речь',
       transcriptionUnavailable: 'Расшифровка речи пока недоступна.',
       tryRecordingAgain: 'Попробуйте записать ещё раз.',
-      unavailable: 'Голос недоступен'
+      unavailable: 'Голос недоступен',
+      liveEnded: 'Сеанс живого голоса завершён',
+      liveEndedConnectionLost: 'Сеанс живого голоса потерял соединение.',
+      liveEndedClosed: 'Сервис закрыл сеанс живого голоса.',
+      liveEndedSessionLimit: 'Живой голосовой звонок достиг 10-минутного лимита сервиса.',
+      liveCallAgain: 'Позвонить снова',
+      liveError: 'Живой голос',
+      liveDelegationFailed: 'Не удалось передать запрос Unitalk',
+      liveUnavailable: reason =>
+        `Живой голосовой чат недоступен: ${reason}. Вместо него используется распознавание речи.`
     },
     native: {
       approvalTitle: 'Требуется одобрение',
@@ -313,6 +349,7 @@ export const ruOverrides = {
       'session.focusSearch': 'Поиск по сеансам',
       'session.togglePin': 'Закрепить / открепить текущий сеанс',
       'session.archive': 'В архив текущий сеанс',
+      'session.undoArchive': 'Отменить архивацию',
       'conversation.scrollPageUp': 'Прокрутить диалог на страницу вверх',
       'conversation.scrollPageDown': 'Прокрутить диалог на страницу вниз',
       'workspace.newWorktree': 'Новый worktree',
@@ -402,36 +439,8 @@ export const ruOverrides = {
   settings: {
     memoryLayers: ruMemoryLayers,
     personalities: ruPersonalities,
-    // Window plans (Nous subscription with included usage). Other billing strings: overlay-gaps.json.
+    // Window plans (Unitalk subscription with included usage). Other billing strings: overlay-gaps.json.
     billing: {
-      portalUnavailable: 'Платёжный портал сейчас недоступен',
-      spend: {
-        spendDetails: 'Детали расходов',
-        signedOutTitle: 'Войдите, чтобы увидеть использование ИИ',
-        signedOutBody: 'Использование ИИ привязано к вашей организации Unitalk. Войдите, чтобы увидеть детали расходов.',
-        period: 'Период',
-        to: 'по',
-        model: 'Модель',
-        allModels: 'Все модели',
-        user: 'Пользователь',
-        allUsers: 'Все пользователи',
-        date: 'Дата',
-        username: 'Пользователь',
-        provider: 'Провайдер',
-        type: 'Тип',
-        tokens: 'Токены',
-        totalTokens: 'Всего токенов',
-        inputTokens: 'Входные токены',
-        outputTokens: 'Выходные токены',
-        cacheReadTokens: 'Токены чтения кэша',
-        credits: 'Кредиты',
-        totalCredits: 'Всего кредитов',
-        downloadCsv: 'Скачать CSV',
-        loadingData: 'Загрузка данных о расходах…',
-        noData: 'Данные о расходах не найдены.',
-        pageOf: (page, totalPages, totalCount) => `Страница ${page} из ${totalPages} (${totalCount} записей)`,
-        loadFailed: 'Не удалось загрузить данные о расходах.'
-      },
       keepGoingOnCredits: {
         title: 'Продолжать за кредиты',
         description: 'Тратить кредиты, когда включённый объём закончится. Выключено: Unitalk ждёт сброса.',
@@ -441,24 +450,6 @@ export const ruOverrides = {
         cancel: 'Отмена',
         approvedRetry: 'Удалённые траты одобрены, но изменение не сохранилось.',
         tryAgain: 'Повторить'
-      },
-      buyCredits: {
-        customAmount: 'Произвольная сумма кредитов',
-        portalAction: 'Купить кредиты',
-        dialogTitle: 'Купить ИИ-кредиты',
-        dialogDescription:
-          'Кредиты — это валюта, которой вы оплачиваете чат, поиск в интернете, общение с приложениями и создание изображений и видео с любой моделью в Unitalk',
-        viewDetails: 'Подробнее',
-        creditsLabel: credits => `${credits} ИИ-кредитов`,
-        custom: 'Своя сумма',
-        customPlaceholder: (min, max) => `Введите сумму (${min} – ${max})`,
-        creditsGateOutTitle: 'Ой, у вас закончились ИИ-кредиты!',
-        creditsGateOutDescription: 'Не проблема! Чтобы продолжить, вы можете купить ещё кредиты от 10 €.',
-        creditsGateLowTitle: 'Для этого не хватает кредитов!',
-        creditsGateLowDescription: (required, remaining) =>
-          `Для этого действия нужно ${required} кредитов, а у вас осталось ${remaining}. Быстрое пополнение от 10 € вернёт вас в дело!`,
-        creditsGateBuyAction: 'Купить ИИ-кредиты',
-        creditsBannerMessage: 'У вас закончились ИИ-кредиты.'
       },
       state: {
         usage: {
@@ -528,10 +519,7 @@ export const ruOverrides = {
       appUpdates: 'Версия и обновления',
       uninstall: 'Удаление',
       billingOverview: 'Обзор',
-      billingPlans: 'Тарифы',
-      billingAiUsage: 'Использование кредитов',
-      billingBuyCredits: 'Купить кредиты',
-      billingMySubscription: 'Моя подписка'
+      billingPlans: 'Тарифы'
     },
     closeSettings: 'Закрыть настройки',
     exportConfig: 'Экспорт конфигурации',
@@ -560,16 +548,9 @@ export const ruOverrides = {
       backup: 'Резервная копия и перенос',
       backupOnly: 'Резервная копия',
       about: 'О программе',
-      organization: 'Организация',
-      organizationGeneral: 'Основная информация',
-      organizationMembers: 'Участники',
-      aiCollaborators: 'ИИ-сотрудники',
       billing: 'Оплата',
       notifications: 'Уведомления',
       plugins: 'Плагины'
-    },
-    identity: {
-      aiCollaborator: 'Ваш ИИ-сотрудник'
     },
     plugins: ruPluginSettings.plugins,
     notifications: ruNotifications,
@@ -676,6 +657,11 @@ export const ruOverrides = {
       },
       backdropTitle: 'Фон чата',
       backdropDesc: 'Блёклый силуэт позади диалога.',
+      edgeHoverRevealTitle: 'Показывать скрытые боковые панели при наведении на край',
+      edgeHoverRevealDesc: 'Наведение на край окна выдвигает скрытую боковую панель или панель файлов. Если выключено, они остаются закрытыми до нажатия кнопки или сочетания клавиш.',
+      composerAutopredictTitle: 'Автоподсказки в поле ввода',
+      composerAutopredictDesc:
+        'Показывать при вводе призрачные дополнения из прошлых запросов и подсказки для следующего сообщения.',
       userBubbleTitle: 'Пузырь сообщения',
       userBubbleDesc: 'Насколько прозрачны ваши сообщения. 0 — сплошная заливка, 100 — остаётся только контур.',
       textDirectionTitle: 'Направление текста',
@@ -687,7 +673,8 @@ export const ruOverrides = {
       modelPricingTitle: 'Цены моделей',
       modelPricingDesc: 'Показывать в выборе модели цены за миллион токенов: ввод, вывод и чтение из кэша.',
       reactionsTitle: 'Реакции на сообщения',
-      reactionsDesc: 'Эмодзи-тапбеки в стиле iMessage — реагируйте на сообщения, и Unitalk сможет реагировать на ваши.',
+      reactionsDesc:
+        'Эмодзи-тапбеки в стиле iMessage — реагируйте на сообщения, и Unitalk сможет реагировать на ваши.',
       composerPopoutTitle: 'Плавающий композер',
       composerPopoutDesc:
         'Позволяет вытягивать композер из его док-зоны. Когда выключено, он остаётся закреплённым внизу.',
@@ -761,6 +748,14 @@ export const ruOverrides = {
       }
     },
     fieldLabels: defineFieldCopy({
+      'voice.voiceChatMode': 'Тип звонка',
+      'voice.gptLive.voice': 'Голос GPT-Live',
+      'voice.gptLive.instructions': 'Персона GPT-Live',
+      'voice.clientDirect': 'Обращаться к голосовым провайдерам напрямую',
+      'stt.streaming': 'Живая расшифровка',
+      'stt.openai.streamingModel': 'Модель живой расшифровки OpenAI',
+      'stt.xai.model': 'Модель xAI STT',
+      'stt.deepinfra.model': 'Модель DeepInfra STT',
       model: 'Модель по умолчанию',
       modelContextLength:
         'Переопределяет обнаруженное окно контекста ТОЛЬКО основной модели чата (в токенах). Оставьте 0, чтобы использовать обнаруженное значение выбранной модели. Не влияет на вспомогательные модели и модели MoA.',
@@ -822,10 +817,31 @@ export const ruOverrides = {
         maxSnapshots: 'Лимит чекпоинтов'
       },
       voice: {
+        instructions: 'Голосовые инструкции',
+        conciseResponses: 'Короткие устные ответы',
         maxRecordingSeconds: 'Макс. длительность записи',
-        autoTts: 'Зачитывать ответы вслух'
+        autoTts: 'Зачитывать ответы вслух',
+        greeting: 'Приветствовать при подключении',
+        grokLive: {
+          model: 'Модель Grok Voice',
+          voice: 'Голос Grok Voice',
+          instructions: 'Персона Grok Voice'
+        },
+        elevenlabsLive: {
+          model: 'Модель ElevenLabs Realtime',
+          voice: 'Голос ElevenLabs Realtime',
+          instructions: 'Персона ElevenLabs Realtime'
+        },
+        geminiLive: {
+          model: 'Модель Gemini Live',
+          voice: 'Голос Gemini Live',
+          instructions: 'Персона Gemini Live',
+          googleSearch: 'Поиск Google в Gemini Live',
+          turnDetection: 'Определение реплик Gemini Live'
+        }
       },
       stt: {
+        language: 'Язык речи',
         enabled: 'Распознавание речи',
         echoTranscripts: 'Повторять расшифровки',
         provider: 'Провайдер распознавания речи',
@@ -934,6 +950,15 @@ export const ruOverrides = {
       }
     }),
     fieldDescriptions: defineFieldCopy({
+      'voice.clientDirect':
+        'Когда приложение подключено к удалённой машине, оно само обращается к провайдерам распознавания и синтеза речи с её настройками и ключом, а не передаёт звук через машину. Если выключено, весь звук идёт через машину.',
+      'stt.streaming':
+        'Показывает текст, пока вы говорите (OpenAI, xAI, ElevenLabs). При любой ошибке используется запись.',
+      'voice.gptLive.instructions':
+        'Дополнительные предложения для персоны живого голоса (тон, темп, язык). Unitalk сохраняет свой системный промпт.',
+      'voice.gptLive.voice': 'Голос для режима GPT-Live. Можно указать ID собственного голоса.',
+      'voice.voiceChatMode':
+        '«Авто» выбирает первый живой голос ниже, который может запуститься (GPT-Live, затем Grok Voice, затем Gemini Live), иначе — цепочку. Цепочка превращает вашу речь в текст для Hermes, а ответ зачитывает через провайдеров ниже. GPT-Live, Grok Voice и Gemini Live разговаривают через одну живую голосовую модель, которая передаёт настоящие задачи Unitalk. GPT-Live работает по входу ChatGPT или по API-ключу OpenAI ($0.05 в минуту за голосовой слой), Grok Voice — по входу SuperGrok / X Premium+ или по API-ключу xAI, Gemini Live — по API-ключу Gemini; аккаунты ниже определяют, что использует каждый. ElevenLabs Realtime включается только вручную: он использует ваш API-ключ ElevenLabs и кредиты плана ($0.08 в минуту плюс токены модели).',
       model: 'Используется для новых чатов, если вы не выберете другую модель в композере.',
       modelContextLength: 'Оставьте 0, чтобы использовать обнаруженное окно контекста выбранной модели.',
       fallbackProviders:
@@ -993,7 +1018,28 @@ export const ruOverrides = {
         }
       },
       voice: {
-        autoTts: 'Автоматически зачитывать ответы ассистента.'
+        instructions: 'Как Unitalk должен говорить с вами в каждом голосовом разговоре, вашими словами (язык, подробность, произношение). Отправляются с каждой голосовой репликой и добавляются к персоне GPT-Live; набранные сообщения их не видят.',
+        conciseResponses: 'Просит отвечать несколькими короткими фразами, удобными для озвучивания (без таблиц и блоков кода), когда ответ будет прочитан вслух. Выключите, чтобы диктовка обрабатывалась как набранный текст.',
+        autoTts: 'Автоматически зачитывать ответы ассистента.',
+        greeting: 'Живой голос коротко здоровается («Привет, чем помочь?»), как только звонок подключён.',
+        grokLive: {
+          model: 'Голосовая модель реального времени от xAI для полнодуплексного голосового чата.',
+          voice: 'Голос для режима Grok Voice.',
+          instructions: 'Дополнительные фразы для голосовой персоны Grok Voice (тон, темп, язык). Unitalk сохраняет свой системный промпт.'
+        },
+        elevenlabsLive: {
+          model: 'Модель ElevenLabs Realtime: Mini — самая быстрая и дешёвая, Max рассуждает перед ответом.',
+          voice: 'Голос для режима ElevenLabs Realtime (имя голоса ElevenLabs Realtime).',
+          instructions: 'Дополнительные фразы для голосовой персоны ElevenLabs (тон, темп, язык). Unitalk сохраняет собственный системный промпт.'
+        },
+        geminiLive: {
+          model: 'Нативная аудиомодель Gemini Live для полнодуплексного голосового чата.',
+          voice: 'Голос для режима Gemini Live.',
+          instructions:
+            'Дополнительные фразы для голосовой персоны Gemini Live (тон, темп, язык). Unitalk сохраняет свой системный промпт.',
+          googleSearch: 'Разрешить Gemini Live использовать Поиск Google для быстрых голосовых ответов.',
+          turnDetection: 'Чувствительность определения голосовой активности для реплик Gemini Live.'
+        }
       },
       tts: {
         xai: {
@@ -1012,6 +1058,7 @@ export const ruOverrides = {
         }
       },
       stt: {
+        language: 'Язык, на котором вы говорите; передаётся каждому провайдеру распознавания как подсказка (en, es, …). Оставьте пустым для автоопределения.',
         enabled: 'Включать локальное или провайдерное распознавание речи.',
         echoTranscripts: 'Возвращать в чат «сырую» 🎙️ расшифровку голосовых сообщений.',
         elevenlabs: {
@@ -1027,17 +1074,18 @@ export const ruOverrides = {
       updates: 'Обновления',
       channel: ruUpdateChannel,
       prestageTitle: 'Подготавливать обновления в фоне',
-      prestageDesc: 'Загружать и подготавливать обновления во время работы AI Collaborator, чтобы перезапуск занимал секунды.',
+      prestageDesc: 'Загружать и подготавливать обновления во время работы Unitalk, чтобы перезапуск занимал секунды.',
       prestageFailed: 'Не удалось сохранить настройку фоновой подготовки'
     },
     config: {
       minimizeToTrayTitle: 'Сворачивать в трей',
       minimizeToTrayDesc:
-        'Сворачивание окон или закрытие главного окна скрывает их в системном трее (строке меню macOS), оставляя Unitalk работать. Для выхода выберите «Выйти из Unitalk» в меню трея или нажмите Cmd+Q. По умолчанию выключено; действует только на этом устройстве.',
+        'Сворачивание окон или закрытие главного окна скрывает их в системном трее (строке меню macOS), оставляя Hermes работать. Для выхода выберите «Выйти из Unitalk» в меню трея или нажмите Cmd+Q. По умолчанию выключено; действует только на этом устройстве.',
       minimizeToTrayUnavailable:
         'Системный трей недоступен. Окна будут сворачиваться и закрываться как обычно. Выключите и снова включите настройку, чтобы повторить попытку.',
       none: 'Нет',
       noneParen: '(нет)',
+      builtinEngine: 'Встроенный',
       builtinOnly: 'Только встроенные',
       notSet: 'Не задано',
       commaSeparated: 'значения через запятую',
@@ -1084,9 +1132,9 @@ export const ruOverrides = {
       permission:
         'Разрешите Unitalk в Системных настройках → Конфиденциальность и безопасность → Мониторинг ввода, затем повторите попытку. Жест не записывает нажатия клавиш и не снимает экран.',
       unavailable:
-        'Вспомогательная программа жеста HUD не запустилась или неожиданно остановилась. Повторите попытку или перезапустите Unitalk. Обычное сочетание HUD по-прежнему работает внутри Unitalk.',
+        'Вспомогательная программа жеста HUD не запустилась или неожиданно остановилась. Повторите попытку или перезапустите Hermes. Обычное сочетание HUD по-прежнему работает внутри Unitalk.',
       missingHelper:
-        'В этой установке Unitalk отсутствует вспомогательная программа жеста HUD. Обновите или переустановите Unitalk и повторите попытку.',
+        'В этой установке Hermes отсутствует вспомогательная программа жеста HUD. Обновите или переустановите Unitalk и повторите попытку.',
       unsupportedSession:
         'Этот сеанс рабочего стола не поддерживает глобальные нажатия модификаторов. В Linux требуется X11; Wayland не поддерживается.'
     },
@@ -1100,9 +1148,9 @@ export const ruOverrides = {
       starting: 'Запускается отслеживание сочетания. Оно пока не готово.',
       ready: 'Сочетание готово. Снимки прикрепляются к текущему черновику без отправки.',
       inputPermission:
-        'Разрешение на мониторинг ввода позволяет Unitalk распознавать обе клавиши Command, когда активно другое приложение. Разрешите Unitalk доступ в Системных настройках → Конфиденциальность и безопасность → Мониторинг ввода, затем вернитесь сюда и повторите попытку.',
+        'Разрешение на мониторинг ввода позволяет Hermes распознавать обе клавиши Command, когда активно другое приложение. Разрешите Unitalk доступ в Системных настройках → Конфиденциальность и безопасность → Мониторинг ввода, затем вернитесь сюда и повторите попытку.',
       screenPermission:
-        'Разрешение на запись экрана позволяет Unitalk снимать переднее окно приложения при использовании этого сочетания. Разрешите Unitalk доступ в Системных настройках → Конфиденциальность и безопасность → Запись экрана, затем вернитесь сюда и повторите попытку. Перезапустите Unitalk, если macOS попросит.',
+        'Разрешение на запись экрана позволяет Hermes снимать переднее окно приложения при использовании этого сочетания. Разрешите Unitalk доступ в Системных настройках → Конфиденциальность и безопасность → Запись экрана, затем вернитесь сюда и повторите попытку. Перезапустите Unitalk, если macOS попросит.',
       openSettings: 'Открыть Системные настройки',
       retry: 'Повторить',
       unavailable: 'Сочетание для снимка окна недоступно. Повторите попытку или выключите его.',
@@ -1122,7 +1170,29 @@ export const ruOverrides = {
       shortcutDesc: 'Нужен хотя бы один модификатор, например CommandOrControl+Shift+Space.',
       active: 'Горячий ключ активен.',
       takenBy: 'Это сочетание уже занято другим приложением — выберите другое.',
-      invalidShortcut: 'Некорректное сочетание. Включите хотя бы одну модифицирующую клавишу.'
+      invalidShortcut: 'Некорректное сочетание. Включите хотя бы одну модифицирующую клавишу.',
+      ask: 'Спросите Unitalk…',
+      disconnected: 'Нет подключения. Откройте Unitalk, чтобы подключиться снова.',
+      sendTo: 'Куда отправить',
+      targetSession: 'Целевой сеанс',
+      currentChat: 'Текущий чат',
+      newSession: 'Новый сеанс',
+      captureExpired: 'Срок действия снимка окна истёк.',
+      unconfirmed: 'Отправка не подтверждена. Проверьте чат перед повторной отправкой. Esc — закрыть.',
+      sendFailed: 'Не удалось отправить запрос.',
+      wrongChat: 'Запрос мог попасть в другой чат. Проверьте перед повторной отправкой.',
+      attachWindow: 'Окно…',
+      windowSearch: 'Найти окно по названию',
+      windowNone: 'Нет подходящих открытых окон.',
+      windowRemove: 'Убрать окно',
+      windowCaptureFailed: 'Это окно закрыто или его не удалось снять. Ничего не прикреплено.',
+      windowExpired: 'Список окон устарел. Повторите поиск.',
+      windowPermission: 'Разрешите Unitalk запись экрана, чтобы снимать окно другого приложения.',
+      windowOwnerUnavailable: 'Не удалось определить, какому приложению принадлежат окна. Попробуйте окно другого приложения.',
+      windowX11FrameUnavailable: 'Не удалось проверить рамки окон X11. Используйте оконный менеджер с отдельной рамкой для каждого окна или отправьте только текст.',
+      windowX11Unavailable: 'Не удалось получить список окон. Проверьте, что запущен X11 или XWayland и установлены xprop и xwininfo.',
+      windowListFailed: 'Не удалось получить список открытых окон.',
+      windowReattach: 'Изображение окна не отправлено. Прикрепите окно снова, чтобы включить его.'
     },
     credentials: {
       pasteKey: 'Вставить ключ',
@@ -1180,13 +1250,17 @@ export const ruOverrides = {
         'Unitalk обновится и перезапустится на каждом из них. Текущие ходы остановятся, пока он не вернётся.',
       updateSkippedCloud: 'Управляется Unitalk Cloud',
       updateSkippedTargetChanged: 'Не обновлено: подключение теперь указывает на другой адрес, а не на подтверждённый',
+      updateUpToDate: 'Актуально',
+      updateAvailableShort: 'Доступно обновление',
+      updateAllNothing: 'Все экземпляры в актуальном состоянии.',
+      updateAllUnknown: 'Не удалось проверить, остаётся как есть',
       kindLocal: 'Локальный',
       kindRemote: 'Удалённый шлюз',
       kindCloud: 'Unitalk Cloud',
       kindSsh: 'SSH',
       kindLocalDesc: 'Рантайм Unitalk, которым управляет это приложение.',
       kindRemoteDesc: 'Шлюз Unitalk, доступный по HTTP(S) — LAN, Tailscale или интернет.',
-      kindCloudDesc: 'Хостинговая инстанция, обнаруженная через ваш аккаунт Unitalk Cloud.',
+      kindCloudDesc: 'Машина Unitalk Cloud, которая сохраняется автоматически после входа.',
       kindSshDesc: 'Установка Unitalk, доступная по SSH.',
       labelTitle: 'Имя',
       labelDesc:
@@ -1207,7 +1281,7 @@ export const ruOverrides = {
       sameBackendHint: label => `Тот же бэкенд, что и «${label}»`,
       localAddHint: 'Локальное недоступно: управляемое локальное соединение уже существует (их всегда только одно).',
       cloudAddHint:
-        'Подсказка: вход в Unitalk Cloud выше автоматически обнаруживает ваших агентов — эту форму используйте только для ручной регистрации известного URL инстанса.',
+        'Подсказка: вход в Unitalk Cloud выше автоматически добавляет ваши машины — эту форму используйте только для ручной регистрации известного URL машины.',
       save: 'Сохранить соединение',
       saving: 'Сохранение…',
       cancel: 'Отмена',
@@ -1339,8 +1413,9 @@ export const ruOverrides = {
       saving: 'Сохранение…',
       updated: 'Сохранённый элемент обновлён',
       keepSecretPlaceholder: 'Оставьте пустым, чтобы не менять',
+      editOutdated: 'Запись изменилась. Закройте и снова откройте её, чтобы изменить последнюю версию.',
       editUnsupported:
-        'Эта версия AI Collaborator пока не умеет изменять сохранённые элементы. Обновите AI Collaborator или удалите элемент и добавьте его заново.'
+        'Эта версия Unitalk пока не умеет изменять сохранённые элементы. Обновите Unitalk или удалите элемент и добавьте его заново.'
     },
     keys: {
       loading: 'Загрузка API-ключей и учётных данных…',
@@ -1348,7 +1423,7 @@ export const ruOverrides = {
       empty: 'В этой категории пока ничего не настроено.',
       customTitle: 'Пользовательские ключи',
       customHint:
-        'Переменные окружения в .env, которые AI Collaborator не определяет сам. Используйте их для навыков, скриптов, серверов MCP или собственных инструментов.',
+        'Переменные окружения в .env, которые Unitalk не определяет сам. Используйте их для навыков, скриптов, серверов MCP или собственных инструментов.',
       addCustomKey: 'Добавить пользовательский ключ',
       customKeyName: 'Имя переменной',
       customKeyNamePlaceholder: 'напр. MY_SERVICE_API_KEY',
@@ -1440,14 +1515,15 @@ export const ruOverrides = {
       signOutLocal: 'Выйти на этом устройстве',
       disconnectAccount: 'Отключить аккаунт',
       signOutConfirm: 'Другие устройства, вошедшие в этот аккаунт, останутся подключёнными.',
-      disconnectConfirm: 'Доступ AI Collaborator у провайдера будет отозван, а учётные данные на этом устройстве удалены.',
+      disconnectConfirm: 'Доступ Unitalk у провайдера будет отозван, а учётные данные на этом устройстве удалены.',
       failedRemove: provider => `Не удалось удалить ${provider}`,
       noProviderKeys: 'API-ключи провайдеров недоступны.',
       searchKeys: 'Поиск провайдеров…',
       noKeysMatch: 'Провайдеры, подходящие под поиск, не найдены.',
       localEndpoint: {
         title: 'Локальный / свой эндпоинт',
-        description: 'Направьте Unitalk на любой OpenAI-совместимый эндпоинт (Zyphra, vLLM, llama.cpp, Ollama и т. д.).'
+        description:
+          'Направьте Unitalk на любой OpenAI-совместимый эндпоинт (Zyphra, vLLM, llama.cpp, Ollama и т. д.).'
       },
       loading: 'Загрузка провайдеров…'
     },
@@ -1486,15 +1562,18 @@ export const ruOverrides = {
       clearDirFailed: 'Не удалось очистить папку по умолчанию'
     },
     backup: {
+      restoreUnknown:
+        'Не удалось выяснить, завершилось ли восстановление. Агент остаётся зарезервированным. «Проверить снова» запрашивает статус, не запуская восстановление заново.',
+      sourceChanged: 'Адрес источника изменился или его не удалось проверить. Начните заново, чтобы подтвердить источник перед переносом.',
       unavailableHere:
         'Недоступно для этого агента: его настройки хранятся в удалённой конфигурации, а не в файле настроек на его машине, а резервная копия и перенос копируют этот файл.'
     },
     toolsets: {
       browserRealProfile: {
         unavailable:
-          'Недоступно: на машине, где работает AI Collaborator, браузером по умолчанию не выбран Chrome, Edge, Brave или Chromium, поэтому копировать нечего. У облачных агентов такого профиля не бывает.',
+          'Недоступно: на машине, где работает Unitalk, браузером по умолчанию не выбран Chrome, Edge, Brave или Chromium, поэтому копировать нечего. У облачных агентов такого профиля не бывает.',
         unavailableNoProfile:
-          'Пока недоступно: браузер по умолчанию на машине, где работает AI Collaborator, ещё ни разу не открывали, поэтому у него нет профиля для копирования. Откройте его один раз, чтобы создать профиль, и вернитесь.',
+          'Пока недоступно: браузер по умолчанию на машине, где работает Unitalk, ещё ни разу не открывали, поэтому у него нет профиля для копирования. Откройте его один раз, чтобы создать профиль, и вернитесь.',
         reimportSignins: 'Импортировать входы заново',
         signinsImportedTitle: 'Входы во встроенном браузере',
         signinsImported: count => `Встроенный браузер вошёл с cookie из профиля браузера: ${count}.`,
@@ -1526,13 +1605,16 @@ export const ruOverrides = {
       activeBackend: 'Активен',
       activeBackendHint: 'Это ваш активный бэкенд',
       useBackend: 'Использовать этот бэкенд',
-      nousIncluded: 'Входит в подписку Unitalk — войдите в Unitalk Portal, чтобы активировать.',
+      nousIncluded: 'Входит в подписку Nous — войдите в Unitalk Portal, чтобы активировать.',
       nousAuthNeededTitle: 'Войдите в Unitalk Portal',
-      nousAuthNeededMessage: provider => `${provider} сохранён, но не активируется, пока вы не войдёте в Unitalk Portal.`,
+      nousAuthNeededMessage: provider => `${provider} сохранён, но не активируется, пока вы не войдёте в Nous Portal.`,
       nousAuthSignIn: 'Войти',
       nousAuthDoneTitle: 'Unitalk Portal подключён',
       nousAuthDoneMessage: 'Ваши бэкенды по подписке теперь активны.',
       nousAuthFailed: 'Вход в Unitalk Portal не завершён',
+      oauthAuthDoneTitle: provider => `${provider} подключён`,
+      oauthAuthDoneMessage: 'Вход выполнен. Этот бэкенд готов к работе.',
+      oauthAuthFailed: provider => `Вход в ${provider} не завершён`,
       noApiKeyRequired: 'API-ключ не требуется.',
       postSetupHint: step =>
         `Этому бэкенду нужна однократная установка (${step}). Выполняется на этой машине — может занять несколько минут.`,
@@ -1601,7 +1683,7 @@ export const ruOverrides = {
     remotePluginHint:
       'Откройте этот профиль на его шлюзе, чтобы управлять плагинами. Для установки плагинов используется подключённый шлюз.',
     showAllToolsets: (count: number) => `Показать все (${count})`,
-    plugins: { ...ruPluginPreviewAccess, ...ruPluginsTab, ...ruPluginUpdateAll },
+    plugins: { ...ruPluginPreviewAccess, ...ruPluginsTab, ...ruPluginUpdateAll, ...ruDesktopHalf },
     tabSkills: 'Навыки',
     tabToolsets: 'Инструменты',
     configuringProfile: 'Настраивается:',
@@ -1943,15 +2025,25 @@ export const ruOverrides = {
       backup: 'Создать резервную копию',
       backupDesc: 'Сжатие конфигурации, памяти, навыков и сеансов в zip',
       debugShare: 'Поделиться отладкой',
-      debugShareDesc: 'Загрузка сводки (версии, ключи конфигурации, счётчики ошибок; без текста журналов), получение ссылки (автоудаление через 6 ч)',
-      debugShareConfirm: 'Загрузить отладочный отчёт в публичный paste-сервис?',
+      debugShareDesc:
+        'Отправить отладочный пакет с полными журналами команде Unitalk в закрытом режиме (не публичный paste; автоудаление через 14 дней)',
+      debugShareConfirm: 'Отправить отладочный отчёт команде Unitalk в закрытом режиме?',
       debugShareConfirmDesc:
-        'Загружает сводку в публичный paste-сервис: версии AI Collaborator, Python и ОС, имена подключённых платформ и наборов инструментов, ключи конфигурации (без значений) и счётчики предупреждений/ошибок. Строк журналов и текста сообщений в ней нет. Пасты автоматически удаляются через 6 часов; если paste.rs недоступен, резервный dpaste.com хранит их публично 1 день, и удалить их раньше нельзя.',
-      debugShareRunning: 'Загрузка отладочного отчёта...',
-      debugShareLinks: 'Ссылки для шаринга',
+        'Загружает отладочный пакет во внутреннее хранилище Nous, а не в публичный paste-сервис. В него входят сведения о системе (ОС, версии Python и Hermes, провайдер, какие API-ключи настроены, но не сами ключи) и полные журналы агента, службы Unitalk и настольного приложения (до 512 КБ каждый, а также журналы обновлений, если они есть), которые, скорее всего, содержат фрагменты разговоров, вывод инструментов и пути к файлам. Секреты скрываются перед загрузкой. Просматривать пакет могут только сотрудники Unitalk и допущенные модераторы Discord; он автоматически удаляется через 14 дней.',
+      debugShareSend: 'Отправить в Unitalk',
+      debugShareRunning: 'Отправка в Unitalk...',
+      debugShareSent: 'Отправлено команде Unitalk в закрытом режиме',
+      debugShareSentDesc:
+        'Открыть эту ссылку могут только сотрудники Unitalk. Поделитесь ею или идентификатором в своей ветке поддержки. Пакет автоматически удаляется через 14 дней.',
+      debugShareViewLink: 'Ссылка для сотрудников',
+      debugShareReference: 'Идентификатор',
       debugShareFailed: 'Ошибка шаринга отладки',
+      debugShareBackendTooOld:
+        'Не отправлено: Unitalk, к которому подключено приложение, слишком старый для закрытой отправки отладки. Обновите Unitalk на той машине и повторите попытку.',
       copyLink: 'Скопировать ссылку',
       linkCopied: 'Ссылка скопирована',
+      copyId: 'Скопировать ID',
+      idCopied: 'Идентификатор скопирован',
       curator: 'Курир навыков',
       curatorDesc: 'Фоновый обзор, архивирующий устаревшие навыки, созданные агентом',
       curatorPaused: 'Приостановлен',
@@ -1996,14 +2088,14 @@ export const ruOverrides = {
       sectionTitle: 'Доступно для установки',
       badges: { official: 'Официальный', verified: 'Проверенный' },
       notInstalled: 'Не установлен',
-      intro: (name: string) => `${name} — плагин из каталога AI Collaborator. Установка включит его, затем здесь можно ввести учётные данные.`,
+      intro: (name: string) => `${name} — плагин из каталога Unitalk. Установка включит его, затем здесь можно ввести учётные данные.`,
       disclosure: 'Раскрытие:',
       install: 'Установить',
       installing: 'Установка…',
       installed: (name: string) => `${name} установлен`,
       installedDetail: 'Введите учётные данные, чтобы подключить его.',
       installFailed: (name: string) => `Не удалось установить ${name}`,
-      lazyOff: 'Автоматическая установка плагинов отключена (security.allow_lazy_installs), поэтому AI Collaborator не устанавливает его отсюда.',
+      lazyOff: 'Автоматическая установка плагинов отключена (security.allow_lazy_installs), поэтому Unitalk не устанавливает его отсюда.',
       runCommand: 'Установите из терминала:',
     },
     search: 'Поиск в сообщениях...',
@@ -2094,7 +2186,8 @@ export const ruOverrides = {
     relayLink: {
       title: 'Team Gateway',
       badge: 'Токен бота не нужен',
-      intro: (platform: string) => `${platform} связывается с этим агентом через общий бот Unitalk. Привяжите свой аккаунт ${platform} и напишите боту, чтобы говорить с агентом.`,
+      intro: (platform: string) =>
+        `${platform} связывается с этим агентом через общий бот Unitalk. Привяжите свой аккаунт ${platform} и напишите боту, чтобы говорить с агентом.`,
       link: (platform: string) => `Привязать ${platform}`,
       linkAnother: (platform: string) => `Привязать ещё один аккаунт ${platform}`,
       linkedAccounts: 'Привязанные аккаунты',
@@ -2102,7 +2195,7 @@ export const ruOverrides = {
       unlinkFailed: 'Не удалось отвязать аккаунт',
       unlinkConfirmTitle: 'Отвязать этот аккаунт?',
       unlinkConfirmDesc: (account, platform) =>
-        `${account} не сможет писать AI Collaborator в ${platform}, пока снова не привяжется.`,
+        `${account} не сможет писать Unitalk в ${platform}, пока снова не привяжется.`,
       stepOpen: (platform: string) => `1. Отсканируйте код телефоном или откройте бота в ${platform}.`,
       stepSend: '2. Отправьте боту это сообщение с аккаунта, который хотите привязать:',
       open: (platform: string) => `Открыть ${platform}`,
@@ -2425,6 +2518,7 @@ export const ruOverrides = {
     failedDelete: 'Не удалось удалить профиль',
     failedCopy: 'Не удалось скопировать команду установки',
     failedLoadSoul: 'Не удалось загрузить SOUL.md',
+    unfinishedDelete: 'Удаление не завершено',
     failedSaveSoul: 'Не удалось сохранить SOUL.md',
     failedCreate: 'Не удалось создать профиль',
     failedRename: 'Не удалось переименовать профиль'
@@ -2687,6 +2781,9 @@ export const ruOverrides = {
     noMatch: query => `Нет сеансов по запросу «${query}».`,
     results: 'Результаты',
     pinned: 'Закреплённые',
+    resizePinned: 'Изменить размер закреплённых (двойной щелчок — сброс)',
+    hidePinnedDetails: 'Скрыть профиль и шлюз',
+    showPinnedDetails: 'Показать профиль и шлюз',
     sessions: 'Сеансы',
     terminal: 'Терминал',
     files: 'Файлы',
@@ -2806,6 +2903,7 @@ export const ruOverrides = {
     placeholderStarting: 'Запуск Unitalk...',
     placeholderReconnecting: 'Переподключение к Unitalk…',
     placeholderFollowUp: 'Отправить продолжение',
+    useSuggestion: 'Использовать подсказку',
     browseAllSessions: 'Все сеансы…',
     newSessionPlaceholders: [
       'Что будем делать?',
@@ -2847,6 +2945,52 @@ export const ruOverrides = {
     transcribingDictation: 'Расшифровка диктовки',
     voiceControls: 'Голос',
     sessionControls: 'Управление сеансом',
+    voiceEngineGeminiLive: 'Gemini Live (полнодуплексный, делегирует Unitalk)',
+    voiceEngineLiveNeedsKey: 'GPT-Live: войдите в Unitalk или ChatGPT либо добавьте API-ключ OpenAI',
+    voiceEngineGeminiLiveNeedsKey: 'Gemini Live: добавьте API-ключ Gemini',
+    voiceEngineNotInNous: 'GPT-Live работает через ваш аккаунт Nous (платный доступ), вход в ChatGPT или ключ OpenAI; другие живые голоса — через ваш собственный аккаунт xAI, Google или ElevenLabs. Распознавание речи + голос Unitalk работают с Unitalk.',
+    voiceAccessDescription: 'Живые голоса работают через вход в подписку, ваш API-ключ или (GPT-Live) аккаунт Nous. В режиме «Авто» сначала используется ваша подписка, затем API-ключ, затем кредиты Unitalk — каждый, когда предыдущий не может принять звонок.',
+    voiceAccessUse: engine => `${engine} работает через`,
+    voiceAccessAuto: 'Сначала подписка, потом API-ключ',
+    voiceAccessAutoNous: 'Сначала подписка, потом API-ключ, потом Unitalk',
+    voiceAccessSubscriptionOnly: 'Только подписка',
+    voiceAccessApiKeyOnly: vendor => `Только API-ключ ${vendor}`,
+    voiceAccessNousOnly: 'Только кредиты Unitalk',
+    voiceAccessSignedIn: account => `Вход ${account}: подключён`,
+    voiceAccessNotSignedIn: account => `Вход ${account}: не подключён`,
+    voiceAccessNoSubscription: (engine, vendor) =>
+      `У ${engine} нет входа по подписке: он работает по вашему API-ключу ${vendor}.`,
+    voiceAccessKeyAdded: vendor => `API-ключ ${vendor}: добавлен`,
+    voiceAccessKeyMissing: vendor => `API-ключ ${vendor}: не добавлен`,
+    voiceAccessNous: held => (held ? 'Кредиты Nous: доступны (платный аккаунт Unitalk)' : 'Кредиты Nous: недоступны (нужен платный аккаунт Unitalk)'),
+    voiceAccessNousRefresh: 'Кредиты Nous: вход в Unitalk обновится при начале звонка',
+    voiceAccessAddKey: 'Добавить API-ключ',
+    voiceAccessNextSubscription: account => `Следующий звонок: план ${account}`,
+    voiceAccessNextChain: steps => `Следующий звонок: ${steps} — каждый, когда предыдущий не может принять звонок`,
+    voiceAccessThen: (before, after) => `${before}, затем ${after}`,
+    voiceAccessStepPlan: account => `план ${account}`,
+    voiceAccessStepApiKey: vendor => `ваш API-ключ ${vendor}`,
+    voiceAccessStepNous: 'ваши кредиты Unitalk',
+    voiceAccessNextApiKey: vendor => `Следующий звонок: ваш API-ключ ${vendor} (поминутная оплата)`,
+    voiceAccessNextNous: 'Следующий звонок: ваши кредиты Unitalk (посекундная оплата)',
+    voiceAccessNextNone: 'Следующий звонок: пока недоступен.',
+    voiceAccessNextPinned: 'Следующий звонок: недоступен при этом выборе. Войдите или выберите другой вариант выше.',
+    voiceEngineGeminiLiveShort: 'Gemini Live',
+    voiceEngine: 'Движок голосового чата',
+    voiceEngineChained: 'Распознавание речи + голос Unitalk',
+    voiceEngineChainedShort: 'распознавание речи',
+    voiceEngineChangeFailed: 'Не удалось сменить движок голосового чата',
+    voiceEngineLive: 'GPT-Live (полнодуплексный, делегирует Unitalk)',
+    voiceEngineLiveShort: 'GPT-Live',
+    voiceEngineAuto: 'Авто (лучший живой голос с ключом)',
+    voiceEngineAutoPicked: name => `Авто — ${name}`,
+    voiceEngineGrokLive: 'Grok Voice (полнодуплексный, делегирует Unitalk)',
+    voiceEngineGrokLiveNeedsKey: 'Grok Voice: войдите или добавьте API-ключ xAI',
+    voiceEngineElevenLabsLive: 'ElevenLabs Realtime (полнодуплексный, делегирует Unitalk)',
+    voiceEngineElevenLabsLiveNeedsKey: 'ElevenLabs Realtime: добавьте API-ключ ElevenLabs',
+    voiceEngineElevenLabsLiveShort: 'ElevenLabs',
+    voiceEngineGrokLiveShort: 'Grok Voice',
+    voiceEngineSignIn: account => `Войти через ${account}`,
     voiceDictation: 'Голосовая диктовка',
     speakReplies: 'Зачитывать ответы вслух',
     stopSpeakingReplies: 'Перестать зачитывать ответы вслух',
@@ -2867,7 +3011,7 @@ export const ruOverrides = {
       '/resume': 'Возобновить сохранённый сеанс',
       '/details': 'уровень детализации транскрипта',
       '/copy': 'скопировать выделенное или последнее сообщение ассистента',
-      '/quit': 'выйти из AI Collaborator',
+      '/quit': 'выйти из hermes',
       '/start': 'Подтвердить запуск платформы без ответа',
       '/new': 'Начать новый чат в приложении',
       '/topic': 'Включить или просмотреть темы личных сообщений Telegram',
@@ -3023,6 +3167,7 @@ export const ruOverrides = {
     subagent: 'Субагент',
     goalActive: 'Цель активна',
     goalBlocked: 'Цель заблокирована',
+    goalNeedsYou: 'Цель ждёт вас',
     goalDone: 'Цель выполнена',
     goalPaused: 'Цель на паузе',
     goalWaiting: 'Цель ожидает',
@@ -3046,6 +3191,7 @@ export const ruOverrides = {
       criterionLabel: 'Критерий',
       pauseGoal: 'Приостановить цель',
       resumeGoal: 'Возобновить цель',
+      continueGoal: turns => `Продолжить ещё на ${turns} ходов`,
       resumeNow: 'Возобновить сейчас',
       clearGoal: 'Очистить цель',
       clearGoalConfirmTitle: 'Очистить цель?',
@@ -3093,6 +3239,9 @@ export const ruOverrides = {
       stopLoopConfirmTitle: 'Остановить цикл?',
       stopLoopConfirmBody: 'Вы уверены, что хотите остановить этот цикл?',
       dismissLoop: 'Закрыть цикл',
+      dismissGoal: 'Закрыть цель',
+      goalIdleHours: hours => `простой ${hours} ч`,
+      goalIdleDays: days => `простой ${days} д`,
       loopPromptLabel: 'Промпт',
       loopCadenceLabel: 'Интервал',
       loopUntilLabel: 'Условие окончания',
@@ -3153,6 +3302,8 @@ export const ruOverrides = {
       scopeUncommitted: 'Незакоммиченные',
       scopeBranch: 'Ветка',
       scopeLastTurn: 'Последний ход',
+      pinnedTo: title => `Закреплено за чатом «${title}»`,
+      pinnedToOtherChat: 'Закреплено за другим чатом',
       commit: 'Коммит',
       commitAndPush: 'Коммит и Push',
       commitPlaceholder: shortcut => `Сообщение (${shortcut} — коммит)`,
@@ -3240,7 +3391,7 @@ export const ruOverrides = {
     copied: 'Скопировано',
     done: 'Готово',
     applyingBody:
-      'Обновлятор Unitalk возьмёт процесс на себя в своём окне и автоматически перезапустит Unitalk, когда закончит. Пожалуйста, не открывайте Unitalk вручную во время обновления.',
+      'Обновлятор Hermes возьмёт процесс на себя в своём окне и автоматически перезапустит Unitalk, когда закончит. Пожалуйста, не открывайте Unitalk вручную во время обновления.',
     applyingBodyBackend:
       'Удалённый бэкенд применяет обновление и перезапустится. Unitalk переподключится автоматически, когда он снова заработает.',
     applyingClose: 'Это окно закроется во время обновления, затем Unitalk откроется сам.',
@@ -3403,6 +3554,7 @@ export const ruOverrides = {
     customModel: 'Своя модель',
     addCustomModelAction: 'Добавить свою модель…',
     customModelPlaceholder: 'Введите id модели, например openai/gpt-5',
+    customModelUse: (model, provider) => `Использовать «${model}» как свою модель в ${provider}`,
     today: 'Сегодня',
     week: 'Неделя',
     month: 'Месяц',
@@ -3466,6 +3618,7 @@ export const ruOverrides = {
       xhigh: 'Очень высокое',
       max: 'Максимум',
       ultra: 'Ультра',
+      persistent: 'Постоянный',
       sendsOnRoute: (level: string) => `на этом маршруте отправляется ${level}`,
       updateFailed: 'Не удалось обновить опцию модели',
       fastFailed: 'Не удалось обновить быстрый режим',
@@ -3493,6 +3646,7 @@ export const ruOverrides = {
       machineStatus: (machine, status) => `Состояние ${machine}: ${status}`,
 
       address: 'Адрес',
+      cloudMachine: 'Машина Unitalk Cloud',
       deviceActions: device => `Действия и сведения об устройстве: ${device}`,
       expandAgentsFor: device => `Развернуть агентов устройства ${device}`,
       collapseAgentsFor: device => `Свернуть агентов устройства ${device}`,
@@ -3518,7 +3672,9 @@ export const ruOverrides = {
       smart: 'Умный',
       smartDescription: 'Автоматически оценивать действия и спрашивать при необходимости',
       off: 'Выкл',
-      offDescription: 'Выполнять без запросов подтверждения'
+      offDescription: 'Выполнять без запросов подтверждения',
+      unread: 'Неизвестно',
+      unreadDescription: 'Этот агент сейчас не подключён, поэтому его режим подтверждения пока не прочитать.'
     },
     statusbar: {
       unknown: 'неизвестно',
@@ -3573,6 +3729,7 @@ export const ruOverrides = {
       toggleTokensPerSecond: 'Токенов в секунду',
       toggleVersion: 'Версия и обновления',
       toggleWorkspace: 'Рабочее пространство',
+      moreProjects: 'Другие проекты',
       cacheHitRateTitle: 'Доля попаданий в кэш промпта за сеанс — кэшированные токены дешевле, чем выше, тем дешевле',
       tokensPerSecondTitle: 'Выходных токенов в секунду, среднее за последние 10 вызовов модели',
       agents: 'Агенты',
@@ -3591,6 +3748,16 @@ export const ruOverrides = {
       contextUsage: 'Использование контекста',
       compressions: count => `Сжатий: ${count}`,
       contextUsagePanel: {
+        allowance: {
+          failed: when => `Не удалось обновить расход (следующая попытка ${when})`,
+          freshChat: 'Общий для всех чатов этого тарифа. Новый чат освобождает контекст, а не лимит.',
+          lastRead: ago => `Последнее чтение ${ago}, не в реальном времени.`,
+          resetsIn: when => `сброс через ${when}`,
+          throttled: when => `Запросы расхода ограничены (следующая попытка ${when})`,
+          title: 'Лимит тарифа',
+          unavailable: 'Данные об использовании сейчас недоступны',
+          used: percent => `использовано ${percent}`
+        },
         categories: {
           conversation: 'Диалог',
           mcp: 'MCP',
@@ -3681,6 +3848,8 @@ export const ruOverrides = {
       'Шлюз, на котором работал этот терминал, удалён, поэтому его нельзя открыть снова. Закройте эту вкладку.',
     terminalGatewayNoShellBody:
       'У этого шлюза нет доступа к оболочке, поэтому терминал нельзя открыть снова. Закройте эту вкладку.',
+    terminalGatewayTooOldBody: 'Unitalk на этом шлюзе слишком старый для удалённых терминалов. Обновите там Unitalk и откройте новый терминал.',
+    terminalGatewayUnresolvedBody: 'Desktop не смог загрузить сохранённые шлюзы, поэтому этот терминал пока не может открыться. Он откроется, как только они загрузятся.',
     terminalDisconnectedBody:
       'Терминал отключён. Нажмите Enter, чтобы запустить новую оболочку; история прокрутки сохранена.',
     addToChat: 'Добавить в чат'
@@ -3703,19 +3872,11 @@ export const ruOverrides = {
     diff: 'DIFF',
     unknownSize: 'размер неизвестен',
     binaryTitle: 'Похоже на бинарный файл',
-    officePartialSheet: 'Показана часть этого листа.',
-    officeSlide: 'Слайд',
-    officeTimedOut: 'Предпросмотр этого файла занял слишком много времени.',
-    officeTooLarge: 'Этот файл слишком велик для предпросмотра.',
-    officeUnreadable: 'Не удалось прочитать этот файл. Возможно, он повреждён или защищён паролем.',
-    officeWorksheet: 'Лист',
     binaryBody: label => `Предпросмотр ${label} может показать нечитаемый текст.`,
     largeTitle: 'Этот файл большой',
-    largeBody: (label, size) => `${label} — ${size}. Unitalk покажет только первые 512 КБ.`,
+    largeBody: (label, size) => `${label} — ${size}. Загрузка больших файлов может занять некоторое время.`,
     previewAnyway: 'Предпросмотр всё равно',
-    runInteractiveHtml: 'Запустить интерактивный предпросмотр',
-    showStaticHtml: 'Показать статический предпросмотр',
-    truncated: 'Показаны первые 512 КБ.',
+    truncated: 'Предпросмотр обрезан по лимиту размера.',
     noInlineTitle: 'Нет inline-предпросмотра',
     noInlineBody: mimeType => `${mimeType || 'Этот тип файла'} всё равно можно прикрепить как контекст.`,
     edit: 'Изменить',
@@ -3749,7 +3910,8 @@ export const ruOverrides = {
       sentMessage: count =>
         `${count} ${RU_NOUN(count, 'запись лога', 'записи лога', 'записей лога')} добавлено в композер`
     },
-    web: ruPreviewWeb
+    web: ruPreviewWeb,
+    reportExport: ruReportExport
   },
   interfaceMode: {
     title: 'Режим интерфейса',
@@ -3867,10 +4029,22 @@ export const ruOverrides = {
       errorChooseModelLink: 'Выбрать другую модель',
       errorRetryAtResetShort: time => `Повторить в ${time}`,
       errorRateLimitResetBody: (provider, time) => `Вы достигли лимита запросов ${provider}. Он сбросится в ${time}.`,
+      errorRateLimitQuotaTitle: provider => `Лимит использования ${provider} исчерпан`,
+      errorRateLimitQuotaResetBody: provider =>
+        `Лимит использования ${provider} сброшен. Повторите, чтобы отправить сообщение снова.`,
+      errorResolvedNote: title => `${title} · Решено: следующий ответ прошёл.`,
       loadingSession: 'Загрузка сеанса',
       showEarlier: 'Показать ранние сообщения',
       showNewer: 'Показать более новые сообщения',
       loadingResponse: 'Unitalk загружает ответ',
+      waitingForModel: model => `Ожидание ${model}`,
+      waitingForResponse: 'Ожидание ответа',
+      waitingFirstToken: model => `Ожидание ${model} · первый токен`,
+      waitingSlowModel: model => `Ожидание ${model} · дольше обычного`,
+      waitingSlowResponse: 'Дольше обычного',
+      stillThinking: 'Всё ещё думает',
+      reviewingToolOutput: 'Обработка вывода инструмента',
+      continuingWithModel: model => `Продолжение с ${model}`,
       resumeWhenBackgroundDone: count =>
         count === 1
           ? 'Продолжится, когда фоновая задача завершится'
@@ -3882,6 +4056,7 @@ export const ruOverrides = {
       worked: 'Работал',
       workedFor: duration => `Работал ${duration}`,
       turnDuration: duration => `Этот ход занял ${duration}`,
+      reviewGroup: count => `${count} ${RU_PLURAL(count, 'проверка', 'проверки', 'проверок')} самоулучшения`,
       today: time => `Сегодня, ${time}`,
       yesterday: time => `Вчера, ${time}`,
       copy: 'Копировать',
@@ -3894,6 +4069,8 @@ export const ruOverrides = {
       filesChanged: count => `${count} ${RU_PLURAL(count, 'файл изменён', 'файла изменено', 'файлов изменено')}`,
       reviewChanges: 'Проверить',
       readAloudFailed: 'Не удалось зачитать вслух',
+      saidAloud: 'Сказано вслух',
+      youSaid: 'Вы сказали:',
       preparingAudio: 'Подготовка аудио...',
       stopReading: 'Остановить чтение',
       readAloud: 'Зачитать вслух',
@@ -3962,6 +4139,16 @@ export const ruOverrides = {
       toolCount: count => `${count} ${RU_NOUN(count, 'инструмент', 'инструмента', 'инструментов')}`,
       launchCommand: target => `Запускает: ${target}`,
       launchRemote: target => `Подключается к: ${target}`,
+      updateTitle: 'Обновить MCP-серверы',
+      updated: server => `Сервер ${server} обновлён`,
+      disableTitle: 'Отключить MCP-серверы',
+      removeTitle: 'Удалить MCP-серверы',
+      updateAction: 'Обновить',
+      disableAction: 'Отключить',
+      removeAction: 'Удалить',
+      disabled: server => `Сервер ${server} отключён`,
+      removed: server => `Сервер ${server} удалён`,
+      launchPrevious: target => `Ранее: ${target}`,
       launchEnv: keys => `Окружение: ${keys}`,
       launchCwd: dir => `Рабочая папка: ${dir}`,
       envRequired: 'Сначала заполните обязательные учётные данные',
@@ -4098,7 +4285,7 @@ export const ruOverrides = {
     secretSendFailed: 'Не удалось отправить секрет',
     sudoTitle: 'Пароль администратора',
     sudoDesc:
-      'Проверьте команду перед вводом пароля sudo. AI Collaborator хранит его в памяти и передаёт sudo, а не модели, для этой команды и всех последующих команд sudo в этом сеансе. Вывод команды по-прежнему передаётся модели.',
+      'Проверьте команду перед вводом пароля sudo. Unitalk хранит его в памяти и передаёт sudo, а не модели, для этой команды и всех последующих команд sudo в этом сеансе. Вывод команды по-прежнему передаётся модели.',
     sudoCommandUnavailable: 'Агент не предоставил команду. Отмените запрос, если не можете проверить её в разговоре.',
     sudoInstallDesc:
       'Unitalk нужен ваш пароль sudo, чтобы установить пакеты Bot Screen (TigerVNC + Xfce) на хосте шлюза. Он отправляется только на этот хост.',
@@ -4118,8 +4305,8 @@ export const ruOverrides = {
     promptFailed: 'Промпт не удался',
     providerCredentialRequired: 'Добавьте учётные данные провайдера перед отправкой первого сообщения.',
     emptySlashCommand: 'пустая слэш-команда',
-    steerAttachmentsIgnoredBody:
-      'Направление не может содержать вложения; используйте /queue или отправьте после завершения хода.',
+    slashCommandIgnoredTitle: 'Вложения не отправлены',
+    slashCommandIgnoredBody: 'Эта команда не отправила вложения. Они остались в черновике.',
     desktopCommands: 'Команды desktop',
     skillCommandsAvailable: count =>
       `${count} ${RU_NOUN(count, 'команда навыка', 'команды навыка', 'команд навыка')} доступно.`,
@@ -4136,8 +4323,10 @@ export const ruOverrides = {
     newChatsProfile: name => `Новые чаты будут использовать профиль ${name}.`,
     setProfileFailed: 'Не удалось установить профиль',
     sttDisabled: 'Распознавание речи отключено в настройках.',
+    sttCheckFailed: 'Не удалось проверить, включено ли распознавание речи для этого агента. Попробуйте ещё раз.',
     stopFailed: 'Остановка не удалась',
     stopRetry: 'Повторить',
+    stopHoldNotStored: 'Остановлено, но паузу очереди не удалось сохранить: после перезапуска Unitalk сообщения из очереди будут отправлены.',
     regenerateFailed: 'Повторная генерация не удалась',
     editFailed: 'Изменение не удалось',
     editTurnUnavailable: 'Этого хода больше нет в истории сервера (возможно, он был сжат).',
@@ -4154,6 +4343,9 @@ export const ruOverrides = {
     sessionBusy: 'Сеанс занят',
     branchStopCurrent: 'Остановите текущий ход перед ветвлением этого чата.',
     branchNoText: 'В этом сообщении нет текста, от которого можно ответвить.',
+    branchHistoryMissing: 'Этого хода больше нет в сохранённой истории чата, поэтому ответвить нечего.',
+    branchHistoryTooLarge: 'Этот чат слишком большой, чтобы загрузить его целиком, поэтому ход из ранней истории нельзя ответвить. Ответвите более поздний ход.',
+    branchHistoryUnreadable: 'Не удалось прочитать сохранённую историю чата, поэтому этот ход не был ответвлён. Попробуйте ещё раз.',
     branchTitle: n => `Черновик: Ветка #${n}`,
     branchFailed: 'Ветвление не удалось',
     deleteFailed: 'Удаление не удалось',
@@ -4240,7 +4432,7 @@ export const ruOverrides = {
     mainModel: 'Модель, с которой начинаются новые чаты, и насколько глубоко она думает.',
     behavior: 'Как ваши агенты общаются с вами и что показывают в чате.',
     projectsDiscovery:
-      'Где ваши агенты работают на этом компьютере и какие папки AI Collaborator проверяет на наличие проектов.'
+      'Где ваши агенты работают на этом компьютере и какие папки Unitalk проверяет на наличие проектов.'
   },
   freeTier: {
     offer: {

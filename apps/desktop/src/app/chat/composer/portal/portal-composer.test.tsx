@@ -22,7 +22,18 @@ import { PortalPlaceholder } from './portal-placeholder'
 import { PortalVoiceOptionsMenu } from './portal-voice-options-menu'
 import { PortalVoiceStrip } from './portal-voice-strip'
 
-const WAKE = { available: true, enabled: false, listening: false, notice: '', pending: false, phrase: 'hey hermes' }
+const WAKE = {
+  available: true,
+  enabled: false,
+  engineFailing: false,
+  listening: false,
+  notice: '',
+  pending: false,
+  phrase: 'hey hermes',
+  unheard: [],
+  unsaved: '',
+  unsavedIf: ''
+}
 
 const captured = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }))
 
@@ -210,6 +221,7 @@ describe('simplified composer (HADESK-378)', () => {
         <PortalComposerBelowCard
           conversation={{ levelStore: atom(0.4), muted: false, status: 'listening' }}
           conversationActive
+          disabled={false}
           guidedChat={false}
           portal
         />
@@ -234,12 +246,14 @@ describe('simplified composer (HADESK-378)', () => {
     const conversation = {
       active: true,
       levelStore: atom(0),
+      micLevelStore: atom(0),
       muted: false,
       onEnd,
       onStart: vi.fn(),
       onStopTurn: vi.fn(),
       onToggleMute,
-      status: 'listening' as const
+      status: 'listening' as const,
+      wordsStore: atom('')
     }
 
     const view = wrap(<PortalVoiceStrip conversation={conversation} disabled={false} />)
@@ -273,11 +287,13 @@ describe('PortalComposerHost', () => {
       active: false,
       end: rawEnd,
       levelStore: atom(0),
+      micLevelStore: atom(0),
       muted: false,
       start: rawStart,
       status: 'idle' as const,
       stopTurn: vi.fn(),
-      toggleMute: vi.fn()
+      toggleMute: vi.fn(),
+      wordsStore: atom('')
     }
 
     render(

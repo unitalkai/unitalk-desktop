@@ -34,7 +34,7 @@ export const arRedesign: RedesignOverlay = {
       gatewaySignInRequired: 'تسجيل الدخول إلى الجهاز مطلوب'
     },
     failure: {
-      description: 'لم يبدأ AI Collaborator في الخلفية. جرب إحدى خطوات الاسترداد أدناه. لن يحذف ذلك محادثاتك أو إعداداتك.',
+      description: 'لم يبدأ Unitalk في الخلفية. جرب إحدى خطوات الاسترداد أدناه. لن يحذف ذلك محادثاتك أو إعداداتك.',
       remoteTitle: 'تسجيل الدخول إلى الجهاز البعيد مطلوب',
       remoteDescription:
         'انتهت جلسة الاتصال بالجهاز البعيد. سجّل الدخول مرة أخرى لإعادة الاتصال. لن يؤدي أي شيء هنا إلى حذف محادثاتك أو إعداداتك.',
@@ -48,8 +48,6 @@ export const arRedesign: RedesignOverlay = {
     }
   },
   notifications: {
-    sharedProfileWarning:
-      'تستخدم نسخة أخرى من AI Collaborator هذا الوكيل. تتشارك النسختان إعداداته وبياناته، لذا قد تتعارض التغييرات. يمكنك المتابعة أو إغلاق النسخة الأخرى قبل إجراء تغييرات.',
     voice: {
       couldNotStartSession: 'تعذر بدء محادثة صوتية'
     },
@@ -61,14 +59,14 @@ export const arRedesign: RedesignOverlay = {
   promptNotices: {
     desktopCommands: {
       configFooter:
-        'غيّر الإعدادات من الإعدادات، أو حرّر config.yaml باستخدام `hermes config edit` على الجهاز الذي يشغّل AI Collaborator.',
+        'غيّر الإعدادات من الإعدادات، أو حرّر config.yaml باستخدام `hermes config edit` على الجهاز الذي يشغّل Unitalk.',
       saveLegacyRefused:
-        'لم يتم الحفظ: لا يستطيع AI Collaborator على هذا الجهاز تصدير نسخة منقّحة أو باسم محدد أو بغير JSON. حدّث AI Collaborator، أو شغّل /save دون خيارات لكتابة JSON خام على ذلك الجهاز.',
-      savedOnHost: (path: string) => `تم الحفظ على الجهاز الذي يشغّل AI Collaborator: ${path}`,
+        'لم يتم الحفظ: لا يستطيع Unitalk على هذا الجهاز تصدير نسخة منقّحة أو باسم محدد أو بغير JSON. حدّث Unitalk، أو شغّل /save دون خيارات لكتابة JSON خام على ذلك الجهاز.',
+      savedOnHost: (path: string) => `تم الحفظ على الجهاز الذي يشغّل Hermes: ${path}`,
       exportRemote:
-        'يحزم /export وكيلاً من الجهاز الذي يشغّل AI Collaborator، وهو ليس هذا الجهاز. شغّل `hermes profile export` على ذلك الجهاز.',
+        'يحزم /export وكيلاً من الجهاز الذي يشغّل Unitalk، وهو ليس هذا الجهاز. شغّل `hermes profile export` على ذلك الجهاز.',
       importRemote:
-        'يثبّت /import وكيلاً على الجهاز الذي يشغّل AI Collaborator، وهو ليس هذا الجهاز. شغّل `hermes profile import <archive>` على ذلك الجهاز.',
+        'يثبّت /import وكيلاً على الجهاز الذي يشغّل Unitalk، وهو ليس هذا الجهاز. شغّل `hermes profile import <archive>` على ذلك الجهاز.',
       historyHermes: 'الوكيل',
       checkpointsDisabled: 'نقاط الاستعادة غير مفعّلة لهذه المحادثة (اضبط checkpoints.enabled في config.yaml).',
       backupUsage: 'الاستخدام: /backup export [agent] | /backup import — يعمل /backup snapshot في الطرفية'
@@ -84,7 +82,7 @@ export const arRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Unitalk (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل وخدمة AI Collaborator وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Unitalk ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.'
+      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Nous (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل وخدمة Unitalk وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Unitalk ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.'
   },
   keybinds: {
     categories: {
@@ -169,8 +167,9 @@ export const arRedesign: RedesignOverlay = {
     },
     about: {
       channel: {
+        backendTitle: 'قناة تحديث الجهاز',
         heldBody: (v: string) =>
-          `هذا الإصدار أحدث من الإصدار المستقر ${v}، ومحادثاتك تستخدم بالفعل بيئة تشغيل AI Collaborator الخاصة به التي لا يستطيع ${v} فتحها. سيبقى AI Collaborator على هذا الإصدار حتى يصدر إصدار مستقر أحدث.`
+          `هذا الإصدار أحدث من الإصدار ${v}، ومحادثاتك تستخدم بالفعل بيئة تشغيل Unitalk الخاصة به التي لا يستطيع ${v} فتحها. سيبقى Unitalk على هذا الإصدار حتى يصدر إصدار أحدث.`
       }
     },
     gateway: {
@@ -178,33 +177,33 @@ export const arRedesign: RedesignOverlay = {
       unavailableTitle: 'إعدادات الأجهزة غير متاحة',
       unavailableDesc: 'جسر IPC في سطح المكتب لا يوفّر إعدادات الأجهزة.',
       webappHostDesc:
-        'يعمل Webapp دائمًا على الجهاز الذي يقدّمه. الاتصالات المحفوظة أدناه هي قائمة هذا الجهاز، مشتركة مع تطبيق Unitalk؛ ويتم الوصول إلى الأجهزة الأخرى عبر هذا الجهاز.',
+        'يعمل Webapp دائمًا على الجهاز الذي يقدّمه. الاتصالات المحفوظة أدناه هي قائمة هذا الجهاز، مشتركة مع تطبيق Unitalk Desktop؛ ويتم الوصول إلى الأجهزة الأخرى عبر هذا الجهاز.',
       webappOauthPaste: {
         description:
-          'إذا انتهت علامة تبويب تسجيل الدخول على عنوان لا يُحمَّل (هذا المتصفح ليس على الجهاز الذي يشغّل AI Collaborator)، فالصق ذلك العنوان هنا.'
+          'إذا انتهت علامة تبويب تسجيل الدخول على عنوان لا يُحمَّل (هذا المتصفح ليس على الجهاز الذي يشغّل Unitalk)، فالصق ذلك العنوان هنا.'
       },
       webAccess: {
-        pendingOn: 'تم الحفظ. سيقدّم AI Collaborator تطبيق الويب بعد إعادة تشغيله.',
-        pendingOff: 'تم الإيقاف، لكن AI Collaborator يواصل تقديم تطبيق الويب حتى إعادة تشغيله.',
-        unavailableDetail: reason => `تعذّر على AI Collaborator تقديم تطبيق الويب: ${reason}`,
+        pendingOn: 'تم الحفظ. سيقدّم Unitalk تطبيق الويب بعد إعادة تشغيله.',
+        pendingOff: 'تم الإيقاف، لكن Unitalk يواصل تقديم تطبيق الويب حتى إعادة تشغيله.',
+        unavailableDetail: reason => `تعذّر على Unitalk تقديم تطبيق الويب: ${reason}`,
         restartBusy:
-          'تم الحفظ. توجد محادثة قيد التشغيل، لذا لم تتم إعادة تشغيل AI Collaborator. اختر «إعادة تشغيل AI Collaborator» عند انتهائها.',
-        restartFailed: 'تم الحفظ، لكن تعذّرت إعادة تشغيل AI Collaborator. اختر «إعادة تشغيل AI Collaborator» للمحاولة مجددًا.',
-        restartFailedBecause: reason => `تعذّرت إعادة تشغيل AI Collaborator: ${reason}`,
-        startTimedOut: 'لم يقدّم AI Collaborator تطبيق الويب خلال 90 ثانية.',
-        stopTimedOut: 'لم يتوقف AI Collaborator عن تقديم تطبيق الويب خلال 90 ثانية.',
+          'تم الحفظ. توجد محادثة قيد التشغيل، لذا لم تتم إعادة تشغيل Hermes. اختر «إعادة تشغيل Unitalk» عند انتهائها.',
+        restartFailed: 'تم الحفظ، لكن تعذّرت إعادة تشغيل Hermes. اختر «إعادة تشغيل Unitalk» للمحاولة مجددًا.',
+        restartFailedBecause: reason => `تعذّرت إعادة تشغيل Unitalk: ${reason}`,
+        startTimedOut: 'لم يقدّم Unitalk تطبيق الويب خلال 90 ثانية.',
+        stopTimedOut: 'لم يتوقف Unitalk عن تقديم تطبيق الويب خلال 90 ثانية.',
         startStages: {
-          restarting: 'جارٍ إعادة تشغيل AI Collaborator لتقديم تطبيق الويب.'
+          restarting: 'جارٍ إعادة تشغيل Unitalk لتقديم تطبيق الويب.'
         },
-        restartGateway: 'إعادة تشغيل AI Collaborator'
+        restartGateway: 'إعادة تشغيل Unitalk'
       },
       title: 'اتصال الجهاز',
       intro:
-        'محلي افتراضيًا. استخدم الجهاز البعيد عندما ينبغي لهذا التطبيق تشغيل AI Collaborator في مكان آخر. صِل جهازًا لاكتشاف وكلائه.',
+        'محلي افتراضيًا. استخدم الجهاز البعيد عندما ينبغي لهذا التطبيق تشغيل Unitalk في مكان آخر. صِل جهازًا لاكتشاف وكلائه.',
       localTitle: 'جهاز محلي',
-      localDesc: 'AI Collaborator يعمل على هذا الكمبيوتر.',
+      localDesc: 'Unitalk يعمل على هذا الكمبيوتر.',
       cloudDesc: 'مستضاف لك. لا شيء لتثبيته.',
-      remoteDesc: 'AI Collaborator على خادم تديره أنت.',
+      remoteDesc: 'Unitalk على خادم تديره أنت.',
       sshDesc: 'اتصل بجهاز عبر SSH.',
       remoteTitle: 'جهاز بعيد',
       remoteUrlTitle: 'رابط الجهاز البعيد',
@@ -216,7 +215,7 @@ export const arRedesign: RedesignOverlay = {
       authNeedsOauth: provider => `يستخدم هذا الجهاز OAuth. سجل الدخول عبر ${provider} لتفويض تطبيق سطح المكتب.`,
       keychainEncryptionDesc:
         'معطّل افتراضياً. عند التفعيل، تُشفَّر رموز الجهاز وبيانات تسجيل الدخول باستخدام سلسلة مفاتيح النظام (Keychain Access أو GNOME Keyring أو Windows DPAPI) — وقد يطلب النظام إذناً أو كلمة مرور. عند التعطيل، تُخزَّن كملفات عادية لا يقرؤها سوى حساب المستخدم الحالي.',
-      diagnosticsDesc: 'اعرض desktop.log في مدير الملفات، وهذا مفيد عند فشل تشغيل AI Collaborator.',
+      diagnosticsDesc: 'اعرض desktop.log في مدير الملفات، وهذا مفيد عند فشل تشغيل Unitalk.',
       incompleteTitle: 'إعداد الجهاز البعيد غير مكتمل',
       incompleteSignIn: 'أدخل رابط الجهاز البعيد وسجل الدخول قبل التبديل إلى البعيد.',
       incompleteToken: 'أدخل رابط الجهاز البعيد ورمز الجلسة قبل التبديل إلى البعيد.',
@@ -231,8 +230,8 @@ export const arRedesign: RedesignOverlay = {
       testFailed: 'فشل اختبار الجهاز البعيد',
       applyFailed: 'تعذر تطبيق إعدادات الجهاز',
       saveFailed: 'تعذر حفظ إعدادات الجهاز',
-      webappHostTitle: 'جهاز AI Collaborator',
-      envOverrideTitle: 'تم تثبيت هذا الاتصال بحسب طريقة تشغيل AI Collaborator.'
+      webappHostTitle: 'جهاز Unitalk',
+      envOverrideTitle: 'تم تثبيت هذا الاتصال بحسب طريقة تشغيل Unitalk.'
     },
     profileScope: {
       editsProfile: profile => `تنطبق التغييرات في هذه الصفحة على الوكيل «${profile}».`
@@ -307,7 +306,7 @@ export const arRedesign: RedesignOverlay = {
     plugins: {
       halfAgentIn: (profile: string) => `الوكيل: ${profile}`,
       autoUpdateTip: (hours: number) =>
-        `تطبيق تحديثات الإضافات تلقائيًا عندما يفحصها AI Collaborator (كل ${hours} ساعة). تُحمَّل الشيفرة المحدّثة في المحادثات الجديدة.`
+        `تطبيق تحديثات الإضافات تلقائيًا عندما يفحصها Unitalk (كل ${hours} ساعة). تُحمَّل الشيفرة المحدّثة في المحادثات الجديدة.`
     },
     remotePluginHint: 'افتح هذا الوكيل على جهازه لإدارة إضافاته. يستخدم تثبيت الإضافات الجهاز المتصل.',
     openAgentSettings: 'إعدادات الوكيل',
@@ -329,11 +328,11 @@ export const arRedesign: RedesignOverlay = {
     },
     gatewayRunning: 'المراسلة تعمل',
     gatewayStopped: 'المراسلة متوقفة',
-    restartGateway: 'إعادة تشغيل AI Collaborator',
-    gatewayRestartFailed: 'فشل إعادة تشغيل AI Collaborator.',
-    sharedGatewayRestartTitle: 'إعادة تشغيل AI Collaborator لجميع الوكلاء؟',
+    restartGateway: 'إعادة تشغيل Unitalk',
+    gatewayRestartFailed: 'فشل إعادة تشغيل Unitalk.',
+    sharedGatewayRestartTitle: 'إعادة تشغيل Unitalk لجميع الوكلاء؟',
     sharedGatewayRestartDescription: bots => `تتم إعادة اتصال جميع الوكلاء على هذا الجهاز: ${bots}`,
-    sharedGatewayRestarted: count => `تمت إعادة تشغيل AI Collaborator (عدد الوكلاء: ${count})`,
+    sharedGatewayRestarted: count => `تمت إعادة تشغيل Unitalk (عدد الوكلاء: ${count})`,
     searchPlaceholder: 'ابحث في المحادثات والعروض والإجراءات',
     goToSession: 'الانتقال إلى المحادثة',
     sections: {
@@ -354,30 +353,30 @@ export const arRedesign: RedesignOverlay = {
     exportSession: 'تصدير المحادثة',
     deleteSession: 'حذف المحادثة',
     noSessions: 'لا توجد محادثات بعد.',
-    hermesActiveSessions: (version, count) => `AI Collaborator ${version} · المحادثات النشطة ${count}`,
+    hermesActiveSessions: (version, count) => `Unitalk ${version} · المحادثات النشطة ${count}`,
     statSessions: 'المحادثات'
   },
   messaging: {
     states: {
       gateway_stopped: 'المراسلة متوقفة'
     },
-    hintPendingRestart: 'أعد تشغيل AI Collaborator لتطبيق التغييرات.',
-    sharedListenerUrl: 'يُخدم عبر مستمع AI Collaborator المشترك على',
+    hintPendingRestart: 'أعد تشغيل Unitalk لتطبيق التغييرات.',
+    sharedListenerUrl: 'يُخدم عبر مستمع Unitalk المشترك على',
     hintGatewayStopped: 'المراسلة متوقفة.',
     gatewayStopped: 'المراسلة متوقفة',
-    restartToApply: 'أعد تشغيل AI Collaborator لتطبيق التغييرات.',
-    restartToReconnect: 'أعد تشغيل AI Collaborator لإعادة الاتصال.',
-    appliedLive: 'تم التطبيق على AI Collaborator قيد التشغيل.',
-    connectingLive: 'يتصل AI Collaborator قيد التشغيل باستخدام بيانات الاعتماد الجديدة.',
-    restartNeeded: 'تم الحفظ. أعد تشغيل AI Collaborator لتطبيق الإعدادات الجديدة.',
-    restartFailedManual: 'فشلت إعادة تشغيل AI Collaborator — أعد تشغيله يدويًا وتحقق من سجلات AI Collaborator.',
+    restartToApply: 'أعد تشغيل Unitalk لتطبيق التغييرات.',
+    restartToReconnect: 'أعد تشغيل Unitalk لإعادة الاتصال.',
+    appliedLive: 'تم التطبيق على Unitalk قيد التشغيل.',
+    connectingLive: 'يتصل Unitalk قيد التشغيل باستخدام بيانات الاعتماد الجديدة.',
+    restartNeeded: 'تم الحفظ. أعد تشغيل Unitalk لتطبيق الإعدادات الجديدة.',
+    restartFailedManual: 'فشلت إعادة تشغيل Unitalk — أعد تشغيله يدويًا وتحقق من سجلات Unitalk.',
     relayLink: {
       managedNote: (platform: string) =>
-        `يتولى Team Gateway المراسلة في هذا المثيل، لذا يوقف AI Collaborator الاتصال المباشر بـ ${platform} عند كل تشغيل. لتشغيله بجانب المرحّل، اضبط GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true في بيئة AI Collaborator (الاتصال المباشر يمنع المثيل من التقلص إلى الصفر وقد يسلّم الرسائل مرتين).`
+        `يتولى Team Gateway المراسلة في هذا المثيل، لذا يوقف Hermes الاتصال المباشر بـ ${platform} عند كل تشغيل. لتشغيله بجانب المرحّل، اضبط GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true في بيئة Hermes (الاتصال المباشر يمنع المثيل من التقلص إلى الصفر وقد يسلّم الرسائل مرتين).`
     },
     telegramQr: {
-      savedRestarting: 'تم حفظ Telegram؛ تجري إعادة تشغيل AI Collaborator…',
-      savedRestartFailed: detail => `تم حفظ Telegram؛ فشلت إعادة تشغيل AI Collaborator${detail}`
+      savedRestarting: 'تم حفظ Telegram؛ تجري إعادة تشغيل Unitalk…',
+      savedRestartFailed: detail => `تم حفظ Telegram؛ فشلت إعادة تشغيل Unitalk${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -401,18 +400,18 @@ export const arRedesign: RedesignOverlay = {
     failedImport: 'فشل استيراد الوكيل',
     failedExport: 'فشل تصدير الوكيل',
     exportNeedsHost: name =>
-      `لا يمكن للمتصفح حفظ أرشيف الوكيل. على الجهاز الذي يشغّل AI Collaborator، شغّل: hermes profile export ${name}`,
+      `لا يمكن للمتصفح حفظ أرشيف الوكيل. على الجهاز الذي يشغّل Unitalk، شغّل: hermes profile export ${name}`,
     allProfiles: 'كل الوكلاء',
     showAllProfiles: 'إظهار كل الوكلاء',
     manageProfiles: 'إدارة الوكلاء',
     fleet: {
       allOnGateway: 'كل الوكلاء على هذا الجهاز',
       gateway: gateway => `الوكلاء على ${gateway}`,
-      localDevice: 'هذا الجهاز (خلفية محلية — تثبّت AI Collaborator إن كان مفقودًا، وإلا تفتح محادثة جديدة)',
-      installDeviceDesc: 'سيُثبَّت AI Collaborator محليًا ثم تُفتح محادثة جديدة على هذا الحاسوب. لا يبدأ التثبيت قبل التأكيد.'
+      localDevice: 'هذا الجهاز (خلفية محلية — تثبّت Unitalk إن كان مفقودًا، وإلا تفتح محادثة جديدة)',
+      installDeviceDesc: 'سيُثبَّت Unitalk محليًا ثم تُفتح محادثة جديدة على هذا الحاسوب. لا يبدأ التثبيت قبل التأكيد.'
     },
     remoteOverride: {
-      description: 'ستعمل محادثات هذا الوكيل على AI Collaborator البعيد الذي تحدده، بدلاً من هذا الجهاز.',
+      description: 'ستعمل محادثات هذا الوكيل على Unitalk البعيد الذي تحدده، بدلاً من هذا الجهاز.',
       collisionWarning: (label: string) =>
         `يوجد جهاز باسم «${label}» في الإعدادات بالفعل. اتصال هذا الوكيل منفصل ولن يغيّره.`,
       confirmTitle: 'ربط هذا الوكيل بجهاز بعيد؟',
@@ -425,7 +424,7 @@ export const arRedesign: RedesignOverlay = {
     },
     defaultProfile: 'الوكيل الافتراضي',
     defaultSet: name => `أصبح ${name} الوكيل الافتراضي`,
-    defaultDescription: 'يُستخدم عند فتح AI Collaborator وللمحادثات الجديدة. تبقى المحادثات الحالية مع وكلائها.',
+    defaultDescription: 'يُستخدم عند فتح Unitalk وللمحادثات الجديدة. تبقى المحادثات الحالية مع وكلائها.',
     failedSetDefault: 'تعذّر تعيين الوكيل الافتراضي',
     noProfiles: 'لا يوجد وكلاء',
     selectPrompt: 'اختر وكيلاً',
@@ -481,6 +480,8 @@ export const arRedesign: RedesignOverlay = {
       grouping: 'الجهاز والوكيل',
       aliasHint: 'يتغير اسم العرض فقط؛ تبقى أسماء الجهاز والوكيل دون تغيير.'
     },
+    hidePinnedDetails: 'إخفاء الوكيل والجهاز',
+    showPinnedDetails: 'إظهار الوكيل والجهاز',
     profileRail: 'شريط الوكلاء',
     nav: {
       cron: 'المهام الروتينية',
@@ -538,8 +539,8 @@ export const arRedesign: RedesignOverlay = {
       '/status': 'عرض حالة المحادثة الحالية',
       '/model': 'تبديل نموذج هذه المحادثة'
     },
-    queueLostDiscardTip: 'أُعيد تشغيل AI Collaborator أثناء هذا الدور ولا يمكن إكماله. تجاهله لتستمر الأدوار المنتظرة خلفه.',
-    newSessionPlaceholders: ['اسأل AI Collaborator عن شيء...', 'كلّف الوكيل بمهمة...', 'ابدأ محادثة جديدة...'],
+    queueLostDiscardTip: 'أُعيد تشغيل Unitalk أثناء هذا الدور ولا يمكن إكماله. تجاهله لتستمر الأدوار المنتظرة خلفه.',
+    newSessionPlaceholders: ['اسأل Unitalk عن شيء...', 'كلّف الوكيل بمهمة...', 'ابدأ محادثة جديدة...'],
     queueDroppedBody:
       'أُسقط هذا العنصر في الخلفية لأن محادثته تعذّر استئنافها بعد محاولات متكررة. بقية قائمة الانتظار لم تتأثر.',
     dropSession: 'أفلت لربط هذه المحادثة',
@@ -548,9 +549,9 @@ export const arRedesign: RedesignOverlay = {
   },
   updates: {
     bundleOutOfSyncDesc:
-      'تم تحديث وقت تشغيل AI Collaborator، لكن تطبيق سطح المكتب نفسه لا يزال إصدارًا قديمًا — لن تظهر ميزات الواجهة الجديدة (مثل وضع الوكيل) حتى يتم تحديث التطبيق. شغّل التحديث أدناه لإعادة بناء التطبيق. إذا لم يختفِ هذا التحذير، فأعد التثبيت من أحدث مثبّت لسطح المكتب.',
+      'تم تحديث وقت تشغيل Unitalk، لكن تطبيق سطح المكتب نفسه لا يزال إصدارًا قديمًا — لن تظهر ميزات الواجهة الجديدة (مثل وضع الوكيل) حتى يتم تحديث التطبيق. شغّل التحديث أدناه لإعادة بناء التطبيق. إذا لم يختفِ هذا التحذير، فأعد التثبيت من أحدث مثبّت لسطح المكتب.',
     applyStatus: {
-      noReturn: 'لم تعد الواجهة الخلفية إلى الاتصال. قد لا يكون التحديث قد اكتمل — تحقق من الجهاز الذي يشغّل AI Collaborator.'
+      noReturn: 'لم تعد الواجهة الخلفية إلى الاتصال. قد لا يكون التحديث قد اكتمل — تحقق من الجهاز الذي يشغّل Unitalk.'
     }
   },
   shell: {
@@ -558,7 +559,7 @@ export const arRedesign: RedesignOverlay = {
       gateway: 'الجهاز',
       reconnectGateway: 'إعادة الاتصال بالجهاز',
       machineSettings: 'الأجهزة',
-      restartTitle: 'إعادة تشغيل AI Collaborator على هذا الجهاز؟',
+      restartTitle: 'إعادة تشغيل Unitalk على هذا الجهاز؟',
       switchToMachine: 'التبديل إلى هذا الجهاز',
       restartBody: 'ستتوقف الردود الجارية على هذا الجهاز. سيعود خلال ثوانٍ ويعيد الاتصال تلقائيًا.'
     },
@@ -582,7 +583,9 @@ export const arRedesign: RedesignOverlay = {
     terminalGatewayRemovedBody:
       'حُذف الجهاز الذي كانت تعمل عليه هذه الطرفية، لذا لا يمكن إعادة فتحها. أغلق علامة التبويب هذه.',
     terminalGatewayNoShellBody:
-      'لا يوفر هذا الجهاز وصولاً إلى الصدفة، لذا لا يمكن إعادة فتح هذه الطرفية. أغلق علامة التبويب هذه.'
+      'لا يوفر هذا الجهاز وصولاً إلى الصدفة، لذا لا يمكن إعادة فتح هذه الطرفية. أغلق علامة التبويب هذه.',
+    terminalGatewayTooOldBody: 'إصدار Unitalk على هذا الجهاز قديم جدًا ولا يدعم الطرفيات البعيدة. حدّث Unitalk هناك، ثم افتح طرفية جديدة.',
+    terminalGatewayUnresolvedBody: 'تعذّر على Desktop تحميل الأجهزة المحفوظة، لذا لا يمكن فتح هذه الطرفية بعد. ستُفتح بمجرد تحميلها.'
   },
   preview: {
     saveScopeChanged: 'عُد إلى الاتصال والوكيل الأصليين لحفظ هذه المسودة.',
@@ -624,11 +627,11 @@ export const arRedesign: RedesignOverlay = {
     },
     approval: {
       access: {
-        alwaysDescription: 'تتم إضافة المجلد إلى بيئة العزل لهذا الوكيل. لن يسأل AI Collaborator عنه مرة أخرى في أي محادثة.'
+        alwaysDescription: 'تتم إضافة المجلد إلى بيئة العزل لهذا الوكيل. لن يسأل Unitalk عنه مرة أخرى في أي محادثة.'
       },
       network: {
         alwaysDescription:
-          'تتم إضافة الموقع إلى المواقع المسموح بها لهذا الوكيل. لن يسأل AI Collaborator عنه مرة أخرى في أي محادثة.'
+          'تتم إضافة الموقع إلى المواقع المسموح بها لهذا الوكيل. لن يسأل Unitalk عنه مرة أخرى في أي محادثة.'
       },
       gatewayDisconnected: 'الجهاز غير متصل',
       allowSession: 'السماح لهذه المحادثة',
@@ -680,11 +683,11 @@ export const arRedesign: RedesignOverlay = {
     newChatsProfile: name => `ستستخدم المحادثات الجديدة الوكيل ${name}.`,
     setProfileFailed: 'فشل تعيين الوكيل',
     resumeStrandedBody:
-      'فشل الاتصال بهذه المحادثة وتوقفت إعادة المحاولة التلقائية. تأكد من تشغيل AI Collaborator على الجهاز، ثم حاول مجددا.',
+      'فشل الاتصال بهذه المحادثة وتوقفت إعادة المحاولة التلقائية. تأكد من تشغيل Unitalk على الجهاز، ثم حاول مجددا.',
     poolSlotTimeoutBody:
       'يعمل عدد كبير جدًا من الوكلاء في وقت واحد بالنسبة إلى حد هذا الحاسوب. ارفع الحد من الإعدادات ← متقدم، أو انتظر حتى ينتهي أحدهم ثم أعد المحاولة.',
     handoff: {
-      timedOut: 'انتهت المهلة في انتظار AI Collaborator. هل `hermes gateway` قيد التشغيل؟'
+      timedOut: 'انتهت المهلة في انتظار Unitalk. هل `hermes gateway` قيد التشغيل؟'
     },
     sessionUnavailable: 'المحادثة غير متاحة',
     createSessionFailed: 'فشل إنشاء محادثة جديدة',
@@ -723,7 +726,10 @@ export const arRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        'يحتاج AI Collaborator على هذا الجهاز إلى تحديث للإعداد دون محادثة. شغّل hermes update على ذلك الجهاز، وأعد تشغيل AI Collaborator، ثم أعد المحاولة. محادثاتك لم تتغير.'
+        'يحتاج Unitalk على هذا الجهاز إلى تحديث للإعداد دون محادثة. شغّل hermes update على ذلك الجهاز، وأعد تشغيل Unitalk، ثم أعد المحاولة. محادثاتك لم تتغير.'
+    },
+    intro: {
+      greeting: 'مرحبًا، أنا وكيلك.'
     }
   },
   catalog: {
@@ -737,7 +743,7 @@ export const arRedesign: RedesignOverlay = {
     emptyHelp: 'ستظهر هنا محادثات Claude Code وCodex الموجودة على هذا الجهاز.',
     searchHelp: 'جرّب عنوانًا أو مجلدًا آخر، أو حمّل المزيد من المحادثات.',
     more: 'تحميل المزيد من المحادثات',
-    chooseHelp: 'اختر محادثة لقراءة سجلها قبل نقلها إلى AI Collaborator.'
+    chooseHelp: 'اختر محادثة لقراءة سجلها قبل نقلها إلى Unitalk.'
   },
   titlebar: {
     searchTitle: 'البحث في المحادثات والعروض والإجراءات',

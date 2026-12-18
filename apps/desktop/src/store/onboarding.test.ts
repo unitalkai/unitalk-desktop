@@ -2,6 +2,7 @@
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setClerkTokenGetter } from '@/lib/clerk-session'
 import * as notifications from '@/store/notifications'
 import { markOnboardingDecided } from '@/store/onboarding-presence'
 import { makeOAuthProvider } from '@/test/oauth-provider'
@@ -586,6 +587,33 @@ describe('OAuth onboarding', () => {
     expect($freeTierSignIn.get()).toEqual({ status: 'closed' })
   })
 
+  it('exchanges the existing Clerk session on the selected Unitalk gateway', async () => {
+    const { startProviderOAuth } = await import('./onboarding')
+    const api = vi.fn(async () => ({ ok: true }))
+    installApiMock(api)
+    setClerkTokenGetter(async () => 'fixture-token')
+
+    try {
+      await startProviderOAuth(makeOAuthProvider('unitalk', 'Unitalk Cloud'), {
+        scope: { connectionId: 'unitalk-server', profile: 'research' },
+        requestGateway: emptyOpenRouterGateway()
+      })
+
+      expect(api).toHaveBeenCalledWith(expect.objectContaining({
+        path: '/api/providers/oauth/unitalk/submit-token',
+        method: 'POST',
+        connectionId: 'unitalk-server',
+        profile: 'research',
+        body: { token: 'fixture-token' }
+      }))
+      expect(api.mock.calls).not.toContainEqual([expect.objectContaining({
+        path: '/api/providers/oauth/unitalk/start'
+      })])
+    } finally {
+      setClerkTokenGetter(null)
+    }
+  })
+
   it('clears stale readiness errors after OAuth succeeds and model confirmation is shown', async () => {
     const model = 'anthropic/claude-opus-4.8'
     const calls: { body?: unknown; path: string }[] = []
@@ -795,6 +823,58 @@ describe('OAuth onboarding', () => {
       providerSlug: 'custom:qwen-proxy',
       status: 'confirming_model'
     })
+  })
+})
+
+describe('a CLI provider whose CLI is not installed', () => {
+  it('stops at the pick with the install sentence and saves nothing, on first run and from Settings', async () => {
+    const { recheckExternalSignin, startProviderOAuth } = await import('./onboarding')
+    const sent: string[] = []
+    installApiMock(async ({ path }: { path: string }) => {
+      sent.push(path)
+
+      return { ok: true }
+    })
+    const requestGateway: OnboardingContext['requestGateway'] = async method => {
+      sent.push(method)
+
+      return { ok: true } as never
+    }
+    const sentence = "Claude Code (subscription) needs the `claude` command, and Hermes can't find it. Install it."
+    const claude: OAuthProvider = {
+      ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
+      cli_command: 'claude auth login',
+      cli_login: { accounts: true },
+      cli_missing: sentence,
+      flow: 'external'
+    }
+
+    for (const manual of [false, true]) {
+      sent.length = 0
+      $desktopOnboarding.set(baseState({ manual, configured: manual }))
+      await startProviderOAuth(claude, onboardingContext(requestGateway))
+      expect($desktopOnboarding.get().flow).toMatchObject({ message: sentence, status: 'error' })
+      // "Run it yourself, then I've signed in" refuses the same way.
+      $desktopOnboarding.set(baseState({ manual, configured: manual, flow: { copied: false, provider: claude, status: 'external_pending' } }))
+      await recheckExternalSignin(onboardingContext(requestGateway))
+      expect($desktopOnboarding.get().flow).toMatchObject({ message: sentence, status: 'error' })
+      expect(sent).toEqual([])
+    }
+  })
+
+  it('Try again after "not installed" reads the card again, so an install the user just did is seen', async () => {
+    const { retryFailedSignIn } = await import('./onboarding')
+    const sentence = "Claude Code (subscription) needs the `claude` command, and Hermes can't find it. Install it."
+    const base: OAuthProvider = {
+      ...makeOAuthProvider('claude-cli', 'Claude Code (subscription)'),
+      cli_command: 'claude auth login',
+      flow: 'external'
+    }
+    const stale: OAuthProvider = { ...base, cli_missing: sentence }
+    installApiMock(async () => ({ providers: [base] }))
+    $desktopOnboarding.set(baseState({ flow: { message: sentence, provider: stale, status: 'error' } }))
+    await retryFailedSignIn(stale, onboardingContext(async () => ({ ok: true }) as never))
+    expect($desktopOnboarding.get().flow).not.toMatchObject({ message: sentence, status: 'error' })
   })
 })
 

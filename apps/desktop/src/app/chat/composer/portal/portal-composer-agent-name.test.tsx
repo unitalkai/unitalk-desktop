@@ -53,12 +53,14 @@ function ComposerHarness({ profile, scope }: { profile?: null | string; scope: C
               conversation={{
                 active: false,
                 levelStore: atom(0),
+                micLevelStore: atom(0),
                 muted: false,
                 onEnd: vi.fn(),
                 onStart: vi.fn(),
                 onStopTurn: vi.fn(),
                 onToggleMute: vi.fn(),
-                status: 'idle'
+                status: 'idle',
+                wordsStore: atom('')
               }}
               dictation={{
                 activity: { elapsedSeconds: 0, levelStore: atom(0), status: 'idle' },
@@ -183,12 +185,14 @@ describe('Portal composer agent name (HADESK-586)', () => {
     const conversation = {
       active: true,
       levelStore: atom(0),
+      micLevelStore: atom(0),
       muted: false,
       onEnd: vi.fn(),
       onStart: vi.fn(),
       onStopTurn: vi.fn(),
       onToggleMute: vi.fn(),
-      status: 'listening' as const
+      status: 'listening' as const,
+      wordsStore: atom('')
     }
     const view = render(
       <I18nProvider configClient={null} initialLocale="en">

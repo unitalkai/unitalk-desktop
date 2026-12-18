@@ -20,6 +20,7 @@ import { $updateSignal } from '@/store/update-signal'
 import { $backendUpdateApply, $updateOverlayOpen, openUpdateOverlayFor, startActiveUpdate } from '@/store/updates'
 import { $signUpRequired, startSignUp } from '@/store/visitor-access'
 
+import { openMachinesSettings } from '../redesign/portal-update-row'
 import { CRON_ROUTE, NEW_CHAT_ROUTE } from '../routes'
 import { latestRoutineResult, routineTitle } from '../routines/routine-model'
 import { useAgentLabel } from '../routines/routine-parts'
@@ -119,7 +120,14 @@ function AppUpdateCard({ close, unseen }: TrayCardProps) {
         label: copy.action,
         run: () => {
           close()
-          startActiveUpdate($pendingUpdate.get()?.target)
+          const target = $pendingUpdate.get()?.target
+
+          // An update waiting on another saved machine is that machine's own Update, on Settings ▸ Machines.
+          if (target === 'machines') {
+            openMachinesSettings()
+          } else {
+            startActiveUpdate(target)
+          }
         }
       }}
       description={copy.description}

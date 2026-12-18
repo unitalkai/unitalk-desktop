@@ -34,6 +34,7 @@ import { usePageFrameCopy } from '../overlays/page-frame-copy'
 import { AgentsFrameFallback } from '../overlays/page-frame-fallback'
 import { PageSidebarCaption, PageSidebarList, PageSidebarPanel, PageSidebarRow } from '../overlays/page-sidebar'
 import { Panel, PanelEmpty } from '../overlays/panel'
+import { UnfinishedDeletesNotice } from '../profiles/unfinished-deletes'
 import { PageHeader } from '../redesign/page-header'
 import { PageCard, PageSection, PageSectionHeader } from '../redesign/page-section'
 import { SETTINGS_ROUTE } from '../routes'
@@ -414,6 +415,8 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
           description={frame.agentsDescription}
           title={t.profiles.title}
         />
+        {/* An empty roster can still carry an unfinished delete: keep its recovery in view. */}
+        <UnfinishedDeletesNotice className="mt-6" />
         <RosterFailure error={failed.error} onRetry={retry} />
       </Panel>
     )
@@ -435,6 +438,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
           description={frame.agentsDescription}
           title={t.profiles.title}
         />
+        <UnfinishedDeletesNotice className="mb-6" />
         {agents.length >= SEARCH_FROM && (
           <SearchField
             aria-label={t.profiles.title}
@@ -465,7 +469,7 @@ export function AgentDirectory({ onClose }: { onClose: () => void }) {
                 </div>
                 <button
                   className="agent-directory-settings-link"
-                  onClick={() => navigate(`${SETTINGS_ROUTE}?tab=billing`)}
+                  onClick={() => navigate(`${SETTINGS_ROUTE}?tab=providers`)}
                   type="button"
                 >
                   Open in Settings

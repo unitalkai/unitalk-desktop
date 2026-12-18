@@ -117,7 +117,7 @@ def load_image_bytes(ref: str) -> tuple[bytes, str]:
     ref = ref.strip()
     lower = ref.lower()
     if lower.startswith(("http://", "https://")):
-        from tools.url_safety import create_ssrf_safe_client, is_safe_url
+        from utils.url_safety import create_ssrf_safe_client, is_safe_url
 
         if not is_safe_url(ref):
             raise ValueError(f"Image reference URL failed the SSRF safety check: {ref}")
@@ -166,12 +166,16 @@ def catalog_rows(
 
 
 def api_key_setup_schema(
-    name: str, badge: str, tag: str, *, key: str, prompt: str, url: str
+    name: str, badge: str, tag: str, *, key: str, prompt: str, url: str, aliases: Iterable[str] = ()
 ) -> dict[str, Any]:
-    """``get_setup_schema()`` dict for a provider authenticated by one env var."""
-    return {
-        "name": name, "badge": badge, "tag": tag, "env_vars": [{"key": key, "prompt": prompt, "url": url}],
-    }
+    """``get_setup_schema()`` dict for a provider authenticated by one env var.
+
+    ``aliases`` are the other env names runtime accepts for the same credential (Meta reads
+    ``MODEL_API_KEY`` / ``META_API_KEY`` / ``META_MODEL_API_KEY``); readiness checks them all."""
+    entry: dict[str, Any] = {"key": key, "prompt": prompt, "url": url}
+    if aliases:
+        entry["aliases"] = list(aliases)
+    return {"name": name, "badge": badge, "tag": tag, "env_vars": [entry]}
 
 
 class StaticImageGenProvider(ImageGenProvider):

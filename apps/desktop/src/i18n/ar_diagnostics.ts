@@ -4,7 +4,7 @@ export const arDiagnostics = {
   sendDiagnostics: {
     title: 'إرسال التشخيصات إلى Unitalk',
     privacyNotice:
-      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Unitalk (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل والبوابة وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Unitalk ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.',
+      'سيؤدي هذا إلى رفع حزمة تصحيح إلى التخزين الداخلي لدى Nous (ليست لصيقة عامة). تتضمن معلومات النظام (نظام التشغيل، الإصدارات، المزوّد، وأنواع مفاتيح API المُهيأة — وليس المفاتيح نفسها أبداً) والسجلات الكاملة للوكيل والبوابة وسطح المكتب (حتى 512 كيلوبايت لكل منها، ومن المرجح أن تحتوي على محتوى المحادثات ومخرجات الأدوات ومسارات الملفات). تُحجب الأسرار قبل الرفع. لا يمكن الاطلاع عليها إلا لموظفي Unitalk ومشرفي Discord المعتمدين، وتُحذف تلقائياً بعد 14 يوماً.',
     upload: 'رفع',
     uploading: 'جارٍ الرفع…',
     cancel: 'إلغاء',
@@ -24,8 +24,6 @@ export const arDiagnostics = {
     }
   },
   notifications: {
-    sharedProfileWarning:
-      'تستخدم نسخة أخرى من Unitalk هذا الملف الشخصي. تتشارك النسختان إعداداته وبياناته، لذا قد تتعارض التغييرات. يمكنك المتابعة أو إغلاق النسخة الأخرى قبل إجراء تغييرات.',
     region: 'الإشعارات',
     hide: 'إخفاء',
     show: 'إظهار',
@@ -58,10 +56,11 @@ export const arDiagnostics = {
     },
     configIssues: {
       title: 'مشكلات في config.yaml',
-      message: (count: number) => `عثر AI Collaborator على ${count} من المشكلات في config.yaml. قد يتم تجاهل هذه الإعدادات حتى يتم إصلاحها.`
+      message: (count: number) => `عثر Unitalk على ${count} من المشكلات في config.yaml. قد يتم تجاهل هذه الإعدادات حتى يتم إصلاحها.`
     },
     errors: {
       elevenLabsNeedsKey: 'يتطلب ElevenLabs STT المفتاح ELEVENLABS_API_KEY.',
+      noSttProvider: 'لا يوجد مزود جاهز لتحويل الكلام إلى نص لهذا الوكيل. اختر واحدًا من الإعدادات ← الصوت.',
       elevenLabsRejectedKey: 'رفض ElevenLabs مفتاح API (401).',
       diskFull: 'القرص ممتلئ — حرّر مساحة ثم أعد المحاولة.',
       methodNotAllowed: 'رفضت خلفية سطح المكتب هذا الطلب (405 Method Not Allowed). جرب إعادة تشغيل Unitalk Desktop.',
@@ -70,11 +69,23 @@ export const arDiagnostics = {
         status === null ? 'أعاد الخادم خطأً. حاول مرة أخرى.' : `أعاد الخادم خطأً (${status}). حاول مرة أخرى.`,
       openaiRejectedApiKey: 'رفض OpenAI مفتاح API.',
       openaiTtsNeedsKey: 'يتطلب OpenAI TTS المفتاح VOICE_TOOLS_OPENAI_KEY أو OPENAI_API_KEY.',
-      codeSkewRestartRequired: 'بعد التحديث ما زال هذا الخلفية يشغّل كودا قديما. أعد تشغيله لتحميل الكود الجديد.'
+      codeSkewRestartRequired: 'بعد التحديث ما زال هذا الخلفية يشغّل كودا قديما. أعد تشغيله لتحميل الكود الجديد.',
+      gatewayNoReply: 'يستغرق Unitalk وقتًا طويلًا للرد. ربما يكون مشغولًا؛ حاول مرة أخرى بعد قليل.',
+      gatewayDisconnected: 'انقطع الاتصال بـ Unitalk. سيعيد الاتصال تلقائيًا؛ حاول مرة أخرى بعد قليل.',
+      gatewayConnectionChanged: 'أعاد Unitalk الاتصال أثناء تنفيذ هذا. حاول مرة أخرى.',
+      gatewayNotConnected: 'Unitalk غير متصل بعد. حاول مرة أخرى بعد قليل.',
+      gatewayUnreachable: 'تعذّر الوصول إلى Unitalk. تأكد من أنه يعمل، ثم حاول مرة أخرى.',
+      gatewayRestarting: 'يُعاد تشغيل Unitalk. حاول مرة أخرى بعد قليل.'
     },
     voice: {
       configureSpeechToText: 'اضبط تحويل الكلام إلى نص لاستخدام وضع الصوت.',
       couldNotStartSession: 'تعذر بدء جلسة الصوت',
+      autoFallback: (engine, vendor, next) => `لم يبدأ ${engine} بحسابك في ${vendor}، لذا يستخدم الوضع التلقائي ${next} لهذه المكالمة.`,
+      authFallbackQuota: (engine, account, vendor) => `نفدت حصة الصوت في ${account}، لذا تعمل مكالمة ${engine} هذه عبر مفتاح ${vendor} API (يُحتسب بالدقيقة).`,
+      authFallbackRefused: (engine, account, vendor) => `رفضت خطة ${account} تشغيل ${engine}، لذا تعمل هذه المكالمة عبر مفتاح ${vendor} API (يُحتسب بالدقيقة).`,
+      authFallbackToNous: (engine, account, vendor, fromKey) => (fromKey ? `تعذّر على مفتاح API من ${vendor} استقبال مكالمة ${engine} هذه، لذا تعمل عبر أرصدة Nous (تُحتسب بالثانية).` : `تعذّر على خطة ${account} استقبال مكالمة ${engine} هذه، لذا تعمل عبر أرصدة Unitalk (تُحتسب بالثانية).`),
+      subscriptionRefused: (engine, account, vendor, hasKey) => hasKey ? `تعذّر بدء ${engine} بخطة ${account}: نفدت حصة الصوت أو لا تشمل الخطة الصوت. حوّل ${engine} إلى مفتاح ${vendor} API لمتابعة الحديث.` : `تعذّر بدء ${engine} بخطة ${account}: نفدت حصة الصوت أو لا تشمل الخطة الصوت. أضف مفتاح ${vendor} API لمتابعة الحديث.`,
+      useApiKey: vendor => `استخدام مفتاح ${vendor} API`,
       microphoneAccessDenied: 'تم رفض الوصول إلى الميكروفون.',
       microphoneConstraintsUnsupported: 'قيود الميكروفون غير مدعومة على هذا الجهاز.',
       microphoneFailed: 'فشل الميكروفون',
@@ -86,12 +97,39 @@ export const arDiagnostics = {
       noMicrophone: 'لم يتم العثور على ميكروفون.',
       noSpeechDetected: 'لم يتم اكتشاف كلام',
       playbackFailed: 'فشل تشغيل الصوت',
+      ackCode: 'أعمل على ذلك.',
+      ackDefault: 'لحظة واحدة.',
+      ackSteer: 'حسنًا، سأضيف ذلك.',
+      ackWeb: 'سأتحقق من ذلك الآن.',
+      promptApproval: what => `يريد Unitalk ${what}. هل يتابع؟ قل نعم أو لا.`,
+      promptChoices: list => `خياراتك: ${list}.`,
+      fullAnswerInChat: 'الإجابة الكاملة في المحادثة.',
+      progressCode: 'ما زلت أعمل، أراجع التفاصيل الآن.',
+      progressCodeLater: 'ما زلت أعمل، أجمع كل شيء معًا.',
+      progressDefault: 'ما زلت أعمل على ذلك.',
+      progressDefaultLater: 'ما زلت أعمل، هذا يستغرق بعض الوقت.',
+      progressRead: 'ما زلت أبحث، أقرأ التفاصيل الآن.',
+      progressReadLater: 'ما زلت أقرأ، أستخلص المهم.',
+      progressSearch: 'ما زلت أبحث، أراجع المصادر الآن.',
+      progressSearchLater: 'ما زلت أبحث، أقارن ما وجدته.',
+      speechFailed: p => `تعذّر نطق الردود: فشل ${p}. تبقى الردود في المحادثة؛ راجع الإعدادات > الصوت.`,
+      speechKeyRejected: p => `تعذّر نطق الردود: رفض ${p} المفتاح. أصلحه من الإعدادات > الصوت.`,
+      speechProviderUnknown: 'مزوّد الصوت',
+      speechUnavailable: 'تعذّر نطق الردود: لم يُعدّ صوت لهذا الوكيل. تبقى الردود في المحادثة.',
       recordingFailed: 'فشل التسجيل',
       sayStopToEnd: phrase => `قل "${phrase}" لإنهاء المحادثة الصوتية.`,
       transcriptionFailed: 'فشل التفريغ النصي',
       transcriptionUnavailable: 'التفريغ النصي غير متاح.',
       tryRecordingAgain: 'حاول التسجيل مرة أخرى.',
-      unavailable: 'الصوت غير متاح'
+      unavailable: 'الصوت غير متاح',
+      liveEnded: 'انتهت جلسة الصوت المباشر',
+      liveEndedConnectionLost: 'فقدت جلسة الصوت المباشر اتصالها.',
+      liveEndedClosed: 'أغلقت الخدمة جلسة الصوت المباشر.',
+      liveEndedSessionLimit: 'بلغت المكالمة الصوتية المباشرة حد الخدمة البالغ 10 دقائق.',
+      liveCallAgain: 'اتصل مجددًا',
+      liveError: 'الصوت المباشر',
+      liveDelegationFailed: 'تعذّر تسليم الطلب إلى Unitalk',
+      liveUnavailable: reason => `المحادثة الصوتية المباشرة غير متاحة: ${reason}. يُستخدم تحويل الكلام إلى نص بدلًا منها.`
     },
     native: {
       approvalTitle: 'مطلوب موافقة',

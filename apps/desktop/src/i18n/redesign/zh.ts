@@ -32,7 +32,7 @@ export const zhRedesign: RedesignOverlay = {
       gatewaySignInRequired: '需要登录机器'
     },
     failure: {
-      description: '后台 AI Collaborator 没有启动。请尝试下面的恢复步骤；这里不会删除你的对话或设置。',
+      description: '后台 Unitalk 没有启动。请尝试下面的恢复步骤；这里不会删除你的对话或设置。',
       remoteTitle: '需要重新登录远程机器',
       remoteDescription: '你的远程机器会话已过期。请重新登录以恢复连接。这些操作不会删除你的对话或设置。',
       useLocalGateway: '使用本地机器',
@@ -48,10 +48,8 @@ export const zhRedesign: RedesignOverlay = {
     }
   },
   notifications: {
-    sharedProfileWarning:
-      '另一个 AI Collaborator 安装实例正在使用此智能体。两个实例共享该智能体的设置和数据，因此更改可能发生冲突。你可以继续使用，也可以在更改前关闭另一个实例。',
     errors: {
-      gatewayAuthFailed: '此 AI Collaborator 不再接受你保存的登录信息。请打开“机器”重新登录（或粘贴新的访问令牌），然后重试。'
+      gatewayAuthFailed: '此 Unitalk 不再接受你保存的登录信息。请打开“机器”重新登录（或粘贴新的访问令牌），然后重试。'
     },
     voice: {
       couldNotStartSession: '无法启动语音对话',
@@ -59,7 +57,7 @@ export const zhRedesign: RedesignOverlay = {
       liveEndedConnectionLost: '实时语音对话连接已断开。',
       liveEndedClosed: '实时语音对话已被服务端关闭。',
       liveDelegationFailed: '无法将请求交给智能体',
-      liveUnavailable: reason => `GPT-Live 语音对话不可用：${reason}。已改用语音转文字。`
+      liveUnavailable: reason => `实时语音对话不可用：${reason}。已改用语音转文字。`
     },
     native: {
       inputBody: '智能体正在等待你的回应。',
@@ -71,14 +69,14 @@ export const zhRedesign: RedesignOverlay = {
       agentsEmpty: '此对话中没有活跃的子智能体或后台进程。',
       subagentsHeader: (count: string) => `子智能体（${count}）：`,
       subagentFallback: '子智能体',
-      configFooter: '在“设置”中更改，或在运行 AI Collaborator 的机器上用 `hermes config edit` 编辑 config.yaml。',
+      configFooter: '在“设置”中更改，或在运行 Unitalk 的机器上用 `hermes config edit` 编辑 config.yaml。',
       saveLegacyRefused:
-        '未保存：此机器无法导出脱敏、指定文件名或非 JSON 的副本。请更新 AI Collaborator，或不带选项运行 /save，在连接的机器上写入原始 JSON。',
+        '未保存：此机器无法导出脱敏、指定文件名或非 JSON 的副本。请更新 Unitalk，或不带选项运行 /save，在连接的机器上写入原始 JSON。',
       savedOnHost: (path: string) => `已保存到连接的机器：${path}`,
       exportRemote:
-        '/export 从运行 AI Collaborator 的机器打包智能体，而该机器不是这台电脑。请在那台机器上运行 `hermes profile export`。',
+        '/export 从运行 Unitalk 的机器打包智能体，而该机器不是这台电脑。请在那台机器上运行 `hermes profile export`。',
       importRemote:
-        '/import 在运行 AI Collaborator 的机器上安装智能体，而该机器不是这台电脑。请在那台机器上运行 `hermes profile import <archive>`。',
+        '/import 在运行 Unitalk 的机器上安装智能体，而该机器不是这台电脑。请在那台机器上运行 `hermes profile import <archive>`。',
       historyHermes: '智能体',
       checkpointsDisabled: '此对话未启用检查点（在 config.yaml 中设置 checkpoints.enabled）。',
       backupUsage: '用法：/backup export [agent] | /backup import — /backup snapshot 需在终端中运行'
@@ -93,7 +91,7 @@ export const zhRedesign: RedesignOverlay = {
   },
   sendDiagnostics: {
     privacyNotice:
-      '这会将调试包上传到 Unitalk 内部存储（并非公开粘贴板）。内容包括系统信息（操作系统、版本、服务商、已配置的 API 密钥种类 — 绝不包含密钥本身）以及完整的智能体、AI Collaborator 服务和桌面端日志（每个最多 512 KB，很可能包含对话内容、工具输出与文件路径）。上传前会先脱敏。仅 Unitalk 员工与获准的 Discord 版主可查看，14 天后自动删除。',
+      '这会将调试包上传到 Nous 内部存储（并非公开粘贴板）。内容包括系统信息（操作系统、版本、服务商、已配置的 API 密钥种类 — 绝不包含密钥本身）以及完整的智能体、Unitalk 服务和桌面端日志（每个最多 512 KB，很可能包含对话内容、工具输出与文件路径）。上传前会先脱敏。仅 Unitalk 员工与获准的 Discord 版主可查看，14 天后自动删除。',
     doneDescription: '调试包已私密上传。在你的支持工单中分享以下链接，团队即可查看你的日志。'
   },
   keybinds: {
@@ -205,37 +203,38 @@ export const zhRedesign: RedesignOverlay = {
       options: {
         full: {
           description: '移除应用、智能体和所有用户数据——设置、对话记录、例行任务、密钥和日志。',
-          consequence: '全部内容——聊天图形界面、AI Collaborator 智能体以及你的所有配置、对话记录、密钥和日志'
+          consequence: '全部内容——聊天图形界面、Unitalk 智能体以及你的所有配置、对话记录、密钥和日志'
         },
         gui: {
-          description: '仅移除此桌面应用。AI Collaborator 智能体、你的配置和对话记录都会保留。'
+          description: '仅移除此桌面应用。Unitalk 智能体、你的配置和对话记录都会保留。'
         },
         lite: {
-          description: '移除应用和 AI Collaborator 智能体，但保留配置、对话记录和密钥，以便将来重新安装。',
-          consequence: '聊天图形界面和 AI Collaborator 智能体（配置、对话记录和密钥会保留）'
+          description: '移除应用和 Unitalk 智能体，但保留配置、对话记录和密钥，以便将来重新安装。',
+          consequence: '聊天图形界面和 Unitalk 智能体（配置、对话记录和密钥会保留）'
         }
       }
     },
     about: {
       channel: {
+        backendTitle: '机器更新渠道',
         heldBody: (v: string) =>
-          `此版本比稳定版 ${v} 更新，且你的对话已在使用 ${v} 无法打开的 AI Collaborator 运行时。在更新的稳定版发布前，AI Collaborator 将保持当前版本。`
+          `此版本比版本 ${v} 更新，且你的对话已在使用 ${v} 无法打开的 Unitalk 运行时。在更新的版本发布前，Unitalk 将保持当前版本。`
       }
     },
     connections: {
       title: '已注册机器',
-      intro: '管理本机以及通过远程、SSH 或 AI Collaborator Cloud 连接可访问的每台运行 AI Collaborator 的机器。',
+      intro: '管理本机以及通过远程、SSH 或 Hermes Cloud 连接可访问的每台运行 Unitalk 的机器。',
       stagedNote: '所有机器都保持连接。智能体、对话、消息和例行任务归属于各自机器，“对话”可以同时显示全部机器。',
       launchModeTitle: '启动时返回上次使用机器上的对话',
       launchModeDesc: '关闭时，“对话”将在主机器上打开。',
       searchPlaceholder: '搜索机器…',
       noSearchResults: '没有与搜索匹配的机器。',
       kindRemote: '远程机器',
-      kindRemoteDesc: '可通过 HTTP(S) 访问的 AI Collaborator 机器——局域网、Tailscale 或互联网。',
+      kindRemoteDesc: '可通过 HTTP(S) 访问的 Unitalk 机器——局域网、Tailscale 或互联网。',
       urlTitle: '机器 URL',
       headersTitle: '额外机器请求头',
       headersDesc:
-        '随发往此机器的每个 HTTP 和 WebSocket 请求一起发送——用于 Cloudflare Access 等访问代理（CF-Access-Client-Id / CF-Access-Client-Secret）。值加密存储。由 AI Collaborator 管理的请求头（Authorization、Cookie、Host 等）会被忽略。',
+        '随发往此机器的每个 HTTP 和 WebSocket 请求一起发送——用于 Cloudflare Access 等访问代理（CF-Access-Client-Id / CF-Access-Client-Secret）。值加密存储。由 Unitalk 管理的请求头（Authorization、Cookie、Host 等）会被忽略。',
       duplicateUrl: (label: string) => `已存在指向此机器 URL 的连接（“${label}”）。`
     },
     managedUpdates: {
@@ -250,30 +249,30 @@ export const zhRedesign: RedesignOverlay = {
       unavailableTitle: '机器设置不可用',
       unavailableDesc: '桌面 IPC 桥未暴露机器设置。',
       webappHostDesc:
-        'Webapp 始终运行在提供它的机器上。下方已保存的连接是这台机器的列表，与 Unitalk 应用共享；其他机器通过这台机器访问。',
+        'Webapp 始终运行在提供它的机器上。下方已保存的连接是这台机器的列表，与 Unitalk Desktop 应用共享；其他机器通过这台机器访问。',
       webappOauthPaste: {
         description: '如果登录标签页停在无法打开的地址（此浏览器不在连接的机器上），请将该地址粘贴到这里。'
       },
       webAccess: {
-        pendingOn: '已保存。AI Collaborator 重启后将提供网页应用。',
-        pendingOff: '已关闭，但 AI Collaborator 在重启前仍会继续提供网页应用。',
-        unavailableDetail: reason => `AI Collaborator 无法提供网页应用：${reason}`,
-        restartBusy: '已保存。有对话正在进行，因此 AI Collaborator 没有重启。对话结束后请选择“重启 AI Collaborator”。',
-        restartFailed: '已保存，但 AI Collaborator 无法重启。请选择“重启 AI Collaborator”重试。',
-        restartFailedBecause: reason => `AI Collaborator 无法重启：${reason}`,
-        startTimedOut: 'AI Collaborator 未能在 90 秒内提供网页应用。',
-        stopTimedOut: 'AI Collaborator 未能在 90 秒内停止提供网页应用。',
+        pendingOn: '已保存。Unitalk 重启后将提供网页应用。',
+        pendingOff: '已关闭，但 Unitalk 在重启前仍会继续提供网页应用。',
+        unavailableDetail: reason => `Unitalk 无法提供网页应用：${reason}`,
+        restartBusy: '已保存。有对话正在进行，因此 Hermes 没有重启。对话结束后请选择“重启 Unitalk”。',
+        restartFailed: '已保存，但 Hermes 无法重启。请选择“重启 Unitalk”重试。',
+        restartFailedBecause: reason => `Unitalk 无法重启：${reason}`,
+        startTimedOut: 'Unitalk 未能在 90 秒内提供网页应用。',
+        stopTimedOut: 'Unitalk 未能在 90 秒内停止提供网页应用。',
         startStages: {
-          restarting: '正在重启 AI Collaborator 以提供网页应用。'
+          restarting: '正在重启 Unitalk 以提供网页应用。'
         },
-        restartGateway: '重启 AI Collaborator'
+        restartGateway: '重启 Unitalk'
       },
       title: '机器连接',
-      intro: '默认使用本机。需要让此应用在其他机器上运行 AI Collaborator 时，请使用远程。连接机器即可发现其中的智能体。',
+      intro: '默认使用本机。需要让此应用在其他机器上运行 Unitalk 时，请使用远程。连接机器即可发现其中的智能体。',
       localTitle: '本地机器',
-      localDesc: '在这台电脑上运行的 AI Collaborator。',
+      localDesc: '在这台电脑上运行的 Unitalk。',
       cloudDesc: '为你托管，无需安装。',
-      remoteDesc: '运行在你自己服务器上的 AI Collaborator。',
+      remoteDesc: '运行在你自己服务器上的 Unitalk。',
       sshDesc: '通过 SSH 连接到一台机器。',
       remoteTitle: '远程机器',
       remoteAuthHint: '托管机器使用 OAuth 或用户名密码；自托管机器也可能使用会话 token。',
@@ -286,7 +285,7 @@ export const zhRedesign: RedesignOverlay = {
       plainTextConfirmTitle: '以明文存储访问令牌？',
       keychainEncryptionDesc:
         '默认关闭。开启后，机器 token 和登录凭据将使用系统钥匙串（Keychain Access、GNOME Keyring 或 Windows DPAPI）加密——系统可能会请求授权或密码。关闭时，它们以仅当前用户可读的普通文件形式存储。',
-      diagnosticsDesc: '在文件管理器中显示 desktop.log， AI Collaborator 启动失败时很有用。',
+      diagnosticsDesc: '在文件管理器中显示 desktop.log， Unitalk 启动失败时很有用。',
       incompleteTitle: '远程机器配置不完整',
       restartingTitle: '正在重新连接机器',
       savedTitle: '机器设置已保存',
@@ -296,8 +295,8 @@ export const zhRedesign: RedesignOverlay = {
       testFailed: '远程机器测试失败',
       applyFailed: '无法应用机器设置',
       saveFailed: '无法保存机器设置',
-      webappHostTitle: 'AI Collaborator 机器',
-      envOverrideTitle: '此连接由 AI Collaborator 的启动方式固定。',
+      webappHostTitle: 'Unitalk 机器',
+      envOverrideTitle: '此连接由 Unitalk 的启动方式固定。',
       incompleteToken: '切换到远程前，请输入远程 URL 和对话 token。',
       incompleteTokenTest: '测试前，请输入远程 URL 和对话 token。'
     },
@@ -345,7 +344,7 @@ export const zhRedesign: RedesignOverlay = {
           message: '你的会话已登出。请从“设置 → 机器”重新登录。'
         },
         transport: {
-          message: '账单请求在到达 AI Collaborator 前失败'
+          message: '账单请求在到达 Unitalk 前失败'
         }
       }
     },
@@ -379,7 +378,7 @@ export const zhRedesign: RedesignOverlay = {
       }
     },
     fieldLabels: {
-      'voice.voiceChatMode': '语音对话模式'
+      'voice.voiceChatMode': '通话类型'
     },
     fieldDescriptions: {
       'display.personality': '新对话的默认助手风格。',
@@ -391,7 +390,7 @@ export const zhRedesign: RedesignOverlay = {
       noProviderDesc: '智能体仅使用下方的内置层。如需添加，请在 设置 › 记忆与上下文 中选择外部提供方。',
       providerDesc: name => `${name} 会在内置层之外，为每个对话添加自己的回忆。`,
       builtinDesc:
-        'MEMORY.md 和 USER.md 是 AI Collaborator 自己的记忆，独立于任何外部提供方。两者默认都会载入对话；可在 设置 › 记忆与上下文 中用记忆和用户档案开关分别关闭。提供方是对这一层的补充，绝不会取代它。'
+        'MEMORY.md 和 USER.md 是 Unitalk 自己的记忆，独立于任何外部提供方。两者默认都会载入对话；可在 设置 › 记忆与上下文 中用记忆和用户档案开关分别关闭。提供方是对这一层的补充，绝不会取代它。'
     },
     localModels: {
       quickstartDetail: (model, size) =>
@@ -412,7 +411,7 @@ export const zhRedesign: RedesignOverlay = {
   skills: {
     plugins: {
       agentTitle: '智能体插件',
-      agentBlurb: '为所选智能体添加工具、钩子和模型提供方。重启 AI Collaborator 后生效。',
+      agentBlurb: '为所选智能体添加工具、钩子和模型提供方。重启 Unitalk 后生效。',
       pageBlurb: '插件可以扩展本应用、智能体，或两者 — 每个部分都有自己的开关。',
       halfDesktopHint: '本应用，所有智能体共用',
       halfAgent: '智能体',
@@ -426,12 +425,12 @@ export const zhRedesign: RedesignOverlay = {
       empty: '尚未为此智能体安装插件。',
       loadFailed: '无法加载智能体插件',
       alreadyInstalled: (name: string) => `${name} 已安装到此智能体。`,
-      updated: (name: string) => `${name} 已更新到当前目录固定提交。重启 AI Collaborator 后生效。`,
+      updated: (name: string) => `${name} 已更新到当前目录固定提交。重启 Unitalk 后生效。`,
       autoUpdateTip: (hours: number) =>
-        `AI Collaborator 检查时（每 ${hours} 小时）自动应用插件更新。更新后的代码在新对话中加载。`,
+        `Unitalk 检查时（每 ${hours} 小时）自动应用插件更新。更新后的代码在新对话中加载。`,
       uninstallConfirmBody: (name: string, profile: string) =>
         `这将从智能体 ${profile} 中删除该插件的文件。它附带的桌面部分也会一并移除。之后可随时从目录或 Git 重新安装。`,
-      uninstalled: (name: string) => `${name} 已卸载。重启 AI Collaborator 后完全卸载。`,
+      uninstalled: (name: string) => `${name} 已卸载。重启 Unitalk 后完全卸载。`,
       defaultProfile: '默认智能体'
     },
     remotePluginHint: '在此智能体所属的机器上打开它以管理插件。插件安装使用已连接的机器。',
@@ -466,11 +465,11 @@ export const zhRedesign: RedesignOverlay = {
     },
     gatewayRunning: '消息服务运行中',
     gatewayStopped: '消息服务已停止',
-    restartGateway: '重启 AI Collaborator',
-    gatewayRestartFailed: 'AI Collaborator 重启失败。',
-    sharedGatewayRestartTitle: '为所有智能体重启 AI Collaborator？',
+    restartGateway: '重启 Unitalk',
+    gatewayRestartFailed: 'Unitalk 重启失败。',
+    sharedGatewayRestartTitle: '为所有智能体重启 Unitalk？',
     sharedGatewayRestartDescription: bots => `此设备上的所有智能体都会重新连接：${bots}`,
-    sharedGatewayRestarted: count => `AI Collaborator 已重启（${count} 个智能体）`,
+    sharedGatewayRestarted: count => `Unitalk 已重启（${count} 个智能体）`,
     searchPlaceholder: '搜索对话、视图与操作',
     goToSession: '前往对话',
     newSessionInProject: project => `在 ${project} 中新建对话`,
@@ -491,7 +490,7 @@ export const zhRedesign: RedesignOverlay = {
     exportSession: '导出对话',
     deleteSession: '删除对话',
     noSessions: '暂无对话。',
-    hermesActiveSessions: (version, count) => `AI Collaborator ${version} · 活跃对话 ${count}`,
+    hermesActiveSessions: (version, count) => `Unitalk ${version} · 活跃对话 ${count}`,
     statSessions: '对话',
     maintenance: {
       backupDesc: '打包配置、记忆、技能与对话'
@@ -501,24 +500,24 @@ export const zhRedesign: RedesignOverlay = {
     states: {
       gateway_stopped: '消息服务已停止'
     },
-    hintPendingRestart: '在状态栏重启 AI Collaborator 以应用此更改。',
+    hintPendingRestart: '在状态栏重启 Unitalk 以应用此更改。',
     sharedListenerUrl: '可通过以下地址访问',
-    hintGatewayStopped: '在状态栏启动 AI Collaborator 以建立连接。',
+    hintGatewayStopped: '在状态栏启动 Unitalk 以建立连接。',
     gatewayStopped: '消息服务已停止',
-    restartToApply: '此更改将在 AI Collaborator 重启后生效。',
-    restartToReconnect: '新凭据将在 AI Collaborator 重启后生效。',
-    appliedLive: '已应用，无需重启 AI Collaborator。',
+    restartToApply: '此更改将在 Unitalk 重启后生效。',
+    restartToReconnect: '新凭据将在 Unitalk 重启后生效。',
+    appliedLive: '已应用，无需重启 Unitalk。',
     connectingLive: '正在使用新凭据连接。',
-    restartNeeded: '已保存。请重启 AI Collaborator 以应用你的消息设置。',
-    restartFailedManual: 'AI Collaborator 重启失败 — 请手动重启并检查 AI Collaborator 日志。',
+    restartNeeded: '已保存。请重启 Unitalk 以应用你的消息设置。',
+    restartFailedManual: 'Unitalk 重启失败 — 请手动重启并检查 Unitalk 日志。',
     relayLink: {
       managedNote: (platform: string) =>
-        `此实例的消息由 Team Gateway 承载，因此 AI Collaborator 每次启动都会关闭 ${platform} 的直连。若要与中继同时使用，请在 AI Collaborator 环境中设置 GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true（直连会使实例无法缩容到零，并可能重复投递消息）。`,
+        `此实例的消息由 Team Gateway 承载，因此 Hermes 每次启动都会关闭 ${platform} 的直连。若要与中继同时使用，请在 Hermes 环境中设置 GATEWAY_RELAY_ALLOW_DIRECT_PLATFORMS=true（直连会使实例无法缩容到零，并可能重复投递消息）。`,
       managedIntro: '此智能体的账号在 Unitalk Portal 中关联。'
     },
     telegramQr: {
-      savedRestarting: 'Telegram 已保存；AI Collaborator 正在重启…',
-      savedRestartFailed: detail => `Telegram 已保存；AI Collaborator 重启失败${detail}`
+      savedRestarting: 'Telegram 已保存；Unitalk 正在重启…',
+      savedRestartFailed: detail => `Telegram 已保存；Unitalk 重启失败${detail}`
     },
     fieldCopy: {
       DISCORD_HOME_CHANNEL: {
@@ -532,11 +531,11 @@ export const zhRedesign: RedesignOverlay = {
   webhooks: {
     disabledBody:
       'Webhook 独立于聊天渠道运作。在此启用以接受传入的 HTTP 事件；仅当订阅投递到 Telegram、Discord、Slack 或其他渠道时才需要聊天渠道。',
-    restarting: 'AI Collaborator 正在重启…',
-    restartNeeded: 'Webhook 已启用。请重启 AI Collaborator 以开始接收事件。',
-    restartGateway: '重启 AI Collaborator',
-    restartFailed: (detail: string) => `AI Collaborator 重启失败${detail}`,
-    enabledRestarting: 'Webhook 已启用；AI Collaborator 正在重启…'
+    restarting: 'Unitalk 正在重启…',
+    restartNeeded: 'Webhook 已启用。请重启 Unitalk 以开始接收事件。',
+    restartGateway: '重启 Unitalk',
+    restartFailed: (detail: string) => `Unitalk 重启失败${detail}`,
+    enabledRestarting: 'Webhook 已启用；Unitalk 正在重启…'
   },
   profiles: {
     close: '关闭智能体',
@@ -551,7 +550,7 @@ export const zhRedesign: RedesignOverlay = {
     exported: '智能体已导出',
     failedImport: '导入智能体失败',
     failedExport: '导出智能体失败',
-    exportNeedsHost: name => `浏览器无法保存智能体归档。请在运行 AI Collaborator 的机器上运行：hermes profile export ${name}`,
+    exportNeedsHost: name => `浏览器无法保存智能体归档。请在运行 Unitalk 的机器上运行：hermes profile export ${name}`,
     allProfiles: '全部智能体',
     showAllProfiles: '显示全部智能体',
     manageProfiles: '管理智能体…',
@@ -559,11 +558,11 @@ export const zhRedesign: RedesignOverlay = {
     fleet: {
       allOnGateway: '此机器上的全部智能体',
       gateway: gateway => `${gateway} 上的智能体`,
-      localDevice: '此设备（本地后端——若未安装 AI Collaborator 则会安装，否则打开一个新对话）',
-      installDeviceDesc: '这将在本地安装 AI Collaborator，然后在这台电脑上打开一个新对话。确认之前不会开始安装。'
+      localDevice: '此设备（本地后端——若未安装 Unitalk 则会安装，否则打开一个新对话）',
+      installDeviceDesc: '这将在本地安装 Unitalk，然后在这台电脑上打开一个新对话。确认之前不会开始安装。'
     },
     remoteOverride: {
-      description: '此智能体的对话将在你指定的远程 AI Collaborator 上运行，而不是这台电脑。',
+      description: '此智能体的对话将在你指定的远程 Unitalk 上运行，而不是这台电脑。',
       collisionWarning: (label: string) => `设置中已存在名为“${label}”的机器。此智能体的连接是独立的，不会更改它。`,
       confirmTitle: '将此智能体连接到远程机器？',
       savedTitle: '智能体已连接',
@@ -574,7 +573,7 @@ export const zhRedesign: RedesignOverlay = {
       authFailedTitle: '远程机器拒绝了已保存的令牌'
     },
     defaultProfile: '默认智能体',
-    defaultDescription: '用于 AI Collaborator 启动和新建对话。现有对话仍归属于各自的智能体。',
+    defaultDescription: '用于 Unitalk 启动和新建对话。现有对话仍归属于各自的智能体。',
     failedSetDefault: '无法设置默认智能体',
     noProfiles: '暂无智能体。',
     selectPrompt: '选择一个智能体以查看其详情。',
@@ -655,6 +654,8 @@ export const zhRedesign: RedesignOverlay = {
       grouping: '机器与智能体',
       aliasHint: '仅更改显示名称；机器和智能体名称保持不变。'
     },
+    hidePinnedDetails: '隐藏智能体和机器',
+    showPinnedDetails: '显示智能体和机器',
     profileRail: '智能体栏',
     nav: {
       cron: '例行任务',
@@ -717,7 +718,7 @@ export const zhRedesign: RedesignOverlay = {
       '/learn': '从你描述的任何内容（目录、URL、此对话、笔记）学习可复用的技能',
       '/model': '切换此对话的模型'
     },
-    queueLostDiscardTip: 'AI Collaborator 在该轮次进行中重启，无法完成。丢弃后其后的排队轮次将继续执行。',
+    queueLostDiscardTip: 'Unitalk 在该轮次进行中重启，无法完成。丢弃后其后的排队轮次将继续执行。',
     newSessionPlaceholders: [
       '我们要构建什么？',
       '给智能体一个任务',
@@ -730,6 +731,9 @@ export const zhRedesign: RedesignOverlay = {
     voiceEngine: '语音对话引擎',
     voiceEngineChained: '语音转文字 + 智能体语音',
     voiceEngineLive: 'GPT-Live（全双工，委托给智能体）',
+    voiceEngineGeminiLive: 'Gemini Live（全双工，委托给智能体）',
+    voiceEngineGrokLive: 'Grok Voice（全双工，委托给智能体）',
+    voiceEngineElevenLabsLive: 'ElevenLabs Realtime（全双工，委托给智能体）',
     voiceEngineChangeFailed: '无法更改语音对话引擎',
     attachUrlDesc: '智能体将抓取该页面并作为本回合的上下文。',
     queueDroppedBody: '该后台队列条目因对话多次尝试后仍无法恢复而被丢弃。队列中的其他内容不受影响。',
@@ -752,13 +756,13 @@ export const zhRedesign: RedesignOverlay = {
     }
   },
   install: {
-    setupChoiceDesc: '将此应用连接到已运行 AI Collaborator 的机器，或在这台电脑上本地安装 AI Collaborator。',
-    setupChoiceDescLocal: '在这台电脑上安装 AI Collaborator，或连接到已运行 AI Collaborator 的机器。',
-    remoteSetupDesc: '输入机器 URL。Unitalk 会检测需要令牌还是浏览器登录。',
+    setupChoiceDesc: '将此应用连接到已运行 Unitalk 的机器，或在这台电脑上本地安装 Unitalk。',
+    setupChoiceDescLocal: '在这台电脑上安装 Unitalk，或连接到已运行 Unitalk 的机器。',
+    remoteSetupDesc: '输入机器 URL。Unitalk Desktop 会检测需要令牌还是浏览器登录。',
     remoteUrlTitle: '机器 URL',
-    remoteUrlDesc: '使用 AI Collaborator 机器的基础 URL；远程地址请包含 https://。',
+    remoteUrlDesc: '使用 Unitalk 机器的基础 URL；远程地址请包含 https://。',
     probing: '正在检测机器认证方式...',
-    probeError: '无法连接到该 AI Collaborator 机器。',
+    probeError: '无法连接到该 Unitalk 机器。',
     authNeedsOauth: provider => `测试此机器前请先使用 ${provider} 登录。`,
     enterUrlFirst: '请先输入机器 URL。',
     tokenDesc: '粘贴远程机器 .env 文件中的会话令牌。',
@@ -770,7 +774,7 @@ export const zhRedesign: RedesignOverlay = {
       gateway: '机器',
       reconnectGateway: '重连机器',
       machineSettings: '机器',
-      restartTitle: '在这台机器上重启 AI Collaborator？',
+      restartTitle: '在这台机器上重启 Unitalk？',
       switchToMachine: '切换到这台机器',
       restartBody: '这台机器上正在运行的回复会停止。几秒后它会恢复并自动重新连接。'
     },
@@ -800,7 +804,9 @@ export const zhRedesign: RedesignOverlay = {
   rightSidebar: {
     terminalGatewayRemoved: '已移除的机器',
     terminalGatewayRemovedBody: '此终端所在的机器已被移除，无法重新打开。请关闭此标签页。',
-    terminalGatewayNoShellBody: '此机器不提供 Shell 访问，此终端无法重新打开。请关闭此标签页。'
+    terminalGatewayNoShellBody: '此机器不提供 Shell 访问，此终端无法重新打开。请关闭此标签页。',
+    terminalGatewayTooOldBody: '此机器上的 Unitalk 版本太旧，不支持远程终端。请在那里更新 Unitalk，然后打开新终端。',
+    terminalGatewayUnresolvedBody: 'Desktop 未能加载已保存的机器，此终端暂时无法打开。加载完成后会自动打开。'
   },
   preview: {
     saveScopeChanged: '请切换回原来的连接和智能体以保存此草稿。',
@@ -838,7 +844,7 @@ export const zhRedesign: RedesignOverlay = {
         },
         session_read_only: {
           title: '此对话为只读',
-          body: '它是 AI Collaborator 只能显示、无法继续的已保存历史记录，因此你的消息未被执行。请新建对话后再发送。'
+          body: '它是 Unitalk 只能显示、无法继续的已保存历史记录，因此你的消息未被执行。请新建对话后再发送。'
         },
         workspace_unavailable: {
           title: '此对话的文件夹已不存在',
@@ -850,11 +856,11 @@ export const zhRedesign: RedesignOverlay = {
         },
         agent_init_failed: {
           title: '无法开始此对话',
-          body: provider => `AI Collaborator 无法为此对话连接到 ${provider}。请重试；若持续失败，请在设置中检查该服务商。`
+          body: provider => `Unitalk 无法为此对话连接到 ${provider}。请重试；若持续失败，请在设置中检查该服务商。`
         },
         SESSION_NOT_OWNED: {
           title: '对话已在别处打开',
-          body: '此对话已在另一个 AI Collaborator 窗口或终端中打开。请在这里新建对话，或先在那边关闭它。'
+          body: '此对话已在另一个 Unitalk 窗口或终端中打开。请在这里新建对话，或先在那边关闭它。'
         },
         free_tier_disabled: {
           title: '登录以继续对话',
@@ -879,10 +885,10 @@ export const zhRedesign: RedesignOverlay = {
     },
     approval: {
       access: {
-        alwaysDescription: '该文件夹将加入此智能体的沙盒。AI Collaborator 在任何对话中都不会再询问。'
+        alwaysDescription: '该文件夹将加入此智能体的沙盒。Unitalk 在任何对话中都不会再询问。'
       },
       network: {
-        alwaysDescription: '该网站将加入此智能体的允许网站。AI Collaborator 在任何对话中都不会再询问。'
+        alwaysDescription: '该网站将加入此智能体的允许网站。Unitalk 在任何对话中都不会再询问。'
       },
       gatewayDisconnected: '机器未连接',
       allowSession: '允许本对话',
@@ -936,11 +942,11 @@ export const zhRedesign: RedesignOverlay = {
     noProfileNamed: (target, available) => `没有名为“${target}”的智能体。可用：${available}`,
     newChatsProfile: name => `新对话将使用智能体 ${name}。`,
     setProfileFailed: '设置智能体失败',
-    resumeStrandedBody: '与此对话的连接失败，自动重试已停止。请确认 AI Collaborator 正在运行，然后重试。',
+    resumeStrandedBody: '与此对话的连接失败，自动重试已停止。请确认 Unitalk 正在运行，然后重试。',
     poolSlotTimeoutBody:
       '所有本地智能体后端槽位都在使用中。请在“设置”→“高级”中增加智能体后端预热数量，或等待空闲后端被驱逐后重试。',
     handoff: {
-      timedOut: '等待 AI Collaborator 超时。`hermes gateway` 是否正在运行？'
+      timedOut: '等待 Unitalk 超时。`hermes gateway` 是否正在运行？'
     },
     sessionUnavailable: '对话不可用',
     createSessionFailed: '无法创建新对话',
@@ -991,8 +997,11 @@ export const zhRedesign: RedesignOverlay = {
   firstRun: {
     guide: {
       upgradeRequired:
-        '此机器上的 AI Collaborator 需要更新才能进行无对话设置。请在该机器上运行 hermes update，重启 AI Collaborator，然后重试。你的对话保持不变。',
+        '此机器上的 Unitalk 需要更新才能进行无对话设置。请在该机器上运行 hermes update，重启 Unitalk，然后重试。你的对话保持不变。',
       intro: '完成几项可选偏好设置后，即可正常对话。设置过程不会创建对话。'
+    },
+    intro: {
+      greeting: '你好，我是你的智能体。'
     }
   },
   connectors: {
@@ -1011,7 +1020,7 @@ export const zhRedesign: RedesignOverlay = {
     emptyHelp: '此后端上的 Claude Code 和 Codex 对话将显示在这里。',
     searchHelp: '尝试其他标题或文件夹，或加载更多对话。',
     more: '加载更多对话',
-    chooseHelp: '选择对话，在导入 AI Collaborator 前查看历史记录。'
+    chooseHelp: '选择对话，在导入 Unitalk 前查看历史记录。'
   },
   titlebar: {
     searchTitle: '搜索对话、视图与操作',
@@ -1038,9 +1047,9 @@ export const zhRedesign: RedesignOverlay = {
     missingBody: '此项目已不在资源库中。'
   },
   updates: {
-    bundleSwapPendingDesc: '更新后的应用已安装完成，只需重启 AI Collaborator 即可加载新版本。对话记录和设置不会受到影响。',
+    bundleSwapPendingDesc: '更新后的应用已安装完成，只需重启 Unitalk 即可加载新版本。对话记录和设置不会受到影响。',
     applyStatus: {
-      noReturn: '后端未恢复在线。更新可能未完成——请检查运行 AI Collaborator 的机器。'
+      noReturn: '后端未恢复在线。更新可能未完成——请检查运行 Unitalk 的机器。'
     }
   },
   onboarding: {

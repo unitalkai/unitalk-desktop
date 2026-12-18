@@ -68,12 +68,13 @@ export const deGatewayHost: GatewayHostTranslations = {
     title: 'Ausführung auf diesem Computer',
     description:
       'Agenten auf deinen anderen Rechnern und in AI Collaborator Cloud dürfen Befehle ausführen, Dateien lesen und bearbeiten und Apps auf diesem Computer nutzen. Die Befehlsfreigaben von AI Collaborator gelten weiterhin.',
-    modes: { off: 'Aus', ask: 'Jedes Mal fragen', always: 'Immer erlauben' },
+    overviewDescription: 'Befehle ausführen, Dateien bearbeiten und Apps auf diesem Computer nutzen',
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:
       'Zum Ausführen von Befehlen wird Git for Windows benötigt. Installiere es von git-scm.com und starte AI Collaborator neu.',
     computerUseOn: 'Computersteuerung ist verfügbar.',
     computerUseOff: 'Computersteuerung ist auf diesem Computer nicht installiert.',
-    failed: 'Einstellung konnte nicht geändert werden'
+    failed: 'Einstellung konnte nicht geändert werden',
+    notAsked: 'Noch nicht gefragt: Hermes fragt, wenn dieser Agent zum ersten Mal auf diesen Computer zugreift.'
   }
 }

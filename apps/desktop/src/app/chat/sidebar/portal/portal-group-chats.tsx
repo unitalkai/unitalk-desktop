@@ -21,7 +21,7 @@ import {
 import { RowButton } from '@/components/ui/row-button'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
-import { MessageSquarePlus, MoreVertical, Plus } from '@/lib/icons'
+import { MessageSquarePlus, MoreHorizontal, Plus } from '@/lib/icons'
 import { botOnConnection } from '@/plugins/hermes-bots/canonical-group-capabilities'
 import { useCanonicalGroupLabels } from '@/plugins/hermes-bots/canonical-group-labels'
 import {
@@ -29,7 +29,7 @@ import {
   bindGatewayGroupRoom,
   disbandGatewayGroupRoom,
   type GatewayGroupRoom,
-  useGatewayGroupRooms
+  useGatewayGroupRoomRead
 } from '@/plugins/hermes-bots/canonical-group-registry'
 import { CanonicalGroupRow } from '@/plugins/hermes-bots/canonical-group-row'
 import { CreateGroupChatDialog } from '@/plugins/hermes-bots/create-dialog'
@@ -60,7 +60,7 @@ export interface GroupChatMatches {
  * goes. Agents never opened in this window list nothing here until they are.
  */
 function useSeenGatewayRooms(): GatewayGroupRoom[] {
-  const current = useGatewayGroupRooms()
+  const { rooms: current, unreadProfiles: unreadAgents } = useGatewayGroupRoomRead()
   const connectionId = useValue(host.state.connectionId)
   const profile = useStore($activeGatewayProfile)
   const roster = useStore($lastRoster)
@@ -74,8 +74,12 @@ function useSeenGatewayRooms(): GatewayGroupRoom[] {
   // every render, and a subscriber would turn it into a loop.
   const earlier = $seenGroupRooms.get().filter(
     room =>
+      // A host-wide read lists every agent's rooms: one it left out is gone, unless that agent's
+      // rooms could not be read this time (then what was seen stays until a read reaches it).
+      (!unreadAgents || unreadAgents.includes(room.binding.profile)) &&
       room.binding.connectionId === connectionId &&
-      room.binding.profile !== profile &&
+      // The active agent's rooms come from the read, unless that agent is the one it missed.
+      (room.binding.profile !== profile || Boolean(unreadAgents?.includes(profile))) &&
       (!agents.size || agents.has(room.binding.profile)) &&
       !ids.has(room.room.room_id) &&
       !disbanded.has(room.key)
@@ -175,7 +179,7 @@ function GroupChatRowActions({ label, onDisband, onOpen }: GroupChatRowActionsPr
           size="icon-xs"
           variant="ghost"
         >
-          <MoreVertical aria-hidden />
+          <MoreHorizontal aria-hidden />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -213,7 +217,9 @@ function LegacyGroupChatRow({ active, group, label, members, onDisband, onOpen }
           >
             <Codicon className="portal-group-icon" name="organization" />
             <span className="portal-session-title">{group}</span>
-            <span className="portal-session-meta">{b.group.memberCount(members.length)}</span>
+            <span className="portal-session-meta" data-slot="group-chat-meta">
+              {b.group.memberCount(members.length)}
+            </span>
           </RowButton>
           <GroupChatRowActions label={label} onDisband={onDisband} onOpen={onOpen} />
         </div>

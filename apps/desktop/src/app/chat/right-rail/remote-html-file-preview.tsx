@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { PreviewDocumentFrame } from '@/components/ui/preview-document-frame'
 import { useI18n } from '@/i18n'
-import { interactiveRemoteHtmlDocument } from '@/lib/local-preview'
+import { composeRemotePreview, decodeRemoteHtml } from '@/lib/local-preview'
 import { isBrowserHostedDesktop } from '@/lib/platform'
 
 interface RemoteHtmlFilePreviewProps {
@@ -16,10 +16,11 @@ export function RemoteHtmlFilePreview({ dataUrl, staticDocument, title }: Remote
   const { t } = useI18n()
   const [showStatic, setShowStatic] = useState(false)
   const hosted = isBrowserHostedDesktop()
-  const interactiveDocument = useMemo(
-    () => (hosted && dataUrl ? interactiveRemoteHtmlDocument(dataUrl) : null),
-    [dataUrl, hosted]
-  )
+  const interactiveDocument = useMemo(() => {
+    const preview = hosted && dataUrl ? composeRemotePreview(decodeRemoteHtml(dataUrl)) : null
+
+    return preview?.scripts ? preview.document : null
+  }, [dataUrl, hosted])
   const activeDocument = showStatic ? null : interactiveDocument
 
   return (

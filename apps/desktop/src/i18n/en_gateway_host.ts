@@ -60,11 +60,12 @@ export const enGatewayHost: GatewayHostTranslations = {
     multiAccountDocs: 'One owner per AI Collaborator'
   },
   userDevice: {
-    section: 'Your computer',
-    title: 'Execution on this computer',
+    section: 'This computer',
+    title: 'Remote execution',
     description:
       'Let agents running elsewhere, such as on AI Collaborator Cloud, run commands, read and edit files, and use apps on this computer. AI Collaborator’s command approvals still apply.',
-    modes: { off: 'Off', ask: 'Ask every time', always: 'Always allow' },
+    overviewDescription: 'Run commands, edit files and use apps on this computer',
+    notAsked: 'Not asked yet: Unitalk asks the first time this agent reaches for this computer.',
     status: (os, shell) => `${os} · ${shell}`,
     noGitBash:
       'Git for Windows is needed to run commands here. Install it from git-scm.com, then restart AI Collaborator.',
