@@ -454,14 +454,15 @@ RUN set -eu; \
     python3 -c 'import json, pathlib, sys, tomllib; project = tomllib.loads(pathlib.Path("/opt/hermes/pyproject.toml").read_text(encoding="utf-8"))["project"]; stamp = json.loads(pathlib.Path("/opt/hermes/install-stamp.json").read_text(encoding="utf-8")); commit = stamp.get("commit"); revision = commit if commit and set(commit) != {"0"} else None; marker = pathlib.Path("/etc/hermes/image-provenance.json"); marker.write_text(json.dumps({"schema": 1, "deployment_kind": "image", "manager": "docker", "image": sys.argv[1], "version": project["version"], "revision": revision}, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8"); marker.chmod(0o444)' "$HERMES_DOCKER_IMAGE"
 
 # ---------- s6-overlay service wiring ----------
-# Static services declared at build time: main-hermes, dashboard and
-# profile-gateways. Per-profile gateway services are registered
+# Static services declared at build time: main-hermes, dashboard,
+# profile-gateways and the Unitalk deployment worker. Per-profile gateway services are registered
 # dynamically at runtime by the profile create/delete hooks (Phase 4);
 # they live under /run/hermes-service/ (tmpfs), supervised by the
 # hermes-owned s6-svscan of the profile-gateways service, never in the
 # root /run/service scandir, and are reconciled on container restart by
 # /etc/cont-init.d/02-reconcile-profiles (Phase 4 Task 4.0).
 COPY docker/s6-rc.d/ /etc/s6-overlay/s6-rc.d/
+RUN chmod 0755 /etc/s6-overlay/s6-rc.d/unitalk-deployment/run /etc/s6-overlay/s6-rc.d/unitalk-deployment/finish
 
 # stage2-hook handles UID/GID remap, volume chown, config seeding,
 # skills sync — all the work the old entrypoint.sh did before
