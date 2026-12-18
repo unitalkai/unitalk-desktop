@@ -1282,7 +1282,7 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-machine-radius` | `12px` | ″ |  |
 | `--portal-sidebar-machine-pad` | `0.3125rem` | ″ |  |
 | `--portal-sidebar-machine-head` | `2.5rem` | ″ |  |
-| `--portal-sidebar-agent-inset` | `0.25rem` | ″ | Agent cards (16292:15592): radius 9, 6px leading pad (12 to the name past the 32px tile), 16px trailing, 12px over and under, a soft drop shadow. Cards use white .10 / black .60 / blue .30 (16292:15630). Light draws them as blue .10 on white .80 under a 1px brand rule, solid for the open one (16292:25188, 16292:25226). |
+| `--portal-sidebar-agent-inset` | `0.25rem` | ″ | Agent cards (16292:15592): radius 9, 6px leading pad (12 to the name past the 32px tile), 16px trailing, 12px over and under, a soft drop shadow. The card takes the global nav's window canvas fill so it reads as one surface with the rail beside the sidebar. |
 | `--portal-sidebar-agent-radius` | `9px` | ″ |  |
 | `--portal-sidebar-agent-pad-block` | `0.75rem` | ″ |  |
 | `--portal-sidebar-agent-pad-start` | `0.375rem` | ″ | `(max-width: 639.98px)`: `0.5rem`. |
@@ -1292,8 +1292,8 @@ blocks'; an override under a media query (a width class, a coarse pointer) is no
 | `--portal-sidebar-agent-avatar` | `2rem` | ″ | `(max-width: 639.98px)`: `1.75rem`. |
 | `--portal-sidebar-agent-avatar-radius` | `var(--portal-radius-round)` | ″ |  |
 | `--portal-sidebar-agent-shadow` | `0 1px 4px var(--portal-raw-shadow-20)` | `0 0 transparent` |  |
-| `--portal-sidebar-agent-fill` | `color-mix( in srgb, var(--portal-raw-pure-white) 10%, color-mix(in srgb, var(--portal-raw-black) 60%, color-mix(in srgb, var(--portal-raw-blue) 30%, transparent)) )` | `color-mix( in srgb, var(--portal-raw-blue) 10%, color-mix(in srgb, var(--portal-raw-pure-white) 80%, transparent) )` |  |
-| `--portal-sidebar-agent-fill-open` | `color-mix( in srgb, var(--portal-sidebar-background) 80%, var(--portal-raw-pure-white) )` | ″ |  |
+| `--portal-sidebar-agent-fill` | `var(--portal-surface-canvas)` | ″ |  |
+| `--portal-sidebar-agent-fill-open` | `var(--portal-surface-canvas)` | ″ |  |
 | `--portal-sidebar-agent-rule` | `var(--portal-stroke-control)` | ″ |  |
 | `--portal-sidebar-agent-rule-open` | `var(--portal-text-brand)` | ″ |  |
 | `--portal-sidebar-agent-hover` | `var(--portal-raw-ink-4)` | ″ |  |
