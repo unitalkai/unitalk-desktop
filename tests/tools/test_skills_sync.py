@@ -1,5 +1,6 @@
 """Tests for tools/skills_sync.py — manifest-based skill seeding and updating."""
 
+import hashlib
 import shutil
 import json
 import os
@@ -51,6 +52,43 @@ def test_recover_old_manual_with_incomplete_provenance(tmp_path, monkeypatch, ma
     for _ in range(2):
         sync_skills(quiet=True)
     assert (installed / "references/native-mcp.md").read_text() == "My connector notes"
+
+
+def test_sync_pre_webapp_manual_with_profile_reference_rows(tmp_path, monkeypatch):
+    from tools import skills_sync_manual as migration
+
+    monkeypatch.setenv("HERMES_HOME", str(tmp_path / "profile"))
+    bundle = tmp_path / "bundle"
+    monkeypatch.setenv("HERMES_BUNDLED_SKILLS", str(bundle))
+    stock = bundle / "hermes-agent"
+    installed = tmp_path / "profile/skills/hermes-agent"
+    (stock / "references").mkdir(parents=True)
+    old = b"---\nname: hermes-agent\nversion: 3.3.0\n---\n| User wants... | Load |\n|---|---|\n"
+    (stock / "SKILL.md").write_bytes(old)
+    old_ref = b"Original upstream guide"
+    for name in ("native-mcp.md", "configuration.md"):
+        (stock / "references" / name).write_bytes(old_ref)
+    shutil.copytree(stock, installed)
+    monkeypatch.setattr(migration, "_OLD_GUIDE", hashlib.sha256(old).hexdigest())
+    monkeypatch.setattr(migration, "_OLD_REFERENCES", {
+        name: hashlib.sha256(old_ref).hexdigest() for name in ("native-mcp.md", "configuration.md")
+    })
+    extra = b"| Knowledge base | `references/knowledge-base-plugin.md` |\n"
+    (installed / "SKILL.md").write_bytes(old + extra)
+    (installed / "references/knowledge-base-plugin.md").write_bytes(b"Profile guide")
+    (installed / "references/configuration.md").write_bytes(b"Local configuration notes")
+    current = old.replace(b"3.3.0", b"3.3.1")
+    (stock / "SKILL.md").write_bytes(current)
+    (stock / "references/native-mcp.md").write_bytes(b"Updated native MCP")
+    (stock / "references/unitalk-hosted-connectors.md").write_bytes(b"New reference")
+
+    assert sync_skills(quiet=True)["updated"] == ["hermes-agent"]
+    assert not sync_skills(quiet=True)["updated"]
+    assert (installed / "SKILL.md").read_bytes() == current + extra
+    assert (installed / "references/knowledge-base-plugin.md").read_bytes() == b"Profile guide"
+    assert (installed / "references/configuration.md").read_bytes() == b"Local configuration notes"
+    assert (installed / "references/native-mcp.md").read_bytes() == b"Updated native MCP"
+    assert (installed / "references/unitalk-hosted-connectors.md").read_bytes() == b"New reference"
 
 
 class TestReadWriteManifest:
