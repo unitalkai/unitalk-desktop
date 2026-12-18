@@ -371,6 +371,23 @@
   --ui-editor-surface-background: var(--portal-composer-fill);
 }
 
+/* Below wide the same right side panel opens as a narrow sheet with no zone/tree-group wrapper to
+   carry the fill, so the overlay itself and its non-kept pane content take the prompt card's fill. */
+:root[data-shell='portal']
+  [data-narrow-overlay]:is(
+    [data-narrow-overlay='portal-overview'],
+    [data-narrow-overlay='files'],
+    [data-narrow-overlay='review'],
+    [data-narrow-overlay='terminal'],
+    [data-narrow-overlay^='preview-tile'],
+    [data-narrow-overlay^='plugin-workspace:hermes-bots:screen:']
+  ) {
+  --ui-sidebar-surface-background: var(--portal-composer-fill);
+  --ui-editor-surface-background: var(--portal-composer-fill);
+  --color-background: var(--portal-composer-fill);
+  background: var(--portal-composer-fill);
+}
+
 /* Page bodies, the docked composer's floor, and the sticky prompt fade carry the veiled artwork. */
 :root[data-shell='portal'] [data-overlay-surface][data-page-surface] [data-glass-raised],
 :root[data-shell='portal'] [data-slot='composer-dock'][data-redesigned-composer]:not([data-popped-out])::before,
