@@ -11,12 +11,14 @@ import tempfile
 from pathlib import Path
 
 from agent.runtime_scope import bind_state, scope_for_profile
-from docker.deployment_artifact import DEPLOYMENT_WHEELS, MAX_EXPANDED, stage_release
+from docker.deployment_artifact import DEPLOYMENT_WHEELS, MAX_EXPANDED, _check_manifest, stage_release
+from docker.deployment_configuration import update_environment
 from hermes_cli.config import load_config
 from hermes_cli.config_backend import ConfigBackendUnavailable, read_config_doc
 from hermes_cli.env_loader import resolve_home_dotenv
 from hermes_cli.profile_distribution import (
     DistributionError,
+    MANIFEST_FILENAME,
     _merges_per_root,
     install_distribution,
     plan_install,
@@ -26,6 +28,7 @@ from hermes_cli.profile_distribution import (
 from hermes_cli.profiles import get_profile_dir, profile_exists, profile_path_is_private, validate_profile_name
 from hermes_cli.skills_config import get_disabled_skills, save_disabled_skills
 from hermes_yaml import YAMLError
+from plugins.unitalk_deploy.protocol import InvalidJob
 from plugins.unitalk_deploy.worker import RejectedRelease
 from pm import InstallError, build_requirements_environment
 from tools.skill_manager_tool import _find_skill, _read_frontmatter_name, _skill_mutation_lock
@@ -101,7 +104,7 @@ class Installer:
         self.state = state
         self.wheelhouse = wheelhouse
 
-    def __call__(self, job, artifact, mark_started):
+    def _target(self, job):
         try:
             validate_profile_name(job.profile)
         except ValueError as exc:
@@ -111,6 +114,10 @@ class Installer:
         target = get_profile_dir(job.profile)
         if target.is_symlink() or target.parent.is_symlink():
             raise RejectedRelease("profile_path_conflict")
+        return target
+
+    def __call__(self, job, artifact, mark_started):
+        target = self._target(job)
         with tempfile.TemporaryDirectory(prefix="stage-", dir=self.state) as temp:
             staged = stage_release(job, artifact, Path(temp))
             # Artifact application uses profile paths/config only; never hydrate provider
@@ -121,6 +128,41 @@ class Installer:
                     return apply(job, staged, target, mark_started)
                 except (DistributionError, ConfigBackendUnavailable, YAMLError) as exc:
                     raise RuntimeError("installer could not verify deployment") from exc
+
+    def configure(self, job, mark_started, *, key):
+        target = self._target(job)
+        if job.profile != job.package.package_id or not profile_exists(job.profile):
+            raise RejectedRelease("unmanaged_profile")
+        try:
+            values = key.open(job)
+        except InvalidJob:
+            raise RejectedRelease("invalid_encrypted_configuration") from None
+
+        def installed_manifest():
+            owner = self.state / f"profile-{job.profile}.json"
+            try:
+                for path in (owner, target / MANIFEST_FILENAME, target / "managed-deployment.json"):
+                    info = path.lstat()
+                    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                        raise ValueError("invalid deployment metadata")
+                record = json.loads(owner.read_text(encoding="utf-8"))
+                manifest = read_manifest(target)
+                _check_manifest(job, target)
+            except (OSError, ValueError, DistributionError, YAMLError, RecursionError):
+                raise RejectedRelease("unmanaged_profile") from None
+            if not isinstance(record, dict) or record.get("phase") != "verified":
+                raise RejectedRelease("profile_reconciliation_required")
+            # Legacy verified owners have a release ID but did not persist the artifact digest.
+            if (record.get("release_id") != job.package.release_id
+                    or record.get("artifact_sha256", job.package.artifact_sha256) != job.package.artifact_sha256
+                    or manifest is None or manifest.name != job.profile or manifest.version != job.package.version):
+                raise RejectedRelease("installed_release_mismatch")
+            if not values.keys() <= {item.name for item in manifest.env_requires}:
+                raise RejectedRelease("undeclared_env")
+            return manifest
+
+        with bind_state(scope_for_profile(target), secrets={}, terminal=False):
+            return update_environment(self.state, target, values, installed_manifest, mark_started)
 
     def _profile(self, job, staged, target, mark_started):
         if job.profile != job.package.package_id or job.profile not in REQUIREMENTS:
@@ -183,6 +225,7 @@ class Installer:
             item.required and not (values.get(item.name) or "").strip() for item in manifest.env_requires
         ) else "verified"
         atomic_json_write(owner, {"phase": "verified", "paths": paths, "release_id": job.package.release_id,
+                                  "artifact_sha256": job.package.artifact_sha256,
                                   "runtime": str(runtime), "backup": backup.name if previous else None}, fsync_dir=True)
         return code
 

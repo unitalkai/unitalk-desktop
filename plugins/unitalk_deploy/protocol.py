@@ -1,4 +1,4 @@
-"""Verification of v1 deployment jobs before any local work is attempted."""
+"""Verify signed deployment jobs before attempting local work."""
 
 from __future__ import annotations
 
@@ -6,12 +6,14 @@ import base64
 import binascii
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Mapping
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+MAX_CONFIGURATION_PLAINTEXT = 16 * 1024
 
 
 class InvalidJob(ValueError):
@@ -38,6 +40,16 @@ class Package:
 
 
 @dataclass(frozen=True)
+class Configuration:
+    key_id: str
+    request_id: str
+    names: tuple[str, ...]
+    wrapped_key: bytes = field(repr=False)
+    nonce: bytes = field(repr=False)
+    ciphertext: bytes = field(repr=False)
+
+
+@dataclass(frozen=True)
 class Job:
     job_id: str
     lease_id: str
@@ -47,6 +59,7 @@ class Job:
     settings: Mapping[str, Any]
     issued_at: int
     expires_at: int
+    configuration: Configuration | None = None
 
 
 def _decode(segment: str) -> bytes:
@@ -100,6 +113,37 @@ def _freeze(value: Any) -> Any:
     return value
 
 
+def _configuration(payload: Mapping[str, Any], package: Package, settings: dict) -> Configuration | None:
+    if payload["v"] == 1:
+        if "operation" in payload or "configuration" in payload:
+            raise InvalidJob("unexpected configuration")
+        return None
+    if (payload.get("operation") != "configure_profile" or package.kind != "profile" or settings
+            or set(payload) != {"v", "aud", "job_id", "lease_id", "target", "profile", "package",
+                                "settings", "iat", "exp", "operation", "configuration"}):
+        raise InvalidJob("invalid configuration job")
+    data = payload["configuration"]
+    if not isinstance(data, dict) or set(data) != {"key_id", "request_id", "names", "wrapped_key", "nonce", "ciphertext"}:
+        raise InvalidJob("invalid configuration envelope")
+    key_id, request_id = _text(data, "key_id"), _text(data, "request_id")
+    if (not re.fullmatch(r"[0-9a-f]{64}", key_id)
+            or not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", request_id)):
+        raise InvalidJob("invalid configuration identity")
+    names = data["names"]
+    if (not isinstance(names, list) or not 1 <= len(names) <= 64
+            or any(not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,127}", name) for name in names)
+            or names != sorted(set(names))):
+        raise InvalidJob("invalid configuration names")
+    wrapped, nonce, ciphertext = data["wrapped_key"], data["nonce"], data["ciphertext"]
+    if not all(isinstance(segment, str) for segment in (wrapped, nonce, ciphertext)):
+        raise InvalidJob("invalid configuration encoding")
+    wrapped_bytes, nonce_bytes, ciphertext_bytes = map(_decode, (wrapped, nonce, ciphertext))
+    if (len(wrapped_bytes) != 256 or len(nonce_bytes) != 12
+            or not 16 < len(ciphertext_bytes) <= MAX_CONFIGURATION_PLAINTEXT + 16):
+        raise InvalidJob("invalid configuration size")
+    return Configuration(key_id, request_id, tuple(names), wrapped_bytes, nonce_bytes, ciphertext_bytes)
+
+
 def verify_job(compact: str, trusted_keys: Mapping[str, bytes], target: Target, *, now: int) -> Job:
     """Authenticate a compact Ed25519 JWS and bind it to the authenticated session.
 
@@ -125,7 +169,7 @@ def verify_job(compact: str, trusted_keys: Mapping[str, bytes], target: Target, 
     except InvalidSignature as exc:
         raise InvalidJob("invalid signature") from exc
     payload = _json(_decode(parts[1]))
-    if type(payload.get("v")) is not int or payload["v"] != 1:
+    if type(payload.get("v")) is not int or payload["v"] not in {1, 2}:
         raise InvalidJob("unsupported job version")
     if payload.get("aud") != "unitalk-hermes-deployment-worker":
         raise InvalidJob("invalid audience")
@@ -157,4 +201,4 @@ def verify_job(compact: str, trusted_keys: Mapping[str, bytes], target: Target, 
     except RecursionError as exc:
         raise InvalidJob("settings too deeply nested") from exc
     return Job(job_id, lease_id, job_target, _text(payload, "profile"),
-               package, frozen_settings, issued, expires)
+               package, frozen_settings, issued, expires, _configuration(payload, package, settings))

@@ -1,5 +1,6 @@
 """Replay Personal's v1 contract through the worker against an offline control plane."""
 
+import base64
 import hashlib
 import ipaddress
 import json
@@ -14,6 +15,7 @@ import httpx
 import pytest
 from cryptography import x509
 from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from plugins.unitalk_deploy.client import BASE, Client, ControlPlaneError
@@ -155,6 +157,15 @@ def test_container_bootstrap_polls_unitalk_without_a_flag_or_trust_file(plane, t
         paths.append(request.url.path)
         expected = "2.0.40" if request.url.path == BASE + "/session" else None
         assert request.headers.get("x-hermes-version") == expected
+        config_key = request.headers.get("x-hermes-config-key")
+        if expected:
+            assert "=" not in config_key
+            der = base64.urlsafe_b64decode(config_key + "=" * (-len(config_key) % 4))
+            public_key = serialization.load_der_public_key(der)
+            assert isinstance(public_key, rsa.RSAPublicKey)
+            assert public_key.key_size == 2048 and public_key.public_numbers().e == 65537
+        else:
+            assert config_key is None
         return plane(httpx.Request(request.method, request.url.copy_with(host="control.example"),
                                    headers=request.headers))
 

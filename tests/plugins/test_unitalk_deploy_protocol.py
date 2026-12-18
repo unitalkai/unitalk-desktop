@@ -103,3 +103,39 @@ def test_rejects_duplicate_signed_claims(signed_job):
     compact = encoded + "." + _segment(key.sign(encoded.encode("ascii")))
     with pytest.raises(InvalidJob):
         verify_job(compact, keys, Target("instance", "agent"), now=150)
+
+
+def _configuration_claim():
+    return {
+        "key_id": "a" * 64, "request_id": "00000000-0000-4000-8000-000000000000", "names": ["FIRST", "SECOND"],
+        "wrapped_key": _segment(bytes(256)), "nonce": _segment(bytes(12)), "ciphertext": _segment(bytes(18)),
+    }
+
+
+@pytest.mark.parametrize("field,value", [
+    ("names", ["SECOND", "FIRST"]), ("names", ["FIRST", "FIRST"]), ("names", ["1KEY"]),
+    ("names", ["A" * 129]), ("names", [f"K{i:02}" for i in range(65)]),
+    ("request_id", "not-a-uuid"), ("key_id", "A" * 64), ("nonce", _segment(bytes(11))),
+    ("wrapped_key", _segment(bytes(256)) + "="), ("ciphertext", _segment(bytes(16384 + 17))),
+])
+def test_rejects_invalid_configuration_claims(signed_job, field, value):
+    payload, sign, keys = signed_job
+    envelope = {**_configuration_claim(), field: value}
+    payload.update(v=2, operation="configure_profile", configuration=envelope)
+    with pytest.raises(InvalidJob):
+        verify_job(sign(), keys, Target("instance", "agent"), now=150)
+
+
+def test_configuration_is_distinct_from_v1_install(signed_job):
+    payload, sign, keys = signed_job
+    target = Target("instance", "agent")
+    assert verify_job(sign(), keys, target, now=150).configuration is None
+    payload.update(v=2, operation="configure_profile", configuration=_configuration_claim())
+    job = verify_job(sign(), keys, target, now=150)
+    assert job.configuration.names == ("FIRST", "SECOND")
+    payload["v"] = 1
+    with pytest.raises(InvalidJob):
+        verify_job(sign(), keys, target, now=150)
+    payload.update(v=2, settings={"enabled": True})
+    with pytest.raises(InvalidJob):
+        verify_job(sign(), keys, target, now=150)
