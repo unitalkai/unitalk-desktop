@@ -3,10 +3,7 @@ import type { TouchEvent as ReactTouchEvent } from 'react'
 import { isMacPlatform } from '@/lib/platform'
 
 import { placeCaretEnd } from './rich-editor'
-
-// A tap, not a scroll, drag or long press (which iOS hands to selection).
-const TAP_MAX_MOVE_PX = 10
-const TAP_MAX_MS = 500
+import { isStillTap, stillAt, type TapStart } from './touch-tap'
 
 /** Text-entry attributes for the composer editor. Desktop keeps them off: the
  *  composer takes paths, code and commands, and Chromium's macOS
@@ -18,9 +15,6 @@ export function composerTextEntryProps(touch: boolean) {
     ? ({ autoCapitalize: 'sentences', autoCorrect: 'on', spellCheck: true } as const)
     : ({ autoCapitalize: 'off', autoCorrect: isMacPlatform() ? 'on' : 'off', spellCheck: false } as const)
 }
-
-const stillAt = (from: { x: number; y: number }, touch: { clientX: number; clientY: number }) =>
-  Math.hypot(touch.clientX - from.x, touch.clientY - from.y) <= TAP_MAX_MOVE_PX
 
 function placeCaretAt(editor: HTMLElement, x: number, y: number) {
   const range = document.caretRangeFromPoint?.(x, y)
@@ -40,7 +34,7 @@ function placeCaretAt(editor: HTMLElement, x: number, y: number) {
  *  inside touchend runs in the user gesture, so iOS opens the keyboard. An
  *  already focused editor is left to the browser, which moves the caret. */
 export function touchTapFocusHandlers() {
-  let start: { at: number; x: number; y: number } | null = null
+  let start: TapStart | null = null
 
   return {
     onTouchEnd(event: ReactTouchEvent<HTMLElement>) {
@@ -60,7 +54,7 @@ export function touchTapFocusHandlers() {
         return
       }
 
-      if (!stillAt(began, touch) || event.timeStamp - began.at > TAP_MAX_MS) {
+      if (!isStillTap(began, touch, event.timeStamp)) {
         return
       }
 
