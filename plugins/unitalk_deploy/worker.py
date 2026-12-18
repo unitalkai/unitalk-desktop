@@ -16,11 +16,12 @@ class RejectedRelease(ValueError):
 
 
 class Worker:
-    def __init__(self, client, raw_key, journal, installer, *, clock=time.time):
+    def __init__(self, client, raw_key, journal, installer, *, configure=None, clock=time.time):
         self.client = client
         self.raw_key = raw_key
         self.clock = clock
         self.installer = installer
+        self.configure = configure
         self.session = None
         self.key_id = hashlib.sha256(raw_key.encode()).hexdigest()
         self.db = sqlite3.connect(journal)
@@ -86,8 +87,15 @@ class Worker:
             started = True
 
         try:
-            artifact = self.client.artifact(self.session, job)
-            code = self.installer(job, artifact, mark_started)
+            if job.configuration is None:
+                artifact = self.client.artifact(self.session, job)
+                code = self.installer(job, artifact, mark_started)
+            else:
+                if self.configure is None:
+                    raise RejectedRelease("configuration_unavailable")
+                missing_env = self.configure(job, mark_started)
+                code = "configuration_required" if missing_env else "verified"
+                receipt["missing_env"] = sorted(missing_env)
             receipt.update(outcome="applied", code=code)
         except ControlPlaneError as exc:
             if exc.status == 401:
