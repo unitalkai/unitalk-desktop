@@ -74,20 +74,12 @@ const text = (value: unknown): null | string => {
   return trimmed ? trimmed : null
 }
 
-export function isAiCollaboratorMembership(membership: AiCollaboratorMembership): boolean {
-  const role = (membership.role ?? '').toLowerCase()
-  const firstName = (membership.publicUserData?.firstName ?? '').toLowerCase()
-  const lastName = (membership.publicUserData?.lastName ?? '').toLowerCase()
-  const identifier = (membership.publicUserData?.identifier ?? '').toLowerCase()
+const AI_COLLABORATOR_EMAIL_SUFFIX = '@unitalk.email'
 
-  return (
-    role.includes('ai_collaborator') ||
-    role.includes('collaborator') ||
-    role.includes('agent') ||
-    identifier.includes('agent') ||
-    firstName.includes('agent') ||
-    lastName.includes('agent')
-  )
+export function isAiCollaboratorMembership(membership: AiCollaboratorMembership): boolean {
+  const identifier = text(membership.publicUserData?.identifier)?.toLowerCase()
+
+  return Boolean(identifier?.endsWith(AI_COLLABORATOR_EMAIL_SUFFIX))
 }
 
 export function readAiCollaboratorMetadata(value: unknown): AiCollaboratorMetadata {

@@ -75,7 +75,8 @@ import { PlatformAvatar } from './platform-icon'
 import { MessagingPortal } from './portal-view'
 import { RelayLinkSetup } from './relay-link'
 import { MessagingField, PlatformHint } from './sheets'
-import { TelegramQrSetup } from './telegram-qr-setup'
+// Telegram QR Quick setup is hidden; uncomment to restore.
+// import { TelegramQrSetup } from './telegram-qr-setup'
 import { usePendingRestart } from './use-pending-restart'
 
 interface MessagingViewProps extends React.ComponentProps<'section'> {
@@ -1384,6 +1385,7 @@ function DirectSetupSections({
 
   return (
     <>
+      {/* Telegram QR Quick setup is hidden; uncomment to restore.
       {platform.id === 'telegram' && (
         <section>
           <SectionTitle>{m.telegramQr.quickSetup}</SectionTitle>
@@ -1392,6 +1394,7 @@ function DirectSetupSections({
           </div>
         </section>
       )}
+      */}
 
       <section>
         <SectionTitle>{m.getCredentials}</SectionTitle>
