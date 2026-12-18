@@ -2491,6 +2491,9 @@ def env_write_refusal(key: str, action: str) -> Optional[str]:
     (administrator-pinned env key — the managed .env wins at load anyway)."""
     if is_managed():
         return format_managed_message(f"{action} {key}")
+    from hermes_cli.env_loader import unitalk_container_env
+    if key in unitalk_container_env():
+        return f"Cannot {action} {key}: it is supplied by the Unitalk container."
     if managed_scope.is_env_managed(key):
         return (
             f"Cannot {action} {key}: it is managed by your administrator ({_managed_source('.env')}) "
@@ -2619,11 +2622,13 @@ def save_env_value_secure(key: str, value: str) -> dict[str, Any]:
 def reload_env() -> int:
     """Re-read .env into os.environ (returns the change count); drop a removed var Hermes knows, unless unreadable."""
     from hermes_cli.config_env_routing import loaded_plugin_env
-    from hermes_cli.env_loader import disown_launch_value, dotenv_unreadable, launch_supplied
-    env_vars = load_env()
+    from hermes_cli.env_loader import disown_launch_value, dotenv_unreadable, launch_supplied, unitalk_container_env
+    inherited = unitalk_container_env()
+    env_vars = {**load_env(), **inherited}
     count = 0
     for key in (k for k in env_vars if not is_launch_only_env_key(k)):  # launch-only: never from .env (#135200)
-        disown_launch_value(key)  # .env names it, even at the launch value: deleting the line drops it
+        if key not in inherited:
+            disown_launch_value(key)  # a profile-owned assignment relinquishes the launch claim
         if os.environ.get(key) != env_vars[key]:
             os.environ[key] = env_vars[key]
             count += 1
@@ -2647,16 +2652,7 @@ def _scoped_environ_get(key: str) -> Optional[str]:
 
 
 def get_env_value(key: str) -> Optional[str]:
-    """Get a value from ``os.environ`` (scope-aware) or ``~/.hermes/.env``.
-
-    The ``os.environ`` read routes through ``agent.secret_scope.get_secret`` so that, under an active
-    profile scope (multiplexed gateway turn), this is scope-checked rather than leaking another profile's
-    raw ``os.environ`` value. ``get_secret`` encodes the whole policy: global vars pass through; scope is
-    authoritative under multiplexing (miss -> None, no environ fallthrough); when multiplexing is off it
-    behaves exactly like the legacy ``os.environ`` read. Its siblings ``get_env_value_prefer_dotenv`` and
-    ``gateway.config._getenv`` already work this way — this was the last scope-blind reader of the trio
-    (#67027).
-    """
+    """Read the scoped environment before the profile file; never borrow a sibling's process env."""
     val = _scoped_environ_get(key)
     return load_env().get(key) if val is None else val
 
@@ -2669,7 +2665,8 @@ def get_env_value_prefer_dotenv(key: str) -> Optional[str]:
     active secret scope (set by the 1Password secret source) — otherwise a provider auth attempt
     would receive a URL instead of a key. Same carve-out as
     ``agent.credential_pool.get_env_prefer_dotenv``."""
-    raw = load_env().get(key) or ""
+    from hermes_cli.env_loader import profile_dotenv_candidate
+    raw = profile_dotenv_candidate(key, load_env())
     if str(raw).lstrip().startswith("op://"):
         scoped = _scoped_environ_get(key)
         if scoped:

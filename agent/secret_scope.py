@@ -504,12 +504,14 @@ def build_profile_secret_scope(hermes_home: Path, *, process_home: Optional[bool
     # managed-vs-user collision (#111187 review). Every multiplex-authoritative scope — gateway
     # turn, routed cron fire, external worker — is built here, so managed authority is composed
     # once, not restored by each consumer.
+    from hermes_cli.env_loader import unitalk_container_env
     from hermes_cli.managed_scope import load_managed_env  # fail-open: {} when no managed scope
 
     managed = {k: v for k, v in load_managed_env().items() if not _is_global_env(k)}
     secrets.update(managed)
     _expand_dotenv_templates(secrets, hermes_home, {**dotenv, **managed}, process_home=process_home,
                              template_env=template_env)
+    secrets.update(unitalk_container_env())
     return secrets
 
 

@@ -5,6 +5,11 @@ uses the Pool Manager's container `UNITALK_API_KEY` and its SHA-256 fingerprint 
 Container startup leaves the service down without a valid pair. A rejected session backs off
 without claiming work.
 
+When the container supplies the matching key pair and `OPENAI_BASE_URL`, every Hermes profile uses
+those three startup values, including the default profile and profiles created locally. They are
+available to credentialed profile processes without being copied into profile `.env` files. Recreate
+the container with updated environment values to rotate them; no profile reinstall is needed.
+
 The fixed origin is `https://unitalk.ai`, where Personal forwards
 `/api/hermes-deployments/v1` to its Convex backend. The authenticated HTTPS session supplies
 the public Ed25519 job-verification key; jobs still have to pass signature verification. The
