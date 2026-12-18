@@ -246,6 +246,33 @@ describe('AiCollaboratorsSettings', () => {
     expect(screen.getByText('No AI Collaborators found matching “missing”.')).toBeTruthy()
   })
 
+  it('keeps a user with agent in a non-@unitalk.email address out of the table and in the owner dropdown', async () => {
+    setMemberships([
+      owner,
+      grace,
+      researcher,
+      writer,
+      {
+        id: 'mem_severine',
+        publicUserData: {
+          firstName: 'Severine',
+          identifier: 'severine+zagagent@unitalk.ai',
+          userId: 'user_severine'
+        },
+        role: 'org:ai_collaborator'
+      }
+    ])
+    render(<AiCollaboratorsSettings />)
+
+    expect(screen.queryByText('Severine')).toBeNull()
+    expect(screen.queryByText('severine+zagagent@unitalk.ai')).toBeNull()
+
+    fireEvent.click(screen.getAllByRole('button', { name: /Configure/ })[0])
+    fireEvent.click(screen.getByRole('combobox', { name: 'Owner for Researcher' }))
+    const option = await screen.findByRole('option', { name: /Severine/ })
+    expect(option.textContent).toContain('severine+zagagent@unitalk.ai')
+  })
+
   it('persists an owner change on Save', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ success: true }))
     vi.stubGlobal('fetch', fetchMock)

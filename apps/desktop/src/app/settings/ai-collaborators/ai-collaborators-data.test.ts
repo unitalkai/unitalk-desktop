@@ -48,14 +48,27 @@ const otherMember = {
 }
 
 describe('isAiCollaboratorMembership', () => {
-  it('matches AI collaborator roles and agent-named members like the scira page', () => {
-    expect(isAiCollaboratorMembership({ role: 'org:ai_collaborator' })).toBe(true)
-    expect(isAiCollaboratorMembership({ role: 'custom_collaborator' })).toBe(true)
-    expect(isAiCollaboratorMembership({ role: 'org:agent' })).toBe(true)
-    expect(isAiCollaboratorMembership({ publicUserData: { identifier: 'my-agent@example.test' } })).toBe(true)
-    expect(isAiCollaboratorMembership({ publicUserData: { firstName: 'Agent' } })).toBe(true)
-    expect(isAiCollaboratorMembership({ publicUserData: { lastName: 'Agent' } })).toBe(true)
+  it('matches only members with a @unitalk.email identifier', () => {
+    expect(isAiCollaboratorMembership(agentMembership)).toBe(true)
+    expect(
+      isAiCollaboratorMembership({
+        publicUserData: { identifier: 'atouchtprofile.unitalk@unitalk.email' }
+      })
+    ).toBe(true)
+    expect(
+      isAiCollaboratorMembership({
+        publicUserData: { identifier: 'Researcher.UNITALK@UNITALK.EMAIL' }
+      })
+    ).toBe(true)
     expect(isAiCollaboratorMembership(ownerMembership)).toBe(false)
+    expect(
+      isAiCollaboratorMembership({
+        publicUserData: { identifier: 'severine+zagagent@unitalk.ai' },
+        role: 'org:ai_collaborator'
+      })
+    ).toBe(false)
+    expect(isAiCollaboratorMembership({ role: 'org:ai_collaborator' })).toBe(false)
+    expect(isAiCollaboratorMembership({ publicUserData: { firstName: 'Agent' } })).toBe(false)
   })
 })
 
@@ -198,6 +211,24 @@ describe('buildOwnerOptions', () => {
     expect(options).toEqual([
       { email: 'ada@example.test', imageUrl: 'https://img/ada.png', label: 'Ada Lovelace', userId: 'user_owner' },
       { email: 'grace@example.test', imageUrl: null, label: 'Grace Hopper', userId: 'user_other' }
+    ])
+  })
+
+  it('keeps users whose email contains agent but is not @unitalk.email', () => {
+    const severine = {
+      id: 'mem_severine',
+      publicUserData: {
+        firstName: 'Severine',
+        identifier: 'severine+zagagent@unitalk.ai',
+        userId: 'user_severine'
+      },
+      role: 'org:ai_collaborator'
+    }
+
+    expect(buildAiCollaborators([ownerMembership, severine], null, 'AI Agent')).toEqual([])
+    expect(buildOwnerOptions([agentMembership, ownerMembership, severine])).toEqual([
+      { email: 'ada@example.test', imageUrl: 'https://img/ada.png', label: 'Ada Lovelace', userId: 'user_owner' },
+      { email: 'severine+zagagent@unitalk.ai', imageUrl: null, label: 'Severine', userId: 'user_severine' }
     ])
   })
 })
