@@ -430,6 +430,33 @@ describe('knowledge base tab', () => {
     await waitFor(() => expect(api.files).toHaveBeenCalledWith('kb2'))
   })
 
+  it('uses the shared page column and toggles the bases sidebar', async () => {
+    const api = fakeApi({ files: vi.fn().mockResolvedValue({ files: [file({})] }) })
+
+    renderTab(api)
+
+    await screen.findByText('contract.pdf')
+    expect(window.document.querySelector('.kb-root')?.classList.contains('capabilities-page')).toBe(true)
+
+    const sidebar = window.document.getElementById('kb-sidebar')
+    expect(sidebar?.getAttribute('data-open')).toBe('false')
+
+    const open = screen.getByRole('button', { name: 'Open knowledge bases menu' })
+    expect(open.getAttribute('aria-controls')).toBe('kb-sidebar')
+    expect(open.getAttribute('aria-expanded')).toBe('false')
+
+    fireEvent.click(open)
+    expect(sidebar?.getAttribute('data-open')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Close knowledge bases menu' }).getAttribute('aria-expanded')).toBe('true')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close knowledge bases menu' }))
+    expect(sidebar?.getAttribute('data-open')).toBe('false')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open knowledge bases menu' }))
+    fireEvent.click(window.document.querySelector('.kb-item') as HTMLElement)
+    expect(sidebar?.getAttribute('data-open')).toBe('false')
+  })
+
   it('asks the user to sign in when there is no Clerk user', async () => {
     mocks.snapshot.set({ activeOrganization: null, status: 'signed-out', user: null })
     const api = fakeApi()

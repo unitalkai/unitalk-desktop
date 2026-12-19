@@ -49,6 +49,8 @@ export const LOCALES = {
   en: {
     tabTitle: 'Knowledge base',
     title: 'Knowledge',
+    openMenu: 'Open knowledge bases menu',
+    closeMenu: 'Close knowledge bases menu',
     created: 'Knowledge base created',
     createFailed: 'Failed to create knowledge base',
     renameFailed: 'Failed to rename knowledge base',
@@ -183,6 +185,8 @@ export const LOCALES = {
   fr: {
     tabTitle: 'Base de connaissances',
     title: 'Bases de connaissances',
+    openMenu: 'Ouvrir le menu des bases de connaissances',
+    closeMenu: 'Fermer le menu des bases de connaissances',
     created: 'Base de connaissances créée',
     createFailed: 'Échec de la création de la base de connaissances',
     renameFailed: 'Échec du renommage de la base de connaissances',
@@ -329,8 +333,11 @@ const CSS = `
 .kb-composer-item { gap:0.5rem; }
 .kb-composer-check { pointer-events:none; }
 .kb-composer-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.kb-root { display:flex; height:100%; min-height:0; color:var(--ui-text-primary); }
-.kb-sidebar { display:flex; flex-direction:column; flex:0 0 17.5rem; min-width:0; border-right:1px solid var(--ui-stroke-quaternary); }
+.kb-root { --kb-mobile-bar-height:2.75rem; position:relative; display:flex; width:100%; height:100%; min-height:0; min-width:0; box-sizing:border-box; padding-block:1.25rem 0; color:var(--ui-text-primary); }
+.page-redesigned .capabilities-page.kb-root { padding-block-start:4px; }
+.kb-mobile-bar { display:none; }
+.kb-sidebar { display:flex; flex-direction:column; flex:0 0 17.5rem; min-width:0; border-right:1px solid var(--ui-stroke-quaternary); background:var(--ui-chat-surface-background, var(--ui-bg-primary)); }
+.kb-sidebar-backdrop { display:none; }
 .kb-sidebar-head { display:flex; align-items:center; justify-content:space-between; height:3rem; padding:0 0.5rem 0 1rem; border-bottom:1px solid var(--ui-stroke-quaternary); flex:0 0 auto; }
 .kb-sidebar-head h2 { margin:0; font-size:0.875rem; font-weight:600; }
 .kb-sidebar-list { flex:1; min-height:0; overflow-y:auto; padding:0.75rem 0.5rem; }
@@ -345,6 +352,7 @@ const CSS = `
 .kb-muted { padding:0.25rem 0.75rem; font-size:0.72rem; color:var(--ui-text-tertiary); }
 .kb-detail { position:relative; display:flex; flex-direction:column; flex:1; min-width:0; min-height:0; }
 .kb-detail-head { display:flex; align-items:center; justify-content:space-between; gap:0.75rem; height:3rem; padding:0 1.5rem; border-bottom:1px solid var(--ui-stroke-quaternary); flex:0 0 auto; }
+.kb-detail-lead { display:flex; align-items:center; gap:0.25rem; flex:1; min-width:0; }
 .kb-title { display:flex; align-items:center; gap:0.25rem; min-width:0; }
 .kb-title h2 { margin:0; font-size:0.875rem; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .kb-badge { margin-left:0.5rem; font-size:0.72rem; color:var(--ui-text-tertiary); white-space:nowrap; }
@@ -364,8 +372,8 @@ const CSS = `
 .kb-whatfor-icon { display:grid; place-items:center; flex:0 0 auto; width:2.25rem; height:2.25rem; border-radius:999px; background:color-mix(in srgb, var(--ui-accent) 12%, transparent); color:var(--ui-accent); }
 .kb-whatfor h4 { margin:0 0 0.25rem; font-size:0.8125rem; font-weight:600; }
 .kb-whatfor p { margin:0; font-size:0.78rem; line-height:1.5; color:var(--ui-text-secondary); }
-.kb-table-wrap { flex:1; min-height:0; overflow-y:auto; padding:1.25rem 1.5rem; }
-.kb-table { width:100%; border-collapse:collapse; border:1px solid var(--ui-stroke-quaternary); background:var(--ui-bg-elevated); font-size:0.8125rem; }
+.kb-table-wrap { flex:1; min-height:0; overflow:auto; padding:1.25rem 1.5rem; -webkit-overflow-scrolling:touch; }
+.kb-table { width:100%; min-width:44rem; border-collapse:collapse; border:1px solid var(--ui-stroke-quaternary); background:var(--ui-bg-elevated); font-size:0.8125rem; }
 .kb-table th { height:2.5rem; padding:0 0.75rem; border-bottom:1px solid var(--ui-stroke-quaternary); text-align:left; font-size:0.75rem; font-weight:500; color:var(--ui-text-tertiary); }
 .kb-table td { padding:0.625rem 0.75rem; border-bottom:1px solid var(--ui-stroke-quaternary); vertical-align:middle; }
 .kb-table tbody tr:last-child td { border-bottom:0; }
@@ -385,16 +393,43 @@ const CSS = `
 .kb-file-note[data-tone="error"] { color:var(--ui-red); }
 .kb-status-cell { width:3.5rem; text-align:center; }
 .kb-status { display:inline-grid; place-items:center; width:1.625rem; height:1.625rem; border:0; border-radius:999px; background:var(--ui-bg-tertiary); color:var(--ui-text-secondary); font-size:0.65rem; }
-.kb-status[data-tone="ready"], .kb-status[data-tone="busy"] { background:color-mix(in srgb, var(--ui-accent) 12%, transparent); color:var(--ui-accent); }
+.kb-status[data-tone="busy"] { background:color-mix(in srgb, var(--ui-accent) 12%, transparent); color:var(--ui-accent); }
+.kb-status[data-tone="ready"] { background:color-mix(in srgb, var(--ui-green) 12%, transparent); color:var(--ui-green); }
 .kb-status[data-tone="error"] { background:color-mix(in srgb, var(--ui-red) 12%, transparent); color:var(--ui-red); }
 button.kb-status { cursor:pointer; }
 .kb-menu-cell { width:2.75rem; }
 .kb-row-menu { opacity:0; transition:opacity .15s; }
 .kb-table tr:hover .kb-row-menu, .kb-row-menu[data-state="open"] { opacity:1; }
+@media (hover:none) {
+  .kb-row-menu, .kb-check-box { opacity:1; }
+}
 .kb-date-cell { width:9rem; color:var(--ui-text-secondary); white-space:nowrap; }
 .kb-size-cell { width:6rem; color:var(--ui-text-secondary); white-space:nowrap; }
 .kb-danger { color:var(--ui-red); }
 .kb-dialog-form { display:flex; flex-direction:column; gap:0.75rem; }
+.page-redesigned .page-scroll:has(.kb-root) { display:flex; flex-direction:column; }
+.page-redesigned .page-scroll:has(.kb-root) > :not(.page-search-body) { flex:0 0 auto; }
+.page-redesigned .page-scroll > .page-search-body:has(.kb-root) { display:flex; flex-direction:column; flex:1 1 0; min-height:16rem; }
+@media (max-width:767.98px) {
+  .kb-root.capabilities-page { flex-direction:column; padding:0; }
+  .kb-mobile-bar { display:flex; align-items:center; flex:0 0 auto; height:var(--kb-mobile-bar-height); padding:0 0.75rem; }
+  .kb-sidebar { position:absolute; top:var(--kb-mobile-bar-height); bottom:0; left:0; width:min(17.5rem, 85vw); flex:none; z-index:20; box-shadow:0 12px 32px -12px rgb(0 0 0 / 0.35); transform:translateX(-100%); visibility:hidden; transition:transform 160ms ease, visibility 160ms ease; }
+  .kb-sidebar[data-open="true"] { transform:translateX(0); visibility:visible; }
+  .kb-sidebar-backdrop { display:block; position:absolute; top:var(--kb-mobile-bar-height); inset-inline:0; bottom:0; z-index:10; background:rgb(0 0 0 / 0.4); }
+  .kb-detail-head { height:auto; min-height:3rem; flex-wrap:wrap; gap:0.5rem; padding:0.5rem 0.75rem; }
+  .kb-actions { flex-wrap:wrap; }
+  .kb-rename { flex:1; min-width:0; }
+  .kb-rename input { width:100%; min-width:0; }
+  .kb-table-wrap { padding:0.75rem; }
+  .kb-table { min-width:36rem; }
+  .kb-file-name, .kb-file-note { max-width:14rem; }
+  .kb-center { padding:1rem 0.75rem; }
+  .kb-empty { gap:1.25rem; padding:1rem 0.75rem; }
+  .kb-dropzone { padding:1.5rem 1rem; }
+  .kb-dropzone p { max-width:none; }
+  .kb-dropzone-actions { flex-wrap:wrap; justify-content:center; }
+  .kb-whatfor { max-width:none; }
+}
 [data-tour="page-tabs"] [data-tour="tab-knowledge-base:bases"] { order:60; }
 `
 
@@ -839,11 +874,13 @@ function SidebarSection({ title, bases, emptyLabel, icon, selectedId, onSelect }
   ]
 }
 
-function KnowledgeListSidebar({ owned, shared, selectedId, onSelect, onCreateClick }) {
+function KnowledgeListSidebar({ open, owned, shared, selectedId, onSelect, onCreateClick }) {
   const t = usePluginI18n(ID)
 
   return jsxs('aside', {
     className: 'kb-sidebar',
+    'data-open': open ? 'true' : 'false',
+    id: 'kb-sidebar',
     children: [
       jsxs('div', {
         className: 'kb-sidebar-head',
@@ -1432,7 +1469,10 @@ function KnowledgeDetailPanel({
       dragActive ? jsx('div', { className: 'kb-drop-overlay', children: t('dropTitle') }) : null,
       jsxs('header', {
         className: 'kb-detail-head',
-        children: [editingName !== null && !readOnly ? rename : title, actions]
+        children: [
+          jsx('div', { className: 'kb-detail-lead', children: editingName !== null && !readOnly ? rename : title }),
+          actions
+        ]
       }),
       body,
       readOnly
@@ -1621,6 +1661,7 @@ export function KnowledgeBaseTab({ api, openExternal, notify, signIn, canShareSe
   const { orgId, userId } = useClerkIdentity()
   const [selectedId, setSelectedId] = useState(null)
   const [selectedFiles, setSelectedFiles] = useState([])
+  const [sidebarOpen, setSidebarOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
   const [creating, setCreating] = useState(false)
   const [uploading, setUploading] = useState(false)
@@ -1663,6 +1704,15 @@ export function KnowledgeBaseTab({ api, openExternal, notify, signIn, canShareSe
   useEffect(() => {
     setSelectedFiles([])
   }, [selectedId])
+
+  useEffect(() => {
+    if (!sidebarOpen) return undefined
+    const onKeyDown = event => {
+      if (event.key === 'Escape') setSidebarOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [sidebarOpen])
 
   const filesKey = [ID, 'files', ...scope, selectedId]
   const filesQuery = useQuery({
@@ -1893,12 +1943,42 @@ export function KnowledgeBaseTab({ api, openExternal, notify, signIn, canShareSe
     })
   }
 
+  const openCreate = () => {
+    setSidebarOpen(false)
+    setCreateOpen(true)
+  }
+
   return jsxs('div', {
-    className: 'kb-root',
+    className: 'kb-root capabilities-page',
     children: [
+      jsx('div', {
+        className: 'kb-mobile-bar',
+        children: jsx(Button, {
+          'aria-controls': 'kb-sidebar',
+          'aria-expanded': sidebarOpen,
+          'aria-label': sidebarOpen ? t('closeMenu') : t('openMenu'),
+          className: 'kb-menu-toggle',
+          onClick: () => setSidebarOpen(value => !value),
+          size: 'icon-sm',
+          type: 'button',
+          variant: 'ghost',
+          children: jsx(Icon, { name: 'PanelLeftIcon' })
+        })
+      }),
+      sidebarOpen
+        ? jsx('div', {
+            'aria-hidden': 'true',
+            className: 'kb-sidebar-backdrop',
+            onClick: () => setSidebarOpen(false)
+          })
+        : null,
       jsx(KnowledgeListSidebar, {
-        onCreateClick: () => setCreateOpen(true),
-        onSelect: setSelectedId,
+        onCreateClick: openCreate,
+        onSelect: id => {
+          setSelectedId(id)
+          setSidebarOpen(false)
+        },
+        open: sidebarOpen,
         owned,
         selectedId,
         shared
@@ -1909,7 +1989,7 @@ export function KnowledgeBaseTab({ api, openExternal, notify, signIn, canShareSe
         files,
         filesQuery,
         isBootstrapping: bootstrapping || (owned.length === 0 && creating),
-        onCreateClick: () => setCreateOpen(true),
+        onCreateClick: openCreate,
         onDeleteBase: deleteBase,
         onDeleteFiles: deleteFiles,
         onDownloadFile: downloadFile,
